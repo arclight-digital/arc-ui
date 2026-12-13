@@ -10,7 +10,7 @@ npm install @arclux/arc-ui lit
 
 ## Usage
 
-Register every component with one import. It defines every `<arc-*>` element except `arc-code-block`, which loads a syntax highlighter and is imported on its own (`@arclux/arc-ui/code-block`):
+Register the default application catalog with one import. It excludes `arc-code-block` (optional Shiki highlighter) and the `marketing` and `media` domain groups, which stay opt-in via their own per-component subpaths (`@arclux/arc-ui/code-block`, `@arclux/arc-ui/carousel`, `@arclux/arc-ui/knob`):
 
 ```js
 import '@arclux/arc-ui/register';

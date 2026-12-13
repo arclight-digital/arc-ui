@@ -78,22 +78,17 @@ const headings = [
         warnings assertively and success politely by default. Its <code>live</code> prop
         overrides that.
       </p>
-      <div class="docs-code"><arc-code-block language="html" code={`<!-- Labels -->
-<arc-button aria-label="Close dialog">
-  <arc-icon name="x"></arc-icon>
-</arc-button>
+      <div class="docs-code"><arc-code-block language="html" code={`<!-- Icon-only button: use arc-icon-button with label -->
+<arc-icon-button name="x" label="Close dialog"></arc-icon-button>
 
-<!-- Descriptions -->
-<arc-input
-  label="Password"
-  aria-describedby="pw-hint"
-></arc-input>
-<span id="pw-hint">Must be at least 8 characters</span>
-
-<!-- Live regions -->
-<arc-alert aria-live="polite" variant="success">
+<!-- Live regions: use the live prop instead of host aria-live -->
+<arc-alert variant="info" live="polite">
   Changes saved successfully
-</arc-alert>`}></arc-code-block></div>
+</arc-alert>
+
+<!-- Anti-pattern: host aria-label / aria-describedby do not reach inner controls -->
+<!-- <arc-button aria-label="Close"><arc-icon name="x"></arc-icon></arc-button> -->
+<!-- <arc-input label="Password" aria-describedby="pw-hint"></arc-input> -->`}></arc-code-block></div>
     </section>
 
     <section id="keyboard">
@@ -123,7 +118,7 @@ const headings = [
             <tr><td>Select</td><td><kbd>Arrow Up/Down</kbd></td><td>Move between options</td></tr>
             <tr><td>Select</td><td><kbd>Enter</kbd></td><td>Select option</td></tr>
             <tr><td>Select</td><td><kbd>Escape</kbd></td><td>Close the list</td></tr>
-            <tr><td>Toggle</td><td><kbd>Space</kbd></td><td>Toggle on/off</td></tr>
+            <tr><td>Toggle</td><td><kbd>Space</kbd> / <kbd>Enter</kbd></td><td>Toggle on/off</td></tr>
             <tr><td>Checkbox</td><td><kbd>Space</kbd></td><td>Toggle checked</td></tr>
             <tr><td>Drawer</td><td><kbd>Escape</kbd></td><td>Close</td></tr>
             <tr><td>Tooltip</td><td><kbd>Escape</kbd></td><td>Dismiss</td></tr>
@@ -190,8 +185,8 @@ const headings = [
 <!-- Use label attribute for form elements -->
 <arc-input label="Email address"></arc-input>
 <arc-select label="Country">
-  <option value="us">United States</option>
-  <option value="uk">United Kingdom</option>
+  <arc-option value="us">United States</arc-option>
+  <arc-option value="uk">United Kingdom</arc-option>
 </arc-select>`}></arc-code-block></div>
     </section>
 
@@ -216,6 +211,11 @@ const headings = [
           light modes.
         </li>
       </ul>
+      <p class="docs-text">
+        Under Windows High Contrast (<code>@media (forced-colors: active)</code>), where browsers
+        strip <code>box-shadow</code>, <code>tokenStyles</code> applies a guaranteed
+        <code>2px solid Highlight</code> focus outline to every <code>:focus-visible</code> control.
+      </p>
       <arc-alert variant="warning">If you override colors, check the contrast yourself. The <a href="/synth">Theme Synthesizer</a> shows the ratio for each text and background pair in both themes.</arc-alert>
     </section>
 
@@ -226,11 +226,13 @@ const headings = [
         With <code>prefers-reduced-motion: reduce</code> set, every transition and animation
         inside a component finishes almost instantly.
       </p>
-      <div class="docs-code"><arc-code-block language="css" code={`/* Built into ARC UI components */
+      <div class="docs-code"><arc-code-block language="css" code={`/* Built into ARC UI components (shared-styles.js) */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :host,
+  :host *,
+  :host *::before,
+  :host *::after,
+  :host *::backdrop {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

@@ -14,7 +14,7 @@ export const video: ComponentDef = {
 
 When the player has focus, Space or K plays and pauses, the arrow keys seek five seconds back or forward, M mutes and F toggles fullscreen. \`arc-play\`, \`arc-pause\` and \`arc-ended\` fire on each change, with the current time in seconds on \`detail.value\`.
 
-It takes a single \`src\`, with no \`<source>\` list for multiple formats. Serve one format your target browsers all play, such as H.264/MP4, or use the native element when you need format negotiation or adaptive streaming. For ambient or presentation video, set \`controls="false"\` and pair \`autoplay\` with \`muted\`. Browsers only honor autoplay for muted video, and when autoplay is blocked the play button stays up.`,
+It takes a single \`src\`, with no \`<source>\` list for multiple formats. Serve one format your target browsers all play, such as H.264/MP4, or use the native element when you need format negotiation or adaptive streaming. For ambient or presentation video, set \`no-controls\` and pair \`autoplay\` with \`muted\`. Browsers only honor autoplay for muted video, and when autoplay is blocked the play button stays up.`,
 
   features: [
     '`preload` is passed to the native element and defaults to `metadata`',
@@ -25,12 +25,12 @@ It takes a single \`src\`, with no \`<source>\` list for multiple formats. Serve
     do: [
       'Set a `label`. It names the player region and the play button for screen readers',
       'Set a `poster` so the frame before playback shows content, not an empty box',
-      'Use `controls="false"` with `autoplay`, `muted` and `loop` for an ambient background video',
+      'Use `no-controls` with `autoplay`, `muted` and `loop` for an ambient background video',
     ],
     dont: [
       "Don't use it for a still frame. Use arc-image for anything that doesn't play",
       "Don't use it to page through a set of clips or mixed media. Use arc-carousel",
-      'Don\'t leave ambient video unmuted. With `controls="false"` the reader has no way to turn the sound off',
+      "Don't leave ambient video unmuted. With `no-controls` the reader has no way to turn the sound off",
     ],
   },
 
@@ -56,7 +56,7 @@ It takes a single \`src\`, with no \`<source>\` list for multiple formats. Serve
 <!-- Ambient background video: no controls, muted autoplay loop -->
 <arc-video
   src="/media/hero-loop.mp4"
-  controls="false"
+  no-controls
   autoplay
   muted
   loop

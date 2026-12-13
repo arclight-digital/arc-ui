@@ -34,7 +34,7 @@ It has three slots. \`prefix\` is pinned to the start edge, \`suffix\` to the en
   previewHtml: `<div style="width:100%;border:1px solid var(--border-subtle);border-radius:var(--radius-md);overflow:hidden;background:var(--bg-surface)">
   <arc-status-bar>
     <span slot="prefix" style="display:flex;align-items:center;gap:6px">
-      <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent-green)"></span>
+      <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--color-success)"></span>
       Ln 24, Col 15
     </span>
     <span>UTF-8 &middot; LF &middot; TypeScript</span>

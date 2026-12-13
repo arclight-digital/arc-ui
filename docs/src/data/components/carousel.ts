@@ -54,7 +54,7 @@ With \`loop\` on (the default), going past the last slide wraps to the first and
     {
       label: 'React',
       lang: 'tsx',
-      code: `import { Carousel } from '@arclux/arc-ui-react';
+      code: `import { Carousel } from '@arclux/arc-ui-react/Carousel';
 
 export default function Example() {
   return (
@@ -70,7 +70,7 @@ export default function Example() {
       label: 'Vue',
       lang: 'html',
       code: `<script setup>
-import { Carousel } from '@arclux/arc-ui-vue';
+import Carousel from '@arclux/arc-ui-vue/Carousel';
 </script>
 
 <template>
@@ -85,7 +85,7 @@ import { Carousel } from '@arclux/arc-ui-vue';
       label: 'Svelte',
       lang: 'html',
       code: `<script>
-  import { Carousel } from '@arclux/arc-ui-svelte';
+  import Carousel from '@arclux/arc-ui-svelte/Carousel';
 </script>
 
 <Carousel showArrows showDots loop>
@@ -98,7 +98,7 @@ import { Carousel } from '@arclux/arc-ui-vue';
       label: 'Angular',
       lang: 'ts',
       code: `import { Component } from '@angular/core';
-import { Carousel } from '@arclux/arc-ui-angular';
+import { Carousel } from '@arclux/arc-ui-angular/Carousel';
 
 @Component({
   imports: [Carousel],
@@ -115,7 +115,7 @@ export class MyComponent {}`,
     {
       label: 'Solid',
       lang: 'tsx',
-      code: `import { Carousel } from '@arclux/arc-ui-solid';
+      code: `import { Carousel } from '@arclux/arc-ui-solid/Carousel';
 
 export default function Example() {
   return (
@@ -130,7 +130,7 @@ export default function Example() {
     {
       label: 'Preact',
       lang: 'tsx',
-      code: `import { Carousel } from '@arclux/arc-ui-preact';
+      code: `import { Carousel } from '@arclux/arc-ui-preact/Carousel';
 
 export default function Example() {
   return (

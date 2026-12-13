@@ -144,9 +144,9 @@ const options = [
   {options}
   value={['read']}
   searchable
-  source-label="Available"
-  target-label="Granted"
-  on:arc-change={(e) => console.log(e.detail.value)}
+  sourceLabel="Available"
+  targetLabel="Granted"
+  onarc-change={(e) => console.log(e.detail.value)}
 />`,
     },
     {
@@ -164,7 +164,7 @@ import { TransferList } from '@arclux/arc-ui-angular';
       searchable
       sourceLabel="Available"
       targetLabel="Granted"
-      (arcChange)="onChange($event)"
+      (arc-change)="onChange($event)"
     ></arc-transfer-list>
   \`,
 })

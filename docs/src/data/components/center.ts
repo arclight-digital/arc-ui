@@ -125,7 +125,7 @@ import { Center, Button } from '@arclux/arc-ui-vue';
 </script>
 
 <!-- Block centering -->
-<Center max-width="720px">
+<Center maxWidth="720px">
   <h2>Centered Heading</h2>
   <p>Content constrained to 720px.</p>
 </Center>

@@ -5,7 +5,7 @@ export const clock: ComponentDef = {
   slug: 'clock',
   tag: 'arc-clock',
   tier: 'data',
-  interactivity: 'interactive',
+  interactivity: 'static',
   description: 'Live clock with a digital or analog face, optionally pinned to an IANA timezone.',
 
   overview: `Clock shows the current time and updates once a second, from one interval that starts on connect and is cleared on disconnect. \`variant\` picks the face. The digital face sets the time in \`var(--font-mono)\` with tabular numerals, so the digits change without the layout shifting. The analog face is an SVG dial with a tick for every minute (longer ones at the hours), hour and minute hands in the primary text color, and an accent second hand with a soft glow.

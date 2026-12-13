@@ -85,7 +85,7 @@ import { ScrollArea } from '@arclux/arc-ui-vue';
   import { ScrollArea } from '@arclux/arc-ui-svelte';
 </script>
 
-<ScrollArea max-height="300px">
+<ScrollArea maxHeight="300px">
   <p>Your scrollable content here...</p>
   <!-- More content that exceeds 300px height -->
 </ScrollArea>`,

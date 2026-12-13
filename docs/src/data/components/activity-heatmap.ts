@@ -5,7 +5,7 @@ export const activityHeatmap: ComponentDef = {
   slug: 'activity-heatmap',
   tag: 'arc-activity-heatmap',
   tier: 'data',
-  interactivity: 'hybrid',
+  interactivity: 'interactive',
   description:
     'A GitHub-style contribution calendar that shades one cell per day by how much happened that day.',
   searchKeywords: ['contribution', 'calendar', 'commits', 'punch card', 'github graph', 'streak'],
@@ -72,7 +72,7 @@ if (map) {
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/activity-heatmap';</script>
 
 <arc-activity-heatmap id="api-activity" end-date="2026-12-31" weeks="52"></arc-activity-heatmap>
 

@@ -57,7 +57,7 @@ The server renders the complete transcript, so the content never depends on Java
       code: `<arc-terminal id="demo" title="arc — zsh"></arc-terminal>
 
 <script type="module">
-  import '@arclux/arc-ui';
+  import '@arclux/arc-ui/terminal';
 
   const demo = document.getElementById('demo');
   demo.lines = [
@@ -132,7 +132,7 @@ const lines = [
   ];
 </script>
 
-<Terminal title="arc — zsh" {lines} on:arc-complete={() => console.log('done')} />`,
+<Terminal title="arc — zsh" {lines} onarc-complete={() => console.log('done')} />`,
     },
     {
       label: 'Angular',
@@ -146,7 +146,7 @@ import { Terminal } from '@arclux/arc-ui-angular';
     <arc-terminal
       title="arc — zsh"
       [lines]="lines"
-      (arcComplete)="onComplete()"
+      (arc-complete)="onComplete()"
     />
   \`,
 })

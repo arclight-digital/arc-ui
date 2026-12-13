@@ -167,21 +167,23 @@ import '@arclux/arc-ui/register';`}></arc-code-block>
       <div class="import-table">
         <div class="import-row">
           <code class="import-row__code">@arclux/arc-ui/register</code>
-          <span class="import-row__note">Registers every component (except <code>arc-code-block</code>, below). The simplest choice while you're trying things out.</span>
+          <span class="import-row__note">Registers the default application catalog at once (excludes <code>arc-code-block</code>, <code>marketing</code>, and <code>media</code>). The simplest choice while you're trying things out.</span>
         </div>
         <div class="import-row">
           <code class="import-row__code">@arclux/arc-ui/button</code>
-          <span class="import-row__note">Registers one component and the components it uses. Use these in production to keep the bundle small.</span>
+          <span class="import-row__note">Registers one component and the components it uses. Use these in production to keep the bundle small, and for any opt-in component.</span>
         </div>
         <div class="import-row">
           <code class="import-row__code">{`{ ArcButton } from '@arclux/arc-ui'`}</code>
-          <span class="import-row__note">The component class without registering any custom elements, for extending, tree-shaking, or scoped registries. Excludes <code>arc-code-block</code> and the marketing and media groups (<code>@arclux/arc-ui/marketing</code>, <code>@arclux/arc-ui/media</code>).</span>
+          <span class="import-row__note">Pure component classes with zero side effects (no <code>customElements.define()</code>), for extending, tree-shaking, or scoped registries. Domain-group class barrels live at <code>@arclux/arc-ui/marketing</code> and <code>@arclux/arc-ui/media</code>.</span>
         </div>
       </div>
 
       <arc-alert variant="info" style="margin-top:var(--space-sm)">
-        <code>arc-code-block</code> isn't in <code>register</code> or any other barrel, because
-        it carries a syntax highlighter. Import it from <code>@arclux/arc-ui/code-block</code>.
+        <code>arc-code-block</code> (optional Shiki highlighter) and the <code>marketing</code>
+        and <code>media</code> groups stay out of <code>@arclux/arc-ui/register</code> and the
+        default barrel. Register them via their own subpaths (<code>@arclux/arc-ui/code-block</code>,
+        <code>@arclux/arc-ui/carousel</code>, <code>@arclux/arc-ui/knob</code>).
       </arc-alert>
     </section>
 
@@ -310,14 +312,20 @@ import { Button, Card } from '@arclux/arc-ui-preact';  // Preact`}></arc-code-bl
         and nothing in your page's CSS shows why.
       </p>
       <p class="docs-text">
-        Adopt <code>tokenStyles</code>, the styles ARC UI's own components start from. It has the
-        box-sizing and margin reset, the static token defaults and the reduced-motion rule:
+        Adopt <code>tokenStyles</code>, the styles ARC UI's own components start from. It supplies
+        the box-sizing and <code>[popover]</code> resets, shadow-local token compositions
+        (<code>--_text-*</code>, <code>--glow-status</code>, <code>--lobe-*</code>),
+        <code>:host([hidden])</code>, <code>forced-colors</code> focus outlines, and the
+        reduced-motion rule:
       </p>
       <arc-code-block language="js" code={ownComponentSnippet}></arc-code-block>
       <p class="docs-text">
-        Themed tokens (colors, shadows, gradients) aren't in it. Custom properties inherit
-        through the shadow boundary, so they reach your component from <code>base.css</code> on
-        the document, as they do for every ARC UI component.
+        Public tokens (colors, fonts, spacing, radii, shadows) are not redeclared on
+        <code>:host</code>, so overrides on <code>:root</code> or any ancestor inherit cleanly
+        through arbitrary Shadow DOM depth. Importing <code>@arclux/arc-ui/shared-styles</code>
+        also adopts low-priority <code>@layer arc-defaults</code> fallbacks onto
+        <code>document.adoptedStyleSheets</code> once, so standalone components stay styled even
+        if <code>base.css</code> isn't loaded.
       </p>
       <p class="docs-text">
         <code>tokenStyles</code> also zeroes every margin and padding, as ARC UI's components expect.

@@ -197,7 +197,8 @@ export default {
  "arc-icon-library": {
   "attrs": [
    "name"
-  ]
+  ],
+  "slug": "icon"
  },
  "arc-icon": {
   "attrs": [
@@ -3023,7 +3024,7 @@ export default {
    "label",
    "disabled"
   ],
-  "slug": "segmented-control"
+  "slug": "combobox"
  },
  "arc-blockquote": {
   "attrs": [

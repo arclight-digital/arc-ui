@@ -61,7 +61,7 @@ It recalculates every second and stops its interval when removed from the page. 
     {
       label: 'React',
       lang: 'tsx',
-      code: `import { CountdownTimer } from '@arclux/arc-ui-react';
+      code: `import { CountdownTimer } from '@arclux/arc-ui-react/CountdownTimer';
 
 function LaunchBanner({ launchDate }) {
   return (
@@ -78,7 +78,7 @@ function LaunchBanner({ launchDate }) {
       label: 'Vue',
       lang: 'html',
       code: `<script setup>
-import { CountdownTimer } from '@arclux/arc-ui-vue';
+import CountdownTimer from '@arclux/arc-ui-vue/CountdownTimer';
 
 const launchDate = '2026-12-31T00:00:00';
 
@@ -100,7 +100,7 @@ function handleExpired() {
       label: 'Svelte',
       lang: 'html',
       code: `<script>
-  import { CountdownTimer } from '@arclux/arc-ui-svelte';
+  import CountdownTimer from '@arclux/arc-ui-svelte/CountdownTimer';
 
   const target = '2026-12-31T00:00:00';
 </script>
@@ -109,14 +109,14 @@ function handleExpired() {
   {target}
   label="New Year"
   expired="Happy New Year!"
-  on:arc-expired={() => console.log('Done!')}
+  onarc-expired={() => console.log('Done!')}
 />`,
     },
     {
       label: 'Angular',
       lang: 'ts',
       code: `import { Component } from '@angular/core';
-import { CountdownTimer } from '@arclux/arc-ui-angular';
+import { CountdownTimer } from '@arclux/arc-ui-angular/CountdownTimer';
 
 @Component({
   imports: [CountdownTimer],
@@ -138,7 +138,7 @@ export class CountdownComponent {
     {
       label: 'Solid',
       lang: 'tsx',
-      code: `import { CountdownTimer } from '@arclux/arc-ui-solid';
+      code: `import { CountdownTimer } from '@arclux/arc-ui-solid/CountdownTimer';
 
 function LaunchCountdown() {
   return (
@@ -153,7 +153,7 @@ function LaunchCountdown() {
     {
       label: 'Preact',
       lang: 'tsx',
-      code: `import { CountdownTimer } from '@arclux/arc-ui-preact';
+      code: `import { CountdownTimer } from '@arclux/arc-ui-preact/CountdownTimer';
 
 function LaunchCountdown() {
   return (

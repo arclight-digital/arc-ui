@@ -5,7 +5,7 @@ export const accordion: ComponentDef = {
   slug: 'accordion',
   tag: 'arc-accordion',
   tier: 'content',
-  interactivity: 'hybrid',
+  interactivity: 'interactive',
   description:
     'Collapsible question-and-answer sections. One stays open at a time unless you set multiple.',
 

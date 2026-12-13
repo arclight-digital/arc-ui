@@ -100,7 +100,7 @@ function onReorder(e) {
   import { SortableList } from '@arclux/arc-ui-svelte';
 </script>
 
-<SortableList on:arc-change={(e) => console.log(e.detail.order)}>
+<SortableList onarc-change={(e) => console.log(e.detail.order)}>
   <div>First item</div>
   <div>Second item</div>
   <div>Third item</div>

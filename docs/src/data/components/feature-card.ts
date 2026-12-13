@@ -54,7 +54,7 @@ The \`icon\` slot takes an SVG or other markup. Without it, the \`icon\` propert
     {
       label: 'React',
       lang: 'tsx',
-      code: `import { FeatureCard } from '@arclux/arc-ui-react';
+      code: `import { FeatureCard } from '@arclux/arc-ui-react/FeatureCard';
 
 export default function Example() {
   return (
@@ -70,7 +70,7 @@ export default function Example() {
       label: 'Vue',
       lang: 'html',
       code: `<script setup>
-import { FeatureCard } from '@arclux/arc-ui-vue';
+import FeatureCard from '@arclux/arc-ui-vue/FeatureCard';
 </script>
 
 <template>
@@ -83,7 +83,7 @@ import { FeatureCard } from '@arclux/arc-ui-vue';
       label: 'Svelte',
       lang: 'html',
       code: `<script>
-  import { FeatureCard } from '@arclux/arc-ui-svelte';
+  import FeatureCard from '@arclux/arc-ui-svelte/FeatureCard';
 </script>
 
 <FeatureCard
@@ -94,7 +94,7 @@ import { FeatureCard } from '@arclux/arc-ui-vue';
       label: 'Angular',
       lang: 'ts',
       code: `import { Component } from '@angular/core';
-import { FeatureCard } from '@arclux/arc-ui-angular';
+import { FeatureCard } from '@arclux/arc-ui-angular/FeatureCard';
 
 @Component({
   imports: [FeatureCard],
@@ -110,7 +110,7 @@ export class MyComponent {}`,
     {
       label: 'Solid',
       lang: 'tsx',
-      code: `import { FeatureCard } from '@arclux/arc-ui-solid';
+      code: `import { FeatureCard } from '@arclux/arc-ui-solid/FeatureCard';
 
 export default function Example() {
   return (
@@ -123,7 +123,7 @@ export default function Example() {
     {
       label: 'Preact',
       lang: 'tsx',
-      code: `import { FeatureCard } from '@arclux/arc-ui-preact';
+      code: `import { FeatureCard } from '@arclux/arc-ui-preact/FeatureCard';
 
 export default function Example() {
   return (

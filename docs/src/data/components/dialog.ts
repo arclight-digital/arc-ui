@@ -123,12 +123,12 @@ const open = ref(false);
   let open = false;
 </script>
 
-<Button on:click={() => (open = true)}>Edit Profile</Button>
-<Dialog heading="Edit Profile" size="sm" {open} on:arc-close={() => (open = false)}>
+<Button onclick={() => (open = true)}>Edit Profile</Button>
+<Dialog heading="Edit Profile" size="sm" {open} onarc-close={() => (open = false)}>
   <Input label="Display Name" />
   <div slot="footer">
-    <Button variant="ghost" on:click={() => (open = false)}>Cancel</Button>
-    <Button variant="primary" on:click={() => (open = false)}>Save Changes</Button>
+    <Button variant="ghost" onclick={() => (open = false)}>Cancel</Button>
+    <Button variant="primary" onclick={() => (open = false)}>Save Changes</Button>
   </div>
 </Dialog>`,
     },
@@ -167,7 +167,7 @@ function EditProfile() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Edit Profile</Button>
-      <Dialog heading="Edit Profile" size="sm" open={open()} on:arc-close={() => setOpen(false)}>
+      <Dialog heading="Edit Profile" size="sm" open={open()} onArcClose={() => setOpen(false)}>
         <Input label="Display Name" />
         <div slot="footer">
           <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>

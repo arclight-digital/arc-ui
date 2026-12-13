@@ -89,7 +89,7 @@ import { PinInput } from '@arclux/arc-ui-vue';
   label="OTP Code"
   length={6}
   separator={3}
-  on:arc-complete={(e) => console.log('Code:', e.detail.value)}
+  onarc-complete={(e) => console.log('Code:', e.detail.value)}
 />`,
     },
     {

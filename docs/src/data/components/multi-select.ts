@@ -145,5 +145,14 @@ export default function Example() {
     },
   ],
 
+  subComponents: [
+    {
+      name: 'Option',
+      tag: 'arc-option',
+      description:
+        'Declares one selectable item inside `<arc-multi-select>`. Read as data by the multi-select.',
+    },
+  ],
+
   seeAlso: ['select', 'combobox', 'chip', 'tag'],
 };

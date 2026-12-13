@@ -5,7 +5,7 @@ export const skipLink: ComponentDef = {
   slug: 'skip-link',
   tag: 'arc-skip-link',
   tier: 'navigation',
-  interactivity: 'interactive',
+  interactivity: 'hybrid',
   description:
     'A "Skip to content" link that stays off screen until a keyboard user tabs to it, then slides in as an accent pill at the top of the page.',
 
@@ -33,14 +33,14 @@ WCAG 2.1 Success Criterion 2.4.1 (Bypass Blocks, Level A) asks for a way to skip
   },
 
   previewHtml: `<div style="width:100%;max-width:400px;padding:var(--space-lg);background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);text-align:center">
-  <p style="color:var(--text-muted);font-size:var(--text-sm);margin:0">SkipLink is invisible by default. Press <kbd style="padding:2px 6px;background:var(--bg-inset);border:1px solid var(--border-default);border-radius:var(--radius-sm);font-size:var(--text-xs);font-family:var(--font-mono)">Tab</kbd> at the top of any page to reveal it.</p>
+  <p style="color:var(--text-muted);font-size:var(--text-sm);margin:0">SkipLink is invisible by default. Press <kbd style="padding:2px 6px;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-sm);font-size:var(--text-xs);font-family:var(--font-mono)">Tab</kbd> at the top of any page to reveal it.</p>
 </div>`,
 
   tabs: [
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/skip-link';</script>
 
 <!-- Place as the very first element inside <body> -->
 <arc-skip-link target="#main">Skip to main content</arc-skip-link>

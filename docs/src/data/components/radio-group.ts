@@ -5,7 +5,7 @@ export const radioGroup: ComponentDef = {
   slug: 'radio-group',
   tag: 'arc-radio-group',
   tier: 'input',
-  interactivity: 'hybrid',
+  interactivity: 'interactive',
   description: 'A set of radio options, all visible at once, where exactly one can be chosen.',
 
   overview: `RadioGroup shows every option up front and lets the reader pick exactly one. Select hides the options in a dropdown. RadioGroup suits two to six options that people compare before choosing, like pricing tiers, shipping methods or account types.
@@ -48,7 +48,7 @@ Add \`disabled\` to one \`<arc-radio>\` to rule out that option and leave the re
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/radio-group';</script>
 
 <!-- Vertical (default) -->
 <arc-radio-group name="plan" value="starter">
@@ -133,7 +133,7 @@ const plan = ref('starter');
 </script>
 
 <RadioGroup name="theme" value={theme} orientation="horizontal"
-  on:arc-change={(e) => theme = e.detail.value}>
+  onarc-change={(e) => theme = e.detail.value}>
   <Radio value="light">Light</Radio>
   <Radio value="dark">Dark</Radio>
   <Radio value="auto">System</Radio>

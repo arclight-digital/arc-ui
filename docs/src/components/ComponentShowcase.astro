@@ -24,7 +24,7 @@ const { tabs } = Astro.props;
 
 /** Astro's `Code` takes a fixed set of grammars; everything else is JS. */
 function grammar(lang: string) {
-  if (lang === 'html' || lang === 'css') return lang;
+  if (lang === 'html' || lang === 'css' || lang === 'ts') return lang;
   if (lang === 'jsx' || lang === 'tsx') return 'tsx';
   return 'js';
 }
@@ -32,11 +32,11 @@ function grammar(lang: string) {
 
 <section class="showcase">
   <div class="showcase__code-area">
-    <arc-tabs>
+    <arc-tabs label="Framework code examples">
       {tabs.map((tab) => (
         <arc-tab label={tab.label}>
           <div class="showcase__code-wrap">
-            <arc-copy-button value={tab.code}></arc-copy-button>
+            <arc-copy-button value={tab.code} label={`Copy ${tab.label} code`}></arc-copy-button>
             <Code code={tab.code} lang={grammar(tab.lang)} theme="css-variables" />
           </div>
         </arc-tab>

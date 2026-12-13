@@ -5,7 +5,7 @@ export const label: ComponentDef = {
   slug: 'label',
   tag: 'arc-label',
   tier: 'input',
-  interactivity: 'static',
+  interactivity: 'interactive',
   description:
     'Form label with a required indicator, description text and a tooltip slot. Clicking it focuses the control whose id is in `for`.',
 

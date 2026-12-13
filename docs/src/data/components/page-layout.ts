@@ -43,30 +43,30 @@ At 768px and below, both sidebar layouts collapse to one stacked column. \`gap\`
 
   previewHtml: `<div style="width:100%;height:100%;border:1px solid var(--border-subtle);border-radius:var(--radius-md);overflow:hidden">
   <arc-page-layout layout="sidebar-left" gap="0" style="height:100%">
-    <nav slot="sidebar" style="background:var(--surface-alt);height:100%;padding:var(--space-md);display:flex;flex-direction:column;gap:var(--space-xs);border-right:1px solid var(--border-subtle)">
-      <span style="font-family:var(--font-heading);font-weight:600;font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:var(--space-xs)">Navigation</span>
+    <nav slot="sidebar" style="background:var(--bg-surface);height:100%;padding:var(--space-md);display:flex;flex-direction:column;gap:var(--space-xs);border-right:1px solid var(--border-subtle)">
+      <span style="font-family:var(--font-display);font-weight:600;font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:var(--space-xs)">Navigation</span>
       <a href="#" style="color:var(--accent);text-decoration:none;font-size:0.85rem;padding:var(--space-xs) var(--space-sm);border-radius:var(--radius-sm);background:rgba(77,126,247,0.1)">Dashboard</a>
       <a href="#" style="color:var(--text-secondary);text-decoration:none;font-size:0.85rem;padding:var(--space-xs) var(--space-sm);border-radius:var(--radius-sm)">Analytics</a>
       <a href="#" style="color:var(--text-secondary);text-decoration:none;font-size:0.85rem;padding:var(--space-xs) var(--space-sm);border-radius:var(--radius-sm)">Settings</a>
       <a href="#" style="color:var(--text-secondary);text-decoration:none;font-size:0.85rem;padding:var(--space-xs) var(--space-sm);border-radius:var(--radius-sm)">Users</a>
     </nav>
     <div style="padding:var(--space-lg);display:flex;flex-direction:column;gap:var(--space-md)">
-      <h2 style="margin:0;font-family:var(--font-heading);font-size:1.25rem;font-weight:600">Dashboard</h2>
+      <h2 style="margin:0;font-family:var(--font-display);font-size:1.25rem;font-weight:600">Dashboard</h2>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-sm)">
-        <div style="background:var(--surface-alt);border-radius:var(--radius-sm);padding:var(--space-md);border:1px solid var(--border-subtle)">
+        <div style="background:var(--bg-surface);border-radius:var(--radius-sm);padding:var(--space-md);border:1px solid var(--border-subtle)">
           <div style="font-size:0.75rem;color:var(--text-muted)">Revenue</div>
-          <div style="font-size:1.25rem;font-weight:700;font-family:var(--font-heading)">$48.2k</div>
+          <div style="font-size:1.25rem;font-weight:700;font-family:var(--font-display)">$48.2k</div>
         </div>
-        <div style="background:var(--surface-alt);border-radius:var(--radius-sm);padding:var(--space-md);border:1px solid var(--border-subtle)">
+        <div style="background:var(--bg-surface);border-radius:var(--radius-sm);padding:var(--space-md);border:1px solid var(--border-subtle)">
           <div style="font-size:0.75rem;color:var(--text-muted)">Users</div>
-          <div style="font-size:1.25rem;font-weight:700;font-family:var(--font-heading)">1,204</div>
+          <div style="font-size:1.25rem;font-weight:700;font-family:var(--font-display)">1,204</div>
         </div>
-        <div style="background:var(--surface-alt);border-radius:var(--radius-sm);padding:var(--space-md);border:1px solid var(--border-subtle)">
+        <div style="background:var(--bg-surface);border-radius:var(--radius-sm);padding:var(--space-md);border:1px solid var(--border-subtle)">
           <div style="font-size:0.75rem;color:var(--text-muted)">Uptime</div>
-          <div style="font-size:1.25rem;font-weight:700;font-family:var(--font-heading)">99.9%</div>
+          <div style="font-size:1.25rem;font-weight:700;font-family:var(--font-display)">99.9%</div>
         </div>
       </div>
-      <div style="flex:1;background:var(--surface-alt);border-radius:var(--radius-sm);border:1px solid var(--border-subtle);padding:var(--space-md);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:0.85rem">Chart area</div>
+      <div style="flex:1;background:var(--bg-surface);border-radius:var(--radius-sm);border:1px solid var(--border-subtle);padding:var(--space-md);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:0.85rem">Chart area</div>
     </div>
   </arc-page-layout>
 </div>`,
@@ -75,7 +75,7 @@ At 768px and below, both sidebar layouts collapse to one stacked column. \`gap\`
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/page-layout';</script>
 
 <arc-page-layout layout="sidebar-left">
   <nav slot="sidebar" style="display: flex; flex-direction: column; gap: 8px;">

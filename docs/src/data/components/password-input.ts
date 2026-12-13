@@ -122,7 +122,7 @@ import { PasswordInput } from '@arclux/arc-ui-vue';
   autocomplete="new-password"
   showStrength
   required
-  on:arc-strength-change={(e) => console.log('strength score:', e.detail.score)}
+  onarc-strength-change={(e) => console.log('strength score:', e.detail.score)}
 />`,
     },
     {
@@ -144,7 +144,7 @@ import { PasswordInput } from '@arclux/arc-ui-angular';
       autocomplete="new-password"
       showStrength
       required
-      (arcStrengthChange)="onStrength($event)"
+      (arc-strength-change)="onStrength($event)"
     ></arc-password-input>
   \`,
 })

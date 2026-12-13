@@ -90,7 +90,7 @@ For long-running work, pass a numeric \`progress\` to \`show()\`. The toast draw
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/toast';</script>
 
 <arc-toast id="toaster" position="top-right"></arc-toast>
 
@@ -223,8 +223,8 @@ const showError   = () => toaster.value?.show({ message: 'Something went wrong.'
 
 <Toast bind:this={toaster} position="top-right" />
 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-  <Button variant="primary" on:click={showSuccess}>Success</Button>
-  <Button variant="secondary" on:click={showError}>Error</Button>
+  <Button variant="primary" onclick={showSuccess}>Success</Button>
+  <Button variant="secondary" onclick={showError}>Error</Button>
 </div>`,
     },
     {

@@ -46,7 +46,7 @@ Dragging fires \`arc-input\` continuously and \`arc-change\` when you let go. A 
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/range-slider';</script>
 
 <!-- Basic price range filter -->
 <arc-range-slider label="Price" low="20" high="80" min="0" max="200" step="5"></arc-range-slider>
@@ -61,7 +61,7 @@ Dragging fires \`arc-input\` continuously and \`arc-change\` when you let go. A 
 <arc-range-slider label="Locked Range" low="30" high="70" disabled></arc-range-slider>
 
 <!-- Without value display -->
-<arc-range-slider label="Silent" low="10" high="90" show-values="false"></arc-range-slider>
+<arc-range-slider label="Silent" low="10" high="90" no-values></arc-range-slider>
 
 <script>
   const rs = document.querySelector('arc-range-slider');
@@ -174,8 +174,8 @@ const range = computed(() => maxAge.value - minAge.value);
     {high}
     min={0}
     max={100}
-    on:arc-input={onInput}
-    on:arc-change={() => console.log('Committed:', low, '–', high)}
+    onarc-input={onInput}
+    onarc-change={() => console.log('Committed:', low, '–', high)}
   />
   <p style="margin-top:12px; font-size:14px; color:var(--text-muted);">
     Selected: {low} – {high} ({high - low} points)

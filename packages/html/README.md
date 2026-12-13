@@ -20,9 +20,10 @@ Include the bundled CSS (contains all components and design tokens):
 <link rel="stylesheet" href="node_modules/@arclux/arc-ui-html/css/arc-ui.css" />
 ```
 
-Or import individual component CSS files. These reference the design-token custom properties, so the tokens must already be defined on the page (via `arc-ui.css` or your own definitions):
+Or import `base.css` (the design tokens and themes) plus individual component CSS files:
 
 ```html
+<link rel="stylesheet" href="node_modules/@arclux/arc-ui-html/css/base.css" />
 <link rel="stylesheet" href="node_modules/@arclux/arc-ui-html/css/button.css" />
 <link rel="stylesheet" href="node_modules/@arclux/arc-ui-html/css/card.css" />
 ```
@@ -50,14 +51,19 @@ Components use the `.arc-*` class prefix. Variants are set via data attributes:
 
 ## Theming
 
-`arc-ui.css` defines the dark tokens only, so this package is dark-only for now.
+Both `arc-ui.css` and `base.css` ship dark, light (`data-theme="light"`), auto (`data-theme="auto"`), density (`data-density="compact" | "comfortable"`), and `.theme-fixed-dark` / `.theme-fixed-light` token sets.
 
-All styling comes from CSS custom properties. Gradients, glows and focus rings are built from the accent tokens, so overriding those changes them too. See the [theming guide](https://arcui.dev/docs/theming):
+All styling comes from CSS custom properties. Gradients, glows and focus rings are built from the accent tokens, so overriding those changes them too (scope light-mode overrides under `:root[data-theme="light"]` to preserve AA contrast). See the [theming guide](https://arcui.dev/docs/theming):
 
 ```css
 :root {
   --accent-primary: rgb(77, 126, 247);
   --accent-primary-rgb: 77, 126, 247;
+}
+
+:root[data-theme="light"] {
+  --accent-primary: rgb(37, 99, 235);
+  --accent-primary-rgb: 37, 99, 235;
 }
 ```
 

@@ -51,7 +51,7 @@ The sizes (sm, md, lg) change the padding. The font size and the minimum touch t
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/button';</script>
 
 <!-- Slot a real <a>: the link works without JS and before hydration -->
 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">

@@ -132,8 +132,8 @@ import { SignaturePad } from '@arclux/arc-ui-vue';
   label="Signature"
   name="signature"
   required
-  on:arc-change={(e) => console.log('Signature:', e.detail.value)}
-  on:arc-clear={() => console.log('Cleared')}
+  onarc-change={(e) => console.log('Signature:', e.detail.value)}
+  onarc-clear={() => console.log('Cleared')}
 />`,
     },
     {

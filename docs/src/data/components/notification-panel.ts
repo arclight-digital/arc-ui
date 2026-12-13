@@ -71,24 +71,24 @@ The panel always opens below the trigger. \`position\` picks which edge lines up
       <arc-icon name="check-circle" size="16" style="color:var(--color-success);margin-top:2px;flex-shrink:0;"></arc-icon>
       <div>
         <div style="font-weight:600;font-size:13px;color:var(--text-primary);">Deploy succeeded</div>
-        <div style="font-size:12px;color:var(--text-tertiary);margin-top:2px;">Production build completed in 42s</div>
-        <div style="font-size:11px;color:var(--text-tertiary);margin-top:4px;">2 min ago</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Production build completed in 42s</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">2 min ago</div>
       </div>
     </div>
     <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);display:flex;gap:10px;align-items:flex-start;">
       <arc-icon name="message-circle" size="16" style="color:var(--accent-primary);margin-top:2px;flex-shrink:0;"></arc-icon>
       <div>
         <div style="font-weight:600;font-size:13px;color:var(--text-primary);">Alice commented on PR #128</div>
-        <div style="font-size:12px;color:var(--text-tertiary);margin-top:2px;">"Looks good, just one nit on the error handling"</div>
-        <div style="font-size:11px;color:var(--text-tertiary);margin-top:4px;">18 min ago</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">"Looks good, just one nit on the error handling"</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">18 min ago</div>
       </div>
     </div>
     <div style="padding:12px 16px;display:flex;gap:10px;align-items:flex-start;">
       <arc-icon name="alert-triangle" size="16" style="color:var(--color-warning);margin-top:2px;flex-shrink:0;"></arc-icon>
       <div>
         <div style="font-weight:600;font-size:13px;color:var(--text-primary);">Build warning</div>
-        <div style="font-size:12px;color:var(--text-tertiary);margin-top:2px;">Bundle size increased by 12% in staging</div>
-        <div style="font-size:11px;color:var(--text-tertiary);margin-top:4px;">1 hour ago</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Bundle size increased by 12% in staging</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">1 hour ago</div>
       </div>
     </div>
   </div>
@@ -130,7 +130,7 @@ function AppHeader() {
         <Icon name="check-circle" size="16" style={{ color: 'var(--color-success)', flexShrink: 0 }} />
         <div>
           <div style={{ fontWeight: 600, fontSize: 13 }}>Deploy succeeded</div>
-          <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 2 }}>Production build completed in 42s</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>Production build completed in 42s</div>
         </div>
       </div>
 
@@ -164,7 +164,7 @@ import { NotificationPanel, IconButton, Icon, Badge, Link } from '@arclux/arc-ui
       <Icon name="check-circle" size="16" style="color:var(--color-success)" />
       <div>
         <div style="font-weight:600;font-size:13px;">Deploy succeeded</div>
-        <div style="font-size:12px;color:var(--text-tertiary);margin-top:2px;">Production build completed in 42s</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Production build completed in 42s</div>
       </div>
     </div>
 
@@ -196,7 +196,7 @@ import { NotificationPanel, IconButton, Icon, Badge, Link } from '@arclux/arc-ui
     <Icon name="check-circle" size="16" style="color:var(--color-success)" />
     <div>
       <div style="font-weight:600;font-size:13px;">Deploy succeeded</div>
-      <div style="font-size:12px;color:var(--text-tertiary);margin-top:2px;">Production build completed in 42s</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Production build completed in 42s</div>
     </div>
   </div>
 
@@ -227,7 +227,7 @@ import { NotificationPanel, IconButton, Icon, Badge, Link } from '@arclux/arc-ui
         <arc-icon name="check-circle" size="16" style="color:var(--color-success)" />
         <div>
           <div style="font-weight:600;font-size:13px;">Deploy succeeded</div>
-          <div style="font-size:12px;color:var(--text-tertiary);margin-top:2px;">Production build completed in 42s</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Production build completed in 42s</div>
         </div>
       </div>
       <div slot="footer">
@@ -258,7 +258,7 @@ function AppHeader() {
         <Icon name="check-circle" size="16" style="color:var(--color-success)" />
         <div>
           <div style="font-weight:600;font-size:13px;">Deploy succeeded</div>
-          <div style="font-size:12px;color:var(--text-tertiary);margin-top:2px;">Production build completed in 42s</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Production build completed in 42s</div>
         </div>
       </div>
       <div slot="footer">
@@ -288,7 +288,7 @@ function AppHeader() {
         <Icon name="check-circle" size="16" style="color:var(--color-success)" />
         <div>
           <div style="font-weight:600;font-size:13px;">Deploy succeeded</div>
-          <div style="font-size:12px;color:var(--text-tertiary);margin-top:2px;">Production build completed in 42s</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Production build completed in 42s</div>
         </div>
       </div>
       <div slot="footer">

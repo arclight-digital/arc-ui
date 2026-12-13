@@ -4,8 +4,8 @@ export const scrollIndicator: ComponentDef = {
   name: 'Scroll Indicator',
   slug: 'scroll-indicator',
   tag: 'arc-scroll-indicator',
-  tier: 'navigation',
-  interactivity: 'interactive',
+  tier: 'content',
+  interactivity: 'static',
   description:
     'A thin bar along the top or bottom edge that fills as you scroll the page or a container.',
 

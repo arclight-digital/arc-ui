@@ -111,7 +111,7 @@ function saveDoc() { /* ... */ }
   function openSearch() { /* ... */ }
 </script>
 
-<Hotkey keys="ctrl+k" on:arc-hotkey-trigger={openSearch} />`,
+<Hotkey keys="ctrl+k" onarc-hotkey-trigger={openSearch} />`,
     },
     {
       label: 'Angular',

@@ -58,7 +58,7 @@ Use TopBar on desktop and swap in BottomNav at mobile widths. The bar's backdrop
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/bottom-nav';</script>
 
 <arc-bottom-nav
   value="home"
@@ -138,7 +138,7 @@ function onChange(e) {
 <BottomNav
   {items}
   value="home"
-  on:arc-change={(e) => console.log('navigate:', e.detail.value)}
+  onarc-change={(e) => console.log('navigate:', e.detail.value)}
 />`,
     },
     {

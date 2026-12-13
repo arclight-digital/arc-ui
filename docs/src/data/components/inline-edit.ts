@@ -131,7 +131,7 @@ function onRename(e) {
 </script>
 
 <div style="display:flex; flex-direction:column; max-width:440px; gap:2px;">
-  <InlineEdit value="Midnight Signal" label="Track 1 title" placeholder="Untitled track" on:arc-change={onRename} />
+  <InlineEdit value="Midnight Signal" label="Track 1 title" placeholder="Untitled track" onarc-change={onRename} />
   <InlineEdit value="Glass Harbor" label="Track 2 title" placeholder="Untitled track" />
   <InlineEdit label="Track 3 title" placeholder="Untitled track" />
 </div>`,
@@ -170,7 +170,7 @@ export default function TrackList() {
         value="Midnight Signal"
         label="Track 1 title"
         placeholder="Untitled track"
-        on:arc-change={(e) => console.log('renamed to', e.detail.value)}
+        onArcChange={(e) => console.log('renamed to', e.detail.value)}
       />
       <InlineEdit value="Glass Harbor" label="Track 2 title" placeholder="Untitled track" />
       <InlineEdit label="Track 3 title" placeholder="Untitled track" />

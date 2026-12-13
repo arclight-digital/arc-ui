@@ -47,7 +47,7 @@ Both variants have an indeterminate mode for work of unknown length: a 30% segme
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/progress';</script>
 
 <div style="display: flex; flex-direction: column; width: 100%; gap: var(--space-lg);">
   <arc-progress value="65" label="Uploading project files..."></arc-progress>

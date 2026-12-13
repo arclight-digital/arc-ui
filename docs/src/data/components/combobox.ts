@@ -151,5 +151,14 @@ export default function Example() {
     },
   ],
 
+  subComponents: [
+    {
+      name: 'Option',
+      tag: 'arc-option',
+      description:
+        'Declares one selectable item inside `<arc-combobox>`. Read as data by the combobox.',
+    },
+  ],
+
   seeAlso: ['select', 'multi-select', 'search', 'command-palette'],
 };

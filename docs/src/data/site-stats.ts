@@ -47,7 +47,23 @@ export const tokenCount = new Set(baseCss.match(/--[a-z0-9-]+(?=\s*:)/g)).size;
 
 const testDir = new URL('packages/web-components/test/', REPO);
 const testFiles = fs.readdirSync(testDir).filter((f) => f.endsWith('.test.js'));
-export const testSuiteCount = testFiles.length;
+const rootTestDir = new URL('test/', REPO);
+const rootTestFiles = fs.existsSync(rootTestDir)
+  ? fs.readdirSync(rootTestDir).filter((f) => f.endsWith('.test.js'))
+  : [];
+export const testSuiteCount = testFiles.length + rootTestFiles.length;
+
+/** Standalone Node runtime & security tests (run via `pnpm test:node`). */
+export const nodeTestCount = ['core-runtime.test.js', 'wave4-behaviors.test.js'].reduce((n, f) => {
+  const url = new URL(f, rootTestDir);
+  if (!fs.existsSync(url)) return n;
+  return n + (fs.readFileSync(url, 'utf-8').match(/\btest\(/g) ?? []).length;
+}, 0);
+
+/** Static & contract checks in scripts/checks/ (run via `pnpm check`). */
+export const checkCount = fs
+  .readdirSync(new URL('scripts/checks/', REPO))
+  .filter((f) => f.endsWith('.js')).length;
 
 /**
  * Browser tests, as web-test-runner counts them.
@@ -146,7 +162,19 @@ const collectGenerated = (dir: URL) => {
     }
   }
 };
-for (const p of prismPackages) collectGenerated(new URL(`packages/${p}/src/`, REPO));
+for (const p of prismPackages) {
+  collectGenerated(new URL(`packages/${p}/src/`, REPO));
+  // Prism 4 emits Angular secondary entry points as top-level PascalCase dirs
+  // beside src/ (e.g. packages/angular/Carousel/).
+  if (p === 'angular') {
+    const pkgDir = new URL(`packages/${p}/`, REPO);
+    for (const entry of fs.readdirSync(pkgDir, { withFileTypes: true })) {
+      if (entry.isDirectory() && /^[A-Z]/.test(entry.name)) {
+        collectGenerated(new URL(`${entry.name}/`, pkgDir));
+      }
+    }
+  }
+}
 export const generatedFileCount = generatedFiles.length;
 export const generatedLineCount = generatedFiles.reduce((n, src) => n + src.split('\n').length, 0);
 export const prismVersion = generatedFiles[0]?.match(/@arclux\/prism (\d+\.\d+\.\d+)/)?.[1] ?? '';

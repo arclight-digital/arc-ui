@@ -54,7 +54,7 @@ interface Row {
 
 interface Props {
   rows: Row[];
-  kind?: 'prop' | 'event' | 'method';
+  kind?: 'prop' | 'event' | 'method' | 'slot' | 'part';
 }
 
 const { rows, kind = 'prop' } = Astro.props;
@@ -78,14 +78,17 @@ const codeSplit = (text: string) =>
  * trailing annotation), and that is exactly what a method is. Read across, the
  * row is the d.ts line: `show(options?)` · `options?: { … }` · `→ number`.
  */
-const secondary = (r: Row) => (kind === 'event' ? r.detail : kind === 'method' ? r.params : r.type);
+const secondary = (r: Row) =>
+  kind === 'event' ? r.detail : kind === 'method' ? r.params : kind === 'prop' ? r.type : undefined;
 ---
 
 <dl class="api">
   {rows.map((r) => (
     <div class="api__member">
       <dt class="api__sig">
-        <code class="api__name">{r.name}</code>
+        <code class="api__name">
+          {kind === 'slot' ? (r.name ? r.name : '(default)') : kind === 'part' ? `::part(${r.name})` : r.name}
+        </code>
         {secondary(r) && (
           <code class="api__type">
             {kind === 'event' && <span class="api__key">detail:</span>}
@@ -99,19 +102,21 @@ const secondary = (r: Row) => (kind === 'event' ? r.detail : kind === 'method' ?
           <code class="api__default"><span class="api__eq" aria-hidden="true">&#8594;</span>{r.returns}</code>
         )}
       </dt>
-          <dd class="api__desc">
-        {/* Descriptions are authored as markdown in the component JSDoc and were
-            rendered as plain text, so 519 of the manifest's 2 461 descriptions
-            published their backticks literally: `ring` draws a progress arc,
-            with the ticks. Splitting on paired backticks is the whole fix: odd
-            indices of the split are the code spans. This is not a markdown
-            renderer and does not use set:html. The text comes from source
-            JSDoc, but nothing about being generated makes a string safe to
-            inject, and inline code is the only markdown these descriptions use. */}
-        {codeSplit(r.description).map((part) =>
-          part.code ? (<code class="api__code">{part.value}</code>) : (part.value)
-        )}
-      </dd>
+      {r.description && (
+        <dd class="api__desc">
+          {/* Descriptions are authored as markdown in the component JSDoc and were
+              rendered as plain text, so 519 of the manifest's 2 461 descriptions
+              published their backticks literally: `ring` draws a progress arc,
+              with the ticks. Splitting on paired backticks is the whole fix: odd
+              indices of the split are the code spans. This is not a markdown
+              renderer and does not use set:html. The text comes from source
+              JSDoc, but nothing about being generated makes a string safe to
+              inject, and inline code is the only markdown these descriptions use. */}
+          {codeSplit(r.description).map((part) =>
+            part.code ? (<code class="api__code">{part.value}</code>) : (part.value)
+          )}
+        </dd>
+      )}
     </div>
   ))}
 </dl>

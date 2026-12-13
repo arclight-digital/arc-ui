@@ -121,9 +121,9 @@ function move(from, to) {
 </script>
 
 <FieldList label="Options" addLabel="Add option" min={2} max={6}
-  on:arc-add={() => (options = [...options, ''])}
-  on:arc-remove={(e) => (options = options.filter((_, i) => i !== e.detail.index))}
-  on:arc-move={(e) => move(e.detail.from, e.detail.to)}>
+  onarc-add={() => (options = [...options, ''])}
+  onarc-remove={(e) => (options = options.filter((_, i) => i !== e.detail.index))}
+  onarc-move={(e) => move(e.detail.from, e.detail.to)}>
   {#each options as value, i}
     <FieldRow label={\`Option \${i + 1}\`}>
       <Input label={\`Option \${i + 1}\`} {value} name="option" />

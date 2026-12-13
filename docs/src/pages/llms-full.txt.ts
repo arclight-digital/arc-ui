@@ -68,13 +68,23 @@ function renderApi(api: ComponentApi, h = '###'): string[] {
 
 function renderComponent(c: typeof components[number]): string {
   const lines: string[] = [];
+  const api = getApi(c.tag);
+  const pascal = c.slug
+    .split('-')
+    .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+    .join('');
 
   lines.push(`## ${c.name}`);
   lines.push('');
   lines.push(`- Tag: \`<${c.tag}>\``);
   lines.push(`- Tier: ${c.tier}`);
   lines.push(`- Interactivity: ${c.interactivity}`);
-  if (c.status) lines.push(`- Status: ${c.status}`);
+  lines.push(`- Status: ${api.status}`);
+  if (api.group || c.tag === 'arc-code-block') {
+    lines.push(
+      `- Imports: \`@arclux/arc-ui/${c.slug}\` (register WC)${api.group ? `, \`@arclux/arc-ui/${api.group}\` (class barrel)` : ''}, \`@arclux/arc-ui-<framework>/${pascal}\` (wrappers incl. Angular secondary entry point)`,
+    );
+  }
   lines.push('');
   lines.push(c.description);
 
@@ -95,7 +105,6 @@ function renderComponent(c: typeof components[number]): string {
   }
 
   // API surface, sourced from custom-elements.json via data/manifest.ts
-  const api = getApi(c.tag);
   lines.push(...renderApi(api));
 
   // Sub-components
@@ -239,6 +248,12 @@ export const GET: APIRoute = async () => {
   sections.push(`  --accent-primary-rgb: ${tokens.rgb.accentPrimary};`);
   sections.push(`  --accent-secondary: ${tokens.color.accentSecondary};`);
   sections.push(`  --accent-secondary-rgb: ${tokens.rgb.accentSecondary};`);
+  sections.push('}');
+  sections.push('');
+  sections.push('/* Scope light-mode accent overrides separately to preserve AA contrast */');
+  sections.push(':root[data-theme="light"] {');
+  sections.push('  --accent-primary: #2563eb;');
+  sections.push('  --accent-primary-rgb: 37, 99, 235;');
   sections.push('}');
   sections.push('```');
   sections.push('');

@@ -62,7 +62,7 @@ reso.addEventListener('arc-input', paint);`,
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/knob';</script>
 
 <!-- Basic labeled knob -->
 <arc-knob label="Volume" value="75" min="0" max="100"></arc-knob>
@@ -94,7 +94,7 @@ reso.addEventListener('arc-input', paint);`,
     {
       label: 'React',
       lang: 'tsx',
-      code: `import { Knob } from '@arclux/arc-ui-react';
+      code: `import { Knob } from '@arclux/arc-ui-react/Knob';
 import { useState } from 'react';
 
 function ChannelStrip() {
@@ -131,7 +131,7 @@ function ChannelStrip() {
       label: 'Vue',
       lang: 'html',
       code: `<script setup>
-import { Knob } from '@arclux/arc-ui-vue';
+import Knob from '@arclux/arc-ui-vue/Knob';
 import { ref } from 'vue';
 
 const cutoff = ref(8000);
@@ -155,7 +155,7 @@ const hz = (v) => (v >= 1000 ? (v / 1000).toFixed(1) + ' kHz' : v + ' Hz');
       label: 'Svelte',
       lang: 'html',
       code: `<script>
-  import { Knob } from '@arclux/arc-ui-svelte';
+  import Knob from '@arclux/arc-ui-svelte/Knob';
 
   let attack = 12;
   let decay = 240;
@@ -167,20 +167,20 @@ const hz = (v) => (v >= 1000 ? (v / 1000).toFixed(1) + ' kHz' : v + ' Hz');
 
 <div style="display:flex; gap:24px;">
   <Knob label="Attack" value={attack} min={0} max={2000} step={4} format={ms}
-    on:arc-input={(e) => attack = e.detail.value} />
+    onarc-input={(e) => attack = e.detail.value} />
   <Knob label="Decay" value={decay} min={0} max={2000} step={4} format={ms}
-    on:arc-input={(e) => decay = e.detail.value} />
+    onarc-input={(e) => decay = e.detail.value} />
   <Knob label="Sustain" value={sustain} min={0} max={100}
-    on:arc-input={(e) => sustain = e.detail.value} />
+    onarc-input={(e) => sustain = e.detail.value} />
   <Knob label="Release" value={release} min={0} max={4000} step={8} format={ms}
-    on:arc-input={(e) => release = e.detail.value} />
+    onarc-input={(e) => release = e.detail.value} />
 </div>`,
     },
     {
       label: 'Angular',
       lang: 'ts',
       code: `import { Component } from '@angular/core';
-import { Knob } from '@arclux/arc-ui-angular';
+import { Knob } from '@arclux/arc-ui-angular/Knob';
 
 @Component({
   imports: [Knob],
@@ -207,7 +207,7 @@ export class EffectPanelComponent {
     {
       label: 'Solid',
       lang: 'tsx',
-      code: `import { Knob } from '@arclux/arc-ui-solid';
+      code: `import { Knob } from '@arclux/arc-ui-solid/Knob';
 import { createSignal } from 'solid-js';
 
 function MasterSection() {
@@ -231,7 +231,7 @@ function MasterSection() {
     {
       label: 'Preact',
       lang: 'tsx',
-      code: `import { Knob } from '@arclux/arc-ui-preact';
+      code: `import { Knob } from '@arclux/arc-ui-preact/Knob';
 import { useState } from 'preact/hooks';
 
 function SendControls() {

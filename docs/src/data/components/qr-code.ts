@@ -5,7 +5,7 @@ export const qrCode: ComponentDef = {
   slug: 'qr-code',
   tag: 'arc-qr-code',
   tier: 'content',
-  interactivity: 'interactive',
+  interactivity: 'static',
   description:
     'Encodes a string as a QR code in the browser and draws it as inline SVG. Follows your text color, with an optional white card for dark backgrounds.',
 
@@ -58,7 +58,7 @@ The code re-encodes whenever \`value\` or \`level\` changes, and renders nothing
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/qr-code';</script>
 
 <!-- Themed code (inherits currentColor) -->
 <arc-qr-code value="https://arcui.dev" label="ARC UI website"></arc-qr-code>

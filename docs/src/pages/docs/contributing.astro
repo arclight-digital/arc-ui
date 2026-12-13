@@ -57,9 +57,10 @@ pnpm install"></arc-code-block></div>
       <arc-alert variant="warning">
         Don't hand-edit the framework packages (<code>packages/react/</code>,
         <code>vue/</code>, <code>svelte/</code>, <code>angular/</code>, <code>solid/</code>,
-        <code>preact/</code>), <code>packages/html/css/</code>, or
-        <code>shared/base.css</code>. <code>pnpm generate</code> writes them and overwrites
-        your edits.
+        <code>preact/</code>), <code>packages/html/</code>,
+        <code>packages/web-components/types/</code>, <code>packages/web-components/src/generated/</code>,
+        <code>*.register.js</code>, or <code>shared/base.css</code>. <code>pnpm generate</code>
+        writes them and overwrites your edits.
       </arc-alert>
       <p class="docs-text">
         Bump versions with this script, which updates every package at once. Don't edit
@@ -100,7 +101,7 @@ pnpm install"></arc-code-block></div>
         <li>Fork the repository and create a feature branch from <code>main</code></li>
         <li>Make your changes to the Web Component source</li>
         <li>Run <code>pnpm generate</code> to regenerate wrappers and CSS</li>
-        <li>Run <code>pnpm test</code>, <code>pnpm lint</code> and <code>pnpm format:check</code></li>
+        <li>Run <code>pnpm check</code>, <code>pnpm test</code>, <code>pnpm test:ssr-fuzz</code>, <code>pnpm test:node</code>, <code>pnpm typecheck</code>, <code>pnpm lint</code>, and <code>pnpm format:check</code></li>
         <li>Test your changes in the docs site (<code>pnpm dev</code>)</li>
         <li>Open a pull request describing the change</li>
       </ol>

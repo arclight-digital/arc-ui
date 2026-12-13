@@ -59,7 +59,7 @@ An IntersectionObserver, not a scroll listener, watches a 1px sentinel just abov
 <style>
   arc-sticky[stuck] .section-header {
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    background: var(--bg-surface-overlay);
+    background: var(--surface-overlay);
     backdrop-filter: blur(8px);
   }
 </style>
@@ -108,7 +108,7 @@ function onStuck(e: CustomEvent) {
   import { Sticky } from '@arclux/arc-ui-svelte';
 </script>
 
-<Sticky offset="64px" on:arc-stuck={(e) => console.log('Stuck:', e.detail.stuck)}>
+<Sticky offset="64px" onarc-stuck={(e) => console.log('Stuck:', e.detail.stuck)}>
   <div class="section-header">Section Title</div>
 </Sticky>`,
     },
@@ -121,7 +121,7 @@ import { Sticky } from '@arclux/arc-ui-angular';
 @Component({
   imports: [Sticky],
   template: \`
-    <arc-sticky offset="64px" (arcStuck)="onStuck($event)">
+    <arc-sticky offset="64px" (arc-stuck)="onStuck($event)">
       <div class="section-header">Section Title</div>
     </arc-sticky>
   \`,

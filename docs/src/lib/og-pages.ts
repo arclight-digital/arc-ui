@@ -73,6 +73,21 @@ export const docsCards: Record<string, PageCard> = {
     title: 'Changelog',
     description: `Release notes for every ARC UI version, up to ${versionShort}.`,
   },
+  'docs-server-rendering': {
+    pills: [{ text: 'Docs' }],
+    title: 'Server rendering',
+    description: 'Render every ARC UI component to Declarative Shadow DOM with isolated per-request state and client hydration.',
+  },
+  'docs-utilities': {
+    pills: [{ text: 'Docs' }],
+    title: 'Utilities',
+    description: 'Layout, spacing, surface, and typography utility classes generated directly from the ARC UI token tree.',
+  },
+  'docs-stats': {
+    pills: [{ text: 'Docs' }],
+    title: 'Stats',
+    description: 'Live catalog, token, test, and generated wrapper counts computed from the repository at build time.',
+  },
 };
 
 export function componentCard(slug: string): PageCard | undefined {

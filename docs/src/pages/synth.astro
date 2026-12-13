@@ -1061,10 +1061,12 @@ const description =
 
     // The site's own theme toggle lives in the top bar and can move the theme
     // out from under us; follow it rather than letting the two disagree.
-    new MutationObserver(() => {
+    const themeObserver = new MutationObserver(() => {
       const next = resolveTheme();
       if (next !== mode) setMode(next, { syncDocument: false });
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    document.addEventListener('astro:before-swap', () => themeObserver.disconnect(), { once: true });
 
     // Color rows
     for (const row of $$('.color-row')) {

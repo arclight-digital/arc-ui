@@ -66,7 +66,7 @@ if (ts) ts.items = [
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/tree-select';</script>
 
 <arc-tree-select
   label="Instrument"
@@ -186,7 +186,7 @@ const instruments = [
 
 <TreeSelect label="Instrument" placeholder="Pick an instrument..."
   items={instruments} value={instrument}
-  on:arc-change={(e) => instrument = e.detail.value} />`,
+  onarc-change={(e) => instrument = e.detail.value} />`,
     },
     {
       label: 'Angular',

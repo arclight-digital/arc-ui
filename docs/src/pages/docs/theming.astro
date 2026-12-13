@@ -7,6 +7,7 @@ const headings = [
   { id: 'light-mode', label: 'Light mode' },
   { id: 'auto-mode', label: 'Auto mode' },
   { id: 'fixed-regions', label: 'Fixed regions' },
+  { id: 'density-and-presets', label: 'Density & presets' },
   { id: 'custom-themes', label: 'Custom themes' },
   { id: 'synthesizer', label: 'Theme Synthesizer' },
 ];
@@ -144,20 +145,55 @@ document.documentElement.setAttribute('data-theme', saved);`}></arc-code-block><
       </arc-alert>
     </section>
 
+    <section id="density-and-presets">
+      <h2 class="docs-heading">Density &amp; presets</h2>
+      <arc-divider align="left" variant="line-gradient" style="max-width:48px;margin-bottom:var(--space-md)"></arc-divider>
+      <p class="docs-text">
+        Set <code>data-density="compact"</code> (0.75×) or <code>data-density="comfortable"</code>
+        (1.25×) on <code>&lt;html&gt;</code> or any region to rescale spacing without changing
+        type sizes or dropping touch targets below 24×24px.
+      </p>
+      <p class="docs-text">
+        Two generated theme presets ship alongside <code>base.css</code>:
+      </p>
+      <div class="docs-code"><arc-code-block language="css" code={`/* AAA 7:1 contrast preset (derived from shared/tokens.js) */
+@import '@arclux/arc-ui/themes/high-contrast';
+
+/* Glowless minimal preset (disables glows, lobe lines, and gradients across Shadow DOM) */
+@import '@arclux/arc-ui/themes/minimal';`}></arc-code-block></div>
+    </section>
+
     <section id="custom-themes">
       <h2 class="docs-heading">Custom themes</h2>
       <arc-divider align="left" variant="line-gradient" style="max-width:48px;margin-bottom:var(--space-md)"></arc-divider>
       <p class="docs-text">
         Gradients, glows and focus rings read the accent tokens through <code>var()</code>.
         Override the two accents and their <code>-rgb</code> triplets (used for transparency)
-        and those follow:
+        and those follow. Because <code>:root</code> and <code>[data-theme="light"]</code> share
+        the same specificity, scope light-mode accent overrides separately so dark-mode lightness
+        does not overwrite light-mode AA contrast:
       </p>
       <div class="docs-code"><arc-code-block language="css" code={`:root {
   --accent-primary: rgb(0, 150, 136);
   --accent-primary-rgb: 0, 150, 136;
   --accent-secondary: rgb(233, 30, 99);
   --accent-secondary-rgb: 233, 30, 99;
-  /* That's it. Glows, gradients, and focus rings recompose from these. */
+}
+
+:root[data-theme="light"] {
+  --accent-primary: rgb(0, 105, 92);
+  --accent-primary-rgb: 0, 105, 92;
+  --accent-secondary: rgb(173, 20, 87);
+  --accent-secondary-rgb: 173, 20, 87;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] {
+    --accent-primary: rgb(0, 105, 92);
+    --accent-primary-rgb: 0, 105, 92;
+    --accent-secondary: rgb(173, 20, 87);
+    --accent-secondary-rgb: 173, 20, 87;
+  }
 }`}></arc-code-block></div>
       <p class="docs-text">
         The button below applies those four lines to this page:

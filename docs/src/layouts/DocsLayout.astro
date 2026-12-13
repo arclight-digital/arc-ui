@@ -106,6 +106,8 @@ const docsJsonLd = {
 
 <script>
   async function initNavigation() {
+    if ((window as any).__arcDocsNavigate) return;
+    (window as any).__arcDocsNavigate = true;
     const { navigate } = await import('astro:transitions/client');
     document.addEventListener('arc-navigate', (e: any) => {
       const href = e.detail?.href;

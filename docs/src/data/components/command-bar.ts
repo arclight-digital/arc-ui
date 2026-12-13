@@ -37,7 +37,7 @@ Use it where people search all the time, as in an admin dashboard or a docs site
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/command-bar';</script>
 
 <arc-command-bar placeholder="Search..." id="search"></arc-command-bar>
 
@@ -104,8 +104,8 @@ function onSubmit(e) {
 
 <CommandBar
   placeholder="Search..."
-  on:arc-input={handleInput}
-  on:arc-submit={handleSubmit}
+  onarc-input={handleInput}
+  onarc-submit={handleSubmit}
 />`,
     },
     {

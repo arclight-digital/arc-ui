@@ -37,7 +37,13 @@ export class AppComponent {
 }
 ```
 
-The package has one entry point, so import every component from `@arclux/arc-ui-angular`.
+The default application catalog is exported from `@arclux/arc-ui-angular`. Components outside the default barrel (`CodeBlock`, the 12 marketing components, and the 3 media components) are published as 16 ng-packagr secondary entry points:
+
+```typescript
+import { Carousel } from '@arclux/arc-ui-angular/Carousel';
+import { CodeBlock } from '@arclux/arc-ui-angular/CodeBlock';
+import { Knob } from '@arclux/arc-ui-angular/Knob';
+```
 
 ## Events
 
@@ -67,6 +73,12 @@ Components read design tokens from CSS custom properties. Gradients, glows and f
 :root {
   --accent-primary: rgb(77, 126, 247);
   --accent-primary-rgb: 77, 126, 247;
+}
+
+/* Scope light-mode accent overrides separately to preserve AA contrast */
+:root[data-theme="light"] {
+  --accent-primary: rgb(37, 99, 235);
+  --accent-primary-rgb: 37, 99, 235;
 }
 ```
 

@@ -5,7 +5,7 @@ export const copyButton: ComponentDef = {
   slug: 'copy-button',
   tag: 'arc-copy-button',
   tier: 'input',
-  interactivity: 'interactive',
+  interactivity: 'hybrid',
   description:
     'A button that copies a string to the clipboard and shows "Copied!" when the copy works.',
 

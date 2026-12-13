@@ -5,7 +5,7 @@ export const avatarGroup: ComponentDef = {
   slug: 'avatar-group',
   tag: 'arc-avatar-group',
   tier: 'content',
-  interactivity: 'static',
+  interactivity: 'hybrid',
   description: 'Stack of avatars with overflow count badge.',
 
   overview: `AvatarGroup overlaps a row of \`arc-avatar\` elements and shows a "+N" count when there are more than \`max\`. Avatars past \`max\` get \`display: none\`, and earlier avatars stack on top of later ones.

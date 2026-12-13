@@ -17,14 +17,19 @@ export const typewriter: ComponentDef = {
 
 A blinking \`|\` cursor in \`--accent-primary\` is on by default, and \`no-cursor\` turns it off. Once typing finishes, the cursor fades out after about 3 seconds, or keeps blinking with \`loop\`. Under \`prefers-reduced-motion\` the full text shows at once.`,
 
-  features: ['Fires `arc-complete` when typing finishes', 'Inherits its font from the parent'],
+  features: [
+    'Fires `arc-complete` when typing finishes',
+    'Slices by Unicode code points so emoji and surrogate pairs never split mid-character',
+    'Renders the full text immediately in a visually hidden element for screen readers while marking the animated text `aria-hidden="true"`',
+    'Inherits its font from the parent',
+  ],
 
   guidelines: {
     do: [
       'Use it in hero sections and on landing pages',
       'Set `speed` between 30 and 80ms for typing that looks natural',
       'Use `delay` to run several typewriters one after another',
-      "Put the important text in a static heading as well. A screen reader that reaches the typewriter mid-animation reads only what's typed so far",
+      'Keep important headings concise — screen readers receive the full text immediately even while the animation runs',
     ],
     dont: [
       "Don't use it for text readers need to read right away. The animation holds it back",
@@ -53,12 +58,12 @@ A blinking \`|\` cursor in \`--accent-primary\` is on by default, and \`no-curso
 ></arc-typewriter>
 
 <!-- No cursor -->
-<arc-typewriter text="Clean and simple." cursor="false"></arc-typewriter>`,
+<arc-typewriter text="Clean and simple." no-cursor></arc-typewriter>`,
     },
     {
       label: 'React',
       lang: 'tsx',
-      code: `import { Typewriter } from '@arclux/arc-ui-react';
+      code: `import { Typewriter } from '@arclux/arc-ui-react/Typewriter';
 
 function Hero() {
   return (
@@ -86,7 +91,7 @@ function Hero() {
       label: 'Vue',
       lang: 'html',
       code: `<script setup>
-import { Typewriter } from '@arclux/arc-ui-vue';
+import Typewriter from '@arclux/arc-ui-vue/Typewriter';
 
 function onComplete() {
   console.log('Typing finished');
@@ -108,7 +113,7 @@ function onComplete() {
       label: 'Svelte',
       lang: 'html',
       code: `<script>
-  import { Typewriter } from '@arclux/arc-ui-svelte';
+  import Typewriter from '@arclux/arc-ui-svelte/Typewriter';
 </script>
 
 <h1>
@@ -116,7 +121,7 @@ function onComplete() {
     text="Welcome to the future of UI."
     speed={60}
     cursor
-    on:arc-complete={() => console.log('done')}
+    onarc-complete={() => console.log('done')}
   />
 </h1>`,
     },
@@ -124,7 +129,7 @@ function onComplete() {
       label: 'Angular',
       lang: 'ts',
       code: `import { Component } from '@angular/core';
-import { Typewriter } from '@arclux/arc-ui-angular';
+import { Typewriter } from '@arclux/arc-ui-angular/Typewriter';
 
 @Component({
   imports: [Typewriter],
@@ -134,7 +139,7 @@ import { Typewriter } from '@arclux/arc-ui-angular';
         text="Welcome to the future of UI."
         [speed]="60"
         cursor
-        (arcComplete)="onComplete()"
+        (arc-complete)="onComplete()"
       />
     </h1>
   \`,
@@ -148,7 +153,7 @@ export class HeroComponent {
     {
       label: 'Solid',
       lang: 'tsx',
-      code: `import { Typewriter } from '@arclux/arc-ui-solid';
+      code: `import { Typewriter } from '@arclux/arc-ui-solid/Typewriter';
 
 function Hero() {
   return (
@@ -165,7 +170,7 @@ function Hero() {
     {
       label: 'Preact',
       lang: 'tsx',
-      code: `import { Typewriter } from '@arclux/arc-ui-preact';
+      code: `import { Typewriter } from '@arclux/arc-ui-preact/Typewriter';
 
 function Hero() {
   return (

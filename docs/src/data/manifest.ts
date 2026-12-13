@@ -95,26 +95,49 @@ for (const mod of manifest.modules) {
       group: decl.group ?? null,
       status: decl.status,
       mergedInto: decl.mergedInto,
-      props: (decl.members ?? [])
-        .filter((m: any) => m.kind === 'field' && m.privacy !== 'private' && m.privacy !== 'protected')
-        .map((m: any) => ({
-          name: m.attribute ?? m.name,
-          type: m.type?.text ?? '',
-          default: m.default,
-          description: m.description ?? '',
-        })),
+      props: (() => {
+        const negAttrs = new Map<string, string>();
+        for (const a of decl.attributes ?? []) {
+          if (a.name?.startsWith('no-') && a.fieldName) {
+            negAttrs.set(a.fieldName, a.name);
+          }
+        }
+        return (decl.members ?? [])
+          .filter(
+            (m: any) =>
+              m.kind === 'field' &&
+              !m.static &&
+              !m.name?.startsWith('#') &&
+              m.privacy !== 'private' &&
+              m.privacy !== 'protected',
+          )
+          .map((m: any) => {
+            const neg = negAttrs.get(m.name);
+            const rawDesc = m.description ?? '';
+            const negNote =
+              neg && !rawDesc.includes(neg)
+                ? `${rawDesc ? `${rawDesc} ` : ''}Set \`${neg}\` in HTML to turn off.`
+                : rawDesc;
+            return {
+              name: m.attribute ?? m.name,
+              type: m.type?.text ?? '',
+              default: m.default,
+              description: negNote,
+            };
+          });
+      })(),
       /**
-       * Three exclusions, none of them "it has no description":
+       * Exclusions:
        *
-       * - `static` — `ArcAspectRatio.parseRatio` and `ArcUptime.statusOf` are
-       *   class methods. Listed under a tag they read as `el.parseRatio()`,
-       *   which is not a thing that exists.
-       * - `*Callback` — `formDisabledCallback` and its two siblings are called
-       *   by the browser as part of the form-associated protocol. Nobody calls
-       *   them; documenting them as if a consumer might is an invitation to.
+       * - Most `static` helpers (`ArcAspectRatio.parseRatio`, `ArcUptime.statusOf`,
+       *   `createProperty`) are internal/utility helpers rather than element API.
+       *   The explicit exception is `ArcConfirm.open()`, which is the primary
+       *   programmatic entry point for `arc-confirm` (rendered as `ArcConfirm.open(...)`).
+       * - `*Callback` — `formDisabledCallback` and its siblings are invoked by
+       *   the browser as part of the custom-element / FACE protocol.
        * - private/protected, as with props.
        *
-       * `checkValidity`/`reportValidity` survive on all 26 form controls, which
+       * `checkValidity`/`reportValidity` survive on all 27 form controls, which
        * is right — they are the standard constraint-validation API and the
        * reason a control is form-associated at all.
        */
@@ -124,14 +147,15 @@ for (const mod of manifest.modules) {
             m.kind === 'method' &&
             m.privacy !== 'private' &&
             m.privacy !== 'protected' &&
-            !m.static &&
+            (!m.static || (decl.tagName === 'arc-confirm' && m.name === 'open')) &&
             !/Callback$/.test(m.name ?? ''),
         )
         .map((m: any) => {
           const params = m.parameters ?? [];
           const spell = (p: any) => `${p.name}${p.optional ? '?' : ''}`;
+          const prefix = m.static ? `${decl.name}.` : '';
           return {
-            name: `${m.name}(${params.map(spell).join(', ')})`,
+            name: `${prefix}${m.name}(${params.map(spell).join(', ')})`,
             // All-or-nothing: a partly-typed list reads as if the untyped
             // parameters take anything, when it only means nobody wrote the
             // tag. The signature above still carries their names and arity.
@@ -169,6 +193,7 @@ export function getApi(tag: string): ComponentApi {
  * looks exactly right and fails only in the reader's build.
  */
 export function importPath(tag: string): string {
+  if (tag === 'arc-code-block') return '@arclux/arc-ui/code-block';
   const group = getApi(tag).group;
   return group ? `@arclux/arc-ui/${group}` : '@arclux/arc-ui';
 }
@@ -176,14 +201,30 @@ export function importPath(tag: string): string {
 /**
  * Whether a component is reachable from the default `@arclux/arc-ui` barrel.
  *
- * Mirrors `scripts/lib/barrel-rule.js` for the two axes a docs page can see. The
- * heavy-dependency case (arc-code-block) is not mirrored — it is one component
- * with its own documented story — so this answers "is it gated by group or
- * status", not "is it in the barrel". `importPath()` is the one to render.
+ * Mirrors `scripts/lib/barrel-rule.js`: domain groups, experimental components,
+ * and `arc-code-block` (optional Shiki dependency) stay out of both the default
+ * class barrel and `@arclux/arc-ui/register`.
  */
 export function inDefaultBarrel(tag: string): boolean {
+  if (tag === 'arc-code-block') return false;
   const api = getApi(tag);
   return !api.group && api.status !== 'experimental';
+}
+
+/**
+ * Build-time reader for Prism's generated standalone HTML/CSS examples.
+ * Returns `{ html, inline }` when `packages/html/css/<slug>.css` exists,
+ * or `null` for interactive-only components with no HTML/CSS export.
+ */
+export function getHtmlExamples(slug: string): { html: string; inline: string } | null {
+  const cssPath = new URL(`packages/html/css/${slug}.css`, REPO);
+  const htmlPath = new URL(`packages/html/examples/${slug}.html`, REPO);
+  const inlinePath = new URL(`packages/html/examples/${slug}.inline.html`, REPO);
+  if (!fs.existsSync(cssPath) || !fs.existsSync(htmlPath)) return null;
+  return {
+    html: fs.readFileSync(htmlPath, 'utf-8').trimEnd(),
+    inline: fs.existsSync(inlinePath) ? fs.readFileSync(inlinePath, 'utf-8').trimEnd() : '',
+  };
 }
 
 /** Group name → the tags in it, for the docs pages that list a whole group. */

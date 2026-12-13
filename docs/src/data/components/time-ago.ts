@@ -5,12 +5,12 @@ export const timeAgo: ComponentDef = {
   slug: 'time-ago',
   tag: 'arc-time-ago',
   tier: 'typography',
-  interactivity: 'interactive',
+  interactivity: 'static',
   description: 'Relative time display that auto-updates ("3 minutes ago", "yesterday").',
 
-  overview: `TimeAgo shows how far a date is from now, as in "3 minutes ago", "yesterday" or "in 2 hours". \`datetime\` takes an ISO 8601 string, or anything \`new Date()\` can parse. The text is recalculated every minute while the date is within an hour, every 5 minutes within a day, and every hour after that. Set \`live="false"\` to stop the updates.
+  overview: `TimeAgo shows how far a date is from now, as in "3 minutes ago", "yesterday" or "in 2 hours". \`datetime\` takes an ISO 8601 string, or anything \`new Date()\` can parse. The text is recalculated every minute while the date is within an hour, every 5 minutes within a day, and every hour after that. Set \`no-live\` to stop the updates.
 
-It renders a \`<time>\` element that keeps the exact \`datetime\` attribute, with the full formatted date in \`title\` for hover. Formatting uses \`Intl.RelativeTimeFormat\`, so \`locale="de-DE"\` gives "vor 3 Minuten". Under a minute it shows "just now", in English whatever the locale.`,
+It renders a \`<time>\` element that keeps the exact \`datetime\` attribute, with the full formatted date in \`title\` for hover. Formatting uses \`Intl.RelativeTimeFormat\`, so \`locale="de-DE"\` gives "vor 3 Minuten" and times under a minute use localized \`format(0, 'second')\` phrasing ("now", "jetzt", etc.), falling back safely if an invalid locale is passed.`,
 
   features: ['Set in `--font-mono`, with the size and color of the surrounding text'],
 
@@ -18,7 +18,7 @@ It renders a \`<time>\` element that keeps the exact \`datetime\` attribute, wit
     do: [
       'Use it for timestamps in feeds, comments, commit logs and activity streams',
       'Pass a valid ISO 8601 string in `datetime`',
-      'Set `live="false"` for printed reports or export previews',
+      'Set `no-live` for printed reports or export previews',
       "Set `locale` to your app's locale",
     ],
     dont: [
@@ -45,7 +45,7 @@ It renders a \`<time>\` element that keeps the exact \`datetime\` attribute, wit
 <arc-time-ago datetime="2026-02-17T08:00:00Z"></arc-time-ago>
 
 <!-- Static (no live updates) -->
-<arc-time-ago datetime="2025-06-15" live="false"></arc-time-ago>
+<arc-time-ago datetime="2025-06-15" no-live></arc-time-ago>
 
 <!-- German locale -->
 <arc-time-ago datetime="2026-02-16T10:30:00Z" locale="de-DE"></arc-time-ago>`,
@@ -79,7 +79,7 @@ import { TimeAgo } from '@arclux/arc-ui-vue';
 <template>
   <TimeAgo datetime="2026-02-16T10:30:00Z" />
   <TimeAgo datetime="2026-02-17T08:00:00Z" />
-  <TimeAgo datetime="2025-06-15" :live="false" />
+  <TimeAgo datetime="2025-06-15" :no-live />
 </template>`,
     },
     {

@@ -43,7 +43,7 @@ It wraps a native \`<input type="range">\`, so it keeps the browser's keyboard c
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/slider';</script>
 
 <!-- Basic labeled slider -->
 <arc-slider label="Volume" value="50" min="0" max="100"></arc-slider>
@@ -151,11 +151,11 @@ const letterSpacing = ref(0);
 
 <div style="display:flex; flex-direction:column; gap:16px; max-width:400px;">
   <Slider label="Hue" value={hue} min={0} max={360}
-    on:arc-input={(e) => hue = e.detail.value} />
+    onarc-input={(e) => hue = e.detail.value} />
   <Slider label="Saturation" value={saturation} min={0} max={100}
-    on:arc-input={(e) => saturation = e.detail.value} />
+    onarc-input={(e) => saturation = e.detail.value} />
   <Slider label="Lightness" value={lightness} min={0} max={100}
-    on:arc-input={(e) => lightness = e.detail.value} />
+    onarc-input={(e) => lightness = e.detail.value} />
 </div>
 
 <div style="width:80px; height:80px; border-radius:12px; margin-top:16px; background:{color}"></div>`,

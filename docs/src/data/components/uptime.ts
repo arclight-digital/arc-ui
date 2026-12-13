@@ -5,7 +5,7 @@ export const uptime: ComponentDef = {
   slug: 'uptime',
   tag: 'arc-uptime',
   tier: 'data',
-  interactivity: 'hybrid',
+  interactivity: 'interactive',
   description:
     'A status-page strip of slim ticks, one per period, each colored by how that period went.',
   searchKeywords: ['status page', 'availability', 'incident', 'history', 'sla'],
@@ -66,7 +66,7 @@ if (strip) {
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/uptime';</script>
 
 <arc-uptime id="api-uptime" start-label="90 days ago" end-label="Today"></arc-uptime>
 

@@ -94,7 +94,7 @@ One element is one channel. There's no stereo mode, so put two meters side by si
     {
       label: 'React',
       lang: 'tsx',
-      code: `import { LevelMeter } from '@arclux/arc-ui-react';
+      code: `import { LevelMeter } from '@arclux/arc-ui-react/LevelMeter';
 
 export default function MasterMeters({ left, right }: { left: number; right: number }) {
   return (
@@ -109,7 +109,7 @@ export default function MasterMeters({ left, right }: { left: number; right: num
       label: 'Vue',
       lang: 'html',
       code: `<script setup>
-import { LevelMeter } from '@arclux/arc-ui-vue';
+import LevelMeter from '@arclux/arc-ui-vue/LevelMeter';
 
 defineProps({ left: Number, right: Number });
 </script>
@@ -125,7 +125,7 @@ defineProps({ left: Number, right: Number });
       label: 'Svelte',
       lang: 'html',
       code: `<script>
-  import { LevelMeter } from '@arclux/arc-ui-svelte';
+  import LevelMeter from '@arclux/arc-ui-svelte/LevelMeter';
 
   let { left, right } = $props();
 </script>
@@ -139,7 +139,7 @@ defineProps({ left: Number, right: Number });
       label: 'Angular',
       lang: 'ts',
       code: `import { Component, Input } from '@angular/core';
-import { LevelMeter } from '@arclux/arc-ui-angular';
+import { LevelMeter } from '@arclux/arc-ui-angular/LevelMeter';
 
 @Component({
   imports: [LevelMeter],
@@ -158,7 +158,7 @@ export class MasterMeters {
     {
       label: 'Solid',
       lang: 'tsx',
-      code: `import { LevelMeter } from '@arclux/arc-ui-solid';
+      code: `import { LevelMeter } from '@arclux/arc-ui-solid/LevelMeter';
 
 export default function MasterMeters(props: { left: number; right: number }) {
   return (
@@ -172,7 +172,7 @@ export default function MasterMeters(props: { left: number; right: number }) {
     {
       label: 'Preact',
       lang: 'tsx',
-      code: `import { LevelMeter } from '@arclux/arc-ui-preact';
+      code: `import { LevelMeter } from '@arclux/arc-ui-preact/LevelMeter';
 
 export default function MasterMeters({ left, right }: { left: number; right: number }) {
   return (

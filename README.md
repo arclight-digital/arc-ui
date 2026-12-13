@@ -20,7 +20,7 @@
 
 ARC UI is a set of [Lit](https://lit.dev) Web Components. **Prism**, our generator, produces native packages for React, Vue, Svelte, Angular, Solid, Preact and plain HTML from that one source, so every framework gets the same elements and the same tokens. Changing framework means changing the import path.
 
-It's built AI-first: Claude writes most of the code, and the tests and CI decide what ships. Before anything ships it has to pass 5,196 browser tests (the test runner's count at v4.9.2) and Prism's own suite of about 690 tests, and CI mounts every wrapper package in a real browser on every run. Styling is CSS custom properties throughout, so in dark mode the zero-JS HTML package looks the same as the React one. The HTML package has no light theme.
+It's built AI-first: Claude writes most of the code, and the tests and CI decide what ships. Before anything ships it has to pass over 5,196 browser tests, 214 SSR fuzz/entry tests, 25 Node runtime and security tests, 44 contract checks, and Prism's own suite, and CI mounts every wrapper package in a real browser on every run. Styling is CSS custom properties throughout — dark, light, auto, and density modes work identically across Web Components, all six framework packages, and the zero-JS HTML package.
 
 Lit is a peer dependency. The package depends on `@lit-labs/ssr-client` and `qrcode-generator`, and takes `shiki` and `@shikijs/langs` (for Code Block) and `@lit-labs/ssr` (for server rendering) as optional peers.
 
@@ -61,7 +61,9 @@ function App() {
 ```html
 <link rel="stylesheet" href="https://unpkg.com/@arclux/arc-ui-html/css/arc-ui.css">
 
-<button class="arc-button" data-variant="primary">Get Started</button>
+<span class="arc-button" data-variant="primary">
+  <button class="btn" type="button">Get Started</button>
+</span>
 ```
 
 ## Framework packages
@@ -73,7 +75,7 @@ function App() {
 | Vue 3 | `@arclux/arc-ui-vue` | `npm i @arclux/arc-ui-vue @arclux/arc-ui lit` |
 | Svelte 5 | `@arclux/arc-ui-svelte` | `npm i @arclux/arc-ui-svelte @arclux/arc-ui lit` |
 | Angular | `@arclux/arc-ui-angular` | `npm i @arclux/arc-ui-angular @arclux/arc-ui lit` |
-| Solid | `@arclux/arc-ui-solid` | `npm i @arclux/arc-ui-solid @arclux/arc-ui lit` |
+| Solid 2 | `@arclux/arc-ui-solid` | `npm i @arclux/arc-ui-solid @arclux/arc-ui lit` |
 | Preact | `@arclux/arc-ui-preact` | `npm i @arclux/arc-ui-preact @arclux/arc-ui lit` |
 | HTML / CSS | `@arclux/arc-ui-html` | `npm i @arclux/arc-ui-html` |
 
@@ -86,14 +88,14 @@ Prism generates every framework package from the same Lit source, and CI fails a
 | Tier | Count | Highlights |
 |------|-------|------------|
 | **Layout** | 19 | App Shell, Auth Shell, Dashboard Grid, Page Layout, Split Pane, Resizable, Masonry |
-| **Navigation** | 22 | Top Bar, Sidebar, Tabs, Menubar, Breadcrumb, Command Bar, Drawer, Tree View |
-| **Content** | 26 | Card, Accordion, Avatar, Lightbox, QR Code, Divider, Infinite Scroll, Virtual List |
+| **Navigation** | 21 | Top Bar, Sidebar, Tabs, Menubar, Breadcrumb, Command Bar, Drawer, Tree View |
+| **Content** | 27 | Card, Accordion, Avatar, Lightbox, QR Code, Divider, Infinite Scroll, Virtual List |
 | **Data** | 25 | Chart, Data Grid, Kanban, Timeline, Stat, Gauge, Sparkline |
 | **Input** | 44 | Input, Select, Combobox, Calendar, Date Range Picker, Tag Input, Transfer List, Image Cropper |
 | **Feedback** | 18 | Dialog, Confirm, Toast, Command Palette, Tooltip, Sheet, Popover, Alert |
 | **Typography** | 15 | Code Block, Markdown, Terminal, Kbd, Keyboard Map, Prose, Blockquote |
 
-Ten marketing components (Carousel, CTA Banner, Typewriter and seven more) and three audio and media components (Knob, Level Meter, Waveform) are published from `@arclux/arc-ui/marketing` and `@arclux/arc-ui/media`. They're in the same package at the same version, but left out of the `@arclux/arc-ui` barrel, so an admin dashboard that imports from it never bundles a landing-page hero. `@arclux/arc-ui/register` still registers them. The full catalog is at [arcui.dev/docs/components](https://arcui.dev/docs/components).
+Twelve marketing components (Carousel, CTA Banner, Typewriter and friends) and three audio and media components (Knob, Level Meter, Waveform) are published from `@arclux/arc-ui/marketing` and `@arclux/arc-ui/media` (pure class barrels) and registered individually via `@arclux/arc-ui/<component>`. They're in the same package at the same version, but left out of both the `@arclux/arc-ui` barrel and `@arclux/arc-ui/register`, so an admin dashboard never bundles a landing-page hero. In framework packages (including Angular's 16 secondary entry points), import them from `@arclux/arc-ui-<framework>/<Component>`. The full catalog is at [arcui.dev/docs/components](https://arcui.dev/docs/components).
 
 ## Server rendering
 
@@ -235,12 +237,11 @@ These are the first versions with the Popover API, which overlays need. Entry an
 Every breaking change since v2 is written up in
 [MIGRATION.md](https://github.com/arclight-digital/arc-ui/blob/main/MIGRATION.md).
 One section per change, each with what changed, why, and the mechanical fix.
-Start with the [v4.0.0 release
-notes](https://arcui.dev/docs/changelog) (curation, contracts, platform,
-light), then the [v4 contents
+Start with the [v5.0.0 release
+notes](https://arcui.dev/docs/changelog#v5-0-0) (hardened core, pure barrels,
+Prism 4, Solid 2, and Angular secondary entry points), or the [v4 contents
 list](https://github.com/arclight-digital/arc-ui/blob/main/MIGRATION.md#v4-breaking-changes)
-if you are coming from v3. v3 gets security fixes until 2026-11-16, a quarter
-after the v4.0.0 tag.
+if you are coming from v3. Only the current major (5.x) receives security fixes.
 
 ## License
 
@@ -254,6 +255,6 @@ The icon packs in `@arclux/arc-ui-icons` are redistributed under their own terms
 - [Documentation](https://arcui.dev)
 - [Getting started](https://arcui.dev/docs/getting-started)
 - [Components](https://arcui.dev/docs/components)
-- [Theme Synthesizer](https://arcui.dev/docs/theme-synthesizer)
+- [Theme Synthesizer](https://arcui.dev/synth)
 - [GitHub](https://github.com/arclight-digital/arc-ui)
 - [npm](https://www.npmjs.com/package/@arclux/arc-ui)

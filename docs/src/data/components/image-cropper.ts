@@ -146,9 +146,9 @@ async function save() {
   src="/uploads/avatar-original.jpg"
   aspect={1}
   height={320}
-  on:arc-crop-change={(e) => console.log(e.detail)}
+  onarc-crop-change={(e) => console.log(e.detail)}
 />
-<button on:click={save}>Save avatar</button>`,
+<button onclick={save}>Save avatar</button>`,
     },
     {
       label: 'Angular',
@@ -164,7 +164,7 @@ import { ImageCropper } from '@arclux/arc-ui-angular';
       src="/uploads/avatar-original.jpg"
       [aspect]="1"
       [height]="320"
-      (arcCropChange)="onCropChange($event)"
+      (arc-crop-change)="onCropChange($event)"
     ></arc-image-cropper>
     <button (click)="save()">Save avatar</button>
   \`,

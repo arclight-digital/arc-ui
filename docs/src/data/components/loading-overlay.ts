@@ -13,7 +13,7 @@ export const loadingOverlay: ComponentDef = {
 
 By default the overlay uses \`position: absolute\` and covers its nearest positioned ancestor. With \`global\`, it's fixed to the viewport and covers the whole page. Use it for a region that can't be used until loading finishes. For a small inline indicator, use Spinner.
 
-The spinner and message are a \`role="status"\` live region.
+In contained mode, the spinner and message render inside a \`role="status"\` live region while \`active\` is true. In \`global\` mode, the overlay renders a modal \`<dialog>\` with \`aria-label\` set from \`message\` (defaulting to \`"Loading"\`).
 
 A contained overlay stops clicks reaching the content under it, but not the keyboard: Tab still reaches the covered controls. A \`global\` overlay is a modal \`<dialog>\`, so while it's active the browser makes the rest of the page inert: Tab, clicks and a screen reader's own navigation can't reach it, and focus returns to where it was when the overlay closes. Escape doesn't close it, and the page doesn't scroll while it's up.`,
 
@@ -55,7 +55,8 @@ A contained overlay stops clicks reaching the content under it, but not the keyb
     {
       label: 'React',
       lang: 'tsx',
-      code: `import { LoadingOverlay } from '@arclux/arc-ui-react';
+      code: `import { useState } from 'react';
+import { LoadingOverlay } from '@arclux/arc-ui-react';
 
 export function LoadingDemo() {
   const [loading, setLoading] = useState(true);

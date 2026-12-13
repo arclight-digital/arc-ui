@@ -6,8 +6,8 @@ import SiteFooter from '../components/SiteFooter.astro';
 import { getCollection } from 'astro:content';
 import { components } from '../data/components/index';
 import {
-  buildSteps, tokenCount, testCount, utilityClassCount, elementCount, version,
-  generatedFileCount, generatedLineCount, prismVersion, frameworkCount, frameworks,
+  buildSteps, tokenCount, testCount, nodeTestCount, checkCount, utilityClassCount, elementCount,
+  version, versionShort, generatedFileCount, generatedLineCount, prismVersion, frameworkCount, frameworks,
 } from '../data/site-stats';
 import fs from 'node:fs';
 import { anchorFor, compareVersionsDesc } from '../lib/releases';
@@ -88,7 +88,7 @@ const prismSource = [
 
 const prismOutputs = [
   { id: 'react', name: 'React', path: 'react/src/input/Toggle.ts', lang: 'ts',
-    gets: 'Typed props and an onArcChange handler', key: /onArcChange: 'arc-change'[^,\n]*/ },
+    gets: 'Typed CustomEvent payloads and ref forwarding', key: /onArcChange: 'arc-change'[^,\n]*/ },
   { id: 'vue', name: 'Vue', path: 'vue/src/input/Toggle.vue', lang: 'html',
     gets: 'v-model:checked, read from the event’s detail', key: /'update:checked': \[value: boolean\]/ },
   { id: 'svelte', name: 'Svelte', path: 'svelte/src/input/Toggle.svelte', lang: 'html',
@@ -96,9 +96,9 @@ const prismOutputs = [
   { id: 'angular', name: 'Angular', path: 'angular/src/input/Toggle.ts', lang: 'ts',
     gets: 'A ControlValueAccessor, so it works with reactive forms', key: /class Toggle implements ControlValueAccessor/ },
   { id: 'solid', name: 'Solid', path: 'solid/src/input/Toggle.tsx', lang: 'tsx',
-    gets: 'Events bound straight to the element', key: /on:arc-change=\{local\.onArcChange\}/ },
+    gets: 'Solid 2 prop: bindings and ref-wired custom events', key: /node\.addEventListener\('arc-change', _onArcChange\)/ },
   { id: 'preact', name: 'Preact', path: 'preact/src/input/Toggle.tsx', lang: 'tsx',
-    gets: 'A forwardRef that wires the events for you', key: /el\.addEventListener\('arc-change', fn\)/ },
+    gets: 'A forwardRef with a stable event-listener ref', key: /\['arc-change', \(e: Event\) => handlersRef\.current\.onArcChange\?\.[^\]]+\]/ },
   { id: 'html', name: 'HTML', path: 'web-components/src/input/toggle.register.js', lang: 'js',
     gets: 'No wrapper at all: the element registers itself', key: /customElements\.define\('arc-toggle', ArcToggle\)/ },
 ].map((o) => {
@@ -321,7 +321,7 @@ const jsonLd = {
 <span class="spec"><arc-kbd>⌘</arc-kbd><arc-kbd>K</arc-kbd></span>
 <span class="spec"><arc-chip selected>Design</arc-chip><arc-chip>Backend</arc-chip></span>
 <span class="spec"><arc-gauge value="72" unit="%" variant="half" label="CPU" low="30" high="85" optimum="50"></arc-gauge></span>
-<span class="spec"><arc-tag variant="secondary">v4.8</arc-tag><arc-tag variant="default">MIT</arc-tag></span>
+<span class="spec"><arc-tag variant="secondary">{versionShort}</arc-tag><arc-tag variant="default">MIT</arc-tag></span>
 <span class="spec"><arc-spinner size="md"></arc-spinner></span>
 <span class="spec"><arc-pagination total="9" current="3" compact></arc-pagination></span>
               </div>
@@ -332,7 +332,7 @@ const jsonLd = {
 <span class="spec"><arc-kbd>⌘</arc-kbd><arc-kbd>K</arc-kbd></span>
 <span class="spec"><arc-chip selected>Design</arc-chip><arc-chip>Backend</arc-chip></span>
 <span class="spec"><arc-gauge value="72" unit="%" variant="half" label="CPU" low="30" high="85" optimum="50"></arc-gauge></span>
-<span class="spec"><arc-tag variant="secondary">v4.8</arc-tag><arc-tag variant="default">MIT</arc-tag></span>
+<span class="spec"><arc-tag variant="secondary">{versionShort}</arc-tag><arc-tag variant="default">MIT</arc-tag></span>
 <span class="spec"><arc-spinner size="md"></arc-spinner></span>
 <span class="spec"><arc-pagination total="9" current="3" compact></arc-pagination></span>
               </div>
@@ -612,12 +612,19 @@ const jsonLd = {
               <arc-slider id="radius-slider" aria-label="--radius-lg" min="2" max="28" value="14"></arc-slider>
               <code class="ctl__readout">--radius-lg: <em id="radius-readout">14px</em></code>
             </div>
+            <arc-button id="console-reset" class="console__reset" variant="ghost" size="sm" disabled>Reset</arc-button>
           </div>
           <div class="console__outputs">
             <figure class="theme-file">
               <figcaption class="theme-file__chrome">
                 <span class="theme-file__name">theme.css</span>
                 <span class="theme-file__meta">live</span>
+                <arc-copy-button
+                  id="theme-file-copy"
+                  size="sm"
+                  label="Copy theme.css"
+                  value={`:root {\n  --accent-primary: ${defaultAccent.p};\n  --accent-primary-rgb: ${defaultAccent.prgb};\n  --accent-secondary: ${defaultAccent.s};\n  --accent-secondary-rgb: ${defaultAccent.srgb};\n}`}
+                ></arc-copy-button>
               </figcaption>
               <pre class="theme-file__code"><code><span class="theme-file__line"><span class="tk-t">:root</span> <span class="tk-p">&#123;</span></span><span class="theme-file__line">  <span class="tk-a">--accent-primary</span><span class="tk-p">:</span> <span class="tk-s" data-theme-val="p">{defaultAccent.p}</span><span class="tk-p">;</span></span><span class="theme-file__line">  <span class="tk-a">--accent-primary-rgb</span><span class="tk-p">:</span> <span class="tk-s" data-theme-val="prgb">{defaultAccent.prgb}</span><span class="tk-p">;</span></span><span class="theme-file__line">  <span class="tk-a">--accent-secondary</span><span class="tk-p">:</span> <span class="tk-s" data-theme-val="s">{defaultAccent.s}</span><span class="tk-p">;</span></span><span class="theme-file__line">  <span class="tk-a">--accent-secondary-rgb</span><span class="tk-p">:</span> <span class="tk-s" data-theme-val="srgb">{defaultAccent.srgb}</span><span class="tk-p">;</span></span><span class="theme-file__line"><span class="tk-p">&#125;</span></span></code></pre>
               <p class="theme-file__caption">
@@ -694,12 +701,22 @@ const jsonLd = {
           <li class="gate" data-reveal="fade-up">
             <span class="gate__check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13.5 4.5L6 12 2.5 8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <span class="gate__name">Component tests</span>
-            <span class="gate__metric">{testCount} tests</span>
+            <span class="gate__metric">{testCount.toLocaleString('en-US')} tests</span>
           </li>
           <li class="gate" data-reveal="fade-up">
             <span class="gate__check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13.5 4.5L6 12 2.5 8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <span class="gate__name">SSR tests</span>
             <span class="gate__metric">{elementCount}/{elementCount}</span>
+          </li>
+          <li class="gate" data-reveal="fade-up">
+            <span class="gate__check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13.5 4.5L6 12 2.5 8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="gate__name">Node runtime &amp; security tests</span>
+            <span class="gate__metric">{nodeTestCount} tests</span>
+          </li>
+          <li class="gate" data-reveal="fade-up">
+            <span class="gate__check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13.5 4.5L6 12 2.5 8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="gate__name">Check suite</span>
+            <span class="gate__metric">{checkCount} checks</span>
           </li>
           <li class="gate" data-reveal="fade-up">
             <span class="gate__check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13.5 4.5L6 12 2.5 8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -788,10 +805,13 @@ const jsonLd = {
   import { init as glintInit, arm } from '@arclux/glint/full';
   import '@arclux/glint/glint.css';
   import '@arclux/arc-ui/utilities.css';
-  // arc-code-block is opt-in only (it lazy-loads a syntax highlighter), so
-  // the register barrel skips it. Without this import the
-  // framework switcher's window never upgrades and the FOUC guard hides it.
+  // arc-code-block, arc-knob (media) and arc-cta-banner (marketing) are
+  // deliberately excluded from @arclux/arc-ui/register in v5. Register them
+  // explicitly here so the hero hue dial, river knobs, Prism code windows and
+  // closing CTA banner upgrade immediately.
   import '@arclux/arc-ui/code-block';
+  import '@arclux/arc-ui/knob';
+  import '@arclux/arc-ui/cta-banner';
   import { initLightplay } from '../scripts/arc-lightplay.js';
 
   /* ── Lightplay hero ──
@@ -869,14 +889,35 @@ const jsonLd = {
     let dirty = false;
     const touch = () => { dirty = true; reset.disabled = false; };
 
+    const syncThemeFile = (p: string, prgb: string, s: string, srgb: string) => {
+      const spaced = (rgb: string) => rgb.split(',').map((n) => n.trim()).join(', ');
+      const vals: Record<string, string> = { p, prgb: spaced(prgb), s, srgb: spaced(srgb) };
+      document.querySelectorAll<HTMLElement>('[data-theme-val]').forEach((el) => {
+        el.textContent = vals[el.dataset.themeVal!] ?? el.textContent;
+      });
+      const copyBtn = document.getElementById('theme-file-copy') as any;
+      if (copyBtn) {
+        copyBtn.value = `:root {\n  --accent-primary: ${vals.p};\n  --accent-primary-rgb: ${vals.prgb};\n  --accent-secondary: ${vals.s};\n  --accent-secondary-rgb: ${vals.srgb};\n}`;
+      }
+    };
+
     hue.addEventListener('arc-input', (e: any) => {
       const h = +(e.detail?.value ?? hue.value);
       const p = hsl(h, 0.85, 0.6), q = hsl((h + 70) % 360, 0.85, 0.62);
-      root.style.setProperty('--accent-primary', hex(p));
-      root.style.setProperty('--accent-primary-rgb', p.join(', '));
-      root.style.setProperty('--accent-secondary', hex(q));
-      root.style.setProperty('--accent-secondary-rgb', q.join(', '));
+      const pHex = hex(p), pRgb = p.join(', '), qHex = hex(q), qRgb = q.join(', ');
+      root.style.setProperty('--accent-primary', pHex);
+      root.style.setProperty('--accent-primary-rgb', pRgb);
+      root.style.setProperty('--accent-secondary', qHex);
+      root.style.setProperty('--accent-secondary-rgb', qRgb);
       readout();
+      syncThemeFile(pHex, pRgb, qHex, qRgb);
+      // Clear swatch highlight when a custom dial hue is chosen
+      document.querySelectorAll<HTMLElement>('#accent-swatches .swatch').forEach((c) => {
+        c.classList.remove('is-active');
+        c.setAttribute('aria-pressed', 'false');
+      });
+      const consoleReset = document.getElementById('console-reset') as any;
+      if (consoleReset) consoleReset.disabled = false;
       touch();
     });
     density?.addEventListener('arc-change', (e: any) => {
@@ -886,6 +927,16 @@ const jsonLd = {
       touch();
     });
     scheme?.addEventListener('arc-change', () => { touch(); requestAnimationFrame(readout); });
+
+    // Listen for accent swatch selections from the console below so the hero
+    // hue dial, hex readout and Reset button stay in sync with it.
+    const onSwatchSync = (e: Event) => {
+      const { isDefault, prgb } = (e as CustomEvent<{ isDefault: boolean; prgb: string }>).detail;
+      hue.value = isDefault ? homeHue : hueOf(prgb);
+      requestAnimationFrame(readout);
+      if (!isDefault) touch();
+    };
+    document.addEventListener('arc-home-accent', onSwatchSync);
 
     const undo = () => {
       if (!dirty) return;
@@ -907,6 +958,7 @@ const jsonLd = {
     });
 
     document.addEventListener('astro:before-swap', () => {
+      document.removeEventListener('arc-home-accent', onSwatchSync);
       PROPS.forEach((prop) => root.style.removeProperty(prop));
       root.removeAttribute('data-density');
     }, { once: true });
@@ -941,25 +993,41 @@ const jsonLd = {
      them, unlike the accents, whose compounds only recompose at :root ── */
   function initTokensDemo() {
     const stage = document.getElementById('tokens-demo-stage');
-    if (!stage) return;
-    const wire = (sliderId: string, readoutId: string, prop: string) => {
+    if (!stage || (stage as any).dataset.demoInit) return;
+    (stage as any).dataset.demoInit = '1';
+    const resetBtn = document.getElementById('console-reset') as any;
+    const sliders: Array<{ el: any; readout: HTMLElement | null; prop: string; def: number }> = [];
+    const wire = (sliderId: string, readoutId: string, prop: string, def: number) => {
       const slider = document.getElementById(sliderId) as any;
       const readout = document.getElementById(readoutId);
-      if (!slider || slider.dataset.demoInit) return;
-      slider.dataset.demoInit = '1';
+      if (!slider) return;
+      sliders.push({ el: slider, readout, prop, def });
       slider.addEventListener('arc-input', (e: any) => {
         const v = Math.round(e.detail?.value ?? slider.value);
         stage.style.setProperty(prop, `${v}px`);
         if (readout) readout.textContent = `${v}px`;
+        if (resetBtn) resetBtn.disabled = false;
       });
     };
-    wire('tokens-demo-slider', 'tokens-demo-readout', '--space-md');
-    wire('radius-slider', 'radius-readout', '--radius-lg');
+    wire('tokens-demo-slider', 'tokens-demo-readout', '--space-md', 16);
+    wire('radius-slider', 'radius-readout', '--radius-lg', 14);
+    resetBtn?.addEventListener('click', () => {
+      for (const s of sliders) {
+        stage.style.removeProperty(s.prop);
+        s.el.value = s.def;
+        if (s.readout) s.readout.textContent = `${s.def}px`;
+      }
+      document.querySelector<HTMLElement>('#accent-swatches [data-default]')?.click();
+      resetBtn.disabled = true;
+    });
   }
 
   /* ── Stat count-up ── */
   function initStatCountUp() {
-    const nums = document.querySelectorAll('arc-animated-number[data-target]');
+    const stats = document.querySelector<HTMLElement>('.gauntlet__stats');
+    if (!stats || stats.dataset.init) return;
+    stats.dataset.init = '1';
+    const nums = stats.querySelectorAll('arc-animated-number[data-target]');
     if (!nums.length) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -981,6 +1049,7 @@ const jsonLd = {
     }, { threshold: 0.3 });
 
     nums.forEach(el => observer.observe(el));
+    document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
   }
 
   /* ── Accent swatches: the theme.css panel rewrites itself, and the
@@ -1023,10 +1092,19 @@ const jsonLd = {
       document.querySelectorAll<HTMLElement>('[data-theme-val]').forEach((el) => {
         el.textContent = vals[el.dataset.themeVal!] ?? el.textContent;
       });
+      const copyBtn = document.getElementById('theme-file-copy') as any;
+      if (copyBtn) {
+        copyBtn.value = `:root {\n  --accent-primary: ${vals.p};\n  --accent-primary-rgb: ${vals.prgb};\n  --accent-secondary: ${vals.s};\n  --accent-secondary-rgb: ${vals.srgb};\n}`;
+      }
+      const consoleReset = document.getElementById('console-reset') as any;
+      if (consoleReset && !btn.dataset.default) consoleReset.disabled = false;
       Array.from(group.children).forEach((c) => {
         c.classList.toggle('is-active', c === btn);
         c.setAttribute('aria-pressed', String(c === btn));
       });
+      document.dispatchEvent(new CustomEvent('arc-home-accent', {
+        detail: { isDefault: Boolean(btn.dataset.default), prgb: vals.prgb },
+      }));
     });
   }
 
@@ -1046,7 +1124,20 @@ const jsonLd = {
       rays.forEach((r, j) => r.classList.toggle('is-on', i === j));
       files.forEach((f, j) => f.toggleAttribute('hidden', i !== j));
     };
-    outs.forEach((o, i) => o.addEventListener('click', () => select(i)));
+    outs.forEach((o, i) => {
+      o.addEventListener('click', () => select(i));
+      o.addEventListener('keydown', (e: KeyboardEvent) => {
+        let next = -1;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (i + 1) % outs.length;
+        else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (i - 1 + outs.length) % outs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = outs.length - 1;
+        if (next === -1) return;
+        e.preventDefault();
+        select(next);
+        outs[next]?.focus();
+      });
+    });
     // Hovering previews the ray without committing the selection
     outs.forEach((o, i) => {
       o.addEventListener('pointerenter', () => rays[i]?.classList.add('is-hover'));
@@ -2014,7 +2105,14 @@ const jsonLd = {
     border: 1px solid var(--border-subtle);
     background: var(--bg-card);
     box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.5), 0 0 40px -18px rgba(var(--accent-primary-rgb), calc(0.35 * var(--glow-a, 1)));
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
     flex-shrink: 0;
+  }
+
+  .spec:hover,
+  .spec:focus-within {
+    border-color: rgba(var(--accent-primary-rgb), 0.32);
+    box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.5), 0 0 48px -14px rgba(var(--accent-primary-rgb), calc(0.5 * var(--glow-a, 1)));
   }
 
   .spec--wide {
@@ -2712,6 +2810,10 @@ const jsonLd = {
     color: var(--text-ghost);
   }
 
+  .console__reset {
+    margin-inline-start: auto;
+  }
+
   .theme-file__code {
     /* The console panel is the frame: strip the global pre box chrome so the
        code doesn't render as a second rounded card inside it. */
@@ -2720,14 +2822,15 @@ const jsonLd = {
     border-radius: 0;
     margin: 0;
     padding: var(--space-lg) 0;
-  }
-  .theme-file__code::before {
-    content: none;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     line-height: 1.8;
     overflow-x: auto;
     flex: 1;
+  }
+
+  .theme-file__code::before {
+    content: none;
   }
 
   .theme-file__line {

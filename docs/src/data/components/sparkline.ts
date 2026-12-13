@@ -56,7 +56,7 @@ The color is \`--accent-primary\` by default. \`color\` takes any CSS color, suc
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/sparkline';</script>
 
 <!-- Line sparkline -->
 <arc-sparkline data="10,25,18,30,22,35,28,40,32" type="line"></arc-sparkline>

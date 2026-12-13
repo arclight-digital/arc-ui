@@ -11,17 +11,17 @@ export const form: ComponentDef = {
 
   overview: `Form wraps ARC UI inputs in a real \`<form>\`. On submit it checks every field, puts each failing field's message on that field, and fires \`arc-invalid\` with the list of errors. When everything passes it fires \`arc-submit\` with \`{ values, formData, valid }\`. Use it whenever you collect more than one field, so \`required\`, patterns and an error summary work without validation code of your own.
 
-**Validation comes from the controls.** Form doesn't decide whether a field is filled. It calls each control's \`checkValidity()\` and reads its \`validationMessage\`. A control that knows its own empty state, such as a multi-select with an empty array or a date range with one end set, is judged on its own terms. Only form-associated elements whose tag starts with \`arc-\` take part, so a control you wrote yourself under another tag name isn't validated, serialized or disabled with the form. Form only clears error text it wrote, so an error you set from a server response survives the next submit.
+**Validation comes from the controls.** Form doesn't decide whether a field is filled. It calls each control's \`checkValidity()\` and reads its \`validationMessage\`. A control that knows its own empty state, such as a multi-select with an empty array or a date range with one end set, is judged on its own terms. \`disabled\` cascades to ARC controls, \`arc-button\`/\`arc-icon-button\`/\`arc-search\`, and native form controls while preserving individually disabled fields. Form only clears error text it wrote, so an error you set from a server response survives the next submit.
 
 **Fields can be anywhere inside the form.** A control inside a Fieldset, a Card or any layout component is still found, validated, serialized and disabled with the form.
 
 **\`submit()\` is for a submit control outside the form.** A button outside \`<arc-form>\` doesn't submit it: a wizard's Next button in a parent toolbar, a Save button in the app header, a keyboard shortcut. \`submit()\` goes through the real \`<form>\`, so validation runs and \`arc-submit\` fires as if a submit button inside had been pressed.
 
-**\`action\` submits natively.** With \`action\` (and \`method\`) set, a valid submit fires \`arc-submit\` and then lets the browser submit the form and navigate. The request carries the same entries as \`arc-submit\`'s \`formData\`, including fields nested in a Fieldset or a layout component.
+**\`action\` submits natively.** With \`action\` (and \`method\`) set, a valid submit fires a cancelable \`arc-submit\` first; unless a listener calls \`preventDefault()\`, the browser submits the form and navigates. The request carries the same entries as \`arc-submit\`'s \`formData\`, including fields nested in a Fieldset or a layout component.
 
 **\`reset()\` restores starting values.** Each control goes back to the state it had when it first connected, as reset does in HTML. \`arc-reset\` fires after.
 
-Input, Textarea, Select, Checkbox, Toggle and RadioGroup are form-associated through \`ElementInternals\`, so they also submit with a plain \`<form action="/api/contact" method="POST">\` once the components are loaded.`,
+All 27 ARC input controls (including Input, Textarea, Select, Checkbox, Toggle, RadioGroup, and FileUpload) are form-associated through \`ElementInternals\`, so they also submit with a plain \`<form action="/api/contact" method="POST">\` once the components are loaded.`,
 
   features: [
     'An error summary at the top of the form, above the fields, lists what failed. Set `no-error-summary` to show errors your own way',
@@ -137,7 +137,7 @@ function handleSubmit(e) {
   }
 </script>
 
-<Form on:arc-submit={handleSubmit}>
+<Form onarc-submit={handleSubmit}>
   <div style="display:flex; flex-direction:column; gap:16px; width:100%; max-width:480px;">
     <Input label="Name" name="name" placeholder="Jane Doe" required />
     <Input label="Email" name="email" type="email" placeholder="jane@example.com" required />

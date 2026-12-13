@@ -73,6 +73,7 @@ const spacingTokens = [
   { name: 'xl', value: '40px' },
   { name: '2xl', value: '64px' },
   { name: '3xl', value: '96px' },
+  { name: '4xl', value: '128px' },
 ];
 ---
 
@@ -246,6 +247,10 @@ const spacingTokens = [
           <span class="shadow-label">--shadow-overlay</span>
           <span class="shadow-value">0 8px 32px</span>
         </div>
+        <div class="shadow-card" style="box-shadow: var(--shadow-inset)">
+          <span class="shadow-label">--shadow-inset</span>
+          <span class="shadow-value">inset 0 2px 4px</span>
+        </div>
       </div>
     </section>
 
@@ -260,6 +265,8 @@ const spacingTokens = [
           </thead>
           <tbody>
             <tr><td><code>--z-base</code></td><td>0</td><td>Default stacking</td></tr>
+            <tr><td><code>--z-sticky</code></td><td>100</td><td>Sticky headers, top bars, side rails</td></tr>
+            <tr><td><code>--z-chrome</code></td><td>200</td><td>Fixed navigation chrome</td></tr>
             <tr><td><code>--z-dropdown</code></td><td>1000</td><td>Dropdown menus, selects, pickers, hover cards</td></tr>
             <tr><td><code>--z-tooltip</code></td><td>1100</td><td>Tooltips and chart tooltips</td></tr>
             <tr><td><code>--z-overlay</code></td><td>1200</td><td>Loading overlays, navigation menu panels</td></tr>
@@ -470,6 +477,11 @@ const spacingTokens = [
           <span class="focus-demo__hint">Tab to focus</span>
         </button>
       </div>
+      <p class="docs-text" style="margin-top:var(--space-sm)">
+        Specialized variants also ship: <code>--focus-error</code> (invalid inputs),
+        <code>--focus-inset</code> (contained panels and listboxes), and
+        <code>--focus-thumb</code> (slider and range-slider thumbs).
+      </p>
     </section>
 
     <!-- Transitions -->
@@ -509,11 +521,14 @@ const spacingTokens = [
           </thead>
           <tbody>
             <tr><td><code>--bg-hover</code></td><td>rgba(255, 255, 255, 0.04)</td><td>Hover background tint</td></tr>
-            <tr><td><code>--bg-base</code></td><td>rgb(10, 10, 15)</td><td>Page base background</td></tr>
             <tr><td><code>--overlay-backdrop</code></td><td>rgba(0, 0, 0, 0.6)</td><td>Backdrop behind dialogs, drawers and sheets</td></tr>
             <tr><td><code>--max-width</code></td><td>1120px</td><td>Content max width</td></tr>
             <tr><td><code>--max-width-sm</code></td><td>720px</td><td>Narrow content max width</td></tr>
             <tr><td><code>--nav-height</code></td><td>64px</td><td>Navigation bar height</td></tr>
+            <tr><td><code>--nav-row-inset</code></td><td>12px</td><td>Horizontal inset for sidebar and menu rows</td></tr>
+            <tr><td><code>--touch-min</code></td><td>24px</td><td>WCAG 2.2 minimum target size floor</td></tr>
+            <tr><td><code>--touch-pad</code></td><td>4px</td><td>Interactive target hit-area padding</td></tr>
+            <tr><td><code>--on-accent</code></td><td>#ffffff</td><td>Foreground text over filled accent surfaces</td></tr>
           </tbody>
         </table>
       </div>

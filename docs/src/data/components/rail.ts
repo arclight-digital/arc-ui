@@ -42,7 +42,7 @@ Each item's \`label\` is the button's accessible name, not visible text. Setting
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/rail';</script>
 
 <arc-rail
   value="explorer"
@@ -126,7 +126,7 @@ function onChange(e) {
 <Rail
   {items}
   value="explorer"
-  on:arc-change={(e) => console.log('section:', e.detail.value)}
+  onarc-change={(e) => console.log('section:', e.detail.value)}
 />`,
     },
     {

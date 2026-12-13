@@ -10,9 +10,9 @@ export const breadcrumb: ComponentDef = {
 
   overview: `Breadcrumb shows where the current page sits in the site's hierarchy. Each crumb links to a parent page, and the last crumb is the current page, so users can jump several levels up without pressing Back. Use it next to a sidebar or top bar, not in place of one.
 
-Write the trail as \`<arc-breadcrumb-item>\` children. The component renders a \`<nav>\` with \`aria-label="Breadcrumb"\` (change it with \`label\`) and gives the last crumb \`aria-current="page"\`. The \`separator\` character (default \`/\`) goes between crumbs and is hidden from screen readers. The crumbs aren't in an \`<ol>\` as the WAI-ARIA Breadcrumb pattern has them, so screen readers don't announce them as a list.
+Write the trail as \`<arc-breadcrumb-item>\` children. The component renders a \`<nav>\` with \`aria-label="Breadcrumb"\` (change it with \`label\`), wraps the items in an \`<ol>\` / \`<li>\` list per the WAI-ARIA Breadcrumb pattern, and gives the last crumb \`aria-current="page"\`. The \`separator\` character (default \`/\`) goes between crumbs and is hidden from screen readers.
 
-Crumbs with an \`href\` render as ordinary \`<a>\` links. \`arc-navigate\` fires only from a crumb before the last that has no \`href\`, which renders as a button.`,
+Crumbs with an \`href\` render as \`<a>\` links and fire a cancelable \`arc-navigate\` event on click (calling \`preventDefault()\` stops native navigation for client-side routers). A crumb before the last without an \`href\` renders as a button and fires \`arc-navigate\` too.`,
 
   features: [
     'The current crumb is set apart by color alone: primary text against the muted links',

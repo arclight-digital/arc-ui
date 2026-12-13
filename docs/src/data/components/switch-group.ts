@@ -5,7 +5,7 @@ export const switchGroup: ComponentDef = {
   slug: 'switch-group',
   tag: 'arc-switch-group',
   tier: 'input',
-  interactivity: 'interactive',
+  interactivity: 'static',
   description:
     'Groups toggle switches under one label and sets their size and disabled state together. Lays them out vertically or horizontally.',
 

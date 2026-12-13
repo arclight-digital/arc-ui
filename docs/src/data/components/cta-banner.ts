@@ -17,7 +17,7 @@ export const ctaBanner: ComponentDef = {
 
   overview: `CtaBanner is a centered block that closes a landing page or a marketing section. From top to bottom it stacks an \`eyebrow\` label, a gradient-text \`headline\`, the default slot for body copy and an \`actions\` slot for buttons, over a radial gradient made from the accent tokens. Set \`nogradient\` to turn the background off.
 
-The \`eyebrow\` and \`headline\` slots take markup in place of the prop's text, but only while the prop is also set. Without it, the slotted markup renders with no styling and the headline gets no \`<h2>\`. Below 768px the padding shrinks and the buttons stack.`,
+The \`eyebrow\` and \`headline\` slots take markup in place of the prop's text even when the matching prop isn't set, keeping the styled eyebrow wrapper and \`<h2>\` heading intact. Below 768px the padding shrinks and the buttons stack.`,
 
   features: [
     'The headline uses `--text-2xl`, which scales from 28px to 36px',
@@ -43,19 +43,20 @@ The \`eyebrow\` and \`headline\` slots take markup in place of the prop's text, 
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/cta-banner';</script>
 
 ${previewMarkup}`,
     },
     {
       label: 'React',
       lang: 'tsx',
-      code: `import { Button, CtaBanner } from '@arclux/arc-ui-react';
+      code: `import { Button } from '@arclux/arc-ui-react';
+import { CtaBanner } from '@arclux/arc-ui-react/CtaBanner';
 
 export function PageCTA() {
   return (
     <CtaBanner eyebrow="Ready when you are" headline="Build something that glows.">
-      <p>One package for plain HTML, a native one for each of seven frameworks. MIT licensed.</p>
+      <p>One package for plain HTML, a native one for each of six frameworks. MIT licensed.</p>
       <Button slot="actions" href="/docs/getting-started" variant="primary" size="md">Get Started</Button>
       <Button slot="actions" href="/docs/components" variant="secondary" size="md">Explore Components</Button>
     </CtaBanner>
@@ -66,7 +67,8 @@ export function PageCTA() {
       label: 'Vue',
       lang: 'html',
       code: `<script setup>
-import { Button, CtaBanner } from '@arclux/arc-ui-vue';
+import { Button } from '@arclux/arc-ui-vue';
+import CtaBanner from '@arclux/arc-ui-vue/CtaBanner';
 </script>
 
 <template>
@@ -81,7 +83,8 @@ import { Button, CtaBanner } from '@arclux/arc-ui-vue';
       label: 'Svelte',
       lang: 'html',
       code: `<script>
-  import { Button, CtaBanner } from '@arclux/arc-ui-svelte';
+  import { Button } from '@arclux/arc-ui-svelte';
+  import CtaBanner from '@arclux/arc-ui-svelte/CtaBanner';
 </script>
 
 <CtaBanner eyebrow="Ready when you are" headline="Build something that glows.">
@@ -94,13 +97,14 @@ import { Button, CtaBanner } from '@arclux/arc-ui-vue';
       label: 'Angular',
       lang: 'ts',
       code: `import { Component } from '@angular/core';
-import { Button, CtaBanner } from '@arclux/arc-ui-angular';
+import { Button } from '@arclux/arc-ui-angular';
+import { CtaBanner } from '@arclux/arc-ui-angular/CtaBanner';
 
 @Component({
   imports: [Button, CtaBanner],
   template: \`
     <arc-cta-banner eyebrow="Ready when you are" headline="Build something that glows.">
-      <p>One package for plain HTML, a native one for each of seven frameworks. MIT licensed.</p>
+      <p>One package for plain HTML, a native one for each of six frameworks. MIT licensed.</p>
       <arc-button slot="actions" href="/docs/getting-started" variant="primary" size="md">Get Started</arc-button>
       <arc-button slot="actions" href="/docs/components" variant="secondary" size="md">Explore Components</arc-button>
     </arc-cta-banner>
@@ -111,12 +115,13 @@ export class PageCTAComponent {}`,
     {
       label: 'Solid',
       lang: 'tsx',
-      code: `import { Button, CtaBanner } from '@arclux/arc-ui-solid';
+      code: `import { Button } from '@arclux/arc-ui-solid';
+import { CtaBanner } from '@arclux/arc-ui-solid/CtaBanner';
 
 export function PageCTA() {
   return (
     <CtaBanner eyebrow="Ready when you are" headline="Build something that glows.">
-      <p>One package for plain HTML, a native one for each of seven frameworks. MIT licensed.</p>
+      <p>One package for plain HTML, a native one for each of six frameworks. MIT licensed.</p>
       <Button slot="actions" href="/docs/getting-started" variant="primary" size="md">Get Started</Button>
       <Button slot="actions" href="/docs/components" variant="secondary" size="md">Explore Components</Button>
     </CtaBanner>
@@ -126,12 +131,13 @@ export function PageCTA() {
     {
       label: 'Preact',
       lang: 'tsx',
-      code: `import { Button, CtaBanner } from '@arclux/arc-ui-preact';
+      code: `import { Button } from '@arclux/arc-ui-preact';
+import { CtaBanner } from '@arclux/arc-ui-preact/CtaBanner';
 
 export function PageCTA() {
   return (
     <CtaBanner eyebrow="Ready when you are" headline="Build something that glows.">
-      <p>One package for plain HTML, a native one for each of seven frameworks. MIT licensed.</p>
+      <p>One package for plain HTML, a native one for each of six frameworks. MIT licensed.</p>
       <Button slot="actions" href="/docs/getting-started" variant="primary" size="md">Get Started</Button>
       <Button slot="actions" href="/docs/components" variant="secondary" size="md">Explore Components</Button>
     </CtaBanner>

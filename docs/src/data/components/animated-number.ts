@@ -9,9 +9,9 @@ export const animatedNumber: ComponentDef = {
   replayable: true,
   description: 'Count-up/down number animation with formatting options.',
 
-  overview: `AnimatedNumber counts from one number to another when its \`value\` changes. On first render it counts up from 0.
+  overview: `AnimatedNumber counts smoothly from one number to another whenever its \`value\` changes. On initial render and SSR hydration it displays the initial \`value\` immediately without a 0-to-target jump.
 
-Each change starts from the previous \`value\`, not from the number on screen. If a new value arrives mid-animation, the running animation stops, the number jumps to the previous target, and counts from there.`,
+Each update starts from the currently displayed value rather than jumping to an earlier target, so mid-flight updates transition smoothly. The visible number is \`aria-hidden="true"\` while a visually hidden \`role="status"\` region reports the target value to screen readers.`,
 
   features: [
     'Runs on `requestAnimationFrame` with an ease-out-expo curve: fast at first, slowing into the final number',
@@ -30,17 +30,20 @@ Each change starts from the previous \`value\`, not from the number on screen. I
     ],
     dont: [
       "Don't animate more than four or five numbers at once",
-      "Don't feed it values that change faster than the duration. Each change restarts the count from the previous value, so the number jumps",
+      "Don't feed values faster than the human eye can read — for high-frequency ticks, use a shorter duration or plain `arc-number-format`",
       "Don't set duration below 200ms, where the count is too fast to see",
       "Don't animate between very different magnitudes (1 to 1,000,000), where the count means nothing",
     ],
   },
 
-  previewHtml: `<div style="display: flex; gap: 24px; align-items: baseline;">
-  <arc-animated-number value="12847" prefix="$" duration="1500" style="font-size: 32px; font-weight: 700;"></arc-animated-number>
-  <arc-animated-number value="94.7" suffix="%" decimals="1" duration="1200" style="font-size: 24px; font-weight: 600;"></arc-animated-number>
-  <arc-animated-number value="3200" suffix=" users" duration="1000" style="font-size: 20px;"></arc-animated-number>
+  previewHtml: `<div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start;">
+  <div style="display: flex; gap: 24px; align-items: baseline; flex-wrap: wrap;">
+    <arc-animated-number data-demo-num="12847" value="0" prefix="$" duration="1500" style="font-size: 32px; font-weight: 700;"></arc-animated-number>
+    <arc-animated-number data-demo-num="94.7" value="0" suffix="%" decimals="1" duration="1200" style="font-size: 24px; font-weight: 600;"></arc-animated-number>
+    <arc-animated-number data-demo-num="3200" value="0" suffix=" users" duration="1000" style="font-size: 20px;"></arc-animated-number>
+  </div>
 </div>`,
+  previewSetup: `el.querySelectorAll('arc-animated-number[data-demo-num]').forEach((n) => { n.value = Number(n.dataset.demoNum); });`,
 
   tabs: [
     {

@@ -141,12 +141,12 @@ import { Diff } from '@arclux/arc-ui-angular';
   imports: [Diff],
   template: \`
     <arc-diff
-      [before]="original"
-      [after]="modified">
+      [original]="original"
+      [revised]="modified">
     </arc-diff>
     <arc-diff mode="side-by-side"
-      [before]="original"
-      [after]="modified">
+      [original]="original"
+      [revised]="modified">
     </arc-diff>
   \`,
 })

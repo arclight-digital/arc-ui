@@ -5,7 +5,7 @@ export const checkbox: ComponentDef = {
   slug: 'checkbox',
   tag: 'arc-checkbox',
   tier: 'input',
-  interactivity: 'hybrid',
+  interactivity: 'interactive',
   description:
     'A checkbox with a built-in label and an indeterminate state for "select all" boxes.',
 
@@ -49,7 +49,7 @@ There is no checkbox group component. Group related checkboxes yourself, for exa
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/checkbox';</script>
 
 <div style="display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-sm);">
   <arc-checkbox label="Set up your profile" checked></arc-checkbox>

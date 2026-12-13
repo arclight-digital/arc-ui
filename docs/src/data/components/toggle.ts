@@ -5,7 +5,7 @@ export const toggle: ComponentDef = {
   slug: 'toggle',
   tag: 'arc-toggle',
   tier: 'input',
-  interactivity: 'hybrid',
+  interactivity: 'interactive',
   description: 'An on/off switch for a setting that takes effect at once.',
 
   overview: `Toggle is an on/off switch for a setting that takes effect at once, such as turning on notifications. Use a checkbox when the choice waits for the reader to submit a form.

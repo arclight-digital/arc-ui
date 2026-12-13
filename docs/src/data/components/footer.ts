@@ -73,7 +73,7 @@ Link columns go in the default slot, usually a \`<div>\` each with a heading and
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/footer';</script>
 
 <arc-footer border>
   <div slot="logo"><strong>ARC UI</strong></div>

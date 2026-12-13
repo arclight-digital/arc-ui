@@ -141,7 +141,7 @@ const series = [
   ];
 </script>
 
-<Chart type="line" {labels} {series} height={280} on:arc-mark-click={(e) => console.log(e.detail)} />`,
+<Chart type="line" {labels} {series} height={280} onarc-mark-click={(e) => console.log(e.detail)} />`,
     },
     {
       label: 'Angular',
@@ -157,7 +157,7 @@ import { Chart } from '@arclux/arc-ui-angular';
       [labels]="labels"
       [series]="series"
       [height]="280"
-      (arcMarkClick)="onMarkClick($event)"
+      (arc-mark-click)="onMarkClick($event)"
     ></arc-chart>
   \`,
 })

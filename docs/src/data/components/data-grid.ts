@@ -138,7 +138,7 @@ export function PositionsGrid() {
       selectable
       onArcCellChange={(e) => console.log('edited', e.detail)}
       onArcSort={(e) => console.log('sort', e.detail.sort)}
-      onArcSelectionChange={(e) => console.log('selected', e.detail.selectedIndices)}
+      onArcSelect={(e) => console.log('selected', e.detail.selectedIndices)}
     />
   );
 }`,
@@ -199,8 +199,8 @@ const positions = [
   {columns}
   rows={positions}
   selectable
-  on:arc-cell-change={(e) => console.log('edited', e.detail)}
-  on:arc-sort={(e) => console.log('sort', e.detail.sort)}
+  onarc-cell-change={(e) => console.log('edited', e.detail)}
+  onarc-sort={(e) => console.log('sort', e.detail.sort)}
 />`,
     },
     {
@@ -216,8 +216,8 @@ import { DataGrid } from '@arclux/arc-ui-angular';
       [columns]="columns"
       [rows]="positions"
       selectable
-      (arcCellChange)="onCellChange($event)"
-      (arcSort)="onSort($event)"
+      (arc-cell-change)="onCellChange($event)"
+      (arc-sort)="onSort($event)"
     ></arc-data-grid>
   \`,
 })

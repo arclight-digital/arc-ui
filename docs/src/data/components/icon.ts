@@ -11,7 +11,7 @@ export const icon: ComponentDef = {
 
   overview: `Icon looks up \`name\` in the icon registry, runs the SVG through a sanitizer that strips \`<script>\` elements and \`on*\` handler attributes, and renders the result in its shadow root. Sanitized SVGs are cached, so each one is processed once.
 
-Each of the 3,400+ icons is its own module (Lucide icons average 500 bytes and Phosphor icons 660), and \`<arc-icon name="star">\` fetches only \`star.js\`. Importing \`arc-icon\` brings no icon library with it, only the nine glyphs ARC UI's own buttons draw (close, chevrons, overflow, edit, play and pause).
+Each of the 3,400+ icons is its own module (Lucide icons average 500 bytes and Phosphor icons 660), and \`<arc-icon name="star">\` fetches only \`star.js\`. Importing \`arc-icon\` brings no icon library with it, only the eleven built-in glyphs ARC UI's own controls draw (close, chevrons, overflow, edit, play, pause, plus and minus).
 
 The icons ship separately in \`@arclux/arc-ui-icons\`. It has two libraries: **Phosphor Icons** (phosphoricons.com), 1,512 glyphs drawn as filled paths, and **Lucide** (lucide.dev), a community fork of Feather Icons with 1,896 stroke-based glyphs. Click any icon in the browser below to copy its name.
 
@@ -21,7 +21,7 @@ Install it and import a pack. One line registers it, and if nothing else has bee
 import '@arclux/arc-ui-icons/phosphor';
 \`\`\`
 
-Nothing is selected by default. Until a pack registers, a named icon renders its slot fallback (unless it's one of the nine built-in glyphs) and the registry logs a warning saying why. Before v4 both packs were vendored inside \`@arclux/arc-ui\`, where they were 88% of the published files and 44% of the unpacked bytes of every install.
+Nothing is selected by default. Until a pack registers, a named icon renders its slot fallback (unless it's one of the eleven built-in glyphs) and the registry logs a warning saying why. Before v4 both packs were vendored inside \`@arclux/arc-ui\`, where they were 88% of the published files and 44% of the unpacked bytes of every install.
 
 To switch libraries for the whole page, use the \`iconRegistry\` API or the \`<arc-icon-library>\` element:
 
@@ -63,7 +63,7 @@ import lucide from '@arclux/arc-ui-icons/all/lucide';     // loads all ~1,900 ic
 \`\`\``,
 
   features: [
-    'Sizes: `xs` (12px), `sm` (16px, the default), `md` (20px), `lg` (24px) and `xl` (32px)',
+    'Sizes: `xs` (12px), `sm` (16px, the default), `md` (20px), `lg` (24px) and `xl` (32px), plus custom numeric pixel strings (for example `size="20"`)',
     'Takes its color from the parent through `currentColor`',
     'Renders its default slot when the registry has no icon by that name, so an inline SVG works as a fallback',
     'With `label`, the icon gets `role="img"` and that `aria-label`. Without it, `role="presentation"` and `aria-hidden="true"`',
@@ -358,6 +358,15 @@ export default function Example() {
 
    </span>
 </span>`,
+    },
+  ],
+
+  subComponents: [
+    {
+      name: 'Icon Library',
+      tag: 'arc-icon-library',
+      description:
+        'Declaratively selects the active icon pack (`phosphor`, `lucide`, or a custom registered library). During server rendering it scopes icon resolution per request without mutating the global `iconRegistry`.',
     },
   ],
 

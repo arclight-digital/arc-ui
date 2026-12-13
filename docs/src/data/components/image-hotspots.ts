@@ -5,7 +5,7 @@ export const imageHotspots: ComponentDef = {
   slug: 'image-hotspots',
   tag: 'arc-image-hotspots',
   tier: 'content',
-  interactivity: 'interactive',
+  interactivity: 'static',
   description:
     'An image with pins that each open a small popover, for annotating a screenshot or photo.',
   searchKeywords: ['annotation', 'pin', 'marker', 'callout', 'map', 'screenshot'],
@@ -97,7 +97,8 @@ Pins server-render at their coordinates because positioning is plain CSS from at
     {
       label: 'React',
       lang: 'tsx',
-      code: `import { ImageHotspots, Hotspot } from '@arclux/arc-ui-react';
+      code: `import { ImageHotspots } from '@arclux/arc-ui-react/ImageHotspots';
+import { Hotspot } from '@arclux/arc-ui-react/Hotspot';
 
 export default function FeatureTour() {
   return (
@@ -120,7 +121,8 @@ export default function FeatureTour() {
       label: 'Vue',
       lang: 'html',
       code: `<script setup>
-import { ImageHotspots, Hotspot } from '@arclux/arc-ui-vue';
+import ImageHotspots from '@arclux/arc-ui-vue/ImageHotspots';
+import Hotspot from '@arclux/arc-ui-vue/Hotspot';
 </script>
 
 <template>
@@ -142,7 +144,8 @@ import { ImageHotspots, Hotspot } from '@arclux/arc-ui-vue';
       label: 'Svelte',
       lang: 'html',
       code: `<script>
-  import { ImageHotspots, Hotspot } from '@arclux/arc-ui-svelte';
+  import ImageHotspots from '@arclux/arc-ui-svelte/ImageHotspots';
+  import Hotspot from '@arclux/arc-ui-svelte/Hotspot';
 </script>
 
 <ImageHotspots>
@@ -162,7 +165,8 @@ import { ImageHotspots, Hotspot } from '@arclux/arc-ui-vue';
       label: 'Angular',
       lang: 'ts',
       code: `import { Component } from '@angular/core';
-import { ImageHotspots, Hotspot } from '@arclux/arc-ui-angular';
+import { ImageHotspots } from '@arclux/arc-ui-angular/ImageHotspots';
+import { Hotspot } from '@arclux/arc-ui-angular/Hotspot';
 
 @Component({
   imports: [ImageHotspots, Hotspot],
@@ -186,7 +190,8 @@ export class FeatureTourComponent {}`,
     {
       label: 'Solid',
       lang: 'tsx',
-      code: `import { ImageHotspots, Hotspot } from '@arclux/arc-ui-solid';
+      code: `import { ImageHotspots } from '@arclux/arc-ui-solid/ImageHotspots';
+import { Hotspot } from '@arclux/arc-ui-solid/Hotspot';
 
 export default function FeatureTour() {
   return (
@@ -208,7 +213,8 @@ export default function FeatureTour() {
     {
       label: 'Preact',
       lang: 'tsx',
-      code: `import { ImageHotspots, Hotspot } from '@arclux/arc-ui-preact';
+      code: `import { ImageHotspots } from '@arclux/arc-ui-preact/ImageHotspots';
+import { Hotspot } from '@arclux/arc-ui-preact/Hotspot';
 
 export default function FeatureTour() {
   return (
@@ -229,5 +235,5 @@ export default function FeatureTour() {
     },
   ],
 
-  seeAlso: ['popover', 'tooltip', 'image', 'hotspot'],
+  seeAlso: ['popover', 'tooltip', 'image'],
 };

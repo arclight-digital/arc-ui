@@ -58,7 +58,7 @@ const headings = [
 >
   <template shadowrootmode="open">
     <link rel="stylesheet" href="/_arc/s-y0rti11lg82db.css">
-    <div class="card" part="card">
+    <div class="card" part="base card">
       <div class="card__inner" part="inner">
         <h3 class="card__title" part="title">
           Fast by default
@@ -93,8 +93,8 @@ const markup = await collectResult(render(html\`
       <p>
         On the client, import the hydration entry <strong>before any component</strong>:
       </p>
-      <arc-code-block language="js" code={`import '@arclux/arc-ui/hydrate';   // first — order matters
-import '@arclux/arc-ui/register';`}></arc-code-block>
+      <arc-code-block language="js" code={`import '@arclux/arc-ui/hydrate';      // first — order matters
+import '@arclux/arc-ui/feature-card'; // or @arclux/arc-ui/register for app-catalog elements`}></arc-code-block>
 
       <p>
         Without it, when an element upgrades, Lit renders its template from scratch into the
@@ -192,6 +192,15 @@ const { html, stylesheets } = await renderDeclarativeShadowDOM(pageHtml);
         It renders any Lit element defined in the process, including other libraries'. Import
         their registration before rendering (<code>@arclux/brand/register</code>, your own
         components) and their elements are rendered too.
+      </p>
+      <p>
+        Concurrent server requests are isolated with <code>AsyncLocalStorage</code> and
+        per-render slot snapshot tokens, and a declarative
+        <code>&lt;arc-icon-library name="phosphor"&gt;</code> scopes icon resolution per request
+        without mutating the global <code>iconRegistry</code>. HTML post-processing
+        (<code>lift</code>, <code>stylesheetPath</code>, <code>closedOverlays</code>,
+        <code>listBudgets</code>, and <code>inlineIcons</code>) operates over <code>parse5</code>
+        ASTs so comments, script blocks, and data URIs are preserved safely.
       </p>
       <p>
         It needs <code>@lit-labs/ssr</code>, an optional peer dependency. Install it in the

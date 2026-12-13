@@ -68,7 +68,7 @@ The divider's round handle is also the keyboard control: a focusable \`role="sli
     {
       label: 'React',
       lang: 'tsx',
-      code: `import { ImageCompare } from '@arclux/arc-ui-react';
+      code: `import { ImageCompare } from '@arclux/arc-ui-react/ImageCompare';
 
 export default function Example() {
   return (
@@ -88,7 +88,7 @@ export default function Example() {
       label: 'Vue',
       lang: 'html',
       code: `<script setup>
-import { ImageCompare } from '@arclux/arc-ui-vue';
+import ImageCompare from '@arclux/arc-ui-vue/ImageCompare';
 </script>
 
 <template>
@@ -102,10 +102,10 @@ import { ImageCompare } from '@arclux/arc-ui-vue';
       label: 'Svelte',
       lang: 'html',
       code: `<script>
-  import { ImageCompare } from '@arclux/arc-ui-svelte';
+  import ImageCompare from '@arclux/arc-ui-svelte/ImageCompare';
 </script>
 
-<ImageCompare label="Color grade comparison" before-label="Original" after-label="Graded">
+<ImageCompare label="Color grade comparison" beforeLabel="Original" afterLabel="Graded">
   <img slot="before" src="/photos/valley-raw.jpg" alt="River valley, unedited" />
   <img slot="after" src="/photos/valley-graded.jpg" alt="River valley, color graded" />
 </ImageCompare>`,
@@ -114,7 +114,7 @@ import { ImageCompare } from '@arclux/arc-ui-vue';
       label: 'Angular',
       lang: 'ts',
       code: `import { Component } from '@angular/core';
-import { ImageCompare } from '@arclux/arc-ui-angular';
+import { ImageCompare } from '@arclux/arc-ui-angular/ImageCompare';
 
 @Component({
   imports: [ImageCompare],
@@ -130,7 +130,7 @@ export class ComparisonComponent {}`,
     {
       label: 'Solid',
       lang: 'tsx',
-      code: `import { ImageCompare } from '@arclux/arc-ui-solid';
+      code: `import { ImageCompare } from '@arclux/arc-ui-solid/ImageCompare';
 
 export default function Example() {
   return (
@@ -144,7 +144,7 @@ export default function Example() {
     {
       label: 'Preact',
       lang: 'tsx',
-      code: `import { ImageCompare } from '@arclux/arc-ui-preact';
+      code: `import { ImageCompare } from '@arclux/arc-ui-preact/ImageCompare';
 
 export default function Example() {
   return (

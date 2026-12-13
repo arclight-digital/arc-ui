@@ -48,7 +48,7 @@ Pass items as the \`items\` array (\`{ label, value }\`) or as slotted children 
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/anchor-nav';</script>
 
 <arc-anchor-nav orientation="vertical" value="overview" id="toc">
   <span value="overview">Overview</span>
@@ -113,7 +113,7 @@ function onChange(e) {
 <AnchorNav
   orientation="vertical"
   value="overview"
-  on:arc-change={(e) => console.log('active:', e.detail.value)}
+  onarc-change={(e) => console.log('active:', e.detail.value)}
 >
   <span value="overview">Overview</span>
   <span value="installation">Installation</span>

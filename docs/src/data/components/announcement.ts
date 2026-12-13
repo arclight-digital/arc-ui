@@ -10,11 +10,11 @@ export const announcement: ComponentDef = {
 
   overview: `Announcement is a live region with nothing on screen. Set its \`message\` property and screen readers read the new text out. Use it for changes sighted users see but screen reader users would miss: route changes, live search result counts, form confirmations, timer updates, new chat messages.
 
-\`politeness\` sets how it interrupts. \`polite\` waits for the screen reader to finish what it's saying, and \`assertive\` cuts in at once. Put one in your layout and update its \`message\` whenever you need to announce something.`,
+\`politeness\` sets how it interrupts. \`polite\` waits for the screen reader to finish what it's saying, and \`assertive\` cuts in at once. Put one in your layout and either update its \`message\` property or call \`announce(message, politeness?)\` whenever you need to announce something (including repeating the same text).`,
 
   features: [
-    'Renders one `role="status"` element with `aria-atomic="true"`, clipped to a 1px box',
-    "Setting the same message twice in a row doesn't announce it again, because nothing changed",
+    'Maintains two persistent live regions (`role="status"` polite and `role="alert"` assertive) clipped to a 1px visually hidden box, so switching politeness never drops an announcement',
+    '`announce(message, politeness?)` clears and re-queues the text so identical back-to-back messages announce reliably',
   ],
 
   guidelines: {
@@ -35,7 +35,7 @@ export const announcement: ComponentDef = {
   previewSetup: `
       document.getElementById('demo-announce-btn')?.addEventListener('click', () => {
         const el = document.getElementById('demo-announce');
-        if (el) el.message = 'New search results loaded: 42 items found.';
+        if (el) el.announce('New search results loaded: 42 items found.');
       });
     `,
 
@@ -43,7 +43,7 @@ export const announcement: ComponentDef = {
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/announcement';</script>
 
 <arc-announcement id="announcer" politeness="polite"></arc-announcement>
 
@@ -109,7 +109,7 @@ const handleSearch = () => {
 </script>
 
 <Announcement bind:this={announcer} politeness="polite" />
-<Button on:click={handleSearch}>Search</Button>`,
+<Button onclick={handleSearch}>Search</Button>`,
     },
     {
       label: 'Angular',

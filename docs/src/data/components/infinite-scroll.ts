@@ -168,7 +168,7 @@ async function loadMore() {
   }
 </script>
 
-<InfiniteScroll {loading} {finished} on:arc-load-more={loadMore}>
+<InfiniteScroll {loading} {finished} onarc-load-more={loadMore}>
   {#each items as item (item.id)}
     <div>{item.name}</div>
   {/each}

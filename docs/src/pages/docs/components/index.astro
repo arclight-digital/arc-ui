@@ -50,12 +50,12 @@ const byTier = Object.fromEntries(
 
 const tierBadgeVariant: Record<string, string> = {
   layout: 'default',
-  navigation: 'blue',
+  navigation: 'primary',
   content: 'default',
-  data: 'blue',
-  typography: 'violet',
-  input: 'violet',
-  feedback: 'blue',
+  data: 'primary',
+  typography: 'secondary',
+  input: 'secondary',
+  feedback: 'primary',
 };
 
 const jsonLd = {
@@ -111,7 +111,7 @@ const jsonLd = {
                     </span>
                   )}
                   {groupOf(c.tag) && (
-                    <span class="component-card__group" title={`Import from @arclux/arc-ui/${groupOf(c.tag)}. The default entry point doesn't include it.`}>
+                    <span class="component-card__group" title={`Opt-in ${groupOf(c.tag)} group — register via @arclux/arc-ui/${c.slug} or import @arclux/arc-ui-<framework>/<Component>.`}>
                       /{groupLabels[groupOf(c.tag)!] ?? groupOf(c.tag)}
                     </span>
                   )}
@@ -130,7 +130,8 @@ const jsonLd = {
   function initSearch() {
     const searchEl = document.getElementById('component-search') as any;
     const countEl = document.getElementById('search-count');
-    if (!searchEl || !countEl) return;
+    if (!searchEl || !countEl || searchEl.dataset.init) return;
+    searchEl.dataset.init = '1';
 
     const cards = document.querySelectorAll('.component-card') as NodeListOf<HTMLElement>;
     const sections = document.querySelectorAll('.tier-section') as NodeListOf<HTMLElement>;

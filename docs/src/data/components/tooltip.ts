@@ -55,7 +55,7 @@ The trigger gets the tooltip text as \`aria-description\`, the popup has \`role=
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/tooltip';</script>
 
 <div style="display: flex; align-items: center; gap: 16px;">
   <arc-tooltip content="Edit item" position="top">

@@ -54,7 +54,7 @@ Badge renders a \`<span>\` with no ARIA role, so badges in table cells, list ite
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/badge';</script>
 
 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
   <arc-badge>Default</arc-badge>

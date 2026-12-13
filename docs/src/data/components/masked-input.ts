@@ -90,7 +90,7 @@ export default function Example() {
         autocomplete="cc-number"
         onArcChange={(e) => console.log(e.detail.value)}
       />
-      <MaskedInput label="License key" name="license" mask="AAA-###-AAA" placeholder-char="•" />
+      <MaskedInput label="License key" name="license" mask="AAA-###-AAA" placeholderChar="•" />
     </div>
   );
 }`,
@@ -120,7 +120,7 @@ import { MaskedInput } from '@arclux/arc-ui-vue';
 <div style="display:flex; flex-direction:column; width:100%; max-width:400px; gap:16px;">
   <MaskedInput label="Expiry date" name="expiry" mask="##/##/####" autocomplete="cc-exp" />
   <MaskedInput label="Card number" name="card" mask="#### #### #### ####" autocomplete="cc-number" />
-  <MaskedInput label="License key" name="license" mask="AAA-###-AAA" placeholder-char="•" />
+  <MaskedInput label="License key" name="license" mask="AAA-###-AAA" placeholderChar="•" />
 </div>`,
     },
     {
@@ -151,7 +151,7 @@ export default function Example() {
     <div style={{ display: 'flex', 'flex-direction': 'column', width: '100%', 'max-width': '400px', gap: '16px' }}>
       <MaskedInput label="Expiry date" name="expiry" mask="##/##/####" autocomplete="cc-exp" />
       <MaskedInput label="Card number" name="card" mask="#### #### #### ####" autocomplete="cc-number" />
-      <MaskedInput label="License key" name="license" mask="AAA-###-AAA" placeholder-char="•" />
+      <MaskedInput label="License key" name="license" mask="AAA-###-AAA" placeholderChar="•" />
     </div>
   );
 }`,
@@ -166,7 +166,7 @@ export default function Example() {
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', maxWidth: 400, gap: 16 }}>
       <MaskedInput label="Expiry date" name="expiry" mask="##/##/####" autocomplete="cc-exp" />
       <MaskedInput label="Card number" name="card" mask="#### #### #### ####" autocomplete="cc-number" />
-      <MaskedInput label="License key" name="license" mask="AAA-###-AAA" placeholder-char="•" />
+      <MaskedInput label="License key" name="license" mask="AAA-###-AAA" placeholderChar="•" />
     </div>
   );
 }`,

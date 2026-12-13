@@ -5,14 +5,14 @@ export const banner: ComponentDef = {
   slug: 'banner',
   tag: 'arc-banner',
   tier: 'feedback',
-  interactivity: 'hybrid',
+  interactivity: 'interactive',
   description: 'A full-width message strip for news about the whole app, in four status colors.',
 
   overview: `Banner is a one-line message strip that takes the full width of its container, usually the viewport or a major section. Use it for messages about the whole app: maintenance windows, version updates, cookie consent, account warnings. For feedback about one part of a page, use Alert.
 
 \`sticky\` keeps the banner at the top while the page scrolls. \`dismissible\` adds a close button, which fires a cancelable \`arc-close\` and then hides the banner.
 
-The four variants (info, success, warning, error) set a gradient wash and an icon, in the same colors as Alert and Toast. Every banner renders with \`role="alert"\`, whatever the variant, so screen readers announce it straight away.`,
+The four variants (info, success, warning, error) set a gradient wash, icon, and ARIA role matching Alert: \`error\` and \`warning\` use \`role="alert"\` (assertive), \`success\` uses \`role="status"\` (polite), and \`info\` uses \`role="note"\` (static). Set \`live\` (\`auto | off | polite | assertive\`) whenever urgency differs from severity.`,
 
   features: [
     'The default slot takes links, buttons and other inline actions',
@@ -47,7 +47,7 @@ The four variants (info, success, warning, error) set a gradient wash and an ico
 
 <arc-banner variant="warning" sticky>
   Your subscription expires in 3 days.
-  <a href="/billing" slot="action">Renew now</a>
+  <a href="/billing">Renew now</a>
 </arc-banner>`,
     },
     {

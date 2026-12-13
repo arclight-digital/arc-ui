@@ -71,8 +71,13 @@ regenerated output together with your source change.
 ### Testing
 
 ```bash
+pnpm check         # 44 static and contract checks (scripts/checks/)
 pnpm test          # web-test-runner + Chromium (packages/web-components/test/)
+pnpm test:ssr-fuzz # 214 SSR fuzz and entry tests (test/ssr-*.test.js)
+pnpm test:node     # 25 Node runtime and security tests (test/*.test.js)
+pnpm typecheck     # TypeScript declaration checks across web-components and icons
 pnpm lint          # ESLint over hand-written source
+pnpm format:check  # Prettier formatting check
 pnpm audit:a11y    # axe-core audit of the built docs site (needs pnpm build:docs first)
 ```
 

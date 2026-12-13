@@ -3,7 +3,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro';
 import ComponentShowcase from '../../../components/ComponentShowcase.astro';
 import ApiList from '../../../components/ApiList.astro';
 import { components } from '../../../data/components/index';
-import { getApi } from '../../../data/manifest';
+import { getApi, getHtmlExamples, inDefaultBarrel } from '../../../data/manifest';
 import { removedComponents, type RemovedComponent } from '../../../data/removed';
 
 /**
@@ -58,9 +58,41 @@ const tierColors: Record<string, string> = {
   layout: '100, 180, 120',
   navigation: '77, 126, 247',
   content: '140, 140, 150',
+  data: '56, 189, 248',
+  typography: '167, 139, 250',
   input: '180, 90, 255',
   feedback: '247, 170, 50',
 };
+
+const codeSplit = (text: string) =>
+  text.split(/`([^`]+)`/g).map((value, i) => ({ value, code: i % 2 === 1 }));
+
+const pascalName = (slug: string) =>
+  slug
+    .split('-')
+    .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+    .join('');
+
+// Always serve live Prism-generated HTML/CSS tabs from packages/html/examples/
+// so standalone HTML snippets stay synced with @arclux/prism and interactive-only
+// components never display broken fake HTML tabs.
+const htmlExamples = removed ? null : getHtmlExamples(component.slug);
+const resolvedTabs = removed
+  ? []
+  : [
+      ...(component.tabs ?? []).filter(
+        (t: { label: string }) => t.label !== 'HTML' && t.label !== 'HTML (Inline)',
+      ),
+      ...(htmlExamples
+        ? [
+            { label: 'HTML', lang: 'html', code: htmlExamples.html },
+            ...(htmlExamples.inline
+              ? [{ label: 'HTML (Inline)', lang: 'html', code: htmlExamples.inline }]
+              : []),
+          ]
+        : []),
+    ];
+const excludedFromDefault = !removed && !inDefaultBarrel(component.tag);
 
 const interactivityColors: Record<string, string> = {
   static: '140, 140, 150',
@@ -128,6 +160,8 @@ const headings = removed
   ...(api.props.length > 0 ? [{ id: 'api', label: 'API' }] : []),
   ...(api.methods.length > 0 ? [{ id: 'methods', label: 'Methods' }] : []),
   ...(api.events.length > 0 ? [{ id: 'events', label: 'Events' }] : []),
+  ...(api.slots.length > 0 ? [{ id: 'slots', label: 'Slots' }] : []),
+  ...(api.cssParts.length > 0 ? [{ id: 'parts', label: 'CSS parts' }] : []),
   ...subComponents.map((sub: any) => ({
     id: sub.tag,
     label: sub.name,
@@ -180,8 +214,8 @@ const headings = removed
     {!removed && api.status === 'deprecated' && api.mergedInto && (
       <section id="deprecated" class="deprecation">
         <p>
-          <strong>{component.name} is deprecated.</strong> It works and is exported from
-          <code>@arclux/arc-ui</code> for the rest of v4, and is removed in v5. Use{' '}
+          <strong>{component.name} is deprecated.</strong> It remains available for migration in
+          this major and is scheduled for removal in the next major. Use{' '}
           <a href={`/docs/components/${api.mergedInto.replace(/^arc-/, '')}`}>
             <code>&lt;{api.mergedInto}&gt;</code>
           </a>{' '}
@@ -206,7 +240,9 @@ const headings = removed
             on hydration, and a tombstone is the one page most likely to be read
             by a crawler or with JS off. data/removed.ts keeps the prose free of
             markdown for the same reason. */}
-        <p class="tombstone__why">{removed.why}</p>
+        <p class="tombstone__why">
+          {codeSplit(removed.why).map((p) => (p.code ? <code>{p.value}</code> : p.value))}
+        </p>
 
         <h2 class="docs-heading">Use instead</h2>
         <arc-divider align="left" variant="line-gradient" style="max-width:48px;margin-bottom:var(--space-md)"></arc-divider>
@@ -215,7 +251,11 @@ const headings = removed
             <li>
               {alt.href ? <a href={alt.href}>{alt.label}</a> : <span class="tombstone__alt-name">{alt.label}</span>}
               {alt.forthcoming && <span class="tombstone__forthcoming">not yet shipped</span>}
-              {alt.note && <span class="tombstone__note">{alt.note}</span>}
+              {alt.note && (
+                <span class="tombstone__note">
+                  {codeSplit(alt.note).map((p) => (p.code ? <code>{p.value}</code> : p.value))}
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -247,14 +287,18 @@ const headings = removed
           <arc-card>
             <h3 class="guidelines__heading">Do</h3>
             <ul class="guidelines__list guidelines__list--do">
-              {component.guidelines.do.map((item: string) => <li>{item}</li>)}
+              {component.guidelines.do.map((item: string) => (
+                <li>{codeSplit(item).map((p) => (p.code ? <code>{p.value}</code> : p.value))}</li>
+              ))}
             </ul>
           </arc-card>
           {component.guidelines.dont && component.guidelines.dont.length > 0 && (
             <arc-card>
               <h3 class="guidelines__heading">Don't</h3>
               <ul class="guidelines__list guidelines__list--dont">
-                {component.guidelines.dont.map((item: string) => <li>{item}</li>)}
+                {component.guidelines.dont.map((item: string) => (
+                  <li>{codeSplit(item).map((p) => (p.code ? <code>{p.value}</code> : p.value))}</li>
+                ))}
               </ul>
             </arc-card>
           )}
@@ -268,7 +312,9 @@ const headings = removed
         <h2 class="docs-heading">Features</h2>
       <arc-divider align="left" variant="line-gradient" style="max-width:48px;margin-bottom:var(--space-md)"></arc-divider>
         <ul class="component-page__features">
-          {component.features.map((f: string) => <li>{f}</li>)}
+          {component.features.map((f: string) => (
+            <li>{codeSplit(f).map((p) => (p.code ? <code>{p.value}</code> : p.value))}</li>
+          ))}
         </ul>
       </section>
     )}
@@ -312,13 +358,23 @@ const headings = removed
     <section id="usage">
       <h2 class="docs-heading">Usage</h2>
       <arc-divider align="left" variant="line-gradient" style="max-width:48px;margin-bottom:var(--space-md)"></arc-divider>
-      {api.group && (
+      {excludedFromDefault && (
         <div class="interactivity-note" data-level="group">
           <p>
-            <strong>{component.name}</strong> is in the <code>{api.group}</code> group, so the
-            default <code>@arclux/arc-ui</code> entry point doesn't include it. Import it from
-            <code>@arclux/arc-ui/{api.group}</code> or from its own subpath,
-            <code>@arclux/arc-ui/{component.slug}</code>.
+            <strong>{component.name}</strong>{' '}
+            {api.group ? (
+              <>is in the <code>{api.group}</code> group</>
+            ) : (
+              <>is opt-in (it lazy-loads an optional dependency)</>
+            )}
+            , so neither the default <code>@arclux/arc-ui</code> barrel nor{' '}
+            <code>@arclux/arc-ui/register</code> includes it. Register the Web Component via{' '}
+            <code>@arclux/arc-ui/{component.slug}</code>
+            {api.group && (
+              <> (or import its unregistered class from <code>@arclux/arc-ui/{api.group}</code>)</>
+            )}
+            . In framework packages — including Angular secondary entry points — import from{' '}
+            <code>@arclux/arc-ui-&lt;framework&gt;/{pascalName(component.slug)}</code>.
           </p>
         </div>
       )}
@@ -327,7 +383,7 @@ const headings = removed
           <p>{interactivityNotes[component.interactivity]}</p>
         </div>
       )}
-      <ComponentShowcase tabs={component.tabs} />
+      <ComponentShowcase tabs={resolvedTabs} />
     </section>
     )}
 
@@ -367,13 +423,37 @@ const headings = removed
       </section>
     )}
 
+    {/* Slots */}
+    {api.slots.length > 0 && (
+      <section id="slots">
+        <h2 class="docs-heading">Slots</h2>
+      <arc-divider align="left" variant="line-gradient" style="max-width:48px;margin-bottom:var(--space-md)"></arc-divider>
+        <div class="component-page__api">
+          <ApiList rows={api.slots} kind="slot" />
+        </div>
+      </section>
+    )}
+
+    {/* CSS Parts */}
+    {api.cssParts.length > 0 && (
+      <section id="parts">
+        <h2 class="docs-heading">CSS parts</h2>
+      <arc-divider align="left" variant="line-gradient" style="max-width:48px;margin-bottom:var(--space-md)"></arc-divider>
+        <div class="component-page__api">
+          <ApiList rows={api.cssParts} kind="part" />
+        </div>
+      </section>
+    )}
+
     {/* Sub-components */}
     {subComponents.map((sub: any) => (
       <section id={sub.tag}>
         <h2 class="docs-heading">{sub.name}</h2>
       <arc-divider align="left" variant="line-gradient" style="max-width:48px;margin-bottom:var(--space-md)"></arc-divider>
         <code class="component-page__tag">&lt;{sub.tag}&gt;</code>
-        <p class="component-page__desc" style="margin-top:var(--space-sm)">{sub.description}</p>
+        <p class="component-page__desc" style="margin-top:var(--space-sm)">
+          {codeSplit(sub.description).map((p) => (p.code ? <code>{p.value}</code> : p.value))}
+        </p>
         {sub.api.props.length > 0 && (
           <div class="component-page__api" style="margin-top:var(--space-md)">
             <ApiList rows={sub.api.props} />
@@ -477,28 +557,37 @@ const headings = removed
 
   function initReplay() {
     document.querySelectorAll<HTMLButtonElement>('[data-preview-replay]').forEach((btn) => {
+      if (btn.dataset.replayInit) return;
+      btn.dataset.replayInit = '1';
+      const preview = btn.closest('.component-page__preview')?.querySelector<HTMLElement>('.live-preview');
+      if (!preview) return;
+      const initialHtml = preview.innerHTML;
       btn.addEventListener('click', () => {
-        const preview = btn.closest('.component-page__preview')?.querySelector('.live-preview');
-        if (!preview) return;
-        const html = preview.innerHTML;
         preview.innerHTML = '';
         // Force a reflow so the browser treats re-inserted nodes as new
         void preview.offsetHeight;
-        preview.innerHTML = html;
+        preview.innerHTML = initialHtml;
         runPreviewSetup();
       });
     });
   }
 
-  /** Prevent links inside live previews from navigating */
+  /** Prevent links inside live previews from navigating away */
   function disablePreviewLinks() {
-    document.querySelectorAll('.live-preview').forEach((preview) => {
-      // Block all click navigation: light-DOM <a> tags and shadow-DOM anchors
+    document.querySelectorAll<HTMLElement>('.live-preview').forEach((preview) => {
+      if (preview.dataset.linksInit) return;
+      preview.dataset.linksInit = '1';
+      // Block external/page navigation while keeping in-preview hash targets
+      // (such as arc-settings-layout section links) interactive.
       preview.addEventListener('click', (e) => {
         const path = e.composedPath() as Element[];
         for (const el of path) {
           if (el === preview) break;
           if (el instanceof HTMLAnchorElement && el.href) {
+            const rawHref = el.getAttribute('href') ?? '';
+            if (rawHref.startsWith('#') && rawHref.length > 1 && preview.querySelector(rawHref)) {
+              return;
+            }
             e.preventDefault();
             return;
           }

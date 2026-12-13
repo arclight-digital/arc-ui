@@ -49,7 +49,11 @@ export default defineConfig({
           // second <script> does not work either: Astro does not preserve the
           // order of sibling script blocks.
           manualChunks(id) {
-            if (id.includes('ssr-client') || id.endsWith('arc-ui/src/hydrate.js')) {
+            if (
+              id.includes('ssr-client') ||
+              id.endsWith('arc-ui/src/hydrate.js') ||
+              id.endsWith('web-components/src/hydrate.js')
+            ) {
               return 'arc-hydrate';
             }
           },

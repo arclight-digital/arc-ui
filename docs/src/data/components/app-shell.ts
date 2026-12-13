@@ -69,7 +69,7 @@ At 900 px and below (the \`breakpoint\` prop, default \`navCollapse\`), the side
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/app-shell';</script>
 
 <arc-app-shell>
   <arc-top-bar slot="topbar" heading="Dashboard"></arc-top-bar>

@@ -111,8 +111,8 @@ const presets = ['#4d7ef7', '#22c55e', '#ef4444', '#eab308'];
   label="Theme Color"
   value="#4d7ef7"
   {presets}
-  on:arc-input={(e) => console.log('Live:', e.detail.value)}
-  on:arc-change={(e) => console.log('Committed:', e.detail.value)}
+  onarc-input={(e) => console.log('Live:', e.detail.value)}
+  onarc-change={(e) => console.log('Committed:', e.detail.value)}
 />`,
     },
     {

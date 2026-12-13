@@ -116,7 +116,9 @@
 .component-page,
 .changelog-page,
 .browser-page,
-.contributing-page {
+.contributing-page,
+.typography-page,
+.stats-page {
   display: flex;
   flex-direction: column;
   gap: var(--space-xl);

@@ -102,7 +102,7 @@ import { Button, Card } from '@arclux/arc-ui-vue';
 
 <Card>
   <h3>Hello Svelte</h3>
-  <Button variant="primary" on:click={() => console.log('clicked')}>
+  <Button variant="primary" onclick={() => console.log('clicked')}>
     Click Me
   </Button>
 </Card>`}></arc-code-block></div>
@@ -136,12 +136,19 @@ export class HelloComponent {
     console.log('clicked');
   }
 }`}></arc-code-block></div>
+      <p class="docs-text">
+        The 27 form-associated controls implement <code>ControlValueAccessor</code>, so
+        <code>formControlName</code>, <code>formControl</code>, and <code>ngModel</code> bind
+        directly (requires <code>@angular/forms</code>). Components outside the default barrel
+        (<code>CodeBlock</code>, marketing, and media) ship as 16 secondary entry points, such as
+        <code>@arclux/arc-ui-angular/Carousel</code> and <code>@arclux/arc-ui-angular/CodeBlock</code>.
+      </p>
     </section>
 
     <section id="solid">
       <h2 class="docs-heading">Solid</h2>
       <arc-divider align="left" variant="line-gradient" style="max-width:48px;margin-bottom:var(--space-md)"></arc-divider>
-      <p class="docs-text">Published as <arc-badge variant="primary">@arclux/arc-ui-solid</arc-badge>. Install it with the core package and Lit:</p>
+      <p class="docs-text">Published as <arc-badge variant="primary">@arclux/arc-ui-solid</arc-badge> (targets Solid 2: <code>solid-js@^2.0.0</code>, <code>@solidjs/web@^2.0.0</code>, and <code>"jsxImportSource": "@solidjs/web"</code>). Install it with the core package and Lit:</p>
       <div class="docs-code"><arc-code-block language="bash" code="npm install @arclux/arc-ui-solid @arclux/arc-ui lit"></arc-code-block></div>
       <div class="docs-code"><arc-code-block language="jsx" code={`import '@arclux/arc-ui/base.css';
 import { Button, Card } from '@arclux/arc-ui-solid';
@@ -190,7 +197,12 @@ function App() {
       <p class="docs-text">Register what you use, with a side-effect import per component or the whole catalog at once:</p>
       <div class="docs-code"><arc-code-block language="js" code={`import '@arclux/arc-ui/base.css';
 import '@arclux/arc-ui/button';   // just this element
-import '@arclux/arc-ui/register'; // or every element`}></arc-code-block></div>
+import '@arclux/arc-ui/register'; // or the default app catalog`}></arc-code-block></div>
+      <p class="docs-text">
+        <code>@arclux/arc-ui/register</code> excludes <code>arc-code-block</code> and the
+        <code>marketing</code> and <code>media</code> groups; register those with their own
+        subpaths (such as <code>@arclux/arc-ui/carousel</code> or <code>@arclux/arc-ui/knob</code>).
+      </p>
 
       <h3 class="docs-subheading">Telling your framework the tag is real</h3>
       <p class="docs-text">
@@ -235,8 +247,10 @@ export class AppComponent {}`}></arc-code-block></div>
 
       <h3 class="docs-subheading">What you give up</h3>
       <p class="docs-text">
-        The difference is custom events. Solid binds them with
-        <code>on:arc-change=&#123;handler&#125;</code>, and its declaration file types it.
+        The difference is custom events. Solid 2 removed the legacy <code>on:</code> directive,
+        so using <code>&lt;arc-*&gt;</code> directly in Solid requires attaching hyphenated
+        custom events via a <code>ref</code> callback calling <code>addEventListener</code> (and
+        setting <code>"jsxImportSource": "@solidjs/web"</code> for <code>solid-jsx.d.ts</code>).
         React 19 and Preact 10 attach a function prop whose name starts with <code>on</code> as a
         listener for the rest of the name, as written, so <code>onarc-change=&#123;handler&#125;</code>
         listens for <code>arc-change</code>. Their declaration files accept any <code>on*</code>
@@ -253,14 +267,17 @@ export class AppComponent {}`}></arc-code-block></div>
       <div class="docs-code"><arc-code-block language="bash" code="npm install @arclux/arc-ui lit"></arc-code-block></div>
       <div class="docs-code"><arc-code-block language="js" code={`import '@arclux/arc-ui/button';
 import '@arclux/arc-ui/card';`}></arc-code-block></div>
-      <arc-alert variant="tip">For pages that can't run JavaScript, <code>@arclux/arc-ui-html</code> has CSS-only versions of many components. They style plain HTML by class name and <code>data-*</code> attribute, and the package's <code>examples/</code> folder has the markup for each.</arc-alert>
+      <arc-alert variant="tip">For pages that can't run JavaScript, <code>@arclux/arc-ui-html</code> has CSS-only versions of static and hybrid components with dark, light, auto, and density themes. Pair individual component stylesheets with <code>css/base.css</code>, or load the full <code>css/arc-ui.css</code> bundle.</arc-alert>
       <div class="docs-code"><arc-code-block language="html" code={`<!-- Full bundle -->
 <link rel="stylesheet" href="https://unpkg.com/@arclux/arc-ui-html@${version}/css/arc-ui.css">
 
-<!-- Individual component -->
+<!-- Or base tokens + an individual component -->
+<link rel="stylesheet" href="https://unpkg.com/@arclux/arc-ui-html@${version}/css/base.css">
 <link rel="stylesheet" href="https://unpkg.com/@arclux/arc-ui-html@${version}/css/button.css">
 
-<button class="arc-button arc-button--primary">Click Me</button>`}></arc-code-block></div>
+<span class="arc-button" data-variant="primary">
+  <button class="btn" type="button">Click Me</button>
+</span>`}></arc-code-block></div>
     </section>
 
     <section class="see-also">

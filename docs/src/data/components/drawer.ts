@@ -154,7 +154,7 @@ const open = ref(false);
 </script>
 
 <Button onclick={() => open = true}>Menu</Button>
-<Drawer {open} heading="Navigation" position="left" on:arc-close={() => open = false}>
+<Drawer {open} heading="Navigation" position="left" onarc-close={() => open = false}>
   <nav style="display:flex; flex-direction:column; gap:4px; padding:8px;">
     <a href="/dashboard">Dashboard</a>
     <a href="/projects">Projects</a>
@@ -173,7 +173,7 @@ import { Button, Drawer } from '@arclux/arc-ui-angular';
   imports: [Button, Drawer],
   template: \`
     <arc-button (click)="open = true">Menu</arc-button>
-    <arc-drawer [open]="open" heading="Navigation" position="left" (arcClose)="open = false">
+    <arc-drawer [open]="open" heading="Navigation" position="left" (arc-close)="open = false">
       <nav style="display:flex; flex-direction:column; gap:4px; padding:8px;">
         <a href="/dashboard">Dashboard</a>
         <a href="/projects">Projects</a>

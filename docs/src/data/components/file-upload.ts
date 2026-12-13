@@ -10,9 +10,9 @@ export const fileUpload: ComponentDef = {
 
   overview: `FileUpload is a dashed dropzone for choosing files. People drop files on it, or click it (or press Enter or Space on it) to open the native file picker. Chosen files appear in a list below with their name, size in B, KB, MB or GB, and a remove button. It only selects files: uploading them, and showing progress, is up to you.
 
-\`accept\` is passed to the native picker, which filters what can be chosen there. Dropped files aren't checked against it, so check the type yourself before uploading. \`max-size\` is in bytes. Larger files are left out, with an error under the dropzone naming them, and \`0\` (the default) means no limit. The dropzone shows both limits as hints.
+\`accept\` filters the native picker and is also validated on drag-and-drop (by MIME type, wildcard like \`image/*\`, or file extension). Rejected files stay out of the list and trigger an inline error naming them. \`max-size\` is in bytes: larger files are rejected with an error, and \`0\` (the default) means no limit. The dropzone displays both limits as hints.
 
-With \`multiple\`, each drop or browse adds to the list. Without it, a new file replaces the old one, and only the first of several dropped files is kept. \`arc-change\` fires with the whole file array whenever the list changes, and removing a file also fires \`arc-remove\` with that file and its \`index\`. It isn't a form control, so the files don't submit with a form. Read them from \`arc-change\`.`,
+With \`multiple\`, each drop or browse adds to the list. Without it, a new file replaces the old one, and only the first of several dropped files is kept. \`arc-change\` fires with the whole \`files\` array whenever the list changes, and removing a file also fires \`arc-remove\` with that file and its \`index\`. FileUpload is a form-associated control: give it a \`name\` and its chosen files submit automatically via \`FormData\`, participate in \`required\` validation and \`reset()\`, and bind to Angular reactive forms via \`ControlValueAccessor\`.`,
 
   features: [
     'The border turns the accent color and the background tints while files are dragged over it',
@@ -27,7 +27,7 @@ With \`multiple\`, each drop or browse adds to the list. Without it, a new file 
       'Give it enough width for the hint text and the file names',
     ],
     dont: [
-      "Don't rely on `accept` to block other file types. It only filters the native picker",
+      "Don't rely on client-side `accept` alone for security — validate file contents on the server too",
       "Don't set `max-size` to 0 and expect a limit. 0 means no limit",
     ],
   },

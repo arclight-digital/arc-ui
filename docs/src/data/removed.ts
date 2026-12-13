@@ -351,7 +351,7 @@ export const removedComponents: RemovedComponent[] = [
         note: 'Props carry over; the `otp` part becomes `pin`.',
       },
     ],
-    migration: '#the-feedback-family',
+    migration: '#the-merges',
   },
   {
     name: 'Callout',

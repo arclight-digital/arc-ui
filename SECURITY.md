@@ -30,7 +30,7 @@ This policy applies to the ARC UI packages published under `@arclux/` on npm:
 
 ## Supported versions
 
-4.x gets security fixes. 3.x gets them until 2026-11-16, a quarter after the v4.0.0 tag. After that, only the latest release does.
+5.x gets security fixes. Older majors (3.x, 4.x) are end of life; upgrade to the latest release.
 
 ---
 

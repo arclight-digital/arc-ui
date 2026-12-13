@@ -66,7 +66,7 @@ It's built on Dialog, so it has the same blurred backdrop, raised panel and focu
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/confirm';</script>
 
 <arc-confirm id="confirm"></arc-confirm>
 
@@ -140,9 +140,9 @@ const handleConfirm = () => { open.value = false; /* perform delete */ };
 <Confirm {open} heading="Delete this item?"
   message="This action cannot be undone." variant="error"
   confirmLabel="Delete" cancelLabel="Keep"
-  on:arc-confirm={handleConfirm}
-  on:arc-cancel={() => open = false} />
-<Button variant="primary" on:click={() => open = true}>Delete Item</Button>`,
+  onarc-confirm={handleConfirm}
+  onarc-cancel={() => open = false} />
+<Button variant="primary" onclick={() => open = true}>Delete Item</Button>`,
     },
     {
       label: 'Angular',

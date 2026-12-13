@@ -182,7 +182,7 @@ const items = [
   ];
 </script>
 
-<Menubar {items} on:arc-select={(e) => console.log(e.detail.path)} />`,
+<Menubar {items} onarc-select={(e) => console.log(e.detail.path)} />`,
     },
     {
       label: 'Angular',
@@ -193,7 +193,7 @@ import { Menubar } from '@arclux/arc-ui-angular';
 @Component({
   imports: [Menubar],
   template: \`
-    <arc-menubar [items]="items" (arcSelect)="onSelect($event)"></arc-menubar>
+    <arc-menubar [items]="items" (arc-select)="onSelect($event)"></arc-menubar>
   \`,
 })
 export class AppMenubarComponent {

@@ -172,7 +172,7 @@ function onMove(e) {
   }
 </script>
 
-<Kanban {columns} on:arc-card-move={onMove} />`,
+<Kanban {columns} onarc-card-move={onMove} />`,
     },
     {
       label: 'Angular',
@@ -183,7 +183,7 @@ import { Kanban } from '@arclux/arc-ui-angular';
 @Component({
   imports: [Kanban],
   template: \`
-    <arc-kanban [columns]="columns" (arcCardMove)="onMove($event)"></arc-kanban>
+    <arc-kanban [columns]="columns" (arc-card-move)="onMove($event)"></arc-kanban>
   \`,
 })
 export class BoardComponent {

@@ -75,8 +75,11 @@ import { Button } from '@arclux/arc-ui-react';
 Registering components:
 
 - \`import '@arclux/arc-ui/<component>'\` registers a single element via its subpath export.
-- \`import '@arclux/arc-ui/register'\` registers every component at once.
-- Exception: \`arc-code-block\` is not in the register barrel, because it loads the Shiki syntax highlighter. Import it explicitly with \`import '@arclux/arc-ui/code-block'\`.
+- \`import '@arclux/arc-ui/register'\` registers the default application catalog at once.
+- The root barrel (\`@arclux/arc-ui\`), tier barrels, and domain-group barrels (\`/marketing\`, \`/media\`) export pure component classes with no side effects — they do not call \`customElements.define()\`.
+- Opt-in elements excluded from the default barrel and \`@arclux/arc-ui/register\`: \`arc-code-block\` (lazy-loads Shiki), the 12 \`marketing\` components, and the 3 \`media\` components. Register each via \`@arclux/arc-ui/<component>\`, and in framework wrappers (including Angular's 16 secondary entry points) import from \`@arclux/arc-ui-<framework>/<Component>\`.
+- \`@arclux/arc-ui-solid\` targets Solid 2 (\`solid-js@^2.0.0\`, \`@solidjs/web@^2.0.0\`, \`jsxImportSource: "@solidjs/web"\`).
+- \`@arclux/arc-ui-html\` ships \`@arclux/arc-ui-html/css/base.css\` alongside per-component CSS (or the combined \`arc-ui.css\`) with full dark, light, auto, and density support.
 
 ## Architecture
 
@@ -101,13 +104,20 @@ Components are organized into seven tiers by responsibility:
 
 The theme is dark by default. Set \`data-theme="light"\` on \`<html>\` for light mode, or \`data-theme="auto"\` to follow \`prefers-color-scheme\`.
 
-Glows, focus rings and the accent gradients reference the two accent colors via \`var()\`, so overriding these four declarations changes them too:
+Glows, focus rings and the accent gradients reference the two accent colors via \`var()\`, so overriding these four declarations changes them too. Scope a light-mode override under \`[data-theme="light"]\` (and \`@media (prefers-color-scheme: light) { :root[data-theme="auto"] }\`) so dark-mode accent lightness does not overwrite light-mode AA contrast:
 
 \`\`\`css
 :root {
   --accent-primary: #your-brand-blue;
   --accent-primary-rgb: R, G, B;
   --accent-secondary: #your-brand-purple;
+  --accent-secondary-rgb: R, G, B;
+}
+
+:root[data-theme="light"] {
+  --accent-primary: #your-light-safe-blue;
+  --accent-primary-rgb: R, G, B;
+  --accent-secondary: #your-light-safe-purple;
   --accent-secondary-rgb: R, G, B;
 }
 \`\`\`

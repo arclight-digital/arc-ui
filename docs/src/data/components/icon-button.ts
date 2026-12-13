@@ -50,7 +50,7 @@ With \`href\`, it renders an \`<a>\` in place of a \`<button>\`. \`name\` picks 
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/icon-button';</script>
 
 <!-- Toolbar with mixed variants -->
 <div style="display:flex; gap:8px; align-items:center;">
@@ -141,7 +141,7 @@ function handleDelete() { console.log('Deleting...'); }
   name={liked ? 'heart-fill' : 'heart'}
   label={liked ? 'Unlike' : 'Like'}
   variant={liked ? 'primary' : 'ghost'}
-  on:click={() => liked = !liked}
+  onclick={() => liked = !liked}
 />
 
 <!-- Compact toolbar -->

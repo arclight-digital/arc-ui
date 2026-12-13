@@ -76,7 +76,7 @@ import { Truncate } from '@arclux/arc-ui-vue';
   import { Truncate } from '@arclux/arc-ui-svelte';
 </script>
 
-<Truncate lines={3} on:arc-toggle={(e) => console.log(e.detail.expanded)}>
+<Truncate lines={3} onarc-toggle={(e) => console.log(e.detail.expanded)}>
   Lorem ipsum dolor sit amet...
 </Truncate>`,
     },

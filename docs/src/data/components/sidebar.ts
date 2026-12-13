@@ -46,7 +46,7 @@ Put Sidebar in the left column of an AppShell or PageLayout, with TopBar above. 
     <arc-sidebar-section heading="Components" collapsible open>
       <arc-sidebar-link href="#button">Button</arc-sidebar-link>
       <arc-sidebar-link href="#card">Card</arc-sidebar-link>
-      <arc-sidebar-link href="#modal">Modal</arc-sidebar-link>
+      <arc-sidebar-link href="#modal">Dialog</arc-sidebar-link>
     </arc-sidebar-section>
     <arc-sidebar-section heading="Feedback" collapsible>
       <arc-sidebar-link href="#alert">Alert</arc-sidebar-link>
@@ -59,7 +59,7 @@ Put Sidebar in the left column of an AppShell or PageLayout, with TopBar above. 
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/sidebar';</script>
 
 <arc-sidebar>
   <arc-sidebar-section heading="Guide">
@@ -70,7 +70,7 @@ Put Sidebar in the left column of an AppShell or PageLayout, with TopBar above. 
   <arc-sidebar-section heading="Components">
     <arc-sidebar-link href="/docs/components/button">Button</arc-sidebar-link>
     <arc-sidebar-link href="/docs/components/card">Card</arc-sidebar-link>
-    <arc-sidebar-link href="/docs/components/modal">Modal</arc-sidebar-link>
+    <arc-sidebar-link href="/docs/components/dialog">Dialog</arc-sidebar-link>
   </arc-sidebar-section>
 </arc-sidebar>`,
     },
@@ -90,7 +90,7 @@ export function DocsSidebar() {
       <SidebarSection heading="Components">
         <SidebarLink href="/docs/components/button">Button</SidebarLink>
         <SidebarLink href="/docs/components/card">Card</SidebarLink>
-        <SidebarLink href="/docs/components/modal">Modal</SidebarLink>
+        <SidebarLink href="/docs/components/dialog">Dialog</SidebarLink>
       </SidebarSection>
     </Sidebar>
   );
@@ -113,7 +113,7 @@ import { Sidebar, SidebarSection, SidebarLink } from '@arclux/arc-ui-vue';
     <SidebarSection heading="Components">
       <SidebarLink href="/docs/components/button">Button</SidebarLink>
       <SidebarLink href="/docs/components/card">Card</SidebarLink>
-      <SidebarLink href="/docs/components/modal">Modal</SidebarLink>
+      <SidebarLink href="/docs/components/dialog">Dialog</SidebarLink>
     </SidebarSection>
   </Sidebar>
 </template>`,
@@ -134,7 +134,7 @@ import { Sidebar, SidebarSection, SidebarLink } from '@arclux/arc-ui-vue';
   <SidebarSection heading="Components">
     <SidebarLink href="/docs/components/button">Button</SidebarLink>
     <SidebarLink href="/docs/components/card">Card</SidebarLink>
-    <SidebarLink href="/docs/components/modal">Modal</SidebarLink>
+    <SidebarLink href="/docs/components/dialog">Dialog</SidebarLink>
   </SidebarSection>
 </Sidebar>`,
     },
@@ -156,7 +156,7 @@ import { Sidebar, SidebarSection, SidebarLink } from '@arclux/arc-ui-angular';
       <arc-sidebar-section heading="Components">
         <arc-sidebar-link href="/docs/components/button">Button</arc-sidebar-link>
         <arc-sidebar-link href="/docs/components/card">Card</arc-sidebar-link>
-        <arc-sidebar-link href="/docs/components/modal">Modal</arc-sidebar-link>
+        <arc-sidebar-link href="/docs/components/dialog">Dialog</arc-sidebar-link>
       </arc-sidebar-section>
     </arc-sidebar>
   \`,
@@ -179,7 +179,7 @@ export function DocsSidebar() {
       <SidebarSection heading="Components">
         <SidebarLink href="/docs/components/button">Button</SidebarLink>
         <SidebarLink href="/docs/components/card">Card</SidebarLink>
-        <SidebarLink href="/docs/components/modal">Modal</SidebarLink>
+        <SidebarLink href="/docs/components/dialog">Dialog</SidebarLink>
       </SidebarSection>
     </Sidebar>
   );
@@ -201,7 +201,7 @@ export function DocsSidebar() {
       <SidebarSection heading="Components">
         <SidebarLink href="/docs/components/button">Button</SidebarLink>
         <SidebarLink href="/docs/components/card">Card</SidebarLink>
-        <SidebarLink href="/docs/components/modal">Modal</SidebarLink>
+        <SidebarLink href="/docs/components/dialog">Dialog</SidebarLink>
       </SidebarSection>
     </Sidebar>
   );
@@ -219,7 +219,7 @@ export function DocsSidebar() {
   <arc-sidebar-section heading="Components">
     <arc-sidebar-link href="/docs/components/button">Button</arc-sidebar-link>
     <arc-sidebar-link href="/docs/components/card">Card</arc-sidebar-link>
-    <arc-sidebar-link href="/docs/components/modal">Modal</arc-sidebar-link>
+    <arc-sidebar-link href="/docs/components/dialog">Dialog</arc-sidebar-link>
   </arc-sidebar-section>
 </arc-sidebar>`,
     },

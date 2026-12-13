@@ -22,7 +22,7 @@ export const navigationMenu: ComponentDef = {
   slug: 'navigation-menu',
   tag: 'arc-navigation-menu',
   tier: 'navigation',
-  interactivity: 'hybrid',
+  interactivity: 'interactive',
   description:
     'Horizontal navigation bar whose top-level items open dropdowns of links on hover or click. Each link can carry a one-line description.',
 
@@ -65,7 +65,7 @@ When its container is 480px wide or narrower, the bar hides. The same items then
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/navigation-menu';</script>
 
 ${previewMarkup}`,
     },

@@ -5,7 +5,7 @@ export const marquee: ComponentDef = {
   slug: 'marquee',
   tag: 'arc-marquee',
   tier: 'content',
-  interactivity: 'static',
+  interactivity: 'interactive',
   replayable: true,
   description: 'A strip of content that scrolls sideways in a loop, such as a row of logos.',
 
@@ -56,7 +56,7 @@ export const marquee: ComponentDef = {
     {
       label: 'React',
       lang: 'tsx',
-      code: `import { Marquee } from '@arclux/arc-ui-react';
+      code: `import { Marquee } from '@arclux/arc-ui-react/Marquee';
 
 export default function Example() {
   return (
@@ -73,7 +73,7 @@ export default function Example() {
       label: 'Vue',
       lang: 'html',
       code: `<script setup>
-import { Marquee } from '@arclux/arc-ui-vue';
+import Marquee from '@arclux/arc-ui-vue/Marquee';
 </script>
 
 <template>
@@ -89,7 +89,7 @@ import { Marquee } from '@arclux/arc-ui-vue';
       label: 'Svelte',
       lang: 'html',
       code: `<script>
-  import { Marquee } from '@arclux/arc-ui-svelte';
+  import Marquee from '@arclux/arc-ui-svelte/Marquee';
 </script>
 
 <Marquee speed={40} direction="left" pause-on-hover>
@@ -103,7 +103,7 @@ import { Marquee } from '@arclux/arc-ui-vue';
       label: 'Angular',
       lang: 'ts',
       code: `import { Component } from '@angular/core';
-import { Marquee } from '@arclux/arc-ui-angular';
+import { Marquee } from '@arclux/arc-ui-angular/Marquee';
 
 @Component({
   imports: [Marquee],
@@ -121,7 +121,7 @@ export class MyComponent {}`,
     {
       label: 'Solid',
       lang: 'tsx',
-      code: `import { Marquee } from '@arclux/arc-ui-solid';
+      code: `import { Marquee } from '@arclux/arc-ui-solid/Marquee';
 
 export default function Example() {
   return (
@@ -137,7 +137,7 @@ export default function Example() {
     {
       label: 'Preact',
       lang: 'tsx',
-      code: `import { Marquee } from '@arclux/arc-ui-preact';
+      code: `import { Marquee } from '@arclux/arc-ui-preact/Marquee';
 
 export default function Example() {
   return (

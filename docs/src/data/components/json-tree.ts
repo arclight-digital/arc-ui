@@ -24,7 +24,9 @@ Branches page at 100 children, and every row you reveal stays in the DOM, so for
     'A collapsed branch shows a muted summary, such as "3 keys" or "12 items"',
     'Strings longer than 100 characters truncate in the row, with the full value in the `title` tooltip',
     'A branch with more than 100 children shows the first 100 and a "show N more" row that reveals the next 100',
-    "WAI-ARIA tree pattern with TreeView's keymap: ArrowDown and ArrowUp move between visible rows, ArrowRight expands, ArrowLeft collapses, and Enter or Space toggles",
+    'Supports plain JSON values plus `Map`, `Set`, `Date`, `RegExp`, `Error`, and primitives, capped at 10,000 rendered nodes to prevent accidental DOM lockups',
+    "WAI-ARIA tree pattern with TreeView's keymap: ArrowDown and ArrowUp move between visible rows, ArrowRight expands or enters the first child, ArrowLeft collapses or jumps to the parent row, Home/End jump to first/last visible row, and Enter or Space toggles",
+    'Optional `label` prop sets the tree’s accessible name (`aria-label`)',
   ],
 
   guidelines: {

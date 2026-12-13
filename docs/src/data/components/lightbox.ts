@@ -154,7 +154,7 @@ const images = [
 </script>
 
 <img src="/photos/valley-thumb.jpg" alt="River valley" onclick={() => open = true} />
-<Lightbox {images} {open} on:arc-close={() => open = false} />`,
+<Lightbox {images} {open} onarc-close={() => open = false} />`,
     },
     {
       label: 'Angular',
@@ -166,7 +166,7 @@ import { Lightbox } from '@arclux/arc-ui-angular';
   imports: [Lightbox],
   template: \`
     <img src="/photos/valley-thumb.jpg" alt="River valley" (click)="open = true" />
-    <arc-lightbox [images]="images" [open]="open" (arcClose)="open = false"></arc-lightbox>
+    <arc-lightbox [images]="images" [open]="open" (arc-close)="open = false"></arc-lightbox>
   \`,
 })
 export class GalleryComponent {

@@ -40,7 +40,7 @@ export const stepperNav: ComponentDef = {
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/stepper-nav';</script>
 
 <arc-stepper-nav
   steps='["Account", "Profile", "Confirm"]'
@@ -115,8 +115,8 @@ function onComplete() {
   {steps}
   active={0}
   linear
-  on:arc-change={(e) => console.log('step:', e.detail.step)}
-  on:arc-complete={() => console.log('wizard complete')}
+  onarc-change={(e) => console.log('step:', e.detail.step)}
+  onarc-complete={() => console.log('wizard complete')}
 />`,
     },
     {

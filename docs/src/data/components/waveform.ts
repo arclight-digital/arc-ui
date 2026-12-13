@@ -5,7 +5,7 @@ export const waveform: ComponentDef = {
   slug: 'waveform',
   tag: 'arc-waveform',
   tier: 'data',
-  interactivity: 'hybrid',
+  interactivity: 'interactive',
   description:
     "Draws an audio clip's shape from peak values you supply, and doubles as a seek control.",
   searchKeywords: ['audio', 'scrubber', 'seek', 'peaks', 'player', 'sound', 'playhead'],
@@ -99,7 +99,7 @@ While the reader scrubs, \`arc-input\` fires on every pointer move with the live
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/waveform';</script>
 
 <!-- Interactive scrubber with time readouts -->
 <arc-waveform id="scrubber" interactive duration="212" label="Track position"></arc-waveform>
@@ -131,7 +131,7 @@ While the reader scrubs, \`arc-input\` fires on every pointer move with the live
     {
       label: 'React',
       lang: 'tsx',
-      code: `import { Waveform } from '@arclux/arc-ui-react';
+      code: `import { Waveform } from '@arclux/arc-ui-react/Waveform';
 
 export function TrackScrubber({ peaks, audio }: { peaks: number[]; audio: HTMLAudioElement }) {
   return (
@@ -151,7 +151,7 @@ export function TrackScrubber({ peaks, audio }: { peaks: number[]; audio: HTMLAu
       label: 'Vue',
       lang: 'html',
       code: `<script setup>
-import { Waveform } from '@arclux/arc-ui-vue';
+import Waveform from '@arclux/arc-ui-vue/Waveform';
 import { ref } from 'vue';
 
 const peaks = ref([0.2, 0.5, 0.9, 0.4, 0.7, 0.3, 0.8]);
@@ -174,7 +174,7 @@ const position = ref(0);
       label: 'Svelte',
       lang: 'html',
       code: `<script>
-  import { Waveform } from '@arclux/arc-ui-svelte';
+  import Waveform from '@arclux/arc-ui-svelte/Waveform';
 
   let peaks = [0.2, 0.5, 0.9, 0.4, 0.7, 0.3, 0.8];
   let position = 0;
@@ -186,15 +186,15 @@ const position = ref(0);
   duration={212}
   interactive
   label="Track position"
-  on:arc-input={(e) => console.log('Live:', e.detail.time)}
-  on:arc-change={(e) => seek(e.detail.time)}
+  onarc-input={(e) => console.log('Live:', e.detail.time)}
+  onarc-change={(e) => seek(e.detail.time)}
 />`,
     },
     {
       label: 'Angular',
       lang: 'ts',
       code: `import { Component } from '@angular/core';
-import { Waveform } from '@arclux/arc-ui-angular';
+import { Waveform } from '@arclux/arc-ui-angular/Waveform';
 
 @Component({
   imports: [Waveform],
@@ -221,7 +221,7 @@ export class TrackScrubberComponent {
     {
       label: 'Solid',
       lang: 'tsx',
-      code: `import { Waveform } from '@arclux/arc-ui-solid';
+      code: `import { Waveform } from '@arclux/arc-ui-solid/Waveform';
 import { createSignal } from 'solid-js';
 
 export function TrackScrubber() {
@@ -243,7 +243,7 @@ export function TrackScrubber() {
     {
       label: 'Preact',
       lang: 'tsx',
-      code: `import { Waveform } from '@arclux/arc-ui-preact';
+      code: `import { Waveform } from '@arclux/arc-ui-preact/Waveform';
 import { useState } from 'preact/hooks';
 
 export function TrackScrubber() {

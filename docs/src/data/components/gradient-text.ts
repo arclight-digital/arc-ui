@@ -67,7 +67,7 @@ It's inline and inherits the parent's font size, weight and line height, so it w
     {
       label: 'React',
       lang: 'tsx',
-      code: `import { GradientText } from '@arclux/arc-ui-react';
+      code: `import { GradientText } from '@arclux/arc-ui-react/GradientText';
 
 function HeroHeading() {
   return (
@@ -88,7 +88,7 @@ function HeroHeading() {
       label: 'Vue',
       lang: 'html',
       code: `<script setup>
-import { GradientText } from '@arclux/arc-ui-vue';
+import GradientText from '@arclux/arc-ui-vue/GradientText';
 </script>
 
 <template>
@@ -103,7 +103,7 @@ import { GradientText } from '@arclux/arc-ui-vue';
       label: 'Svelte',
       lang: 'html',
       code: `<script>
-  import { GradientText } from '@arclux/arc-ui-svelte';
+  import GradientText from '@arclux/arc-ui-svelte/GradientText';
 </script>
 
 <h1 style="font-size: 48px; font-weight: 700">
@@ -116,7 +116,7 @@ import { GradientText } from '@arclux/arc-ui-vue';
       label: 'Angular',
       lang: 'ts',
       code: `import { Component } from '@angular/core';
-import { GradientText } from '@arclux/arc-ui-angular';
+import { GradientText } from '@arclux/arc-ui-angular/GradientText';
 
 @Component({
   imports: [GradientText],
@@ -133,7 +133,7 @@ export class HeroComponent {}`,
     {
       label: 'Solid',
       lang: 'tsx',
-      code: `import { GradientText } from '@arclux/arc-ui-solid';
+      code: `import { GradientText } from '@arclux/arc-ui-solid/GradientText';
 
 export default function Example() {
   return (
@@ -148,7 +148,7 @@ export default function Example() {
     {
       label: 'Preact',
       lang: 'tsx',
-      code: `import { GradientText } from '@arclux/arc-ui-preact';
+      code: `import { GradientText } from '@arclux/arc-ui-preact/GradientText';
 
 export default function Example() {
   return (

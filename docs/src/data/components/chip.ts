@@ -5,7 +5,7 @@ export const chip: ComponentDef = {
   slug: 'chip',
   tag: 'arc-chip',
   tier: 'input',
-  interactivity: 'interactive',
+  interactivity: 'hybrid',
   description:
     'A pill that toggles on and off. A row of them lets users pick any number of options.',
 

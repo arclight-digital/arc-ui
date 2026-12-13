@@ -30,13 +30,13 @@ The bar is in normal document flow, not fixed to the viewport, so it expands whe
     dont: ["Don't use it for API errors. Use Toast or Alert"],
   },
 
-  previewHtml: `<arc-connection-status></arc-connection-status><p style="color:var(--text-secondary);font-size:var(--font-size-sm)">Toggle your network connection in browser DevTools to see the status bar appear.</p>`,
+  previewHtml: `<arc-connection-status></arc-connection-status><p style="color:var(--text-secondary);font-size:var(--text-sm)">Toggle your network connection in browser DevTools to see the status bar appear.</p>`,
 
   tabs: [
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/connection-status';</script>
 
 <!-- Place once at the root of your layout -->
 <arc-connection-status></arc-connection-status>`,
@@ -81,8 +81,8 @@ const onOnline  = () => console.log('Back online');
 </script>
 
 <ConnectionStatus
-  on:arc-offline={() => console.log('Lost connection')}
-  on:arc-online={() => console.log('Back online')} />`,
+  onarc-offline={() => console.log('Lost connection')}
+  onarc-online={() => console.log('Back online')} />`,
     },
     {
       label: 'Angular',

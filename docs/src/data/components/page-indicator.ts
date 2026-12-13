@@ -40,7 +40,7 @@ By default the dots are read-only and something else, such as a Carousel or your
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/page-indicator';</script>
 
 <arc-page-indicator count="5" value="2" clickable id="dots"></arc-page-indicator>
 
@@ -100,7 +100,7 @@ function onChange(e) {
   count={5}
   value={page}
   clickable
-  on:arc-change={(e) => (page = e.detail.value)}
+  onarc-change={(e) => (page = e.detail.value)}
 />`,
     },
     {

@@ -69,7 +69,8 @@ A value of \`"true"\` renders a check mark and \`"false"\` a cross, each with an
     {
       label: 'React',
       lang: 'tsx',
-      code: `import { Comparison, ComparisonColumn } from '@arclux/arc-ui-react';
+      code: `import { Comparison } from '@arclux/arc-ui-react/Comparison';
+import { ComparisonColumn } from '@arclux/arc-ui-react/ComparisonColumn';
 
 function PricingTable() {
   const features = JSON.stringify(['Storage', 'Bandwidth', 'Custom Domain', 'Support']);
@@ -87,7 +88,8 @@ function PricingTable() {
       label: 'Vue',
       lang: 'html',
       code: `<script setup>
-import { Comparison, ComparisonColumn } from '@arclux/arc-ui-vue';
+import Comparison from '@arclux/arc-ui-vue/Comparison';
+import ComparisonColumn from '@arclux/arc-ui-vue/ComparisonColumn';
 
 const features = JSON.stringify(['Storage', 'Bandwidth', 'Custom Domain', 'Support']);
 </script>
@@ -104,7 +106,8 @@ const features = JSON.stringify(['Storage', 'Bandwidth', 'Custom Domain', 'Suppo
       label: 'Svelte',
       lang: 'html',
       code: `<script>
-  import { Comparison, ComparisonColumn } from '@arclux/arc-ui-svelte';
+  import Comparison from '@arclux/arc-ui-svelte/Comparison';
+  import ComparisonColumn from '@arclux/arc-ui-svelte/ComparisonColumn';
 
   const features = JSON.stringify(['Storage', 'Bandwidth', 'Custom Domain', 'Support']);
 </script>
@@ -119,7 +122,8 @@ const features = JSON.stringify(['Storage', 'Bandwidth', 'Custom Domain', 'Suppo
       label: 'Angular',
       lang: 'ts',
       code: `import { Component } from '@angular/core';
-import { Comparison, ComparisonColumn } from '@arclux/arc-ui-angular';
+import { Comparison } from '@arclux/arc-ui-angular/Comparison';
+import { ComparisonColumn } from '@arclux/arc-ui-angular/ComparisonColumn';
 
 @Component({
   imports: [Comparison, ComparisonColumn],
@@ -138,7 +142,8 @@ export class PricingComponent {
     {
       label: 'Solid',
       lang: 'tsx',
-      code: `import { Comparison, ComparisonColumn } from '@arclux/arc-ui-solid';
+      code: `import { Comparison } from '@arclux/arc-ui-solid/Comparison';
+import { ComparisonColumn } from '@arclux/arc-ui-solid/ComparisonColumn';
 
 const features = JSON.stringify(['Storage', 'Bandwidth', 'Custom Domain', 'Support']);
 
@@ -151,7 +156,8 @@ const features = JSON.stringify(['Storage', 'Bandwidth', 'Custom Domain', 'Suppo
     {
       label: 'Preact',
       lang: 'tsx',
-      code: `import { Comparison, ComparisonColumn } from '@arclux/arc-ui-preact';
+      code: `import { Comparison } from '@arclux/arc-ui-preact/Comparison';
+import { ComparisonColumn } from '@arclux/arc-ui-preact/ComparisonColumn';
 
 const features = JSON.stringify(['Storage', 'Bandwidth', 'Custom Domain', 'Support']);
 

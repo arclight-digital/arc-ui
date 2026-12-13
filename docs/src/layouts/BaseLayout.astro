@@ -145,16 +145,37 @@ const siteJsonLd = {
       import '@arclux/brand/by';
       import('@arclux/arc-ui/register');
 
-      // arc-code-block is deliberately not in the register barrel because it carries
-      // the syntax highlighter. Without this import a page's code blocks render
-      // server-side (DSD) but never hydrate: the copy button is dead, and in
-      // dev they are an invisible hole. Load it only when the page actually
-      // renders one; astro:page-load re-checks after soft navigations.
-      const loadCodeBlock = () => {
-        if (document.querySelector('arc-code-block')) import('@arclux/arc-ui/code-block');
+      // Opt-in elements excluded from @arclux/arc-ui/register in v5:
+      // arc-code-block (lazy-loads Shiki), the 12 marketing components, and the
+      // 3 media components. Without these imports, a page containing any of
+      // them renders DSD server-side but never hydrates (and stays hidden in
+      // dev). Load each chunk on demand when the tag appears in the DOM;
+      // astro:page-load re-checks after soft navigations.
+      const OPT_IN_LOADERS: Record<string, () => Promise<unknown>> = {
+        'arc-code-block': () => import('@arclux/arc-ui/code-block'),
+        'arc-carousel': () => import('@arclux/arc-ui/carousel'),
+        'arc-comparison': () => import('@arclux/arc-ui/comparison'),
+        'arc-comparison-column': () => import('@arclux/arc-ui/comparison-column'),
+        'arc-countdown-timer': () => import('@arclux/arc-ui/countdown-timer'),
+        'arc-cta-banner': () => import('@arclux/arc-ui/cta-banner'),
+        'arc-feature-card': () => import('@arclux/arc-ui/feature-card'),
+        'arc-gradient-text': () => import('@arclux/arc-ui/gradient-text'),
+        'arc-hotspot': () => import('@arclux/arc-ui/hotspot'),
+        'arc-image-compare': () => import('@arclux/arc-ui/image-compare'),
+        'arc-image-hotspots': () => import('@arclux/arc-ui/image-hotspots'),
+        'arc-marquee': () => import('@arclux/arc-ui/marquee'),
+        'arc-typewriter': () => import('@arclux/arc-ui/typewriter'),
+        'arc-knob': () => import('@arclux/arc-ui/knob'),
+        'arc-level-meter': () => import('@arclux/arc-ui/level-meter'),
+        'arc-waveform': () => import('@arclux/arc-ui/waveform'),
       };
-      loadCodeBlock();
-      document.addEventListener('astro:page-load', loadCodeBlock);
+      const loadOptInElements = () => {
+        for (const [tag, load] of Object.entries(OPT_IN_LOADERS)) {
+          if (document.querySelector(tag)) load();
+        }
+      };
+      loadOptInElements();
+      document.addEventListener('astro:page-load', loadOptInElements);
     </script>
   </head>
   <body>

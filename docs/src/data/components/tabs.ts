@@ -5,7 +5,7 @@ export const tabs: ComponentDef = {
   slug: 'tabs',
   tag: 'arc-tabs',
   tier: 'navigation',
-  interactivity: 'hybrid',
+  interactivity: 'interactive',
   description: 'A row of tab buttons that shows one of several panels at a time.',
 
   overview: `Tabs puts related panels in one space and shows one at a time. Each \`<arc-tab>\` child sets the \`label\` for its button and holds its panel's content. Use it when the reader switches between panels and doesn't need to see two at once.
@@ -15,8 +15,9 @@ The component follows the WAI-ARIA Tabs pattern. Each button has \`role="tab"\` 
 Switching tabs moves one indicator between them: the underline in the default variant, the ground behind the selection in \`pills\` and in vertical bars. The incoming panel rises into place. Both animations are CSS and stop under \`prefers-reduced-motion\`. When there are more tabs than the bar can show, it scrolls the selected tab into view without scrolling the page. Inactive panels are hidden with \`display: none\`, so they're also out of the accessibility tree.`,
 
   features: [
-    'With `orientation="vertical"`, the up and down arrows replace left and right',
-    'A disabled tab stays visible, but the arrow keys skip it and clicking does nothing',
+    'With `orientation="vertical"`, the up and down arrows replace left and right; horizontal arrow keys mirror automatically under `dir="rtl"`',
+    'A disabled tab stays visible, but the arrow keys skip it and clicking does nothing (roving tabindex falls back to the first enabled tab if the selected tab is disabled)',
+    '`label` sets the accessible name (`aria-label`) on the `role="tablist"`',
     '`selected` sets the active tab by zero-based index',
   ],
 

@@ -60,7 +60,7 @@ The code shows without JavaScript, but copying needs JavaScript and a secure con
   </div>
   <div>
     <arc-text variant="label" style="margin-bottom: 8px; display: block;">Line numbers and emphasis</arc-text>
-    <arc-code-block language="js" filename="app.js" line-numbers highlight="4-6" code="import { Button, Card } from '@arclux/arc-ui';\n\nfunction init(config = {}) {\n  const app = document.querySelector('#app');\n  const { theme = 'dark', debug = false } = config;\n  if (debug) console.log('ARC UI loaded', { theme });\n  return app;\n}"></arc-code-block>
+    <arc-code-block language="js" filename="app.js" line-numbers highlight="4-6" code="import { ArcButton, ArcCard } from '@arclux/arc-ui';\n\nfunction init(config = {}) {\n  const app = document.querySelector('#app');\n  const { theme = 'dark', debug = false } = config;\n  if (debug) console.log('ARC UI loaded', { theme });\n  return app;\n}"></arc-code-block>
   </div>
   <div>
     <arc-text variant="label" style="margin-bottom: 8px; display: block;">Diff, collapsed to five lines</arc-text>
@@ -68,7 +68,7 @@ The code shows without JavaScript, but copying needs JavaScript and a secure con
   </div>
   <div>
     <arc-text variant="label" style="margin-bottom: 8px; display: block;">Window</arc-text>
-    <arc-code-block variant="window" language="js" filename="app.js" code="import { Button, Card } from '@arclux/arc-ui';\n\nexport const app = document.querySelector('#app');"></arc-code-block>
+    <arc-code-block variant="window" language="js" filename="app.js" code="import '@arclux/arc-ui/button';\nimport '@arclux/arc-ui/card';\n\nexport const app = document.querySelector('#app');"></arc-code-block>
   </div>
   <div>
     <arc-text variant="label" style="margin-bottom: 8px; display: block;">Basic</arc-text>
@@ -93,14 +93,15 @@ The code shows without JavaScript, but copying needs JavaScript and a secure con
     {
       label: 'React',
       lang: 'tsx',
-      code: `import { CodeBlock } from '@arclux/arc-ui-react';
-
-<CodeBlock language="js" filename="example.js">
-import { Button } from '@arclux/arc-ui';
+      code: `import { CodeBlock } from '@arclux/arc-ui-react/CodeBlock';
 
 export default function Example() {
   return (
-    </CodeBlock>
+    <CodeBlock
+      language="js"
+      filename="example.js"
+      code="import { Button } from '@arclux/arc-ui-react';"
+    />
   );
 }`,
     },
@@ -108,38 +109,44 @@ export default function Example() {
       label: 'Vue',
       lang: 'html',
       code: `<script setup>
-import { CodeBlock } from '@arclux/arc-ui-vue';
+import CodeBlock from '@arclux/arc-ui-vue/CodeBlock';
 </script>
 
 <template>
-  <CodeBlock language="js" filename="example.js">
-  import { Button } from '@arclux/arc-ui';
-  </CodeBlock>
+  <CodeBlock
+    language="js"
+    filename="example.js"
+    code="import { Button } from '@arclux/arc-ui-vue';"
+  />
 </template>`,
     },
     {
       label: 'Svelte',
       lang: 'html',
       code: `<script>
-  import { CodeBlock } from '@arclux/arc-ui-svelte';
+  import CodeBlock from '@arclux/arc-ui-svelte/CodeBlock';
 </script>
 
-<CodeBlock language="js" filename="example.js">
-import { Button } from '@arclux/arc-ui';
-</CodeBlock>`,
+<CodeBlock
+  language="js"
+  filename="example.js"
+  code="import { Button } from '@arclux/arc-ui-svelte';"
+/>`,
     },
     {
       label: 'Angular',
       lang: 'ts',
       code: `import { Component } from '@angular/core';
-import { CodeBlock } from '@arclux/arc-ui-angular';
+import { CodeBlock } from '@arclux/arc-ui-angular/CodeBlock';
 
 @Component({
   imports: [CodeBlock],
   template: \`
-    <arc-code-block language="js" filename="example.js">
-    import { Button } from '@arclux/arc-ui';
-    </arc-code-block>
+    <arc-code-block
+      language="js"
+      filename="example.js"
+      code="import { Button } from '@arclux/arc-ui-angular';"
+    ></arc-code-block>
   \`,
 })
 export class MyComponent {}`,
@@ -147,28 +154,30 @@ export class MyComponent {}`,
     {
       label: 'Solid',
       lang: 'tsx',
-      code: `import { CodeBlock } from '@arclux/arc-ui-solid';
-
-<CodeBlock language="js" filename="example.js">
-import { Button } from '@arclux/arc-ui';
+      code: `import { CodeBlock } from '@arclux/arc-ui-solid/CodeBlock';
 
 export default function Example() {
   return (
-    </CodeBlock>
+    <CodeBlock
+      language="js"
+      filename="example.js"
+      code="import { Button } from '@arclux/arc-ui-solid';"
+    />
   );
 }`,
     },
     {
       label: 'Preact',
       lang: 'tsx',
-      code: `import { CodeBlock } from '@arclux/arc-ui-preact';
-
-<CodeBlock language="js" filename="example.js">
-import { Button } from '@arclux/arc-ui';
+      code: `import { CodeBlock } from '@arclux/arc-ui-preact/CodeBlock';
 
 export default function Example() {
   return (
-    </CodeBlock>
+    <CodeBlock
+      language="js"
+      filename="example.js"
+      code="import { Button } from '@arclux/arc-ui-preact';"
+    />
   );
 }`,
     },

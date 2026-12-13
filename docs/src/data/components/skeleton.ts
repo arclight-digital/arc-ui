@@ -13,7 +13,7 @@ export const skeleton: ComponentDef = {
 
 \`variant\` sets the shape. \`text\` is a full-width bar 1em tall, for lines of a paragraph. \`circle\` is round, for avatars, and takes its height from \`width\` when you don't set one. \`rect\` is a block with rounded corners, for images, cards and thumbnails. \`width\` and \`height\` take any CSS length, so you can match the content you're waiting for.
 
-The shimmer runs from \`--surface-overlay\` through a 4% tint of the accent color, so it follows the theme. The component sets \`role="status"\`, \`aria-label="Loading"\` and \`aria-busy="true"\` for screen reader users.`,
+The shimmer runs from \`--surface-overlay\` through a 4% tint of the accent color, so it follows the theme. By default skeletons render \`aria-hidden="true"\` so a grid of ten placeholders doesn't flood screen readers with ten redundant "Loading" announcements. Set \`announce\` on one wrapper or leading skeleton to expose \`role="status"\`, \`aria-label="Loading"\`, and \`aria-busy="true"\`.`,
 
   features: ['CSS part `skeleton` on the shape, for overriding its style or animation'],
 

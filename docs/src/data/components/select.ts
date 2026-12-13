@@ -48,7 +48,7 @@ Enter, Space or an arrow key opens the list. The arrows move through it and wrap
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/select';</script>
 
 <!-- Basic select -->
 <arc-select label="Assign to team member" placeholder="Choose a person...">
@@ -154,7 +154,7 @@ const assignee = ref('');
 </script>
 
 <Select label="Task status" value={status}
-  on:arc-change={(e) => status = e.detail.value}>
+  onarc-change={(e) => status = e.detail.value}>
   <Option value="open">Open</Option>
   <Option value="in-progress">In Progress</Option>
   <Option value="review">In Review</Option>

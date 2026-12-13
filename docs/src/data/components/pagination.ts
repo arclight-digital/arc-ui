@@ -5,7 +5,7 @@ export const pagination: ComponentDef = {
   slug: 'pagination',
   tag: 'arc-pagination',
   tier: 'navigation',
-  interactivity: 'interactive',
+  interactivity: 'hybrid',
   searchKeywords: ['pager', 'page numbers'],
   description:
     'Previous and next buttons around numbered page buttons, with ellipses when there are too many pages to show.',

@@ -72,7 +72,7 @@ For pages that aren't settings, use PageLayout.`,
 
 export default function Example() {
   return (
-    <SettingsLayout nav-position="left">
+    <SettingsLayout navPosition="left">
       <div slot="nav">Profile | Security</div>
       <div>
         <h2>Profile Settings</h2>
@@ -106,7 +106,7 @@ import { SettingsLayout } from '@arclux/arc-ui-vue';
   import { SettingsLayout } from '@arclux/arc-ui-svelte';
 </script>
 
-<SettingsLayout nav-position="left">
+<SettingsLayout navPosition="left">
   <div slot="nav">Profile | Security</div>
   <div>
     <h2>Profile Settings</h2>
@@ -141,7 +141,7 @@ export class MyComponent {}`,
 
 export default function Example() {
   return (
-    <SettingsLayout nav-position="left">
+    <SettingsLayout navPosition="left">
       <div slot="nav">Profile | Security</div>
       <div>
         <h2>Profile Settings</h2>
@@ -158,7 +158,7 @@ export default function Example() {
 
 export default function Example() {
   return (
-    <SettingsLayout nav-position="left">
+    <SettingsLayout navPosition="left">
       <div slot="nav">Profile | Security</div>
       <div>
         <h2>Profile Settings</h2>

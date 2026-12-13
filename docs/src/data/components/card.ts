@@ -40,7 +40,7 @@ To make the whole card a link, set \`href\`, or wrap the content in a single \`<
       <arc-badge variant="info">Active</arc-badge>
     </div>
     <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem; line-height: 1.5;">Cloud migration toolkit for legacy enterprise systems. Automates dependency mapping and generates infrastructure-as-code templates.</p>
-    <span style="font-size: 0.75rem; color: var(--text-subtle);">Updated 2 days ago</span>
+    <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 2 days ago</span>
   </arc-card>
 
   <arc-card href="/projects/meridian">
@@ -49,7 +49,7 @@ To make the whole card a link, set \`href\`, or wrap the content in a single \`<
       <arc-badge variant="success">Shipped</arc-badge>
     </div>
     <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem; line-height: 1.5;">GraphQL gateway that puts three internal services behind a single schema.</p>
-    <span style="font-size: 0.75rem; color: var(--text-subtle);">Updated 5 days ago</span>
+    <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 5 days ago</span>
   </arc-card>
 
   <arc-card href="/projects/nightfall">
@@ -58,7 +58,7 @@ To make the whole card a link, set \`href\`, or wrap the content in a single \`<
       <arc-badge variant="warning">Beta</arc-badge>
     </div>
     <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem; line-height: 1.5;">Dark-mode design tokens and component skins for the internal tools.</p>
-    <span style="font-size: 0.75rem; color: var(--text-subtle);">Updated today</span>
+    <span style="font-size: 0.75rem; color: var(--text-muted);">Updated today</span>
   </arc-card>
 </div>`,
 
@@ -73,7 +73,7 @@ To make the whole card a link, set \`href\`, or wrap the content in a single \`<
       <arc-badge variant="info">Active</arc-badge>
     </div>
     <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Cloud migration toolkit for legacy enterprise systems. Automates dependency mapping and generates infrastructure-as-code templates.</p>
-    <span style="font-size: 0.75rem; color: var(--text-subtle);">Updated 2 days ago</span>
+    <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 2 days ago</span>
   </arc-card>
 
   <arc-card href="/projects/meridian">
@@ -82,7 +82,7 @@ To make the whole card a link, set \`href\`, or wrap the content in a single \`<
       <arc-badge variant="success">Shipped</arc-badge>
     </div>
     <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">GraphQL gateway that unifies three internal services behind a single schema. Handles 12k requests per second in production.</p>
-    <span style="font-size: 0.75rem; color: var(--text-subtle);">Updated 5 days ago</span>
+    <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 5 days ago</span>
   </arc-card>
 
   <arc-card href="/projects/nightfall">
@@ -91,7 +91,7 @@ To make the whole card a link, set \`href\`, or wrap the content in a single \`<
       <arc-badge variant="warning">Beta</arc-badge>
     </div>
     <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Dark-mode design system tokens and component skins. Provides WCAG AAA contrast ratios across all interactive states.</p>
-    <span style="font-size: 0.75rem; color: var(--text-subtle);">Updated today</span>
+    <span style="font-size: 0.75rem; color: var(--text-muted);">Updated today</span>
   </arc-card>
 </div>`,
     },
@@ -109,7 +109,7 @@ export default function Example() {
           <Badge variant="info">Active</Badge>
         </div>
         <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>Cloud migration toolkit for legacy enterprise systems. Automates dependency mapping and generates infrastructure-as-code templates.</p>
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-subtle)' }}>Updated 2 days ago</span>
+        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Updated 2 days ago</span>
       </Card>
 
       <Card href="/projects/meridian">
@@ -118,7 +118,7 @@ export default function Example() {
           <Badge variant="success">Shipped</Badge>
         </div>
         <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>GraphQL gateway that unifies three internal services behind a single schema. Handles 12k requests per second in production.</p>
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-subtle)' }}>Updated 5 days ago</span>
+        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Updated 5 days ago</span>
       </Card>
 
       <Card href="/projects/nightfall">
@@ -127,7 +127,7 @@ export default function Example() {
           <Badge variant="warning">Beta</Badge>
         </div>
         <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>Dark-mode design system tokens and component skins. Provides WCAG AAA contrast ratios across all interactive states.</p>
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-subtle)' }}>Updated today</span>
+        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Updated today</span>
       </Card>
     </div>
   );
@@ -148,7 +148,7 @@ import { Card, Badge } from '@arclux/arc-ui-vue';
         <Badge variant="info">Active</Badge>
       </div>
       <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Cloud migration toolkit for legacy enterprise systems. Automates dependency mapping and generates infrastructure-as-code templates.</p>
-      <span style="font-size: 0.75rem; color: var(--text-subtle);">Updated 2 days ago</span>
+      <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 2 days ago</span>
     </Card>
 
     <Card href="/projects/meridian">
@@ -157,7 +157,7 @@ import { Card, Badge } from '@arclux/arc-ui-vue';
         <Badge variant="success">Shipped</Badge>
       </div>
       <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">GraphQL gateway that unifies three internal services behind a single schema. Handles 12k requests per second in production.</p>
-      <span style="font-size: 0.75rem; color: var(--text-subtle);">Updated 5 days ago</span>
+      <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 5 days ago</span>
     </Card>
 
     <Card href="/projects/nightfall">
@@ -166,7 +166,7 @@ import { Card, Badge } from '@arclux/arc-ui-vue';
         <Badge variant="warning">Beta</Badge>
       </div>
       <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Dark-mode design system tokens and component skins. Provides WCAG AAA contrast ratios across all interactive states.</p>
-      <span style="font-size: 0.75rem; color: var(--text-subtle);">Updated today</span>
+      <span style="font-size: 0.75rem; color: var(--text-muted);">Updated today</span>
     </Card>
   </div>
 </template>`,
@@ -185,7 +185,7 @@ import { Card, Badge } from '@arclux/arc-ui-vue';
       <Badge variant="info">Active</Badge>
     </div>
     <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Cloud migration toolkit for legacy enterprise systems. Automates dependency mapping and generates infrastructure-as-code templates.</p>
-    <span style="font-size: 0.75rem; color: var(--text-subtle);">Updated 2 days ago</span>
+    <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 2 days ago</span>
   </Card>
 
   <Card href="/projects/meridian">
@@ -194,7 +194,7 @@ import { Card, Badge } from '@arclux/arc-ui-vue';
       <Badge variant="success">Shipped</Badge>
     </div>
     <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">GraphQL gateway that unifies three internal services behind a single schema. Handles 12k requests per second in production.</p>
-    <span style="font-size: 0.75rem; color: var(--text-subtle);">Updated 5 days ago</span>
+    <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 5 days ago</span>
   </Card>
 
   <Card href="/projects/nightfall">
@@ -203,7 +203,7 @@ import { Card, Badge } from '@arclux/arc-ui-vue';
       <Badge variant="warning">Beta</Badge>
     </div>
     <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Dark-mode design system tokens and component skins. Provides WCAG AAA contrast ratios across all interactive states.</p>
-    <span style="font-size: 0.75rem; color: var(--text-subtle);">Updated today</span>
+    <span style="font-size: 0.75rem; color: var(--text-muted);">Updated today</span>
   </Card>
 </div>`,
     },
@@ -223,7 +223,7 @@ import { Card, Badge } from '@arclux/arc-ui-angular';
           <arc-badge variant="info">Active</arc-badge>
         </div>
         <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Cloud migration toolkit for legacy enterprise systems. Automates dependency mapping and generates infrastructure-as-code templates.</p>
-        <span style="font-size: 0.75rem; color: var(--text-subtle);">Updated 2 days ago</span>
+        <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 2 days ago</span>
       </arc-card>
 
       <arc-card href="/projects/meridian">
@@ -232,7 +232,7 @@ import { Card, Badge } from '@arclux/arc-ui-angular';
           <arc-badge variant="success">Shipped</arc-badge>
         </div>
         <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">GraphQL gateway that unifies three internal services behind a single schema. Handles 12k requests per second in production.</p>
-        <span style="font-size: 0.75rem; color: var(--text-subtle);">Updated 5 days ago</span>
+        <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 5 days ago</span>
       </arc-card>
 
       <arc-card href="/projects/nightfall">
@@ -241,7 +241,7 @@ import { Card, Badge } from '@arclux/arc-ui-angular';
           <arc-badge variant="warning">Beta</arc-badge>
         </div>
         <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Dark-mode design system tokens and component skins. Provides WCAG AAA contrast ratios across all interactive states.</p>
-        <span style="font-size: 0.75rem; color: var(--text-subtle);">Updated today</span>
+        <span style="font-size: 0.75rem; color: var(--text-muted);">Updated today</span>
       </arc-card>
     </div>
   \`,
@@ -262,7 +262,7 @@ export default function Example() {
           <Badge variant="info">Active</Badge>
         </div>
         <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', 'font-size': '0.875rem' }}>Cloud migration toolkit for legacy enterprise systems. Automates dependency mapping and generates infrastructure-as-code templates.</p>
-        <span style={{ 'font-size': '0.75rem', color: 'var(--text-subtle)' }}>Updated 2 days ago</span>
+        <span style={{ 'font-size': '0.75rem', color: 'var(--text-muted)' }}>Updated 2 days ago</span>
       </Card>
 
       <Card href="/projects/meridian">
@@ -271,7 +271,7 @@ export default function Example() {
           <Badge variant="success">Shipped</Badge>
         </div>
         <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', 'font-size': '0.875rem' }}>GraphQL gateway that unifies three internal services behind a single schema. Handles 12k requests per second in production.</p>
-        <span style={{ 'font-size': '0.75rem', color: 'var(--text-subtle)' }}>Updated 5 days ago</span>
+        <span style={{ 'font-size': '0.75rem', color: 'var(--text-muted)' }}>Updated 5 days ago</span>
       </Card>
 
       <Card href="/projects/nightfall">
@@ -280,7 +280,7 @@ export default function Example() {
           <Badge variant="warning">Beta</Badge>
         </div>
         <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', 'font-size': '0.875rem' }}>Dark-mode design system tokens and component skins. Provides WCAG AAA contrast ratios across all interactive states.</p>
-        <span style={{ 'font-size': '0.75rem', color: 'var(--text-subtle)' }}>Updated today</span>
+        <span style={{ 'font-size': '0.75rem', color: 'var(--text-muted)' }}>Updated today</span>
       </Card>
     </div>
   );
@@ -300,7 +300,7 @@ export default function Example() {
           <Badge variant="info">Active</Badge>
         </div>
         <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>Cloud migration toolkit for legacy enterprise systems. Automates dependency mapping and generates infrastructure-as-code templates.</p>
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-subtle)' }}>Updated 2 days ago</span>
+        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Updated 2 days ago</span>
       </Card>
 
       <Card href="/projects/meridian">
@@ -309,7 +309,7 @@ export default function Example() {
           <Badge variant="success">Shipped</Badge>
         </div>
         <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>GraphQL gateway that unifies three internal services behind a single schema. Handles 12k requests per second in production.</p>
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-subtle)' }}>Updated 5 days ago</span>
+        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Updated 5 days ago</span>
       </Card>
 
       <Card href="/projects/nightfall">
@@ -318,7 +318,7 @@ export default function Example() {
           <Badge variant="warning">Beta</Badge>
         </div>
         <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>Dark-mode design system tokens and component skins. Provides WCAG AAA contrast ratios across all interactive states.</p>
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-subtle)' }}>Updated today</span>
+        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Updated today</span>
       </Card>
     </div>
   );

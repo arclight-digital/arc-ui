@@ -36,7 +36,7 @@ Segments and dropdown items are buttons, not links. Clicking one fires \`arc-nav
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/breadcrumb-menu';</script>
 
 <arc-breadcrumb-menu
   id="crumbs"
@@ -133,7 +133,7 @@ function onNavigate(e) {
 
 <BreadcrumbMenu
   {items}
-  on:arc-navigate={(e) => console.log('navigate:', e.detail.href)}
+  onarc-navigate={(e) => console.log('navigate:', e.detail.href)}
 />`,
     },
     {

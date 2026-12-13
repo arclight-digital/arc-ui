@@ -35,7 +35,7 @@ It doesn't block the page: there's no backdrop, no scroll lock and no focus trap
   <div style="padding:var(--space-md);text-align:center;color:var(--text-secondary);font-size:14px;font-family:var(--font-body)">
     Page content behind the float bar
   </div>
-  <div style="position:absolute;bottom:var(--space-md);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:var(--space-md);padding:var(--space-sm) var(--space-lg);background:var(--bg-surface-overlay);backdrop-filter:blur(12px);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);box-shadow:0 4px 24px rgba(0,0,0,0.12)">
+  <div style="position:absolute;bottom:var(--space-md);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:var(--space-md);padding:var(--space-sm) var(--space-lg);background:var(--surface-overlay);backdrop-filter:blur(12px);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);box-shadow:0 4px 24px rgba(0,0,0,0.12)">
     <span style="color:var(--text-secondary);font-size:14px;font-family:var(--font-body);white-space:nowrap">3 items selected</span>
     <arc-button variant="secondary" size="sm">Archive</arc-button>
     <arc-button variant="secondary" size="sm">Delete</arc-button>

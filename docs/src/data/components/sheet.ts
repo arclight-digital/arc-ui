@@ -73,25 +73,25 @@ By default the sheet is modal. A backdrop with a 4px blur covers the page, and c
       <arc-avatar name="acme-dashboard" size="lg"></arc-avatar>
       <div>
         <div style="font-weight:600;font-size:15px;color:var(--text-primary);">acme-dashboard</div>
-        <div style="font-size:13px;color:var(--text-tertiary);">Last deployed 2 hours ago</div>
+        <div style="font-size:13px;color:var(--text-muted);">Last deployed 2 hours ago</div>
       </div>
     </div>
     <arc-divider></arc-divider>
     <div style="display:flex;flex-direction:column;gap:var(--space-sm);">
       <div style="display:flex;justify-content:space-between;font-size:13px;">
-        <span style="color:var(--text-tertiary);">Framework</span>
+        <span style="color:var(--text-muted);">Framework</span>
         <span style="color:var(--text-primary);font-weight:500;">Next.js 14</span>
       </div>
       <div style="display:flex;justify-content:space-between;font-size:13px;">
-        <span style="color:var(--text-tertiary);">Region</span>
+        <span style="color:var(--text-muted);">Region</span>
         <span style="color:var(--text-primary);font-weight:500;">US East (iad1)</span>
       </div>
       <div style="display:flex;justify-content:space-between;font-size:13px;">
-        <span style="color:var(--text-tertiary);">Status</span>
+        <span style="color:var(--text-muted);">Status</span>
         <arc-badge variant="success">Live</arc-badge>
       </div>
       <div style="display:flex;justify-content:space-between;font-size:13px;">
-        <span style="color:var(--text-tertiary);">Team</span>
+        <span style="color:var(--text-muted);">Team</span>
         <span style="color:var(--text-primary);font-weight:500;">3 members</span>
       </div>
     </div>
@@ -136,11 +136,11 @@ By default the sheet is modal. A backdrop with a 4px blur covers the page, and c
 <arc-sheet id="detail-sheet" heading="Project Details" side="right">
   <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
     <div style="display:flex;justify-content:space-between;">
-      <span style="color:var(--text-tertiary);">Framework</span>
+      <span style="color:var(--text-muted);">Framework</span>
       <span style="font-weight:500;">Next.js 14</span>
     </div>
     <div style="display:flex;justify-content:space-between;">
-      <span style="color:var(--text-tertiary);">Status</span>
+      <span style="color:var(--text-muted);">Status</span>
       <arc-badge variant="success">Live</arc-badge>
     </div>
   </div>
@@ -200,11 +200,11 @@ function DetailSheet() {
       <Sheet heading="Project Details" side="right" open={open} onArcClose={() => setOpen(false)}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ color: 'var(--text-tertiary)' }}>Framework</span>
+            <span style={{ color: 'var(--text-muted)' }}>Framework</span>
             <span style={{ fontWeight: 500 }}>Next.js 14</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ color: 'var(--text-tertiary)' }}>Status</span>
+            <span style={{ color: 'var(--text-muted)' }}>Status</span>
             <Badge variant="success">Live</Badge>
           </div>
         </div>
@@ -274,7 +274,7 @@ const detailsOpen = ref(false);
 </script>
 
 <Button variant="secondary" onclick={() => filtersOpen = true}>Filters</Button>
-<Sheet heading="Filter Results" side="bottom" open={filtersOpen} on:arc-close={() => filtersOpen = false}>
+<Sheet heading="Filter Results" side="bottom" open={filtersOpen} onarc-close={() => filtersOpen = false}>
   <div style="display:flex;flex-direction:column;gap:16px;">
     <strong style="font-size:13px;">Status</strong>
     <div style="display:flex;gap:6px;">
@@ -289,7 +289,7 @@ const detailsOpen = ref(false);
 </Sheet>
 
 <Button variant="secondary" onclick={() => detailsOpen = true}>Details</Button>
-<Sheet heading="Project Details" side="right" open={detailsOpen} on:arc-close={() => detailsOpen = false}>
+<Sheet heading="Project Details" side="right" open={detailsOpen} onarc-close={() => detailsOpen = false}>
   <div style="font-size:13px;display:flex;justify-content:space-between;">
     <span>Status</span>
     <Badge variant="success">Live</Badge>
@@ -309,7 +309,7 @@ import { Sheet, Button, Chip, Badge } from '@arclux/arc-ui-angular';
   imports: [Sheet, Button, Chip, Badge],
   template: \`
     <arc-button variant="secondary" (click)="filtersOpen = true">Filters</arc-button>
-    <arc-sheet heading="Filter Results" side="bottom" [open]="filtersOpen" (arcClose)="filtersOpen = false">
+    <arc-sheet heading="Filter Results" side="bottom" [open]="filtersOpen" (arc-close)="filtersOpen = false">
       <div style="display:flex;flex-direction:column;gap:16px;">
         <strong style="font-size:13px;">Status</strong>
         <div style="display:flex;gap:6px;">

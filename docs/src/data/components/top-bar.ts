@@ -57,7 +57,7 @@ Outside AppShell, set \`fixed\` yourself to pin it to the viewport, and add top 
     </nav>
     <div slot="actions" style="display:flex;align-items:center;gap:12px;">
       <arc-icon-button name="gear" variant="ghost" size="sm" label="Settings"></arc-icon-button>
-      <arc-avatar size="sm" initials="JD" aria-label="Jane Doe"></arc-avatar>
+      <arc-avatar size="sm" name="Jane Doe" aria-label="Jane Doe"></arc-avatar>
     </div>
   </arc-top-bar>
 </div>`,
@@ -66,7 +66,7 @@ Outside AppShell, set \`fixed\` yourself to pin it to the viewport, and add top 
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<script type="module" src="@arclux/arc-ui"></script>
+      code: `<script type="module">import '@arclux/arc-ui/top-bar';</script>
 
 <arc-top-bar heading="Arclight">
   <svg slot="logo" width="28" height="28" viewBox="0 0 28 28" fill="none">
@@ -81,7 +81,7 @@ Outside AppShell, set \`fixed\` yourself to pin it to the viewport, and add top 
   </nav>
   <div slot="actions" style="display:flex;align-items:center;gap:12px;">
     <arc-icon-button name="gear" variant="ghost" size="sm" label="Settings"></arc-icon-button>
-    <arc-avatar size="sm" initials="JD" aria-label="Jane Doe"></arc-avatar>
+    <arc-avatar size="sm" name="Jane Doe" aria-label="Jane Doe"></arc-avatar>
   </div>
 </arc-top-bar>`,
     },
@@ -105,7 +105,7 @@ export function AppHeader() {
       </nav>
       <div slot="actions" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <IconButton icon="settings" variant="ghost" size="sm" aria-label="Settings" />
-        <Avatar size="sm" initials="JD" aria-label="Jane Doe" />
+        <Avatar size="sm" name="Jane Doe" aria-label="Jane Doe" />
       </div>
     </TopBar>
   );
@@ -132,7 +132,7 @@ import { Avatar, IconButton, Link, TopBar } from '@arclux/arc-ui-vue';
     </nav>
     <div slot="actions" style="display:flex;align-items:center;gap:12px;">
       <IconButton icon="settings" variant="ghost" size="sm" aria-label="Settings" />
-      <Avatar size="sm" initials="JD" aria-label="Jane Doe" />
+      <Avatar size="sm" name="Jane Doe" aria-label="Jane Doe" />
     </div>
   </TopBar>
 </template>`,
@@ -157,7 +157,7 @@ import { Avatar, IconButton, Link, TopBar } from '@arclux/arc-ui-vue';
   </nav>
   <div slot="actions" style="display:flex;align-items:center;gap:12px;">
     <IconButton icon="settings" variant="ghost" size="sm" aria-label="Settings" />
-    <Avatar size="sm" initials="JD" aria-label="Jane Doe" />
+    <Avatar size="sm" name="Jane Doe" aria-label="Jane Doe" />
   </div>
 </TopBar>`,
     },
@@ -183,7 +183,7 @@ import { Avatar, IconButton, Link, TopBar } from '@arclux/arc-ui-angular';
       </nav>
       <div slot="actions" style="display:flex;align-items:center;gap:12px;">
         <arc-icon-button icon="settings" variant="ghost" size="sm" aria-label="Settings" />
-        <arc-avatar size="sm" initials="JD" aria-label="Jane Doe" />
+        <arc-avatar size="sm" name="Jane Doe" aria-label="Jane Doe" />
       </div>
     </arc-top-bar>
   \`,
@@ -210,7 +210,7 @@ export function AppHeader() {
       </nav>
       <div slot="actions" style={{ display: 'flex', 'align-items': 'center', gap: '12px' }}>
         <IconButton icon="settings" variant="ghost" size="sm" aria-label="Settings" />
-        <Avatar size="sm" initials="JD" aria-label="Jane Doe" />
+        <Avatar size="sm" name="Jane Doe" aria-label="Jane Doe" />
       </div>
     </TopBar>
   );
@@ -236,7 +236,7 @@ export function AppHeader() {
       </nav>
       <div slot="actions" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <IconButton icon="settings" variant="ghost" size="sm" aria-label="Settings" />
-        <Avatar size="sm" initials="JD" aria-label="Jane Doe" />
+        <Avatar size="sm" name="Jane Doe" aria-label="Jane Doe" />
       </div>
     </TopBar>
   );
