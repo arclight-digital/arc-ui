@@ -146,8 +146,11 @@ export function sanitizeUrl(value, options = {}) {
 }
 
 /**
- * Sanitize an HTML `srcset` attribute string by validating each candidate URL
- * via `sanitizeUrl` and dropping any unsafe candidates.
+ * Sanitize an HTML `srcset` attribute string using HTML Living Standard
+ * candidate tokenization (§4.8.4.2.1): URLs may contain internal commas
+ * (e.g. `data:image/gif;base64,...` or CDN transform URLs), while trailing
+ * commas on a URL token or commas inside the descriptor list delimit
+ * candidates. Unsafe URLs and malformed descriptors are dropped.
  *
  * @param {string | null | undefined} value
  * @param {object} [options]
@@ -155,17 +158,56 @@ export function sanitizeUrl(value, options = {}) {
  */
 export function sanitizeSrcset(value, options = {}) {
   if (typeof value !== 'string') return '';
-  const trimmed = value.trim();
-  if (!trimmed) return '';
+  const len = value.length;
   const parts = [];
-  for (const candidate of trimmed.split(/,(?=\s*\S)/)) {
-    const tokens = candidate.trim().split(/\s+/);
-    if (!tokens[0]) continue;
-    const safe = sanitizeUrl(tokens[0], options);
+  let i = 0;
+
+  while (i < len) {
+    while (i < len && (value[i] === ',' || /[\t\n\f\r ]/.test(value[i]))) i++;
+    if (i >= len) break;
+
+    const urlStart = i;
+    while (i < len && !/[\t\n\f\r ]/.test(value[i])) i++;
+    let url = value.slice(urlStart, i);
+
+    let descriptor = '';
+    if (url.endsWith(',')) {
+      url = url.replace(/,+$/, '');
+    } else {
+      while (i < len && /[\t\n\f\r ]/.test(value[i])) i++;
+      const descStart = i;
+      let parens = 0;
+      while (i < len) {
+        const ch = value[i];
+        if (ch === '(') {
+          parens++;
+        } else if (ch === ')' && parens > 0) {
+          parens--;
+        } else if (ch === ',' && parens === 0) {
+          break;
+        }
+        i++;
+      }
+      descriptor = value
+        .slice(descStart, i)
+        .trim()
+        .replace(/[\t\n\f\r ]+/g, ' ');
+      if (i < len && value[i] === ',') i++;
+    }
+
+    if (!url) continue;
+    const safe = sanitizeUrl(url, options);
     if (!safe) continue;
-    const descriptor = tokens.slice(1).join(' ');
+    if (
+      descriptor &&
+      (!/^(?:[1-9]\d*w|(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?x)$/i.test(descriptor) ||
+        Number.parseFloat(descriptor) <= 0)
+    ) {
+      continue;
+    }
     parts.push(descriptor ? `${safe} ${descriptor}` : safe);
   }
+
   return parts.join(', ');
 }
 

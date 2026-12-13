@@ -952,3 +952,125 @@ describe('ListboxController: no update scheduled from inside updated()', () => {
     expect(el._listbox.activeIndex).to.equal(-1);
   });
 });
+
+// ---------------------------------------------------------------------------
+// v5.0.0: clampToCount disabled seeking, IME/modifier guards, _open guards,
+// and case-insensitive repeat typeahead
+// ---------------------------------------------------------------------------
+
+describe('ListboxController: v5 guards, clamping, and case-insensitive typeahead', () => {
+  function standIn({ labels = ['Alpha', 'Apricot', 'Beta'], disabled = new Set(), open = true } = {}) {
+    let isOpen = open;
+    let count = labels.length;
+    const host = {
+      addController() {},
+      requestUpdate() {},
+      updateComplete: Promise.resolve(),
+    };
+    const ctrl = new ListboxController(host, {
+      getItemCount: () => count,
+      isOpen: () => isOpen,
+      onOpen: () => {
+        isOpen = true;
+      },
+      onClose: () => {
+        isOpen = false;
+      },
+      onSelect: () => {},
+      getItemLabel: (i) => labels[i] ?? '',
+      isDisabled: (i) => disabled.has(i),
+    });
+    return {
+      ctrl,
+      setOpen: (v) => {
+        isOpen = v;
+      },
+      setCount: (n) => {
+        count = n;
+      },
+    };
+  }
+
+  const fakeEvent = (k, extra = {}) => ({
+    key: k,
+    isComposing: false,
+    ctrlKey: false,
+    metaKey: false,
+    altKey: false,
+    preventDefault() {},
+    ...extra,
+  });
+
+  it('clampToCount skips disabled items when shrinking or when active item becomes disabled', () => {
+    const disabled = new Set([1, 2]);
+    const { ctrl } = standIn({ labels: ['A', 'B', 'C', 'D'], disabled });
+    ctrl.setActive(3);
+    // Shrink to 3 items (0..2); indices 1 and 2 are disabled -> lands on 0
+    ctrl.clampToCount(3);
+    expect(ctrl.activeIndex).to.equal(0);
+
+    // If all remaining items are disabled on shrink -> resets to -1
+    disabled.add(0);
+    ctrl.setActive(3);
+    ctrl.clampToCount(3);
+    expect(ctrl.activeIndex).to.equal(-1);
+
+    // When active index stays in range but becomes disabled -> seeks forward to enabled
+    disabled.clear();
+    disabled.add(1);
+    ctrl.setActive(1);
+    ctrl.clampToCount(4);
+    expect(ctrl.activeIndex).to.equal(2);
+
+    // When active index becomes disabled and all items are disabled -> resets to -1
+    disabled.add(0);
+    disabled.add(2);
+    disabled.add(3);
+    ctrl.setActive(1);
+    ctrl.clampToCount(4);
+    expect(ctrl.activeIndex).to.equal(-1);
+  });
+
+  it('ignores IME composing and modifier-held navigation/Enter keys', () => {
+    const { ctrl } = standIn({ open: true });
+    ctrl.setActive(0);
+
+    expect(ctrl.handleKeydown(fakeEvent('ArrowDown', { isComposing: true }))).to.equal(false);
+    expect(ctrl.handleKeydown(fakeEvent('ArrowDown', { ctrlKey: true }))).to.equal(false);
+    expect(ctrl.handleKeydown(fakeEvent('ArrowDown', { metaKey: true }))).to.equal(false);
+    expect(ctrl.handleKeydown(fakeEvent('ArrowUp', { ctrlKey: true }))).to.equal(false);
+    expect(ctrl.handleKeydown(fakeEvent('ArrowUp', { metaKey: true }))).to.equal(false);
+    expect(ctrl.handleKeydown(fakeEvent('Home', { ctrlKey: true }))).to.equal(false);
+    expect(ctrl.handleKeydown(fakeEvent('Home', { metaKey: true }))).to.equal(false);
+    expect(ctrl.handleKeydown(fakeEvent('Home', { altKey: true }))).to.equal(false);
+    expect(ctrl.handleKeydown(fakeEvent('End', { ctrlKey: true }))).to.equal(false);
+    expect(ctrl.handleKeydown(fakeEvent('End', { metaKey: true }))).to.equal(false);
+    expect(ctrl.handleKeydown(fakeEvent('End', { altKey: true }))).to.equal(false);
+    expect(ctrl.handleKeydown(fakeEvent('Enter', { ctrlKey: true }))).to.equal(false);
+    expect(ctrl.handleKeydown(fakeEvent('Enter', { metaKey: true }))).to.equal(false);
+    expect(ctrl.handleKeydown(fakeEvent('Enter', { altKey: true }))).to.equal(false);
+    expect(ctrl.activeIndex).to.equal(0);
+  });
+
+  it('_open bails when closed before updateComplete or when count is zero', async () => {
+    const closedCase = standIn({ open: false });
+    closedCase.ctrl.handleKeydown(fakeEvent('ArrowDown'));
+    closedCase.setOpen(false);
+    await Promise.resolve();
+    expect(closedCase.ctrl.activeIndex).to.equal(-1);
+
+    const emptyCase = standIn({ labels: [], open: false });
+    emptyCase.ctrl.handleKeydown(fakeEvent('ArrowUp'));
+    await Promise.resolve();
+    expect(emptyCase.ctrl.activeIndex).to.equal(-1);
+  });
+
+  it('cycles repeated letters case-insensitively during typeahead', () => {
+    const { ctrl } = standIn({ labels: ['Alpha', 'Apricot', 'Beta'], open: true });
+    expect(ctrl.handleKeydown(fakeEvent('A'))).to.equal(true);
+    expect(ctrl.activeIndex).to.equal(0);
+
+    expect(ctrl.handleKeydown(fakeEvent('a'))).to.equal(true);
+    expect(ctrl.activeIndex, 'uppercase A then lowercase a advances to Apricot').to.equal(1);
+  });
+});

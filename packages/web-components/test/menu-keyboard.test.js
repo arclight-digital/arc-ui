@@ -23,13 +23,14 @@ class MenuProbe extends LitElement {
     this.closed = 0;
   }
 
-  install() {
+  install(opts = {}) {
     this._kb = new MenuKeyboardController(this, {
       getItemCount: () => this.items,
       onSelect: (i) => this.selected.push(i),
       onClose: () => {
         this.closed += 1;
       },
+      ...opts,
     });
     return this._kb;
   }
@@ -40,11 +41,11 @@ class MenuProbe extends LitElement {
 }
 if (!customElements.get('arc-menu-probe')) customElements.define('arc-menu-probe', MenuProbe);
 
-async function fixture({ items = 3, attach = true } = {}) {
+async function fixture({ items = 3, attach = true, opts = {} } = {}) {
   const el = mount('<arc-menu-probe></arc-menu-probe>');
   await settle(el);
   el.items = items;
-  const kb = el.install();
+  const kb = el.install(opts);
   if (attach) kb.attach();
   return { el, kb, search: el.shadowRoot.querySelector('.search') };
 }
@@ -370,6 +371,127 @@ describe('MenuKeyboardController: reconnection', () => {
 
     pressKey('Escape');
     expect(el.closed).to.equal(0);
+    expect(kb.focusedIndex).to.equal(-1);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// LIFO stack, modifier/IME guards, dialog interaction, and typeahead
+// ---------------------------------------------------------------------------
+
+describe('MenuKeyboardController: LIFO stack, guards, and dialog nesting', () => {
+  it('routes keys only to the topmost attached menu and restores the outer menu on detach', async () => {
+    const outer = await fixture();
+    const inner = await fixture();
+
+    // Double-attach keeps a single entry at the top of the stack
+    inner.kb.attach();
+
+    pressKey('ArrowDown');
+    expect(inner.kb.focusedIndex).to.equal(0);
+    expect(outer.kb.focusedIndex).to.equal(-1);
+
+    pressKey('Escape');
+    expect(inner.el.closed).to.equal(1);
+    expect(outer.el.closed).to.equal(0);
+
+    inner.kb.detach();
+    pressKey('ArrowDown');
+    expect(outer.kb.focusedIndex).to.equal(0);
+  });
+
+  it('ignores prevented, composing, and modified key events', async () => {
+    const { el, kb } = await fixture();
+    const dispatch = (init) => {
+      const e = new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+        ...init,
+      });
+      if (init.prevent) e.preventDefault();
+      document.dispatchEvent(e);
+    };
+
+    dispatch({ prevent: true });
+    dispatch({ isComposing: true });
+    dispatch({ altKey: true });
+    dispatch({ ctrlKey: true });
+    dispatch({ metaKey: true });
+    expect(kb.focusedIndex).to.equal(-1);
+    expect(el.closed).to.equal(0);
+  });
+
+  it('yields to a sibling open dialog while answering inside an enclosing dialog or own dialog', async () => {
+    const enclosing = mount(
+      '<dialog><button class="outer-btn">o</button><arc-menu-probe></arc-menu-probe></dialog>',
+    );
+    enclosing.showModal();
+    const el = enclosing.querySelector('arc-menu-probe');
+    await settle(el);
+    el.install().attach();
+
+    // Key originating from a sibling inside an enclosing open dialog still closes the menu
+    enclosing.querySelector('.outer-btn').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }),
+    );
+    expect(el.closed, 'enclosing ancestor dialog does not suppress menu').to.equal(1);
+
+    // Key originating inside a <dialog> owned by the menu host itself still closes the menu
+    const innerDlg = document.createElement('dialog');
+    innerDlg.open = true;
+    const innerBtn = document.createElement('button');
+    innerDlg.appendChild(innerBtn);
+    el.appendChild(innerDlg);
+    innerBtn.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }),
+    );
+    expect(el.closed, 'host-owned dialog does not suppress menu').to.equal(2);
+
+    // Key originating from a sibling open modal dialog yields to that dialog
+    const sibling = mount('<dialog><button>inner</button></dialog>');
+    sibling.showModal();
+    sibling.querySelector('button').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }),
+    );
+    expect(el.closed, 'yielded to sibling dialog').to.equal(2);
+    sibling.close();
+    enclosing.close();
+  });
+
+  it('supports single-char, multi-char, and repeat typeahead via getItemLabel', async () => {
+    const labels = ['Apple', 'Apricot', 'Banana', 'Blueberry'];
+    const { kb, search } = await fixture({
+      items: labels.length,
+      opts: { getItemLabel: (i) => labels[i] },
+    });
+
+    pressKey('b');
+    expect(kb.focusedIndex, 'matches Banana').to.equal(2);
+
+    // Multi-char prefix narrows from current focus to Blueberry
+    pressKey('l');
+    expect(kb.focusedIndex, 'matches Blueberry').to.equal(3);
+
+    // Non-matching next char falls back to single-char search for "a" -> Apple
+    pressKey('a');
+    expect(kb.focusedIndex, 'falls back to Apple').to.equal(0);
+
+    // Repeated letter cycles to Apricot
+    pressKey('a');
+    expect(kb.focusedIndex, 'cycles to Apricot').to.equal(1);
+
+    // Unmatched character leaves focus alone
+    pressKey('z');
+    expect(kb.focusedIndex).to.equal(1);
+
+    // Typing inside the search input does not hijack keys for typeahead
+    typeKey(search, 'b');
+    expect(kb.focusedIndex).to.equal(1);
+
+    // Reset clears the typeahead buffer cleanly
+    kb.reset();
     expect(kb.focusedIndex).to.equal(-1);
   });
 });

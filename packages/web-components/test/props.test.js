@@ -27,6 +27,7 @@ import {
   int,
   list,
   normalizeValue,
+  normalizeServerProps,
   declaredProps,
   DeclaredPropsMixin,
 } from '../src/shared/props.js';
@@ -903,5 +904,123 @@ describe('DeclaredPropsMixin hydration hold', () => {
     await el.updateComplete;
     expect(el.seen.at(-1)).to.equal('[9]');
     expect(el.seen).to.deep.equal(['[]', '[1]', '[9]']);
+  });
+
+  it('skips hydration hand-over if disconnected or overwritten while hydrating', async () => {
+    const disconnected = document.createElement('hold-probe');
+    disconnected.attachShadow({ mode: 'open' });
+    disconnected.items = [1, 2];
+    document.body.appendChild(disconnected);
+    await disconnected.updateComplete;
+    disconnected.remove();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(disconnected.items).to.deep.equal([]);
+
+    const overwritten = document.createElement('hold-probe');
+    overwritten.attachShadow({ mode: 'open' });
+    overwritten.items = [1, 2];
+    document.body.appendChild(overwritten);
+    await overwritten.updateComplete;
+    overwritten.items = [9, 9];
+    await new Promise((r) => setTimeout(r, 0));
+    await overwritten.updateComplete;
+    expect(overwritten.items).to.deep.equal([9, 9]);
+  });
+
+  it('handles circular values and non-arrays safely in hydration list comparison', async () => {
+    class CycleHoldProbe extends DeclaredPropsMixin(LitElement) {
+      static properties = { items: list() };
+      render() {
+        return html`${this.items.length}`;
+      }
+    }
+    if (!customElements.get('cycle-hold-probe')) {
+      customElements.define('cycle-hold-probe', CycleHoldProbe);
+    }
+    const cyc = {};
+    cyc.self = cyc;
+    const el = document.createElement('cycle-hold-probe');
+    el.attachShadow({ mode: 'open' });
+    el.items = [cyc];
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await new Promise((r) => setTimeout(r, 0));
+    await el.updateComplete;
+    expect(el.items[0] === cyc).to.equal(true);
+  });
+});
+
+describe('v5.0.0 props hardening: num/oneOf/list coercion, no-* observation, blockedBy, SSR', () => {
+  it('num() and int() reject null, undefined, booleans, and blank strings back to default', () => {
+    const n = meta(num({ default: 7 }));
+    expect(normalizeValue({}, n, null)).to.equal(7);
+    expect(normalizeValue({}, n, undefined)).to.equal(7);
+    expect(normalizeValue({}, n, true)).to.equal(7);
+    expect(normalizeValue({}, n, false)).to.equal(7);
+    expect(normalizeValue({}, n, '')).to.equal(7);
+    expect(normalizeValue({}, n, '   ')).to.equal(7);
+  });
+
+  it('numeric oneOf rejects blank strings instead of coercing to 0', () => {
+    const m = meta(oneOf([0, 1, 2], { default: 1 }));
+    expect(normalizeValue({}, m, '')).to.equal(1);
+    expect(normalizeValue({}, m, '   ')).to.equal(1);
+    expect(normalizeValue({}, m, '0')).to.equal(0);
+  });
+
+  it('list({ of: Number }) filters blank strings, booleans, and null while preserving 0', () => {
+    const m = meta(list({ of: Number }));
+    expect(normalizeValue({}, m, [0, ' 42 ', '', '   ', null, true, false, 'bad', 3])).to.deep.equal(
+      [0, 42, 3],
+    );
+  });
+
+  it('observes dynamic no-* attribute toggles and reflects without loops', async () => {
+    const el = mount('<arc-props-probe></arc-props-probe>');
+    await settle(el);
+    expect(el.dots).to.equal(true);
+    expect(el.hasAttribute('no-dots')).to.equal(false);
+
+    el.setAttribute('no-dots', '');
+    await settle(el);
+    expect(el.dots, 'dynamic setAttribute updates prop').to.equal(false);
+
+    el.removeAttribute('no-dots');
+    await settle(el);
+    expect(el.dots, 'dynamic removeAttribute restores default').to.equal(true);
+
+    el.dots = false;
+    await settle(el);
+    expect(el.hasAttribute('no-dots'), 'prop write reflects no-*').to.equal(true);
+
+    el.dots = true;
+    await settle(el);
+    expect(el.hasAttribute('no-dots'), 'default prop clears no-*').to.equal(false);
+  });
+
+  it('blockedBy strips a stale reflected attribute when assignment is rejected', async () => {
+    const el = mount('<arc-props-probe disabled></arc-props-probe>');
+    await settle(el);
+    el.setAttribute('open', '');
+    el.open = true;
+    await settle(el);
+    expect(el.open).to.equal(false);
+    expect(el.hasAttribute('open')).to.equal(false);
+  });
+
+  it('normalizeServerProps applies negative flags and normalizes declared props', () => {
+    expect(normalizeServerProps({ constructor: class {} })).to.equal(false);
+
+    const el = document.createElement('arc-props-probe');
+    el.setAttribute('no-dots', '');
+    el.tone = 'invalid-tone';
+    el.limit = 5;
+    el.count = 99;
+
+    expect(normalizeServerProps(el)).to.equal(true);
+    expect(el.dots).to.equal(false);
+    expect(el.tone).to.equal('neutral');
+    expect(el.count).to.equal(5);
+    expect(normalizeServerProps(el), 'second pass is a no-op').to.equal(false);
   });
 });

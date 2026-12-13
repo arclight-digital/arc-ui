@@ -144,6 +144,34 @@ describe('collectFocusable', () => {
   it('returns nothing for a container with no focusable content', () => {
     expect(collectFocusable(mount('<div><p>text</p></div>'))).to.eql([]);
   });
+
+  it('skips visibility:hidden, visibility:collapse, inert subtrees, and fieldset-disabled controls', () => {
+    const el = mount(`
+      <div>
+        <button>ok</button>
+        <button style="visibility: hidden">hidden-vis</button>
+        <button style="visibility: collapse">collapse-vis</button>
+        <div inert><button>inert-btn</button></div>
+        <fieldset disabled><button>fieldset-btn</button></fieldset>
+        <a href="#x" disabled>disabled-link</a>
+      </div>`);
+    expect(labels(collectFocusable(el))).to.eql(['ok']);
+  });
+
+  it('descends into slot fallback content when nothing is assigned', () => {
+    class FallbackSlotProbe extends HTMLElement {
+      connectedCallback() {
+        if (this.shadowRoot) return;
+        const root = this.attachShadow({ mode: 'open' });
+        root.innerHTML = '<div><slot><button>fallback-btn</button></slot></div>';
+      }
+    }
+    if (!customElements.get('arc-fallback-slot-probe')) {
+      customElements.define('arc-fallback-slot-probe', FallbackSlotProbe);
+    }
+    const el = mount('<arc-fallback-slot-probe></arc-fallback-slot-probe>');
+    expect(labels(collectFocusable(el.shadowRoot.firstElementChild))).to.eql(['fallback-btn']);
+  });
 });
 
 // ---------------------------------------------------------------------------

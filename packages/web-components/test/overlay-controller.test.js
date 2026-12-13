@@ -311,3 +311,109 @@ describe('OverlayController: reconnection', () => {
     host.remove();
   });
 });
+
+// ---------------------------------------------------------------------------
+// v5.0.0: backdrop drag guard, close reconciliation, nested Escape, null dialog
+// ---------------------------------------------------------------------------
+
+describe('OverlayController: backdrop drag, close veto, nested overlays, teardown', () => {
+  it('ignores a backdrop click whose pointerdown started inside dialog content', async () => {
+    const { el, dialog } = await fixture({ open: true });
+    const panel = dialog.querySelector('.panel');
+
+    // Drag selection starting inside content and releasing over backdrop
+    panel.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(el.closed, 'drag release on backdrop must not close').to.equal(0);
+
+    // Direct backdrop click closes normally
+    dialog.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(el.closed, 'direct backdrop click closes').to.equal(1);
+  });
+
+  it('re-opens a modal dialog when native close fires but the host vetoes closing', async () => {
+    const { el, dialog } = await fixture({ open: true });
+    el._close = () => {}; // host keeps el.open = true
+    dialog.close();
+    await tick();
+    await settle(el);
+    expect(el.open).to.equal(true);
+    expect(dialog.open, 'reconciled back open').to.equal(true);
+  });
+
+  it('releases scroll lock when dialog() stops returning an element', async () => {
+    const { el } = await fixture({ open: true });
+    expect(document.body.style.overflow).to.equal('hidden');
+    el._overlay.opts.dialog = () => null;
+    el.requestUpdate();
+    await settle(el);
+    expect(document.body.style.overflow).to.equal('');
+  });
+
+  it('non-modal Escape yields to nested open dialog, native popover, and open arc-popover', async () => {
+    class NonModalProbe extends LitElement {
+      static properties = { open: { type: Boolean } };
+      constructor() {
+        super();
+        this.open = false;
+        this.closed = 0;
+        this._overlay = new OverlayController(this, {
+          dialog: () => this.shadowRoot?.querySelector('.panel'),
+          isOpen: () => this.open,
+          onRequestClose: () => {
+            this.closed += 1;
+            this.open = false;
+          },
+          modal: () => false,
+        });
+      }
+      render() {
+        return html`<div class="panel" popover="manual"><slot></slot></div>`;
+      }
+    }
+    if (!customElements.get('arc-nonmodal-nest-probe')) {
+      customElements.define('arc-nonmodal-nest-probe', NonModalProbe);
+    }
+
+    const el = mount(
+      '<arc-nonmodal-nest-probe><dialog class="inner-dlg"><button>d</button></dialog><div class="inner-pop" popover="manual"><button>p</button></div><arc-popover class="arc-pop"></arc-popover></arc-nonmodal-nest-probe>',
+    );
+    await settle(el);
+    el.open = true;
+    await settle(el);
+
+    // 1. Nested open <dialog>
+    const innerDlg = el.querySelector('.inner-dlg');
+    innerDlg.show();
+    innerDlg.querySelector('button').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }),
+    );
+    expect(el.closed, 'yielded to nested <dialog>').to.equal(0);
+    innerDlg.close();
+
+    // 2. Nested open [popover]
+    const innerPop = el.querySelector('.inner-pop');
+    innerPop.showPopover();
+    innerPop.querySelector('button').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }),
+    );
+    expect(el.closed, 'yielded to nested [popover]').to.equal(0);
+    innerPop.hidePopover();
+
+    // 3. Nested arc-popover[open]
+    const arcPop = el.querySelector('.arc-pop');
+    arcPop.setAttribute('open', '');
+    el.shadowRoot.querySelector('.panel').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }),
+    );
+    expect(el.closed, 'yielded to nested arc-popover[open]').to.equal(0);
+    arcPop.removeAttribute('open');
+
+    // 4. With no nested overlay open, Escape closes the non-modal panel
+    el.shadowRoot.querySelector('.panel').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }),
+    );
+    expect(el.closed, 'closes when no inner overlay is open').to.equal(1);
+  });
+});

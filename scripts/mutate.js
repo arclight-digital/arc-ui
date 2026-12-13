@@ -23,7 +23,8 @@
  *                          --gate 90
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { argv, exit } from 'node:process';
 
 function arg(name, fallback = null) {
@@ -245,11 +246,20 @@ for (const [sig, code] of [
 const RUNNER_ERROR_RE =
   /browserType\.launch|Executable doesn't exist|Cannot find module|Error while starting|ERR_MODULE_NOT_FOUND|ECONNREFUSED/;
 
+const WTR_BIN = resolve('node_modules/.bin/web-test-runner');
+
 function runSuite() {
-  execFileSync('npx', ['web-test-runner', '--files', TESTS], {
-    stdio: 'pipe',
-    encoding: 'utf-8',
-  });
+  if (existsSync(WTR_BIN)) {
+    execFileSync(WTR_BIN, ['--files', TESTS], {
+      stdio: 'pipe',
+      encoding: 'utf-8',
+    });
+  } else {
+    execFileSync('npx', ['web-test-runner', '--files', TESTS], {
+      stdio: 'pipe',
+      encoding: 'utf-8',
+    });
+  }
 }
 
 // Baseline check: if the unmutated suite cannot run or already fails, every

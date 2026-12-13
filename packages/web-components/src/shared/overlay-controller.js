@@ -282,12 +282,10 @@ export class OverlayController {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     // If an open modal <dialog> or inner popover is nested inside this non-modal
     // panel, let the inner overlay handle Escape rather than dismissing the outer sheet/drawer.
-    if (typeof e.composedPath === 'function') {
-      for (const node of e.composedPath()) {
-        if (node === this._bound) break;
-        if (node?.localName === 'dialog' && node.open) return;
-        if (node?.hasAttribute?.('popover') && node.matches?.(':popover-open')) return;
-      }
+    for (const node of e.composedPath?.() ?? []) {
+      if (node === this._bound) break;
+      if (node?.localName === 'dialog' && node.open) return;
+      if (node?.hasAttribute?.('popover') && node.matches?.(':popover-open')) return;
     }
     if (
       this.host?.querySelector?.(

@@ -7564,7 +7564,7 @@
       /* --- Variant gradients --- */
 
       .arc-gradient-text[data-variant="accent"] .gradient-text,
-      .arc-gradient-text:not([data-variant="display"]):not([data-variant="ocean"]):not([data-variant="sunset"]):not([data-variant="custom"]) .gradient-text {
+      .arc-gradient-text:not([data-variant="display"]):not([data-variant="ocean"]):not([data-variant="sunset"]) .gradient-text {
         background: var(--gradient-accent-text);
         -webkit-background-clip: text;
         background-clip: text;

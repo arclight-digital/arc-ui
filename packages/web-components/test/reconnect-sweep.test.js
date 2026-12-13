@@ -36,7 +36,9 @@
  * to any other implementation. See test-findings.md #55.
  */
 import { expect } from '@esm-bundle/chai';
+import { LitElement, html } from 'lit';
 import { mount, cleanup, settle, observed, until, nextFrame, pageWith } from './helpers.js';
+import { observeIntersect } from '../src/shared/subscriptions.js';
 
 import '../src/typography/truncate.register.js';
 import '../src/data/data-grid.register.js';
@@ -232,5 +234,107 @@ describe('the correct shape, for contrast', () => {
 
     window.scrollTo(0, 600);
     expect(await until(() => shown() > 0), 'still tracks after the move').to.equal(true);
+  });
+});
+
+describe('observeIntersect dynamic option comparison', () => {
+  it('rebuilds when root, rootMargin, or threshold array changes and keeps observer when equal', async () => {
+    const RealIO = window.IntersectionObserver;
+    let created = 0;
+    let disconnected = 0;
+    window.IntersectionObserver = class extends RealIO {
+      constructor(cb, opts) {
+        super(cb, opts);
+        created += 1;
+      }
+      disconnect() {
+        disconnected += 1;
+        return super.disconnect();
+      }
+    };
+
+    class IntersectProbe extends LitElement {
+      constructor() {
+        super();
+        this.opts = { root: null, rootMargin: '0px', threshold: [0, 0.5] };
+        observeIntersect(
+          this,
+          '.target',
+          () => {},
+          (host) => host.opts,
+        );
+      }
+      render() {
+        return html`<div class="target"></div>`;
+      }
+    }
+    if (!customElements.get('arc-intersect-probe')) {
+      customElements.define('arc-intersect-probe', IntersectProbe);
+    }
+
+    try {
+      const rootA = mount('<div></div>');
+      const rootB = mount('<div></div>');
+      const el = mount('<arc-intersect-probe></arc-intersect-probe>');
+      await settle(el);
+      expect(created).to.equal(1);
+
+      // Structurally identical options (fresh object & array) must NOT rebuild
+      el.opts = { root: null, rootMargin: '0px', threshold: [0, 0.5] };
+      el.requestUpdate();
+      await settle(el);
+      expect(created, 'identical options keep observer').to.equal(1);
+
+      // Same object reference keeps observer
+      el.requestUpdate();
+      await settle(el);
+      expect(created, 'same opts reference keeps observer').to.equal(1);
+
+      // Changing root element rebuilds
+      el.opts = { root: rootA, rootMargin: '0px', threshold: [0, 0.5] };
+      el.requestUpdate();
+      await settle(el);
+      expect(created, 'root change rebuilds').to.equal(2);
+      expect(disconnected).to.equal(1);
+
+      // Different DOM root element (same JSON serialization!) rebuilds
+      el.opts = { root: rootB, rootMargin: '0px', threshold: [0, 0.5] };
+      el.requestUpdate();
+      await settle(el);
+      expect(created, 'distinct DOM root rebuilds').to.equal(3);
+
+      // Changing threshold array values rebuilds
+      el.opts = { root: rootB, rootMargin: '0px', threshold: [0, 1] };
+      el.requestUpdate();
+      await settle(el);
+      expect(created, 'threshold element change rebuilds').to.equal(4);
+
+      // Changing threshold array length rebuilds
+      el.opts = { root: rootB, rootMargin: '0px', threshold: [0] };
+      el.requestUpdate();
+      await settle(el);
+      expect(created, 'threshold length change rebuilds').to.equal(5);
+
+      // Changing from array threshold to scalar threshold rebuilds
+      el.opts = { root: rootB, rootMargin: '0px', threshold: 0.5 };
+      el.requestUpdate();
+      await settle(el);
+      expect(created, 'scalar threshold rebuilds').to.equal(6);
+
+      // Changing rootMargin rebuilds
+      el.opts = { root: rootB, rootMargin: '10px', threshold: 0.5 };
+      el.requestUpdate();
+      await settle(el);
+      expect(created, 'rootMargin change rebuilds').to.equal(7);
+
+      // Undefined / null options while disconnected must not subscribe
+      el.remove();
+      el.opts = undefined;
+      el.requestUpdate();
+      await settle(el);
+      expect(created, 'disconnected update does not recreate observer').to.equal(7);
+    } finally {
+      window.IntersectionObserver = RealIO;
+    }
   });
 });

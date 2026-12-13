@@ -89,24 +89,21 @@ export const FormControlMixin = (superClass) =>
       this._internals = this.attachInternals();
       this.__ownDisabled = false;
       this.__fieldsetDisabled = false;
-      this.__reflectOwnDisabled = false;
-      this.__reflectingDisabled = false;
       this.__anchorSynced = false;
       // Sync own `disabled` attribute reflection before render, and bind a
       // real validation anchor as soon as the shadow root renders once.
       this.addController({
         hostUpdate: () => {
-          if (this.__reflectOwnDisabled) {
-            this.__reflectOwnDisabled = false;
-            this._syncDisabledAttribute();
+          this.toggleAttribute?.('disabled', this.__ownDisabled);
+          if (!this.__ownDisabled) {
+            this.__fieldsetDisabled = Boolean(this.matches?.(':disabled'));
           }
         },
         hostUpdated: () => {
-          if (!this.__anchorSynced) {
-            this.__anchorSynced = true;
-            if (this.constructor.autoValidates !== false && !this._internals.validity.valid) {
-              this._syncRequiredValidity();
-            }
+          if (this.__anchorSynced) return;
+          this.__anchorSynced = true;
+          if (this.constructor.autoValidates !== false) {
+            this._syncRequiredValidity();
           }
         },
       });
@@ -124,62 +121,10 @@ export const FormControlMixin = (superClass) =>
 
     set disabled(value) {
       const next = Boolean(value);
+      if (next === this.__ownDisabled) return;
       const old = this.disabled;
       this.__ownDisabled = next;
-      this.__reflectOwnDisabled = true;
-      if (!next && this.__fieldsetDisabled && !this.hasAttribute?.('disabled')) {
-        try {
-          if (typeof this.matches === 'function' && !this.matches(':disabled')) {
-            this.__fieldsetDisabled = false;
-          }
-        } catch {
-          // Non-DOM / SSR environments.
-        }
-      }
       this.requestUpdate('disabled', old);
-    }
-
-    attributeChangedCallback(name, old, value) {
-      if (name === 'disabled' && this.__reflectingDisabled) return;
-      super.attributeChangedCallback(name, old, value);
-    }
-
-    _syncDisabledAttribute() {
-      if (typeof this.setAttribute !== 'function') return;
-      if (this.__ownDisabled) {
-        if (!this.hasAttribute('disabled')) {
-          this.__reflectingDisabled = true;
-          try {
-            this.setAttribute('disabled', '');
-          } finally {
-            this.__reflectingDisabled = false;
-          }
-        }
-      } else {
-        if (this.hasAttribute('disabled')) {
-          this.__reflectingDisabled = true;
-          try {
-            this.removeAttribute('disabled');
-          } finally {
-            this.__reflectingDisabled = false;
-          }
-        }
-        // If our own `disabled` attribute was just removed while still inside
-        // a disabled `<fieldset>`, `:disabled` remains true even though the
-        // platform does not fire `formDisabledCallback` on a no-op transition.
-        if (typeof this.matches === 'function') {
-          try {
-            const stillDisabled = this.matches(':disabled');
-            if (stillDisabled !== this.__fieldsetDisabled) {
-              const old = this.disabled;
-              this.__fieldsetDisabled = stillDisabled;
-              if (this.disabled !== old) this.requestUpdate('disabled', old);
-            }
-          } catch {
-            // Non-DOM / SSR environments.
-          }
-        }
-      }
     }
 
     connectedCallback() {
@@ -230,7 +175,7 @@ export const FormControlMixin = (superClass) =>
      */
     focus(options) {
       const target = this._validationAnchor();
-      if (target && typeof target.focus === 'function') {
+      if (target?.focus) {
         target.focus(options);
         return;
       }
@@ -367,11 +312,11 @@ export const FormControlMixin = (superClass) =>
       }
       const entries = Array.isArray(state)
         ? state
-        : typeof FormData !== 'undefined' && state instanceof FormData
+        : globalThis.FormData && state instanceof globalThis.FormData
           ? [...state.entries()]
           : null;
-      if (entries && entries.length && Array.isArray(this.value)) {
-        this.value = entries.map(([, v]) => (typeof v === 'string' ? v : String(v)));
+      if (entries?.length && Array.isArray(this.value)) {
+        this.value = entries.map(([, v]) => String(v));
         return true;
       }
       return false;

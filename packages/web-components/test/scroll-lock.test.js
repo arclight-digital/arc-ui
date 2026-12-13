@@ -26,6 +26,8 @@ afterEach(() => {
   for (const o of owners) unlockScroll(o);
   owners = [];
   document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
+  document.body.style.paddingRight = '';
 });
 
 describe('scroll-lock', () => {
@@ -107,5 +109,18 @@ describe('scroll-lock', () => {
     document.body.style.overflow = 'scroll';
     unlockScroll(owner('nobody'));
     expect(document.body.style.overflow).to.equal('scroll');
+  });
+
+  it('round-trips documentElement overflow and body paddingRight', () => {
+    document.documentElement.style.overflow = 'scroll';
+    document.body.style.paddingRight = '12px';
+    const a = owner('a');
+
+    lockScroll(a);
+    expect(document.documentElement.style.overflow).to.equal('hidden');
+
+    unlockScroll(a);
+    expect(document.documentElement.style.overflow).to.equal('scroll');
+    expect(document.body.style.paddingRight).to.equal('12px');
   });
 });

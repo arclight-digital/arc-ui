@@ -274,22 +274,18 @@ export class PositionController {
 
   _bindScrollRoots(anchor) {
     this._unbindScrollRoots();
-    const roots = [];
+    const roots = new Set();
     let node = anchor instanceof Node ? anchor : this.host;
     while (node) {
-      if (
-        typeof ShadowRoot !== 'undefined' &&
-        node instanceof ShadowRoot &&
-        !roots.includes(node)
-      ) {
-        roots.push(node);
+      if (globalThis.ShadowRoot && node instanceof globalThis.ShadowRoot) {
+        roots.add(node);
       }
       node = node.assignedSlot ?? node.parentNode ?? node.host;
     }
     for (const root of roots) {
       root.addEventListener('scroll', this._update, SCROLL_LISTENER);
     }
-    this._scrollRoots = roots;
+    this._scrollRoots = [...roots];
   }
 
   _unbindScrollRoots() {
@@ -405,21 +401,9 @@ export class PositionController {
       effectiveH = Math.min(h, maxH);
     }
 
-    let isRtl = false;
-    if (vertical && (align === 'start' || align === 'end')) {
-      try {
-        isRtl = getComputedStyle(this.host).direction === 'rtl';
-      } catch {
-        isRtl = false;
-      }
-    }
-    const physicalAlign = isRtl
-      ? align === 'start'
-        ? 'end'
-        : align === 'end'
-          ? 'start'
-          : align
-      : align;
+    const isRtl = vertical && globalThis.getComputedStyle?.(this.host).direction === 'rtl';
+    const physicalAlign =
+      isRtl && align === 'start' ? 'end' : isRtl && align === 'end' ? 'start' : align;
 
     let left;
     let top;

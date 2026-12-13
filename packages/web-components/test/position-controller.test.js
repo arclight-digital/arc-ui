@@ -747,3 +747,116 @@ describe('arc-select on the top layer', () => {
     expect(dropdown.matches(':popover-open')).to.equal(true);
   });
 });
+
+describe('PositionController: v5 reconnect, shadow scroll, RTL, and constrainSize flip', () => {
+  afterEach(cleanup);
+
+  it('re-shows after reparenting while open, and stays hidden if hide() was called while detached', async () => {
+    const el = await probe({});
+    el.placeAnchor({ top: 50, left: 100 });
+    el.controller.show();
+    const panel = el.shadowRoot.querySelector('.panel');
+    expect(panel.matches(':popover-open')).to.equal(true);
+
+    const target = document.createElement('div');
+    document.body.appendChild(target);
+    cleanupNodes.push(target);
+
+    el.remove();
+    target.appendChild(el);
+    await el.updateComplete;
+    await tick();
+    expect(panel.matches(':popover-open'), 're-shown after reparent').to.equal(true);
+
+    el.remove();
+    el.controller.hide();
+    target.appendChild(el);
+    await el.updateComplete;
+    await tick();
+    expect(panel.matches(':popover-open'), 'explicit hide cancels reshow').to.equal(false);
+  });
+
+  it('clears constrained maxHeight on hide() and picks the larger side when constrainSize cannot fit either side', async () => {
+    const el = await probe({
+      placement: () => 'bottom',
+      offset: 8,
+      padding: 8,
+      constrainSize: true,
+    });
+    const panel = el.shadowRoot.querySelector('.panel');
+    // Tall panel that cannot fit above or below, with much more room above than below
+    panel.style.height = `${window.innerHeight + 200}px`;
+    el.placeAnchor({ top: window.innerHeight - 100, left: 100 });
+    el.controller.show();
+
+    expect(el.controller.placement, 'flipped to side with more room').to.equal('top');
+    expect(panel.style.maxHeight).to.not.equal('');
+
+    el.controller.hide();
+    expect(panel.style.maxHeight, 'maxHeight cleared on hide').to.equal('');
+  });
+
+  it('flips vertical start/end alignment in RTL containers', async () => {
+    const wrap = mount('<div dir="rtl"><position-probe></position-probe></div>');
+    const el = wrap.querySelector('position-probe');
+    await el.updateComplete;
+    el.createController({ placement: () => 'bottom', align: () => 'start', offset: 8, shift: false });
+    el.placeAnchor({ top: 50, left: 200 });
+    el.controller.show();
+    // Anchor left=200, width=100 -> right=300; panel width=120 -> RTL start aligns right edges (180)
+    expect(Math.round(box(el).left)).to.equal(180);
+
+    el.controller.opts.align = () => 'end';
+    el.controller.show();
+    // RTL end aligns left edges (200)
+    expect(Math.round(box(el).left)).to.equal(200);
+  });
+
+  it('tracks scroll events inside an enclosing ShadowRoot container', async () => {
+    class ShadowScrollHost extends LitElement {
+      static styles = [
+        tokenStyles,
+        css`
+          .scroller { overflow-y: auto; height: 120px; position: relative; }
+          .spacer { height: 600px; padding-top: 80px; }
+          .anchor { width: 100px; height: 20px; }
+          .panel { width: 120px; height: 40px; }
+        `,
+      ];
+      render() {
+        return html`
+          <div class="scroller">
+            <div class="spacer">
+              <div class="anchor"></div>
+            </div>
+          </div>
+          <div class="panel"></div>
+        `;
+      }
+    }
+    if (!customElements.get('shadow-scroll-probe')) {
+      customElements.define('shadow-scroll-probe', ShadowScrollHost);
+    }
+
+    const el = mount('<shadow-scroll-probe></shadow-scroll-probe>');
+    await el.updateComplete;
+    const scroller = el.shadowRoot.querySelector('.scroller');
+    const anchor = el.shadowRoot.querySelector('.anchor');
+    const panel = el.shadowRoot.querySelector('.panel');
+    const ctrl = new PositionController(el, {
+      anchor: () => anchor,
+      floating: () => panel,
+      offset: 4,
+      flip: false,
+      shift: false,
+    });
+    ctrl.show();
+    const before = Math.round(panel.getBoundingClientRect().top);
+
+    scroller.scrollTop = 40;
+    scroller.dispatchEvent(new Event('scroll'));
+    const after = Math.round(panel.getBoundingClientRect().top);
+    expect(after).to.be.lessThan(before);
+    ctrl.hide();
+  });
+});

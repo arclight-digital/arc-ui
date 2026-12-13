@@ -126,17 +126,15 @@ export class MenuKeyboardController {
     // steal Escape/navigation keys from the foreground modal. An ancestor <dialog>
     // that *contains* this menu (e.g. a dropdown rendered inside an arc-dialog)
     // must NOT suppress the menu's own keys.
-    if (typeof e.composedPath === 'function') {
-      for (const node of e.composedPath()) {
-        if (node === this.host) break;
-        if (
-          node?.localName === 'dialog' &&
-          node.open &&
-          !this._inHost(node) &&
-          !this._isAncestorOfHost(node)
-        ) {
-          return;
-        }
+    for (const node of e.composedPath?.() ?? []) {
+      if (node === this.host) break;
+      if (
+        node?.localName === 'dialog' &&
+        node.open &&
+        !this._inHost(node) &&
+        !this._isAncestorOfHost(node)
+      ) {
+        return;
       }
     }
 

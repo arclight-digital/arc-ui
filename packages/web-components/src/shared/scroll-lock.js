@@ -12,19 +12,20 @@ let savedHtmlOverflow = '';
 let savedPaddingRight = '';
 
 export function lockScroll(owner) {
-  if (typeof document === 'undefined' || !document.documentElement || !document.body) return;
+  const body = globalThis.document?.body;
+  if (!body) return;
   if (locks.size === 0) {
     const html = document.documentElement;
-    const body = document.body;
     savedBodyOverflow = body.style.overflow;
     savedHtmlOverflow = html.style.overflow;
     savedPaddingRight = body.style.paddingRight;
 
     // Compensate classic OS scrollbar width before hiding overflow so opening a
     // modal does not cause a ~15px horizontal layout shift.
-    const scrollbarWidth = typeof window !== 'undefined' ? window.innerWidth - html.clientWidth : 0;
+    const scrollbarWidth = globalThis.innerWidth - html.clientWidth;
     if (scrollbarWidth > 0) {
-      const existing = parseFloat(getComputedStyle(body).paddingRight) || 0;
+      const parsed = parseFloat(getComputedStyle(body).paddingRight);
+      const existing = Number.isFinite(parsed) ? parsed : 0;
       body.style.paddingRight = `${existing + scrollbarWidth}px`;
     }
 
@@ -36,14 +37,11 @@ export function lockScroll(owner) {
 
 export function unlockScroll(owner) {
   if (!locks.delete(owner)) return;
-  if (
-    locks.size === 0 &&
-    typeof document !== 'undefined' &&
-    document.documentElement &&
-    document.body
-  ) {
-    document.body.style.overflow = savedBodyOverflow;
+  if (locks.size === 0) {
+    const body = globalThis.document?.body;
+    if (!body) return;
+    body.style.overflow = savedBodyOverflow;
     document.documentElement.style.overflow = savedHtmlOverflow;
-    document.body.style.paddingRight = savedPaddingRight;
+    body.style.paddingRight = savedPaddingRight;
   }
 }

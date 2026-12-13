@@ -9,10 +9,8 @@ const FOCUSABLE =
 
 function isVisible(el) {
   if (!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)) return false;
-  if (typeof getComputedStyle === 'function') {
-    const style = getComputedStyle(el);
-    if (style.visibility === 'hidden' || style.visibility === 'collapse') return false;
-  }
+  const style = globalThis.getComputedStyle?.(el);
+  if (style?.visibility === 'hidden' || style?.visibility === 'collapse') return false;
   return true;
 }
 

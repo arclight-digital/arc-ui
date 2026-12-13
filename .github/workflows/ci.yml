@@ -192,8 +192,17 @@ jobs:
   # It is also ~5 minutes of re-running one scoped test file per mutant, which
   # has no business on the critical path to a green PR.
   mutation:
+    name: mutation (${{ matrix.shard }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: 1/2
+            only: props,overlay-controller,dismiss-controller,focus-trap,scroll-lock
+          - shard: 2/2
+            only: form-control-mixin,menu-keyboard,subscriptions,listbox-controller,position-controller
     steps:
       - uses: actions/checkout@v7
 
@@ -227,17 +236,10 @@ jobs:
       # threshold: 166 components sit on it, so a survivor there is a hole under
       # all of them at once.
       #
-      # listbox-controller and position-controller were skipped here while they
-      # sat at `gate: null` — reported but unenforced — rather than passing
-      # silently, then briefly gated at their first honest floors of 50 and 52.
-      # V4-PLAN 2.5 climbed them to 98.68% and 88.46% and the gates now sit at
-      # 95 and 85. All ten are enforced.
-      #
-      # This job is the slow one, and deliberately separate: mutate.js rewrites
-      # its source file in place, so it must not share a working tree with the
-      # generate-diff step or the suite.
-      - name: Sampled mutation gate
-        run: pnpm mutate:sample
+      # Split into two balanced shards (~270–310 mutants each) so the suite
+      # stays comfortably inside its wall-clock budget in parallel.
+      - name: Sampled mutation gate (${{ matrix.shard }})
+        run: pnpm mutate:sample --only ${{ matrix.only }}
 
   # Mounts every wrapper package in a real browser — the only job that does.
   # `wrapper-builds` proves a tarball compiles inside a consumer, which a

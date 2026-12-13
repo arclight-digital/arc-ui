@@ -457,3 +457,142 @@ describe('FormControlMixin: the data-arc-editing marker', () => {
     expect(el.hasAttribute('data-arc-editing')).to.equal(false);
   });
 });
+
+// ---------------------------------------------------------------------------
+// v5.0.0: disabled reflection, focus forwarding, anchor sync, name & restore
+// ---------------------------------------------------------------------------
+
+describe('FormControlMixin: disabled reflection & fieldset interaction', () => {
+  it('reflects programmatic disabled = true/false on the host attribute', async () => {
+    const { el } = await inForm();
+    el.disabled = true;
+    await settle(el);
+    expect(el.disabled).to.equal(true);
+    expect(el.hasAttribute('disabled')).to.equal(true);
+
+    el.disabled = false;
+    await settle(el);
+    expect(el.disabled).to.equal(false);
+    expect(el.hasAttribute('disabled')).to.equal(false);
+  });
+
+  it('stays disabled while inside a disabled fieldset even after clearing own disabled', async () => {
+    const form = mount(`
+      <form>
+        <fieldset disabled>
+          <arc-form-probe name="f" disabled></arc-form-probe>
+        </fieldset>
+      </form>`);
+    const fieldset = form.querySelector('fieldset');
+    const el = form.querySelector('arc-form-probe');
+    await settle(el);
+    expect(el.disabled).to.equal(true);
+    expect(el.hasAttribute('disabled')).to.equal(true);
+
+    el.disabled = false;
+    await settle(el);
+    expect(el.hasAttribute('disabled'), 'own attribute removed').to.equal(false);
+    expect(el.disabled, 'still disabled by fieldset').to.equal(true);
+
+    fieldset.disabled = false;
+    await settle(el);
+    expect(el.disabled, 're-enabled with fieldset').to.equal(false);
+  });
+
+  it('releases disabled when fieldset re-enables before own disabled is cleared', async () => {
+    const form = mount(`
+      <form>
+        <fieldset disabled>
+          <arc-form-probe name="f"></arc-form-probe>
+        </fieldset>
+      </form>`);
+    const fieldset = form.querySelector('fieldset');
+    const el = form.querySelector('arc-form-probe');
+    await settle(el);
+
+    el.disabled = true;
+    await settle(el);
+    fieldset.disabled = false;
+    await settle(el);
+    expect(el.disabled, 'own disabled still holds').to.equal(true);
+
+    el.disabled = false;
+    await settle(el);
+    expect(el.disabled, 'now fully enabled').to.equal(false);
+  });
+});
+
+describe('FormControlMixin: focus, validation anchor, name sync, and state restore', () => {
+  it('forwards focus() to the shadow anchor and falls back when none exists', async () => {
+    const { el } = await inForm();
+    el.focus();
+    expect(el.shadowRoot.activeElement === el.shadowRoot.querySelector('.native')).to.equal(true);
+
+    class BareProbe extends DeclaredPropsMixin(FormControlMixin(LitElement)) {
+      render() {
+        return html`<span>no control</span>`;
+      }
+    }
+    if (!customElements.get('arc-form-bare-probe')) {
+      customElements.define('arc-form-bare-probe', BareProbe);
+    }
+    const bare = mount('<arc-form-bare-probe tabindex="0"></arc-form-bare-probe>');
+    await settle(bare);
+    bare.focus();
+    expect(document.activeElement === bare).to.equal(true);
+  });
+
+  it('binds the validation anchor after first render and resyncs on name change', async () => {
+    const { form, el } = await inForm('<arc-form-probe name="a" required></arc-form-probe>');
+    expect(el._validationAnchor() === el.shadowRoot.querySelector('.native')).to.equal(true);
+    expect(el.reportValidity()).to.equal(false);
+    expect(el.shadowRoot.activeElement === el.shadowRoot.querySelector('.native')).to.equal(true);
+
+    el.value = 'ok';
+    await settle(el);
+    expect(submitted(form).get('a')).to.equal('ok');
+
+    el.name = 'b';
+    await settle(el);
+    expect(submitted(form).get('b')).to.equal('ok');
+  });
+
+  it('restores checked booleans and array/FormData values via formStateRestoreCallback', async () => {
+    class ToggleProbe extends FormProbe {
+      static properties = { checked: { type: Boolean } };
+      constructor() {
+        super();
+        this.checked = false;
+      }
+    }
+    if (!customElements.get('arc-form-toggle-probe')) {
+      customElements.define('arc-form-toggle-probe', ToggleProbe);
+    }
+    const { el: toggle } = await inForm('<arc-form-toggle-probe name="t"></arc-form-toggle-probe>');
+    toggle.formStateRestoreCallback('on');
+    expect(toggle.checked).to.equal(true);
+    toggle.formStateRestoreCallback('false');
+    expect(toggle.checked).to.equal(false);
+    toggle.formStateRestoreCallback('on');
+    toggle.formStateRestoreCallback('');
+    expect(toggle.checked).to.equal(false);
+
+    const { form, el: multi } = await inForm(
+      '<arc-form-multi-probe name="m"></arc-form-multi-probe>',
+    );
+    multi.value = [];
+    await settle(multi);
+
+    const fd = new FormData();
+    fd.append('m', 'one');
+    fd.append('m', 'two');
+    multi.formStateRestoreCallback(fd);
+    await settle(multi);
+    expect(multi.value).to.deep.equal(['one', 'two']);
+    expect(submitted(form).getAll('m')).to.deep.equal(['one', 'two']);
+
+    multi.formStateRestoreCallback([['m', 'three']]);
+    await settle(multi);
+    expect(multi.value).to.deep.equal(['three']);
+  });
+});

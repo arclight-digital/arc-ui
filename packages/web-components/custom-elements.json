@@ -38500,7 +38500,7 @@
               }
             }
           ],
-          "description": "Sanitize an HTML `srcset` attribute string by validating each candidate URL\nvia `sanitizeUrl` and dropping any unsafe candidates.",
+          "description": "Sanitize an HTML `srcset` attribute string using HTML Living Standard\ncandidate tokenization (§4.8.4.2.1): URLs may contain internal commas\n(e.g. `data:image/gif;base64,...` or CDN transform URLs), while trailing\ncommas on a URL token or commas inside the descriptor list delimit\ncandidates. Unsafe URLs and malformed descriptors are dropped.",
           "return": {
             "type": {
               "text": "string"

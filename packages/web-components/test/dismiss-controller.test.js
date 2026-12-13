@@ -361,4 +361,38 @@ describe('DismissController: reconnection', () => {
     down(outside);
     expect(el.dismissed).to.equal(0);
   });
+
+  it('does not re-arm if explicitly deactivated while disconnected', async () => {
+    const { el, outside, controller } = await fixture();
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+
+    el.remove();
+    controller.deactivate();
+    host.appendChild(el);
+    await el.updateComplete;
+
+    down(outside);
+    expect(el.dismissed).to.equal(0);
+    host.remove();
+  });
+
+  it('clears the reactivation flag once reconnected so a later deactivate stays off', async () => {
+    const { el, outside, controller } = await fixture();
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+
+    el.remove();
+    host.appendChild(el);
+    await el.updateComplete;
+
+    controller.deactivate();
+    el.remove();
+    host.appendChild(el);
+    await el.updateComplete;
+
+    down(outside);
+    expect(el.dismissed).to.equal(0);
+    host.remove();
+  });
 });

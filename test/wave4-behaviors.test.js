@@ -128,11 +128,32 @@ test('sanitizeUrl, sanitizeCssValue, sanitizeSvg, and sanitizeMarkup block adver
   assert.equal(sanitizeUrl('/\\evil.example/x', { allowProtocolRelative: false }), '');
   assert.equal(sanitizeUrl('\\\\evil.example/x', { allowProtocolRelative: false }), '');
 
-  // srcset candidate filtering
+  // srcset candidate filtering (including internal commas in data: URIs & CDN transforms)
   assert.equal(
     sanitizeSrcset('https://ok.example/a.png 1x, javascript:alert(1) 2x, /img/b.png 3x'),
     'https://ok.example/a.png 1x, /img/b.png 3x',
   );
+  const pxDataUri = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+  assert.equal(
+    sanitizeSrcset(`${pxDataUri} 1x`, { allowDataImage: true, allowBlob: true }),
+    `${pxDataUri} 1x`,
+  );
+  assert.equal(
+    sanitizeSrcset(
+      `${pxDataUri} 1x, https://cdn.example/w_800,f_auto/photo.jpg 800w, data:image/svg+xml;base64,PHN2Zz4= 2x`,
+      { allowDataImage: true },
+    ),
+    `${pxDataUri} 1x, https://cdn.example/w_800,f_auto/photo.jpg 800w`,
+  );
+  assert.equal(
+    sanitizeSrcset(`${pxDataUri}, https://ok.example/2x.png 2x`, { allowDataImage: true }),
+    `${pxDataUri}, https://ok.example/2x.png 2x`,
+  );
+  assert.equal(
+    sanitizeSrcset('https://ok.example/a.png (foo,bar) 1x, https://ok.example/b.png 2x'),
+    'https://ok.example/b.png 2x',
+  );
+  assert.equal(sanitizeSrcset('https://ok.example/a.png 0x'), '');
 
   // CSS backslash escapes & image-set()
   assert.equal(sanitizeCssValue('\\75rl("https://evil.example/leak")'), '');
@@ -230,4 +251,37 @@ test('arc-pin-input renders valid inputs even for out-of-range length and arc-an
   el.value = 'bad';
   el.willUpdate(new Map([['value', 10]]));
   assert.equal(Number.isFinite(el._displayValue), true);
+});
+
+test('arc-gradient-text variant="custom" falls back to accent gradient when gradient is omitted or unsafe', async () => {
+  const { ArcGradientText } = await import(
+    pathToFileURL(path.join(WC, 'src/typography/gradient-text.js')).href
+  );
+  const cssText = ArcGradientText.styles.map((s) => s.cssText ?? '').join('\n');
+  assert.doesNotMatch(
+    cssText,
+    /:not\(\[variant="custom"\]\)/,
+    'variant="custom" must inherit the accent gradient fallback when no custom gradient is set',
+  );
+
+  const emptyCustom = stripStyles(
+    await render('<arc-gradient-text variant="custom">Hi</arc-gradient-text>'),
+  );
+  assert.doesNotMatch(emptyCustom, /background-image/i);
+
+  const unsafeCustom = stripStyles(
+    await render(
+      '<arc-gradient-text variant="custom" gradient="url(javascript:alert(1))">Hi</arc-gradient-text>',
+    ),
+  );
+  const unsafeShadow = unsafeCustom.match(/<template[^>]*>([\s\S]*?)<\/template>/)?.[1] ?? '';
+  assert.doesNotMatch(unsafeShadow, /javascript:/i);
+  assert.doesNotMatch(unsafeShadow, /background-image/i);
+
+  const validCustom = stripStyles(
+    await render(
+      '<arc-gradient-text variant="custom" gradient="linear-gradient(90deg, red, blue)">Hi</arc-gradient-text>',
+    ),
+  );
+  assert.match(validCustom, /background-image:\s*linear-gradient\(90deg,\s*red,\s*blue\)/i);
 });
