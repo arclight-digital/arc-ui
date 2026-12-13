@@ -1,6 +1,7 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import { tokenStyles } from '../shared-styles.js';
+import { serverHostStyle } from '../shared/server-host-style.js';
 import { DeclaredPropsMixin, oneOf, num } from '../shared/props.js';
 
 /**
@@ -10,9 +11,10 @@ import { DeclaredPropsMixin, oneOf, num } from '../shared/props.js';
  * @status stable
  * @prop {'horizontal' | 'vertical'} direction - Which dimension the handle resizes. Horizontal resizes width, with the handle on an inline edge; vertical resizes height, with the handle on the top or bottom edge.
  * @prop {'end' | 'start'} handle - Which edge the handle sits on. `end` (the default) is the inline end (the right edge in a left-to-right page) or the bottom; `start` is the inline start or the top, for a panel docked against the far side of its container. Dragging the handle away from the panel grows it either way.
- * @prop {number} size - Current size of the panel in pixels. Updated in real time during drag. Maps to the --panel-size CSS custom property.
+ * @prop {number} size - Current size of the panel in pixels. Clamped to `minSize`..`maxSize`. Updated in real time during drag. Maps to the --panel-size CSS custom property.
  * @prop {number} minSize - Minimum allowed size in pixels. The panel cannot be dragged smaller than this value.
  * @prop {number} maxSize - Maximum allowed size in pixels. The panel cannot be dragged larger than this value. Defaults to no limit.
+ * @prop {string} label - Accessible name for the resize handle (`aria-label`). Defaults to `"Resize handle"`.
  * @fires {CustomEvent<{ size: number }>} arc-resize - Fired during and after panel resize with { size } detail
  * @slot - Default content.
  * @csspart base - The root element.
@@ -24,8 +26,9 @@ export class ArcResizable extends DeclaredPropsMixin(LitElement) {
     direction: oneOf(['horizontal', 'vertical']),
     handle: oneOf(['end', 'start']),
     minSize: num({ default: 100, min: 0, clamp: 'toRange', attribute: 'min-size' }),
-    maxSize: num({ default: Infinity, attribute: 'max-size' }),
-    size: { type: Number },
+    maxSize: num({ default: Infinity, min: 0, clamp: 'toRange', attribute: 'max-size' }),
+    size: num({ default: 300, min: 'minSize', max: 'maxSize', clamp: 'toRange' }),
+    label: { type: String },
     _dragging: { state: true },
   };
 
@@ -38,18 +41,18 @@ export class ArcResizable extends DeclaredPropsMixin(LitElement) {
         overflow: hidden;
       }
 
+      :host([direction="horizontal"]) {
+        width: var(--panel-size);
+      }
+
+      :host([direction="vertical"]) {
+        height: var(--panel-size);
+      }
+
       .container {
         width: 100%;
         height: 100%;
         overflow: auto;
-      }
-
-      :host([direction="horizontal"]) .container {
-        width: var(--panel-size);
-      }
-
-      :host([direction="vertical"]) .container {
-        height: var(--panel-size);
       }
 
       .handle {
@@ -124,10 +127,23 @@ export class ArcResizable extends DeclaredPropsMixin(LitElement) {
 
   constructor() {
     super();
-    this.size = 300;
+    this.label = '';
     this._dragging = false;
     this._startPos = 0;
     this._startSize = 0;
+    this._stopDrag = null;
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._stopDrag?.();
+  }
+
+  willUpdate(changed) {
+    super.willUpdate?.(changed);
+    if (changed.has('size') || changed.has('direction')) {
+      serverHostStyle(this, { '--panel-size': `${this.size}px` });
+    }
   }
 
   updated(changed) {
@@ -141,7 +157,8 @@ export class ArcResizable extends DeclaredPropsMixin(LitElement) {
   }
 
   _clamp(val) {
-    return Math.min(this.maxSize, Math.max(this.minSize, val));
+    const hi = Math.max(this.minSize, this.maxSize);
+    return Math.min(hi, Math.max(this.minSize, val));
   }
 
   /**
@@ -158,16 +175,24 @@ export class ArcResizable extends DeclaredPropsMixin(LitElement) {
   }
 
   _onPointerDown(e) {
+    if (this._dragging) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     this._dragging = true;
     this._startPos = this.direction === 'horizontal' ? e.clientX : e.clientY;
     this._startSize = this.size;
     const sign = this._sign();
+    const pointerId = e.pointerId;
 
     const handle = e.currentTarget;
-    handle.setPointerCapture(e.pointerId);
+    try {
+      handle.setPointerCapture?.(pointerId);
+    } catch {
+      /* Synthetic pointer events in tests carry an unregistered pointerId. */
+    }
 
     const onMove = (ev) => {
+      if (pointerId !== undefined && ev.pointerId !== pointerId) return;
       const current = this.direction === 'horizontal' ? ev.clientX : ev.clientY;
       const delta = (current - this._startPos) * sign;
       const newSize = this._clamp(this._startSize + delta);
@@ -186,17 +211,30 @@ export class ArcResizable extends DeclaredPropsMixin(LitElement) {
       }
     };
 
-    const onUp = (ev) => {
+    const cleanupDrag = () => {
       this._dragging = false;
-      handle.releasePointerCapture(ev.pointerId);
+      this._stopDrag = null;
+      try {
+        if (handle.hasPointerCapture?.(pointerId)) handle.releasePointerCapture(pointerId);
+      } catch {
+        /* ignore */
+      }
       handle.removeEventListener('pointermove', onMove);
       handle.removeEventListener('pointerup', onUp);
       handle.removeEventListener('pointercancel', onUp);
+      handle.removeEventListener('lostpointercapture', cleanupDrag);
     };
 
+    const onUp = (ev) => {
+      if (pointerId !== undefined && ev.pointerId !== pointerId) return;
+      cleanupDrag();
+    };
+
+    this._stopDrag = cleanupDrag;
     handle.addEventListener('pointermove', onMove);
     handle.addEventListener('pointerup', onUp);
     handle.addEventListener('pointercancel', onUp);
+    handle.addEventListener('lostpointercapture', cleanupDrag);
   }
 
   _onKeydown(e) {
@@ -204,7 +242,12 @@ export class ArcResizable extends DeclaredPropsMixin(LitElement) {
     const step = (e.shiftKey ? 20 : 5) * this._sign();
     let newSize = this.size;
 
-    if (this.direction === 'horizontal') {
+    if (e.key === 'Home') {
+      newSize = this.minSize;
+    } else if (e.key === 'End') {
+      if (!Number.isFinite(this.maxSize)) return;
+      newSize = this.maxSize;
+    } else if (this.direction === 'horizontal') {
       if (e.key === 'ArrowRight') newSize += step;
       else if (e.key === 'ArrowLeft') newSize -= step;
       else return;
@@ -249,7 +292,7 @@ export class ArcResizable extends DeclaredPropsMixin(LitElement) {
         aria-valuenow=${this.size}
         aria-valuemin=${this.minSize}
         aria-valuemax=${isFinite(this.maxSize) ? this.maxSize : nothing}
-        aria-label="Resize handle"
+        aria-label=${this.label || 'Resize handle'}
         @pointerdown=${this._onPointerDown}
         @keydown=${this._onKeydown}
       ></div>

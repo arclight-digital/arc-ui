@@ -28,13 +28,13 @@ export class ArcContainer extends DeclaredPropsMixin(LitElement) {
 
       .container {
         width: 100%;
-        max-width: var(--max-width);
+        max-width: var(--_container-max-width, var(--max-width));
         margin-inline: auto;
         padding-inline: var(--space-lg);
       }
 
       :host([size="sm"]) .container { max-width: var(--max-width-sm); }
-      :host([size="md"]) .container { max-width: var(--max-width); }
+      :host([size="md"]) .container { max-width: var(--_container-max-width, var(--max-width)); }
       /* \`size\` defaults to md and reflects, so [size="md"] is always present
          when size was left alone. narrow narrows that default only; any other
          size the author set still wins. */

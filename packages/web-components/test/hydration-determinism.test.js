@@ -75,6 +75,7 @@ const SAMPLES = {
     sort: [{ key: 'name', direction: 'asc' }],
   },
   'arc-date-range-picker': { presets: [{ label: 'Last 7 days', days: 7 }] },
+  'arc-file-upload': { files: [new File(['a'], 'a.txt', { type: 'text/plain' })] },
   'arc-kanban': { columns: [{ id: 'todo', title: 'To do', items: [{ id: 'a', label: 'Write' }] }] },
   'arc-knob': { detents: [0, 50, 100] },
   'arc-lightbox': { images: [{ src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', alt: 'Pixel' }] },
@@ -106,6 +107,9 @@ const SAMPLES = {
     expandedValues: ['g'],
   },
   'arc-uptime': { data: [1, 0.99, 0.5] },
+  'arc-video': {
+    tracks: [{ src: '/captions.vtt', kind: 'subtitles', srclang: 'en', label: 'English' }],
+  },
   'arc-virtual-list': { items: [{ id: 1 }, { id: 2 }, { id: 3 }] },
   'arc-waveform': { peaks: [0.2, 0.8, 0.4, 0.6] },
 };

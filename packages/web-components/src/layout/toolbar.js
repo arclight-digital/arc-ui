@@ -2,7 +2,11 @@ import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { MenuKeyboardController } from '../shared/menu-keyboard.js';
 import { DismissController } from '../shared/dismiss-controller.js';
-import '../input/icon-button.js';
+import { PositionController } from '../shared/position-controller.js';
+import { managedPanelStyles } from '../shared/position-styles.js';
+import { observeResize } from '../shared/subscriptions.js';
+import { isEditingTarget } from '../shared/editing-target.js';
+import '../content/icon.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
 
@@ -11,12 +15,13 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  *
  * @tag arc-toolbar
  * @status stable
- * @requires arc-icon-button
+ * @requires arc-icon
  * @prop {boolean} sticky - When set, the toolbar uses position: sticky with top: 0 and z-index: 50, keeping it visible as the user scrolls through content below.
- * @prop {'sm' | 'md' | 'lg'} size - Controls the toolbar height. `md`, the default, is 48px for primary toolbars; `sm` is 36px for secondary or nested toolbars; `lg` is 60px. The nested arc-icon-button in the overflow menu tracks it.
+ * @prop {'sm' | 'md' | 'lg'} size - Controls the toolbar height. `md`, the default, is 48px for primary toolbars; `sm` is 36px for secondary or nested toolbars; `lg` is 60px.
  * @prop {boolean} border - Renders a subtle bottom border (--border-subtle) to visually separate the toolbar from the content below. Enabled by default.
  * @prop {boolean} overflow - Enables responsive overflow collapse. A ResizeObserver measures available width; slotted items that do not fit are collapsed (hidden via the reversible hidden attribute) from the end of the item list, and a "More" trigger opens a menu of proxy items that re-dispatch clicks to the hidden originals. Note: because slotted nodes cannot be moved into the overflow panel, complex custom content is represented in the menu only by its text label (or the label attribute on arc-button / arc-icon-button).
- * @fires arc-overflow-change - Fired when the set of collapsed items changes (only with the overflow prop). detail: { hiddenCount: number }.
+ * @prop {string} label - Accessible name for the toolbar landmark (`aria-label`). Defaults to `"Toolbar"`.
+ * @fires {CustomEvent<{ hiddenCount: number }>} arc-overflow-change - Fired when the set of collapsed items changes (only with the overflow prop). detail: { hiddenCount: number }.
  * @slot prefix - Content pinned to the inline-start edge of the bar.
  * @slot - Default content.
  * @slot suffix - Content pinned to the inline-end edge of the bar.
@@ -38,6 +43,7 @@ export class ArcToolbar extends DeclaredPropsMixin(LitElement) {
     size: oneOf(['sm', 'md', 'lg'], { default: 'md' }),
     border: flag(true, { negative: 'no-border' }),
     overflow: flag(false),
+    label: { type: String },
     _overflowItems: { state: true },
     _menuOpen: { state: true },
   };
@@ -120,6 +126,40 @@ export class ArcToolbar extends DeclaredPropsMixin(LitElement) {
         align-items: center;
       }
 
+      .overflow__more {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid transparent;
+        border-radius: var(--radius-md);
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+      }
+
+      :host([size='sm']) .overflow__more {
+        width: 28px;
+        height: 28px;
+      }
+
+      :host([size='lg']) .overflow__more {
+        width: 40px;
+        height: 40px;
+      }
+
+      .overflow__more:hover {
+        background: var(--surface-hover);
+        color: var(--text-primary);
+      }
+
+      .overflow__more:focus-visible {
+        outline: none;
+        box-shadow: var(--interactive-focus);
+      }
+
       .overflow__panel {
         position: absolute;
         z-index: var(--z-dropdown);
@@ -131,7 +171,8 @@ export class ArcToolbar extends DeclaredPropsMixin(LitElement) {
         width: max-content;
         min-width: 200px;
         max-width: var(--menu-max-width, min(420px, calc(100vw - 2 * var(--space-md))));
-        display: flex;
+        overflow-y: auto;
+        display: none;
         flex-direction: column;
         background: var(--surface-raised);
         border: 1px solid var(--border-default);
@@ -139,18 +180,26 @@ export class ArcToolbar extends DeclaredPropsMixin(LitElement) {
         padding: var(--space-xs) 0;
         box-shadow: var(--shadow-overlay);
         opacity: 0;
-        visibility: hidden;
         transform: translateY(-4px);
         transition:
           opacity var(--transition-base),
-          visibility var(--transition-base),
-          transform var(--transition-base);
+          transform var(--transition-base),
+          display var(--transition-base),
+          overlay var(--transition-base);
+        transition-behavior: allow-discrete;
       }
 
       .overflow__panel.is-open {
+        display: flex;
         opacity: 1;
-        visibility: visible;
         transform: translateY(0);
+      }
+
+      @starting-style {
+        .overflow__panel.is-open {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
       }
 
       .overflow__item {
@@ -181,6 +230,7 @@ export class ArcToolbar extends DeclaredPropsMixin(LitElement) {
         box-shadow: inset var(--interactive-focus);
       }
     `,
+    managedPanelStyles('overflow__panel', { openCls: 'is-open' }),
   ];
 
   /** @internal Slots read on the server and before hydration; see ssr.js. */
@@ -192,14 +242,17 @@ export class ArcToolbar extends DeclaredPropsMixin(LitElement) {
 
   constructor() {
     super();
+    this.label = '';
     this._overflowItems = [];
     this._menuOpen = false;
     this._widthCache = new WeakMap();
     this._raf = 0;
-    this._resizeObserver = null;
+    this._menuAttachRaf = 0;
+    this._pendingFocus = null;
     this._lastFocusedIndex = -1;
     this._menuKb = new MenuKeyboardController(this, {
       getItemCount: () => this._overflowItems.length,
+      getItemLabel: (i) => this._itemLabel(this._overflowItems[i], i),
       onSelect: (i) => this._activateItem(i),
       onClose: () => this._closeMenu(true),
     });
@@ -207,49 +260,68 @@ export class ArcToolbar extends DeclaredPropsMixin(LitElement) {
       onDismiss: () => this._closeMenu(false),
       when: () => this._menuOpen,
     });
+    this._position = new PositionController(this, {
+      anchor: () => this.shadowRoot?.querySelector('.overflow__more'),
+      floating: () => this.shadowRoot?.querySelector('.overflow__panel'),
+      align: () => 'end',
+      fallbackAlign: 'end',
+      offset: 4,
+      constrainSize: true,
+    });
+    observeResize(
+      this,
+      () => (this.overflow ? this : null),
+      () => this._scheduleMeasure(),
+    );
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    if (this._resizeObserver) {
-      this._resizeObserver.disconnect();
-      this._resizeObserver = null;
-    }
     if (this._raf) {
       cancelAnimationFrame(this._raf);
       this._raf = 0;
+    }
+    if (this._menuAttachRaf) {
+      cancelAnimationFrame(this._menuAttachRaf);
+      this._menuAttachRaf = 0;
     }
   }
 
   updated(changed) {
     if (changed.has('overflow')) {
       if (this.overflow) {
-        if (!this._resizeObserver) {
-          this._resizeObserver = new ResizeObserver(() => this._scheduleMeasure());
-          this._resizeObserver.observe(this);
-        }
         this._scheduleMeasure();
       } else {
-        if (this._resizeObserver) {
-          this._resizeObserver.disconnect();
-          this._resizeObserver = null;
-        }
         this._restoreAll();
       }
     }
 
     if (changed.has('_menuOpen')) {
+      this._menuOpen ? this._position.show() : this._position.hide();
+      if (this._menuAttachRaf) {
+        cancelAnimationFrame(this._menuAttachRaf);
+        this._menuAttachRaf = 0;
+      }
       if (this._menuOpen) {
         this._menuKb.reset();
-        requestAnimationFrame(() => {
-          if (!this._menuOpen) return;
+        if (this._overflowItems.length > 0) {
+          this._menuKb.focusedIndex =
+            this._pendingFocus === 'last' ? this._overflowItems.length - 1 : 0;
+        }
+        this._pendingFocus = null;
+        this._menuAttachRaf = requestAnimationFrame(() => {
+          this._menuAttachRaf = 0;
+          if (!this._menuOpen || !this.isConnected) return;
           this._menuKb.attach();
           this._dismiss.activate();
         });
       } else {
+        this._pendingFocus = null;
         this._menuKb.detach();
         this._dismiss.deactivate();
       }
+    } else if (changed.has('_overflowItems') && this._menuOpen) {
+      this._position.show();
     }
 
     // Roving focus: move real focus to the highlighted proxy item.
@@ -297,9 +369,15 @@ export class ArcToolbar extends DeclaredPropsMixin(LitElement) {
     }
 
     const cs = getComputedStyle(toolbar);
-    const avail =
-      toolbar.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
     const gap = parseFloat(cs.columnGap) || 0;
+    // Account for the 2 inter-slot flex gaps between start/center/end wrappers.
+    const avail = Math.max(
+      0,
+      toolbar.clientWidth -
+        (parseFloat(cs.paddingLeft) || 0) -
+        (parseFloat(cs.paddingRight) || 0) -
+        gap * 2,
+    );
     const widths = items.map((el) => this._widthCache.get(el) || 0);
     const totalOf = (n) => widths.slice(0, n).reduce((a, w) => a + w, 0) + gap * Math.max(0, n - 1);
 
@@ -315,7 +393,9 @@ export class ArcToolbar extends DeclaredPropsMixin(LitElement) {
 
   _applyHidden(items, hiddenItems) {
     const toHide = new Set(hiddenItems);
-    let changed = false;
+    let changed =
+      hiddenItems.length !== this._overflowItems.length ||
+      hiddenItems.some((el, i) => el !== this._overflowItems[i]);
     for (const el of items) {
       const collapsedByUs = el.hasAttribute('data-arc-overflow-hidden');
       if (toHide.has(el) && !collapsedByUs) {
@@ -367,13 +447,50 @@ export class ArcToolbar extends DeclaredPropsMixin(LitElement) {
     this._menuOpen = !this._menuOpen;
   }
 
+  _onMoreKeydown(e) {
+    if (this._menuOpen) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      this._pendingFocus = e.key === 'ArrowUp' ? 'last' : 'first';
+      this._menuOpen = true;
+    }
+  }
+
+  _onToolbarKeydown(e) {
+    if (this._menuOpen || isEditingTarget(e)) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') {
+      return;
+    }
+    const controls = [
+      ...this._slottedItems.filter((el) => !el.hasAttribute('hidden') && !el.disabled),
+    ];
+    const moreBtn = this.shadowRoot?.querySelector('.overflow__more');
+    if (moreBtn) controls.push(moreBtn);
+    if (controls.length < 2) return;
+
+    const path = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
+    const idx = controls.findIndex((el) => path.includes(el));
+    if (idx === -1) return;
+
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    let next = idx;
+    if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = controls.length - 1;
+    else {
+      const delta = (e.key === 'ArrowRight') !== rtl ? 1 : -1;
+      next = (idx + delta + controls.length) % controls.length;
+    }
+    if (next !== idx) {
+      e.preventDefault();
+      controls[next].focus?.();
+    }
+  }
+
   _closeMenu(restoreFocus = true) {
     if (!this._menuOpen) return;
     this._menuOpen = false;
     if (restoreFocus) {
-      const more = this.shadowRoot.querySelector('.overflow__more');
-      // arc-icon-button doesn't delegate focus, so target its inner button.
-      (more?.shadowRoot?.querySelector('button') || more)?.focus?.();
+      this.shadowRoot?.querySelector('.overflow__more')?.focus?.();
     }
   }
 
@@ -389,19 +506,24 @@ export class ArcToolbar extends DeclaredPropsMixin(LitElement) {
 
   _renderOverflow() {
     if (!this.overflow || this._overflowItems.length === 0) return null;
+    const iconSize = this.size === 'sm' ? 'xs' : this.size === 'lg' ? 'md' : 'sm';
     return html`
       <div class="toolbar__overflow">
-        <arc-icon-button
+        <button
           class="overflow__more"
-          name="dots-three"
-          label="More actions"
-          size=${this.size === 'sm' ? 'sm' : this.size === 'lg' ? 'lg' : 'md'}
+          type="button"
+          aria-label="More actions"
           aria-haspopup="menu"
           aria-expanded=${this._menuOpen ? 'true' : 'false'}
+          aria-controls="toolbar-overflow-menu"
           part="more"
           @click=${this._toggleMenu}
-        ></arc-icon-button>
+          @keydown=${this._onMoreKeydown}
+        >
+          <arc-icon name="dots-three" size=${iconSize} aria-hidden="true"></arc-icon>
+        </button>
         <div
+          id="toolbar-overflow-menu"
           class="overflow__panel ${this._menuOpen ? 'is-open' : ''}"
           role="menu"
           aria-hidden=${this._menuOpen ? 'false' : 'true'}
@@ -435,7 +557,13 @@ export class ArcToolbar extends DeclaredPropsMixin(LitElement) {
 
   render() {
     return html`
-      <div class="toolbar" part="base" role="toolbar">
+      <div
+        class="toolbar"
+        part="base"
+        role="toolbar"
+        aria-label=${this.label || 'Toolbar'}
+        @keydown=${this._onToolbarKeydown}
+      >
         <div class="toolbar__start" part="prefix">
           <slot name="prefix" @slotchange=${this._onSlotChange}></slot>
         </div>

@@ -12,6 +12,7 @@ import { DeclaredPropsMixin, flag, int } from '../shared/props.js';
  * @prop {number} current - The currently active page number (1-based). Reflected as an attribute. Clamped to 1..`total`, so a page number past either end lands on the nearest real page rather than stranding the control.
  * @prop {number} siblings - Number of page buttons to show on each side of the current page before ellipsis truncation kicks in. Never negative.
  * @prop {boolean} compact - Shows only previous/next buttons with a 'current / total' label. Hides individual page numbers.
+ * @prop {string} label - Accessible name for the pagination navigation landmark.
  * @fires {CustomEvent<{ value: number }>} arc-change - Fired when the current page changes
  * @slot none
  * @csspart base - The root element.
@@ -41,6 +42,7 @@ export class ArcPagination extends DeclaredPropsMixin(LitElement) {
     current: int({ default: 1, min: 1, max: 'total', clamp: 'toRange', reflect: true }),
     siblings: int({ default: 1, min: 0, clamp: 'toRange' }),
     compact: flag(false),
+    label: { type: String },
   };
 
   static styles = [
@@ -97,7 +99,7 @@ export class ArcPagination extends DeclaredPropsMixin(LitElement) {
       .pagination__btn.is-active {
         background: var(--interactive);
         border-color: var(--interactive);
-        color: var(--text-primary);
+        color: var(--on-accent);
         box-shadow: 0 0 12px rgba(var(--interactive-rgb), 0.4);
       }
 
@@ -120,11 +122,17 @@ export class ArcPagination extends DeclaredPropsMixin(LitElement) {
         font-size: var(--_text-sm);
         user-select: none;
       }
+
+      :host(:dir(rtl)) .pagination__arrow {
+        transform: scaleX(-1);
+      }
     `,
   ];
 
-  /* No constructor: total, current and siblings are seeded from their
-     declarations by DeclaredPropsMixin. */
+  constructor() {
+    super();
+    this.label = 'Pagination';
+  }
 
   _getPageRange() {
     const { total, current, siblings } = this;
@@ -142,11 +150,13 @@ export class ArcPagination extends DeclaredPropsMixin(LitElement) {
 
     const sorted = [...pages].sort((a, b) => a - b);
 
-    // Insert ellipsis markers
+    // Insert ellipsis markers (never substitute an ellipsis for a single page)
     const result = [];
     let prev = 0;
     for (const page of sorted) {
-      if (page - prev > 1) {
+      if (page - prev === 2) {
+        result.push(prev + 1);
+      } else if (page - prev > 2) {
         result.push('...');
       }
       result.push(page);
@@ -169,30 +179,51 @@ export class ArcPagination extends DeclaredPropsMixin(LitElement) {
   }
 
   _prev() {
+    const wasPrevFocused =
+      this.shadowRoot?.activeElement?.getAttribute?.('part')?.includes('prev') ?? false;
     this._goToPage(this.current - 1);
+    if (wasPrevFocused && this.current <= 1) {
+      this.updateComplete.then(() => {
+        const target =
+          this.shadowRoot?.querySelector('[aria-current="page"]') ||
+          this.shadowRoot?.querySelector('[part~="next"]:not(:disabled)');
+        target?.focus();
+      });
+    }
   }
+
   _next() {
+    const wasNextFocused =
+      this.shadowRoot?.activeElement?.getAttribute?.('part')?.includes('next') ?? false;
     this._goToPage(this.current + 1);
+    if (wasNextFocused && this.current >= this.total) {
+      this.updateComplete.then(() => {
+        const target =
+          this.shadowRoot?.querySelector('[aria-current="page"]') ||
+          this.shadowRoot?.querySelector('[part~="prev"]:not(:disabled)');
+        target?.focus();
+      });
+    }
   }
 
   render() {
     const pages = this._getPageRange();
     const prevBtn = html`
-      <button class="pagination__btn" @click=${this._prev} ?disabled=${this.current <= 1} aria-label="Previous page" part="prev">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <button type="button" class="pagination__btn" @click=${this._prev} ?disabled=${this.current <= 1} aria-label="Previous page" part="prev">
+        <svg class="pagination__arrow" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
           <path d="M10.78 3.22a.75.75 0 010 1.06L7.06 8l3.72 3.72a.75.75 0 11-1.06 1.06l-4.25-4.25a.75.75 0 010-1.06l4.25-4.25a.75.75 0 011.06 0z"/>
         </svg>
       </button>`;
     const nextBtn = html`
-      <button class="pagination__btn" @click=${this._next} ?disabled=${this.current >= this.total} aria-label="Next page" part="next">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <button type="button" class="pagination__btn" @click=${this._next} ?disabled=${this.current >= this.total} aria-label="Next page" part="next">
+        <svg class="pagination__arrow" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
           <path d="M5.22 12.78a.75.75 0 010-1.06L8.94 8 5.22 4.28a.75.75 0 011.06-1.06l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 01-1.06 0z"/>
         </svg>
       </button>`;
 
     if (this.compact) {
       return html`
-        <nav class="pagination" role="navigation" aria-label="Pagination" part="base pagination">
+        <nav class="pagination" aria-label=${this.label} part="base pagination">
           ${prevBtn}
           <span class="pagination__compact-label" part="label">${this.current} / ${this.total}</span>
           ${nextBtn}
@@ -201,13 +232,14 @@ export class ArcPagination extends DeclaredPropsMixin(LitElement) {
     }
 
     return html`
-      <nav class="pagination" role="navigation" aria-label="Pagination" part="base pagination">
+      <nav class="pagination" aria-label=${this.label} part="base pagination">
         ${prevBtn}
         ${pages.map((page) =>
           page === '...'
             ? html`<span class="pagination__ellipsis" part="ellipsis" aria-hidden="true">&hellip;</span>`
             : html`
               <button
+                type="button"
                 class="pagination__btn ${page === this.current ? 'is-active' : ''}"
                 @click=${() => this._goToPage(page)}
                 aria-label="Page ${page}"

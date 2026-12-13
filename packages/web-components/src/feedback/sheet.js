@@ -1,8 +1,9 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { OverlayController } from '../shared/overlay-controller.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, num, oneOf } from '../shared/props.js';
+import { sanitizeCssValue } from '../shared/sanitize-markup.js';
 
 /**
  * A sliding overlay panel that emerges from the bottom or right edge of the viewport, with a
@@ -15,7 +16,7 @@ import { DeclaredPropsMixin, flag, num, oneOf } from '../shared/props.js';
  * @prop {'bottom' | 'right'} side - Which edge the panel slides in from. Bottom sheets are at most `--sheet-max-height` tall (default 80dvh); right sheets are `--sheet-width` wide (default 400px).
  * @prop {string} heading - Text displayed in the header row. Also used as the `aria-label` for the dialog panel.
  * @prop {boolean} modal - Whether the sheet blocks the page. On (the default), the page behind is inert, scroll-locked and dimmed until the sheet closes. Off (`no-modal`), the sheet floats above a page that stays usable: no backdrop, no scroll lock, and opening it leaves focus where it was. Escape still closes it while focus is inside it.
- * @prop {string} snapPoints - Heights a bottom sheet rests at, smallest first, as a comma-separated list of CSS lengths (`snap-points="120px, 50dvh, 88dvh"`). From script, a string or an array. The handle then drags between them, snapping to the nearest on release or to the next on a flick, and dragging well below the smallest requests a close. The handle is also a slider: arrow keys move between heights. Ignored by a right sheet.
+ * @prop {string | string[]} snapPoints - Heights a bottom sheet rests at, smallest first, as a comma-separated list of CSS lengths (`snap-points="120px, 50dvh, 88dvh"`). From script, a string or an array. The handle then drags between them, snapping to the nearest on release or to the next on a flick, and dragging well below the smallest requests a close. The handle is also a slider: arrow keys move between heights. Ignored by a right sheet.
  * @prop {number} snap - Index into `snapPoints` of the height the sheet rests at. Updated as the user drags or steps the handle.
  * @prop {boolean} persistent - The user cannot dismiss the sheet: Escape, a backdrop click and the drag-down close are ignored, dragging below the smallest snap point settles back on it, and there is no close button. For a permanent peek strip. Setting `open` from script still closes it.
  * @fires {CustomEvent<void>} arc-open - Fired when the sheet opens
@@ -72,8 +73,9 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
         box-sizing: border-box;
         transition:
           transform var(--duration-exit) var(--ease-out-expo),
-          overlay var(--duration-exit) allow-discrete,
-          display var(--duration-exit) allow-discrete;
+          overlay var(--duration-exit),
+          display var(--duration-exit);
+        transition-behavior: allow-discrete;
       }
 
       /* display on the open rule, not the base one: a closed dialog is
@@ -90,8 +92,9 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
         opacity: 0;
         transition:
           opacity var(--transition-exit),
-          overlay var(--transition-exit) allow-discrete,
-          display var(--transition-exit) allow-discrete;
+          overlay var(--transition-exit),
+          display var(--transition-exit);
+        transition-behavior: allow-discrete;
       }
 
       /* Entering, the scrim takes the panel's curve as well as its duration,
@@ -146,11 +149,11 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
         transform: translateY(100%);
       }
 
-      /* Right sheet */
+      /* Right sheet (physical right edge, matching side="right" API contract) */
       :host([side="right"]) .sheet__panel {
         top: 0;
-        inset-inline-start: auto;
-        inset-inline-end: 0;
+        left: auto;
+        right: 0;
         bottom: 0;
         height: auto;
         width: var(--sheet-width, 400px);
@@ -173,34 +176,37 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
          is meant to leave usable (finding #112). */
       .sheet__panel[popover]::backdrop { display: none; }
 
-      /* Snap points. The panel sits at a CSS length, so dvh and friends work
-         and nothing is measured at rest. The heights are the consumer's, so
-         the default max-height steps aside for them (finding #111). */
-      :host([snap-points]:not([side="right"])) .sheet__panel {
+      /* Snap points. Driven by .is-snappable rather than [snap-points] so
+         an array assigned as a JS property (el.snapPoints = [...]) styles
+         identically to the HTML attribute. The panel sits at a CSS length, so
+         dvh and friends work and nothing is measured at rest. The heights are
+         the consumer's, so the default max-height steps aside for them (finding #111). */
+      .sheet__panel.is-snappable {
         height: var(--_snap-height, auto);
         max-height: 100dvh;
         transition:
           transform var(--duration-exit) var(--ease-out-expo),
           height var(--duration-enter) var(--ease-out-expo),
-          overlay var(--duration-exit) allow-discrete,
-          display var(--duration-exit) allow-discrete;
+          overlay var(--duration-exit),
+          display var(--duration-exit);
+        transition-behavior: allow-discrete;
       }
 
       /* As specific as the snap-points rule above, and after it, so it wins.
          Plain .sheet__panel.is-dragging lost to that rule: the height kept
          easing behind the pointer for the whole drag, and the release read a
          height the panel had not reached yet. */
-      :host([snap-points]) .sheet__panel.is-dragging,
+      .sheet__panel.is-snappable.is-dragging,
       .sheet__panel.is-dragging { transition: none; }
 
-      :host([snap-points]:not([side="right"])) .sheet__handle {
+      .sheet__panel.is-snappable .sheet__handle {
         cursor: grab;
         touch-action: none;
         padding-block: var(--space-sm);
         outline: none;
       }
 
-      :host([snap-points]:not([side="right"])) .sheet__handle:focus-visible .sheet__handle-bar {
+      .sheet__panel.is-snappable .sheet__handle:focus-visible .sheet__handle-bar {
         box-shadow: var(--interactive-focus);
       }
 
@@ -271,8 +277,8 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .sheet__backdrop,
-        .sheet__panel { transition: none; }
+        .sheet__panel,
+        .sheet__panel::backdrop { transition-duration: 0s; }
       }
     `,
   ];
@@ -298,12 +304,35 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
     });
   }
 
-  /** The snap heights as CSS lengths, or none on a right sheet. */
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._cancelDrag();
+  }
+
+  willUpdate(changed) {
+    super.willUpdate?.(changed);
+    if (
+      (changed.has('side') && this.side === 'right') ||
+      (changed.has('snapPoints') && !this._snaps.length)
+    ) {
+      this._cancelDrag();
+    }
+  }
+
+  _cancelDrag() {
+    const d = this._drag;
+    if (!d) return;
+    this._drag = null;
+    d.panel.style.height = '';
+    d.panel.classList.remove('is-dragging');
+  }
+
+  /** The snap heights as sanitized CSS lengths, or none on a right sheet. */
   get _snaps() {
     if (this.side === 'right') return [];
     const v = this.snapPoints;
     const all = Array.isArray(v) ? v : typeof v === 'string' ? v.split(',') : [];
-    return all.map((x) => String(x).trim()).filter(Boolean);
+    return all.map((x) => sanitizeCssValue(x)).filter(Boolean);
   }
 
   /** `snap`, kept inside the list. */
@@ -350,16 +379,29 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
     if (!this._snaps.length) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const panel = this.shadowRoot.querySelector('.sheet__panel');
+    if (!panel) return;
     e.preventDefault();
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch {
+      /* Synthetic pointer events in tests carry an unregistered pointerId. */
+    }
     const h = panel.getBoundingClientRect().height;
-    this._drag = { panel, y: e.clientY, h, lastY: e.clientY, lastT: e.timeStamp, v: 0 };
+    this._drag = {
+      panel,
+      pointerId: e.pointerId,
+      y: e.clientY,
+      h,
+      lastY: e.clientY,
+      lastT: e.timeStamp,
+      v: 0,
+    };
     panel.classList.add('is-dragging');
   }
 
   _onHandleMove(e) {
     const d = this._drag;
-    if (!d) return;
+    if (!d || (d.pointerId !== undefined && e.pointerId !== d.pointerId)) return;
     const dt = e.timeStamp - d.lastT;
     if (dt > 0) d.v = (e.clientY - d.lastY) / dt;
     d.lastY = e.clientY;
@@ -374,17 +416,22 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
    * resolved now, not at rest, so a `dvh` point is right for the viewport the
    * user is actually looking at.
    */
-  _onHandleUp() {
+  _onHandleUp(e) {
     const d = this._drag;
-    if (!d) return;
+    if (!d || (e && d.pointerId !== undefined && e.pointerId !== d.pointerId)) return;
     this._drag = null;
     const current = d.panel.getBoundingClientRect().height;
     const heights = this._snaps.map((len) => this._px(len));
     d.panel.style.height = '';
     d.panel.classList.remove('is-dragging');
+    if (!heights.length) return;
+
+    // A pause longer than 100ms before release means the pointer stopped — drop
+    // the stale velocity from the earlier move rather than treating it as a flick.
+    const v = e && e.timeStamp - d.lastT > 100 ? 0 : d.v;
 
     const FLICK = 0.5; // px per ms
-    const pulledDown = current < heights[0] * 0.6 || (d.v > FLICK && current <= heights[0]);
+    const pulledDown = current < heights[0] * 0.6 || (v > FLICK && current <= heights[0]);
     // A persistent sheet settles back on its smallest height instead (#136).
     if (pulledDown && !this.persistent) {
       this._close();
@@ -399,12 +446,12 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
     heights.forEach((h, i) => {
       if (Math.abs(h - current) < Math.abs(heights[target] - current)) target = i;
     });
-    if (d.v > FLICK)
+    if (v > FLICK)
       target = Math.max(
         0,
         heights.findLastIndex((h) => h < current - 1),
       );
-    else if (d.v < -FLICK) {
+    else if (v < -FLICK) {
       const up = heights.findIndex((h) => h > current + 1);
       target = up === -1 ? heights.length - 1 : up;
     }
@@ -471,7 +518,11 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
    * and whitespace between tags does not count.
    */
   _filled(slot) {
-    return slot.assignedNodes().some((n) => n.nodeType !== Node.TEXT_NODE || n.textContent.trim());
+    // Numeric nodeType constants (3 = TEXT_NODE, 8 = COMMENT_NODE) so this runs
+    // cleanly in Node SSR without the browser `Node` global.
+    return slot
+      .assignedNodes()
+      .some((n) => n.nodeType !== 8 && (n.nodeType !== 3 || n.textContent.trim()));
   }
 
   _onHeaderSlotChange(e) {
@@ -517,11 +568,13 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
    */
   render() {
     const snaps = this._snaps;
-    const style = snaps.length ? `--_snap-height: ${snaps[this._snapIndex]}` : '';
-    const probe = snaps.length ? html`<div class="sheet__probe" aria-hidden="true"></div>` : '';
+    const snappable = snaps.length > 0;
+    const panelClass = snappable ? 'sheet__panel is-snappable' : 'sheet__panel';
+    const style = snappable ? `--_snap-height: ${snaps[this._snapIndex]}` : nothing;
+    const probe = snappable ? html`<div class="sheet__probe" aria-hidden="true"></div>` : '';
     if (this.modal) {
       return html`
-        <dialog class="sheet__panel" aria-label=${this.heading || 'Sheet'} part="base panel" style=${style}>
+        <dialog class=${panelClass} aria-label=${this.heading || 'Sheet'} part="base panel" style=${style}>
           ${this._renderContent()}
         </dialog>
         ${probe}
@@ -529,7 +582,7 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
     }
     return html`
       <div
-        class="sheet__panel"
+        class=${panelClass}
         popover="manual"
         role="dialog"
         aria-label=${this.heading || 'Sheet'}

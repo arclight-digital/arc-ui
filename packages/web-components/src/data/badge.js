@@ -1,7 +1,8 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
-import { statusVars } from '../status-styles.js';
+import { statusVars, accentStatusVars } from '../status-styles.js';
 import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
+import { sanitizeRgbTriplet } from '../shared/sanitize-markup.js';
 
 /**
  * Compact pill-shaped label for status indicators, category tags, and notification counts. Seven
@@ -43,6 +44,7 @@ export class ArcBadge extends DeclaredPropsMixin(LitElement) {
   static styles = [
     tokenStyles,
     statusVars,
+    accentStatusVars,
     css`
       :host { display: inline-flex; }
 
@@ -66,38 +68,42 @@ export class ArcBadge extends DeclaredPropsMixin(LitElement) {
 
       :host([variant="primary"]) .badge {
         border-color: var(--accent-primary-border);
-        color: color-mix(in srgb, var(--accent-primary), var(--text-primary) var(--accent-text-mix, 0%));
+        color: var(--accent-primary);
         background: rgba(var(--accent-primary-rgb), 0.06);
       }
 
       :host([variant="secondary"]) .badge {
         border-color: var(--accent-secondary-border);
-        color: color-mix(in srgb, var(--accent-secondary), var(--text-primary) var(--accent-text-mix, 0%));
+        color: var(--accent-secondary);
         background: rgba(var(--accent-secondary-rgb), 0.06);
       }
 
       :host([variant="success"]) .badge {
         border-color: rgba(var(--color-success-rgb), 0.2);
-        color: color-mix(in srgb, var(--color-success), var(--text-primary) var(--accent-text-mix, 0%));
+        color: var(--color-success);
         background: rgba(var(--color-success-rgb), 0.06);
       }
 
       :host([variant="warning"]) .badge {
         border-color: rgba(var(--color-warning-rgb), 0.2);
-        color: color-mix(in srgb, var(--color-warning), var(--text-primary) var(--accent-text-mix, 0%));
+        color: var(--color-warning);
         background: rgba(var(--color-warning-rgb), 0.06);
       }
 
       :host([variant="error"]) .badge {
         border-color: rgba(var(--color-error-rgb), 0.2);
-        color: color-mix(in srgb, var(--color-error), var(--text-primary) var(--accent-text-mix, 0%));
+        color: var(--color-error);
         background: rgba(var(--color-error-rgb), 0.06);
       }
 
+      :host([variant="info"]) {
+        --_status-rgb: var(--accent-primary-rgb);
+      }
+
       :host([variant="info"]) .badge {
-        border-color: rgba(var(--color-info-rgb), 0.2);
-        color: var(--color-info);
-        background: rgba(var(--color-info-rgb), 0.06);
+        border-color: var(--accent-primary-border);
+        color: var(--accent-primary);
+        background: rgba(var(--accent-primary-rgb), 0.06);
       }
 
       /* One hover rule for every variant: --glow-status takes its color from
@@ -118,25 +124,11 @@ export class ArcBadge extends DeclaredPropsMixin(LitElement) {
   }
 
   render() {
-    const colorStyle = this.color
-      ? `border-color: rgba(${this.color}, 0.2); color: color-mix(in srgb, rgb(${this.color}), var(--text-primary) var(--accent-text-mix, 0%)); background: rgba(${this.color}, 0.06);`
-      : '';
+    const safeColor = sanitizeRgbTriplet(this.color);
+    const colorStyle = safeColor
+      ? `--_status-rgb: ${safeColor}; border-color: rgba(${safeColor}, 0.2); color: color-mix(in srgb, rgb(${safeColor}), var(--text-primary) var(--accent-text-mix, 0%)); background: rgba(${safeColor}, 0.06);`
+      : nothing;
 
-    return html`<span class="badge" part="base badge" style=${colorStyle}
-      @mouseenter=${
-        this.color
-          ? (e) => {
-              e.currentTarget.style.boxShadow = `0 0 12px rgba(${this.color}, 0.15)`;
-            }
-          : null
-      }
-      @mouseleave=${
-        this.color
-          ? (e) => {
-              e.currentTarget.style.boxShadow = '';
-            }
-          : null
-      }
-    ><slot></slot></span>`;
+    return html`<span class="badge" part="base badge" style=${colorStyle}><slot></slot></span>`;
   }
 }

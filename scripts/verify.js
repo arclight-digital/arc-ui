@@ -23,12 +23,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const stages = [
   ['generate', ['pnpm', 'generate']],
+  ['lint', ['pnpm', 'lint']],
   ['check', ['pnpm', 'check']],
   // CI's verify job runs it and this didn't, so 4.8.0 passed here and went
   // red there on formatting alone.
   ['format:check', ['pnpm', 'format:check']],
   ['test', ['pnpm', 'test']],
   ['test:ssr-fuzz', ['pnpm', 'test:ssr-fuzz']],
+  ['test:node', ['pnpm', 'test:node']],
   ['typecheck', ['pnpm', 'typecheck']],
 ];
 

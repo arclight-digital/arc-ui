@@ -1,13 +1,12 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
-import '../input/copy-button.js';
-import '../layout/status-bar.js';
 import { DeclaredPropsMixin, oneOf, flag, int } from '../shared/props.js';
 import { observeResize } from '../shared/subscriptions.js';
 
 /* ── Shared Shiki highlighter (singleton, lazy, loaded on first use) ── */
 let _hlReady;
 const _loadedLangs = new Set();
+const _loadingLangs = new Map();
 
 /* Lang name → dynamic import from @shikijs/langs */
 const LANG_IMPORT = {
@@ -158,6 +157,8 @@ const SUBCOMMAND = 'var(--shiki-token-subcommand)';
 const PATH = 'var(--shiki-token-path)';
 
 async function getHL(lang) {
+  const normalized = String(lang ?? '').toLowerCase();
+  if (!normalized) return null;
   if (!_hlReady) {
     _hlReady = (async () => {
       const [{ createHighlighterCore, createCssVariablesTheme }, { createJavaScriptRegexEngine }] =
@@ -179,21 +180,33 @@ async function getHL(lang) {
         langs: [],
         engine: createJavaScriptRegexEngine(),
       });
-    })();
+    })().catch((err) => {
+      _hlReady = null;
+      throw err;
+    });
   }
   const hl = await _hlReady;
-  if (!_loadedLangs.has(lang)) {
-    const loader = LANG_IMPORT[lang];
+  if (!_loadedLangs.has(normalized)) {
+    const loader = Object.hasOwn(LANG_IMPORT, normalized) ? LANG_IMPORT[normalized] : null;
     if (!loader) return null;
-    // The grammars are a second optional package, so they can be missing on
-    // their own: same supported state, same one-time explanation.
-    try {
-      await hl.loadLanguage(loader);
-    } catch (err) {
-      warnMissingShiki(err);
-      throw err;
+    let pending = _loadingLangs.get(normalized);
+    if (!pending) {
+      pending = (async () => {
+        // The grammars are a second optional package, so they can be missing on
+        // their own: same supported state, same one-time explanation.
+        try {
+          await hl.loadLanguage(loader);
+          _loadedLangs.add(normalized);
+        } catch (err) {
+          warnMissingShiki(err);
+          throw err;
+        } finally {
+          _loadingLangs.delete(normalized);
+        }
+      })();
+      _loadingLangs.set(normalized, pending);
     }
-    _loadedLangs.add(lang);
+    await pending;
   }
   return hl;
 }
@@ -244,7 +257,9 @@ function parseRanges(value) {
     if (!m) continue;
     const a = Number(m[1]);
     const b = m[2] ? Number(m[2]) : a;
-    for (let n = Math.min(a, b); n <= Math.max(a, b) && n - a < 10000; n++) out.add(n);
+    const start = Math.min(a, b);
+    const end = Math.max(a, b);
+    for (let n = start; n <= end && n - start < 10000; n++) out.add(n);
   }
   return out;
 }
@@ -272,7 +287,7 @@ function parseRanges(value) {
  * @prop {boolean} diff - Tints lines that start with `+` as added and `-` as removed, on top of the block's own language. Always on for `language="diff"`.
  * @prop {boolean} wrap - Soft-wraps long lines instead of scrolling them. Wrapped text stays aligned after the line number and prompt.
  * @prop {number} maxLines - Collapses a longer block to this many lines, with a fade and a button to show the rest.
- * @fires arc-toggle - Fired when a collapsed block is expanded or collapsed again. `detail.value` is `true` when expanded.
+ * @fires {CustomEvent<{ value: boolean }>} arc-toggle - Fired when a collapsed block is expanded or collapsed again. `detail.value` is `true` when expanded.
  * @slot none
  * @csspart base - The root element.
  * @csspart titlebar
@@ -792,6 +807,12 @@ export class ArcCodeBlock extends DeclaredPropsMixin(LitElement) {
     this._overflows = body.scrollWidth > body.clientWidth + 1;
   }
 
+  willUpdate(changedProperties) {
+    if (changedProperties.has('code') || changedProperties.has('language')) {
+      this._tokens = null;
+    }
+  }
+
   updated(changedProperties) {
     if (changedProperties.has('code') || changedProperties.has('language')) {
       this._highlight();
@@ -821,16 +842,17 @@ export class ArcCodeBlock extends DeclaredPropsMixin(LitElement) {
     // A later call supersedes an earlier one still waiting on the grammar.
     const run = ++this._highlightRun;
     const { code, language } = this;
-    if (!code || !language) {
+    const lang = String(language ?? '').toLowerCase();
+    if (!code || !lang) {
       this._tokens = null;
       return;
     }
     let tokens = null;
     try {
-      const hl = await getHL(language);
+      const hl = await getHL(lang);
       if (hl) {
-        tokens = hl.codeToTokensBase(this._source(code), { lang: language, theme: 'arc-tokens' });
-        if (SHELL.has(language)) tokens = refineShell(tokens);
+        tokens = hl.codeToTokensBase(this._source(code), { lang, theme: 'arc-tokens' });
+        if (SHELL.has(lang)) tokens = refineShell(tokens);
       }
     } catch {
       tokens = null;
@@ -844,7 +866,7 @@ export class ArcCodeBlock extends DeclaredPropsMixin(LitElement) {
   }
 
   _lineCount() {
-    return this.code ? this.code.split('\n').length : 0;
+    return this.code ? this._source().split('\n').length : 0;
   }
 
   /** Lines as token arrays: the highlighter's, or one plain token per line. */
@@ -958,13 +980,13 @@ export class ArcCodeBlock extends DeclaredPropsMixin(LitElement) {
     if (tok.fontStyle & 1) style += 'font-style:italic;';
     if (tok.fontStyle & 2) style += 'font-weight:var(--font-label-weight, 600);';
     if (tok.fontStyle & 4) style += 'text-decoration:underline;';
-    const command = tok.color === COMMAND && SHELL.has(this.language);
+    const command = tok.color === COMMAND && SHELL.has(String(this.language ?? '').toLowerCase());
     return html`<span class="code-block__tok ${command ? 'code-block__tok--command' : ''}" style=${style}>${tok.content}</span>`;
   }
 
   _renderLines(lines) {
     const emphasis = parseRanges(this.highlight);
-    const diff = this.diff || this.language === 'diff';
+    const diff = this.diff || String(this.language ?? '').toLowerCase() === 'diff';
     const prompt = this._promptText;
     let continued = false;
 

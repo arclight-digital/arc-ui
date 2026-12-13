@@ -60,8 +60,9 @@ if (!fs.existsSync(path.join(distDir, 'index.html'))) {
 
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-  let filePath = path.join(distDir, urlPath);
-  if (!filePath.startsWith(distDir)) { res.writeHead(403).end(); return; }
+  let filePath = path.resolve(distDir, `.${urlPath}`);
+  const rel = path.relative(distDir, filePath);
+  if (rel.startsWith('..') || path.isAbsolute(rel)) { res.writeHead(403).end(); return; }
   if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
     filePath = path.join(filePath, 'index.html');
   }
@@ -91,6 +92,7 @@ async function auditSlug(context, slug) {
   // violations are deduped by (rule, target) across themes. One navigation
   // per page — the theme flips via emulateMedia between axe runs.
   const byKey = new Map();
+  let incompleteCount = 0;
   let error;
   const page = await context.newPage();
   try {
@@ -114,30 +116,39 @@ async function auditSlug(context, slug) {
       // Settle window for any transition not covered by reduced-motion.
       await page.waitForTimeout(250);
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      const { violations, incomplete } = await new AxeBuilder({ page }).analyze();
       for (const v of violations) {
-        const key = `${v.id}::${v.nodes[0]?.target.join(' ') ?? ''}`;
+        const nodeTargets = v.nodes.map((n) => n.target.join(' '));
+        const key = `${v.id}::${nodeTargets[0] ?? ''}`;
         if (byKey.has(key)) {
-          byKey.get(key).themes.push(theme);
+          const existing = byKey.get(key);
+          if (!existing.themes.includes(theme)) existing.themes.push(theme);
+          for (const t of nodeTargets) existing._allTargets.add(t);
+          existing.nodes = existing._allTargets.size;
+          existing.targets = [...existing._allTargets].slice(0, 5);
         } else {
+          const allTargets = new Set(nodeTargets);
           byKey.set(key, {
             id: v.id,
             impact: v.impact,
             description: v.description,
             helpUrl: v.helpUrl,
-            nodes: v.nodes.length,
-            targets: v.nodes.slice(0, 3).map((n) => n.target.join(' ')),
+            nodes: allTargets.size,
+            targets: [...allTargets].slice(0, 5),
             themes: [theme],
+            _allTargets: allTargets,
           });
         }
       }
+      incompleteCount += incomplete.length;
     }
   } catch (err) {
     error = err.message.split('\n')[0];
   } finally {
     await page.close();
   }
-  results.push({ slug, ...(error ? { error } : {}), violations: [...byKey.values()] });
+  const cleanViolations = [...byKey.values()].map(({ _allTargets: _, ...rest }) => rest);
+  results.push({ slug, ...(error ? { error } : {}), incomplete: incompleteCount, violations: cleanViolations });
   done += 1;
   if (done % 25 === 0 || done === slugs.length) console.log(`  audited ${done}/${slugs.length}`);
 }
@@ -175,7 +186,8 @@ if (!onlyPages && shardTotal === 1) {
   fs.writeFileSync(outFile, JSON.stringify(report, null, 2) + '\n');
 }
 
-console.log(`\naxe-core ${axeVersion} — ${slugs.length} pages audited, ${report.pagesClean} clean`);
+const totalIncomplete = results.reduce((sum, r) => sum + (r.incomplete ?? 0), 0);
+console.log(`\naxe-core ${axeVersion} — ${slugs.length} pages audited, ${report.pagesClean} clean (${totalIncomplete} incomplete checks)`);
 console.log(`violations: ${totals.critical} critical, ${totals.serious} serious, ${totals.moderate} moderate, ${totals.minor} minor`);
 for (const v of report.violations.slice(0, 20)) {
   console.log(`  [${v.impact}] ${v.slug}: ${v.id} (${v.nodes} nodes)`);

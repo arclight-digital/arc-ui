@@ -79,10 +79,21 @@ function typesFor(target) {
   if (target.endsWith('.css')) return null;
   if (target.endsWith('.d.ts')) return target;
 
-  // Element registrations, the register barrel, the root and per-tier barrels.
-  if (target.endsWith('.register.js')) return './types/index.d.ts';
-  if (target === './src/index.js' || target === './src/register.js') return './types/index.d.ts';
-  if (/^\.\/src\/[\w-]+\/index\.js$/.test(target)) return './types/index.d.ts';
+  // Per-component element registration subpaths get their own thin entry .d.ts.
+  if (target.endsWith('.register.js')) {
+    const stem = path.basename(target, '.register.js');
+    return `./types/entries/${stem}.d.ts`;
+  }
+  if (target === './src/index.js') return './types/index.d.ts';
+  if (target === './src/register.js') return './types/register.d.ts';
+  const dirBarrel = target.match(/^\.\/src\/([\w-]+)\/index\.js$/);
+  if (dirBarrel) {
+    const name = dirBarrel[1];
+    // Domain groups (`marketing`, `media`) live at types/<group>.d.ts; tiers at types/categories/<tier>.d.ts.
+    const groupDts = `./types/${name}.d.ts`;
+    if (fs.existsSync(path.join(pkgDir, groupDts))) return groupDts;
+    return `./types/categories/${name}.d.ts`;
+  }
 
   // Every other module carries a declaration of its own. A co-located one wins
   // where it exists; the rest are emitted from JSDoc into types/ by
@@ -121,13 +132,19 @@ for (const [key, value] of Object.entries(existing)) {
   // which is why nothing shipped broken; it runs on the same targets from the
   // other side and was never fooled.
   if (typeof value !== 'string') {
-    for (const [condition, target] of Object.entries(value)) {
+    const next = { ...value };
+    // Keep generated JS subpath `types` targets in sync when types layout evolves.
+    if (typeof next.default === 'string' && next.default.endsWith('.js')) {
+      const expectedTypes = typesFor(next.default);
+      if (expectedTypes) next.types = expectedTypes;
+    }
+    for (const [condition, target] of Object.entries(next)) {
       if (typeof target !== 'string' || !target.startsWith('.')) continue;
       if (!fs.existsSync(path.join(pkgDir, target))) {
         problems.push(`${key} → ${condition}: ${target} does not exist`);
       }
     }
-    withTypes[key] = value;
+    withTypes[key] = next;
     continue;
   }
 

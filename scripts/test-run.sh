@@ -18,6 +18,8 @@ cd "$(dirname "$0")/.."
 
 DIR=.test-logs
 mkdir -p "$DIR"
+# Cap retained logs to the 20 most recent runs so .test-logs does not grow unboundedly.
+ls -1t "$DIR"/run-*.log 2>/dev/null | tail -n +21 | xargs -r rm -f
 LOG="$DIR/run-$(date +%Y%m%d-%H%M%S).log"
 
 if [ "$#" -gt 0 ]; then

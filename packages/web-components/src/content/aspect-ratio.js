@@ -57,6 +57,9 @@ export class ArcAspectRatio extends LitElement {
    *
    * A zero on either side is rejected: `0/5` would reach the CSS as
    * `aspect-ratio: 0 / 5` and collapse the box.
+   *
+   * @param {string} value
+   * @returns {string | null}
    */
   static parseRatio(value) {
     const match = String(value ?? '').match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);

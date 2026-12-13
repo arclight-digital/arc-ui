@@ -21,10 +21,13 @@ import { DeclaredPropsMixin, flag } from '../shared/props.js';
  * @child arc-menu-label
  * @requires arc-divider
  * @requires arc-icon
+ * @requires arc-menu-item
+ * @requires arc-menu-divider
+ * @requires arc-menu-label
  * @prop {boolean} open - Controls the visibility of the context menu. Set to true when the contextmenu event fires; set to false when the user selects an item, clicks the backdrop, or presses Escape.
  * @fires {CustomEvent<void>} arc-open - Fired when the context menu opens
  * @fires {CustomEvent<void>} arc-close - Fired when the context menu closes
- * @fires arc-select - Fired when a menu item is selected
+ * @fires {CustomEvent<{ value: string, item: { label: string, shortcut: string, value: string } }>} arc-select - Fired when a menu item is selected
  * @slot - `arc-menu-item`, `arc-menu-divider` and `arc-menu-label` elements. A label heads the items after it as one named group. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.
  * @slot content
  * @csspart base - The root element.
@@ -58,6 +61,7 @@ export class ArcContextMenu extends DeclaredPropsMixin(LitElement) {
         border-radius: var(--radius-md);
         box-shadow: var(--shadow-overlay);
         padding: var(--space-xs) 0;
+        overflow-y: auto;
         font-family: var(--font-body);
         font-size: var(--_text-sm);
         animation: menu-in 100ms var(--ease-out);
@@ -160,6 +164,8 @@ export class ArcContextMenu extends DeclaredPropsMixin(LitElement) {
     this._activeIndex = -1;
     this._children = [];
     this._returnFocus = null;
+    this._typeahead = '';
+    this._typeaheadTimer = null;
 
     this._handleContextMenu = this._handleContextMenu.bind(this);
     this._parentRef = null;
@@ -177,22 +183,32 @@ export class ArcContextMenu extends DeclaredPropsMixin(LitElement) {
       // it upward or leftward near an edge rather than sliding it off the click.
       align: () => 'start',
       offset: 0,
+      constrainSize: true,
     });
   }
 
   connectedCallback() {
     super.connectedCallback();
-    this._parentRef = this.parentElement;
-    if (this._parentRef) {
+    this._parentRef = this.parentElement || this.parentNode;
+    if (this._parentRef?.addEventListener) {
       this._parentRef.addEventListener('contextmenu', this._handleContextMenu);
     }
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    if (this._parentRef) {
+    if (this._parentRef?.removeEventListener) {
       this._parentRef.removeEventListener('contextmenu', this._handleContextMenu);
       this._parentRef = null;
+    }
+    this._clearTypeahead();
+  }
+
+  _clearTypeahead() {
+    this._typeahead = '';
+    if (this._typeaheadTimer) {
+      clearTimeout(this._typeaheadTimer);
+      this._typeaheadTimer = null;
     }
   }
 
@@ -208,10 +224,16 @@ export class ArcContextMenu extends DeclaredPropsMixin(LitElement) {
       // user tabbing away was not covered at all, because a backdrop cannot
       // observe focus.
       this.open ? this._dismiss.activate() : this._dismiss.deactivate();
+      if (!this.open) this._clearTypeahead();
     }
     // Items arriving from the slot resize the menu, which changes where it has
     // to sit to stay on screen.
     if (changed.has('_children') && this.open) this._position.show();
+    if (changed.has('_activeIndex') && this.open && this._activeIndex >= 0) {
+      this.shadowRoot
+        ?.getElementById(`ctx-item-${this._activeIndex}`)
+        ?.scrollIntoView?.({ block: 'nearest' });
+    }
   }
 
   _onSlotChange(e) {
@@ -225,14 +247,18 @@ export class ArcContextMenu extends DeclaredPropsMixin(LitElement) {
   }
 
   get _selectableItems() {
-    return this._menuItems.map((item, i) => ({ item, index: this._children.indexOf(item) }));
+    return this._menuItems.map((item) => ({ item, index: this._children.indexOf(item) }));
   }
 
   _handleContextMenu(e) {
+    const menuEl = this.shadowRoot?.querySelector('.menu');
+    if (menuEl && typeof e.composedPath === 'function' && e.composedPath().includes(menuEl)) {
+      return;
+    }
     e.preventDefault();
 
     const wasOpen = this.open;
-    this._returnFocus = deepActiveElement();
+    if (!wasOpen) this._returnFocus = deepActiveElement();
     this._x = e.clientX;
     this._y = e.clientY;
     this._activeIndex = -1;
@@ -263,6 +289,7 @@ export class ArcContextMenu extends DeclaredPropsMixin(LitElement) {
   }
 
   _close(restoreFocus = true) {
+    if (!this.open) return;
     if (
       !this.dispatchEvent(
         new CustomEvent('arc-close', {
@@ -275,6 +302,7 @@ export class ArcContextMenu extends DeclaredPropsMixin(LitElement) {
       return;
     this.open = false;
     this._activeIndex = -1;
+    this._clearTypeahead();
 
     if (restoreFocus && this._returnFocus && this._returnFocus.isConnected) {
       this._returnFocus.focus();
@@ -353,6 +381,41 @@ export class ArcContextMenu extends DeclaredPropsMixin(LitElement) {
         }
         break;
       }
+      default: {
+        if (!e.altKey && !e.ctrlKey && !e.metaKey && e.key.length === 1 && e.key !== ' ') {
+          if (this._typeaheadTimer) clearTimeout(this._typeaheadTimer);
+          this._typeahead += e.key.toLowerCase();
+          this._typeaheadTimer = setTimeout(() => {
+            this._typeahead = '';
+            this._typeaheadTimer = null;
+          }, 500);
+          const count = selectable.length;
+          const start = currentSelectableIdx >= 0 ? (currentSelectableIdx + 1) % count : 0;
+          const findMatch = (prefix, from) => {
+            for (let offset = 0; offset < count; offset++) {
+              const entry = selectable[(from + offset) % count];
+              const label = String(entry.item.displayLabel ?? '')
+                .trim()
+                .toLowerCase();
+              if (label.startsWith(prefix)) return entry.index;
+            }
+            return -1;
+          };
+          let match = findMatch(
+            this._typeahead,
+            this._typeahead.length === 1 ? start : Math.max(0, currentSelectableIdx),
+          );
+          if (match === -1 && this._typeahead.length > 1) {
+            this._typeahead = e.key.toLowerCase();
+            match = findMatch(this._typeahead, start);
+          }
+          if (match !== -1) {
+            e.preventDefault();
+            this._activeIndex = match;
+          }
+        }
+        break;
+      }
     }
   }
 
@@ -371,7 +434,7 @@ export class ArcContextMenu extends DeclaredPropsMixin(LitElement) {
         tabindex="-1"
         @click=${() => this._selectItem(child, i)}
         @pointerenter=${() => {
-          this._activeIndex = i;
+          if (!child.disabled) this._activeIndex = i;
         }}
       >
         ${child.icon ? html`<arc-icon name=${child.icon} size="16" class="item-icon" aria-hidden="true"></arc-icon>` : ''}
@@ -387,16 +450,12 @@ export class ArcContextMenu extends DeclaredPropsMixin(LitElement) {
   }
 
   render() {
-    if (!this.open) {
-      return html`
-        <div part="base" class="slot-host"><slot @slotchange=${this._onSlotChange}></slot></div>
-        <slot name="content"></slot>
-      `;
-    }
-
     return html`
-      <div class="slot-host"><slot @slotchange=${this._onSlotChange}></slot></div>
+      <div part="base" class="slot-host"><slot @slotchange=${this._onSlotChange}></slot></div>
       <slot name="content"></slot>
+      ${
+        this.open
+          ? html`
       <div
         class="menu"
         part="menu"
@@ -418,6 +477,9 @@ export class ArcContextMenu extends DeclaredPropsMixin(LitElement) {
           `;
         })}
       </div>
+      `
+          : ''
+      }
     `;
   }
 }

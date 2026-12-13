@@ -1,7 +1,8 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { tokenStyles } from '../shared-styles.js';
-import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
+import { DeclaredPropsMixin, flag, list, oneOf } from '../shared/props.js';
+import { sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
  * House-styled video player. Before the first play it shows the poster with a large glowing
@@ -28,6 +29,7 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @prop {boolean} muted - Mutes the audio track. Toggled live by the mute button and the M key.
  * @prop {boolean} controls - Shows the custom control bar once playback has started, and enables the player keyboard shortcuts. Defaults to true; set `controls="false"` for ambient or presentation video.
  * @prop {'none' | 'metadata' | 'auto'} preload - Passed through to the native video element. The default `metadata` loads dimensions and duration without buffering content.
+ * @prop {Array<{src: string, kind?: string, srclang?: string, label?: string, default?: boolean}>} tracks - Optional caption, subtitle, or description `<track>` definitions rendered inside the native `<video>` element.
  * @fires {CustomEvent<{ value: number }>} arc-play - Fired when playback starts or resumes. `detail.value` is the current time in seconds.
  * @fires {CustomEvent<{ value: number }>} arc-pause - Fired when playback pauses. `detail.value` is the current time in seconds.
  * @fires {CustomEvent<{ value: number }>} arc-ended - Fired when playback reaches the end. `detail.value` is the final time in seconds.
@@ -56,6 +58,7 @@ export class ArcVideo extends DeclaredPropsMixin(LitElement) {
     // "false" is the off switch (same pattern as arc-uptime's summary prop).
     controls: flag(true, { negative: 'no-controls' }),
     preload: oneOf(['none', 'metadata', 'auto'], { default: 'metadata', reflect: false }),
+    tracks: list(),
     _started: { state: true },
     _playing: { state: true },
     _currentTime: { state: true },
@@ -313,6 +316,41 @@ export class ArcVideo extends DeclaredPropsMixin(LitElement) {
     this._controlsVisible = true;
     this._scrubbing = false;
     this._idleTimer = null;
+    this._hydrating = false;
+  }
+
+  connectedCallback() {
+    // Before super: distinguishes parser-attached DSD from client-created mounts.
+    if (!this.hasUpdated && this.shadowRoot !== null) this._hydrating = true;
+    super.connectedCallback();
+  }
+
+  firstUpdated() {
+    if (!this._hydrating) return;
+    this._hydrating = false;
+    this.updateComplete.then(() => {
+      if (!this.isConnected) return;
+      const video = this._video;
+      if (!video) return;
+      if (video.readyState >= 1) this._onLoadedMetadata({ target: video });
+      if (!video.paused) {
+        this._started = true;
+        this._playing = true;
+        this._restartIdleTimer();
+      }
+    });
+  }
+
+  updated(changed) {
+    if (changed.has('src') && changed.get('src') !== undefined) {
+      clearTimeout(this._idleTimer);
+      this._started = false;
+      this._playing = false;
+      this._currentTime = 0;
+      this._duration = 0;
+      this._controlsVisible = true;
+      this._scrubbing = false;
+    }
   }
 
   disconnectedCallback() {
@@ -373,7 +411,13 @@ export class ArcVideo extends DeclaredPropsMixin(LitElement) {
   }
 
   _onTimeUpdate(e) {
+    if (this._scrubbing) return;
     this._currentTime = e.target.currentTime ?? 0;
+  }
+
+  _onVolumeChange(e) {
+    const nextMuted = Boolean(e.target.muted);
+    if (nextMuted !== this.muted) this.muted = nextMuted;
   }
 
   _onLoadedMetadata(e) {
@@ -420,15 +464,18 @@ export class ArcVideo extends DeclaredPropsMixin(LitElement) {
     // Guarded here rather than in render: fullscreen APIs are absent both in
     // Node and in some embedded browsers, and absence must be a quiet no-op.
     if (!wrapper || typeof wrapper.requestFullscreen !== 'function') return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen?.();
+    const activeFs = this.renderRoot?.fullscreenElement ?? document.fullscreenElement;
+    if (activeFs) {
+      document.exitFullscreen?.()?.catch?.(() => {});
     } else {
       wrapper.requestFullscreen()?.catch?.(() => {});
     }
   }
 
   _onFullscreenChange() {
-    this._fullscreen = !!document.fullscreenElement;
+    const wrapper = this.renderRoot?.querySelector('.video');
+    const activeFs = this.renderRoot?.fullscreenElement ?? document.fullscreenElement;
+    this._fullscreen = Boolean(activeFs && (activeFs === wrapper || activeFs === this));
   }
 
   _seekBy(delta) {
@@ -460,6 +507,7 @@ export class ArcVideo extends DeclaredPropsMixin(LitElement) {
   /* ---- Keyboard ---- */
 
   _onKeyDown(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const target = e.composedPath()[0];
     const onRange = target?.matches?.('input[type="range"]');
     const onButton = !!target?.closest?.('button');
@@ -529,6 +577,7 @@ export class ArcVideo extends DeclaredPropsMixin(LitElement) {
     return html`
       <div class="video__controls ${idle ? 'video__controls--idle' : ''}" part="controls">
         <button
+          type="button"
           class="video__button"
           part="play-toggle"
           aria-label=${this._playing ? 'Pause' : 'Play'}
@@ -558,6 +607,7 @@ export class ArcVideo extends DeclaredPropsMixin(LitElement) {
           @pointercancel=${this._onScrubUp}
         />
         <button
+          type="button"
           class="video__button"
           part="mute-button"
           aria-label=${this.muted ? 'Unmute' : 'Mute'}
@@ -565,6 +615,7 @@ export class ArcVideo extends DeclaredPropsMixin(LitElement) {
           @click=${this._toggleMute}
         >${this._muteGlyph()}</button>
         <button
+          type="button"
           class="video__button"
           part="fullscreen-button"
           aria-label=${this._fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
@@ -591,8 +642,8 @@ export class ArcVideo extends DeclaredPropsMixin(LitElement) {
       >
         <video
           part="video"
-          src=${this.src || nothing}
-          poster=${this.poster || nothing}
+          src=${sanitizeUrl(this.src, { allowBlob: true }) || nothing}
+          poster=${sanitizeUrl(this.poster, { allowDataImage: true, allowBlob: true }) || nothing}
           preload=${this.preload}
           ?autoplay=${this.autoplay}
           ?loop=${this.loop}
@@ -603,15 +654,29 @@ export class ArcVideo extends DeclaredPropsMixin(LitElement) {
           @pause=${this._onPause}
           @ended=${this._onEnded}
           @timeupdate=${this._onTimeUpdate}
+          @volumechange=${this._onVolumeChange}
           @loadedmetadata=${this._onLoadedMetadata}
           @durationchange=${this._onLoadedMetadata}
           @click=${this._started ? this._togglePlay : nothing}
-        ></video>
+        >
+          ${(Array.isArray(this.tracks) ? this.tracks : []).map((t) => {
+            const safeTrackSrc = t?.src ? sanitizeUrl(t.src, { allowBlob: true }) : '';
+            if (!safeTrackSrc) return nothing;
+            return html`<track
+              src=${safeTrackSrc}
+              kind=${t.kind || 'subtitles'}
+              srclang=${t.srclang || nothing}
+              label=${t.label || nothing}
+              ?default=${Boolean(t.default)}
+            />`;
+          })}
+        </video>
         ${
           !this._started
             ? html`
           <div class="video__overlay" part="overlay">
             <button
+              type="button"
               class="video__play"
               part="play-button"
               aria-label=${this.label ? `Play ${this.label}` : 'Play video'}

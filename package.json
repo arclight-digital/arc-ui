@@ -2,15 +2,16 @@
   "name": "arc-ui-monorepo",
   "private": true,
   "type": "module",
-  "version": "4.9.2",
+  "version": "5.0.0",
   "description": "ARC UI (ARC Radiant Components): Lit web components with generated packages for React, Vue, Svelte, Angular, Solid, Preact and plain HTML.",
   "engines": {
     "node": ">=24.0.0",
     "pnpm": ">=10.0.0"
   },
   "scripts": {
-    "build": "pnpm run build:wc && pnpm run build:react && pnpm run build:docs",
+    "build": "pnpm run build:wc && pnpm run build:wrappers && pnpm run build:docs",
     "build:wc": "pnpm --filter @arclux/arc-ui run build",
+    "build:wrappers": "pnpm --filter @arclux/arc-ui-react --filter @arclux/arc-ui-preact --filter @arclux/arc-ui-solid --filter @arclux/arc-ui-svelte --filter @arclux/arc-ui-vue --filter @arclux/arc-ui-angular run build",
     "build:react": "pnpm --filter @arclux/arc-ui-react run build",
     "build:docs": "pnpm --filter arc-ui-docs run build",
     "dev": "pnpm --filter arc-ui-docs run dev",
@@ -19,8 +20,9 @@
     "generate:prism:watch": "npx prism --watch",
     "pretest": "pnpm run generate:icons",
     "test": "web-test-runner",
+    "test:node": "node --test test/core-runtime.test.js test/wave4-behaviors.test.js",
     "test:ssr-fuzz": "node --test test/ssr-fuzz.test.js test/ssr-entry.test.js",
-    "lint": "eslint 'packages/*/src/**/*.{js,ts}'",
+    "lint": "eslint --max-warnings 0 'packages/*/src/**/*.{js,ts}'",
     "lint:fix": "eslint --fix 'packages/*/src/**/*.{js,ts}'",
     "format": "prettier --write 'packages/*/src/**/*.{js,ts,css}' 'shared/**/*.{js,css}' 'docs/src/data/components/*.ts'",
     "format:check": "prettier --check 'packages/*/src/**/*.{js,ts,css}' 'shared/**/*.{js,css}' 'docs/src/data/components/*.ts'",
@@ -36,11 +38,11 @@
     "mutate:props": "node scripts/mutate.js --source packages/web-components/src/shared/props.js --tests packages/web-components/test/props.test.js --gate 90",
     "mutate:sample": "node scripts/mutate-sample.js",
     "test:log": "bash scripts/test-run.sh",
-    "typecheck": "tsc --noEmit --skipLibCheck --moduleResolution bundler --module esnext --target es2022 packages/web-components/types/index.d.ts packages/web-components/types/shared-styles.d.ts packages/web-components/types/shared/*.d.ts packages/web-components/types/content/*.d.ts packages/web-components/types/dev.d.ts packages/icons/src/glyph.d.ts packages/icons/src/aliases.d.ts packages/icons/src/*.register.d.ts packages/icons/src/types.d.ts"
+    "typecheck": "tsc --noEmit --skipLibCheck --moduleResolution bundler --module esnext --target es2022 packages/web-components/types/*.d.ts packages/web-components/types/categories/*.d.ts packages/web-components/types/entries/*.d.ts packages/web-components/types/shared/*.d.ts packages/web-components/types/content/*.d.ts packages/icons/src/glyph.d.ts packages/icons/src/aliases.d.ts packages/icons/src/*.register.d.ts packages/icons/src/types.d.ts"
   },
   "license": "MIT",
   "devDependencies": {
-    "@arclux/prism": "^3.4.0",
+    "@arclux/prism": "4.0.0",
     "@axe-core/playwright": "^4.13.0",
     "@custom-elements-manifest/analyzer": "^0.11.0",
     "@esm-bundle/chai": "4.3.4-fix.0",

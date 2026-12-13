@@ -1,6 +1,5 @@
 import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
-import '../content/spinner.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
 import { observeIntersect } from '../shared/subscriptions.js';
 
@@ -88,7 +87,7 @@ export class ArcInfiniteScroll extends DeclaredPropsMixin(LitElement) {
     observeIntersect(
       this,
       () =>
-        this.finished || this.disabled
+        this.loading || this.finished || this.disabled
           ? null
           : (this.shadowRoot?.querySelector('.infinite-scroll__sentinel') ?? null),
       (entries) => {

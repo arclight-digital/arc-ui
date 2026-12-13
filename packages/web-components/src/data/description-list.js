@@ -1,6 +1,5 @@
 import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
-import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, int, oneOf } from '../shared/props.js';
 
 /**
@@ -38,6 +37,10 @@ export class ArcDescriptionList extends DeclaredPropsMixin(LitElement) {
         display: block;
       }
 
+      .list-frame {
+        overflow: hidden;
+      }
+
       .list {
         display: grid;
         grid-template-columns: repeat(var(--cols, 1), 1fr);
@@ -48,6 +51,28 @@ export class ArcDescriptionList extends DeclaredPropsMixin(LitElement) {
 
       ::slotted(arc-description-item) {
         padding: var(--space-md) var(--space-sm);
+      }
+
+      /* Pure CSS responsive, RTL-native grid dividers: each slotted item draws
+         its block-end and inline-end divider, and negative 1px outer margins
+         inside the clipped frame trim the trailing outer edges automatically —
+         including when @media collapses multi-column grids to 1fr on mobile. */
+      :host([dividers]) .list {
+        margin-block-end: -1px;
+        margin-inline-end: -1px;
+      }
+
+      :host([dividers]) ::slotted(arc-description-item) {
+        border-block-end: 1px solid var(--border-subtle);
+        border-inline-end: 1px solid var(--border-subtle);
+      }
+
+      :host([dividers][columns="1"]) .list {
+        margin-inline-end: 0;
+      }
+
+      :host([dividers][columns="1"]) ::slotted(arc-description-item) {
+        border-inline-end: none;
       }
 
       /* Item layout is set as a custom property rather than a selector, because
@@ -80,74 +105,21 @@ export class ArcDescriptionList extends DeclaredPropsMixin(LitElement) {
     `,
   ];
 
-  /** @internal Slots read on the server and before hydration; see ssr.js. */
-  static slotReaders = { '': '_onSlotChange' };
-
   constructor() {
     super();
   }
 
-  _onSlotChange(e) {
-    this._applyStyles(e.target.assignedElements({ flatten: true }));
-  }
-
-  _applyStyles(items) {
-    const cols = this.columns || 1;
-    const total = items.length;
-    const lastRowStart = total - (total % cols || cols);
-
-    items.forEach((item, i) => {
-      const isFirstInRow = i % cols === 0;
-      const isLastInRow = (i + 1) % cols === 0 || i === total - 1;
-      const isLastRow = i >= lastRowStart;
-
-      if (this.dividers) {
-        item.style.borderBottom = isLastRow ? 'none' : '1px solid var(--border-subtle)';
-
-        if (cols > 1) {
-          item.style.borderRight = isLastInRow ? 'none' : '1px solid var(--border-subtle)';
-        } else {
-          item.style.borderRight = '';
-        }
-      } else {
-        item.style.borderBottom = '';
-        item.style.borderRight = '';
-      }
-
-      // Horizontal padding for multi-column grid spacing
-      if (cols > 1) {
-        item.style.paddingLeft = isFirstInRow ? '0' : 'var(--space-md)';
-        item.style.paddingRight = isLastInRow ? '0' : 'var(--space-md)';
-      } else {
-        item.style.paddingLeft = '';
-        item.style.paddingRight = '';
-      }
-    });
-  }
-
-  updated(changed) {
-    if (changed.has('columns') || changed.has('dividers')) {
-      const slot = this.shadowRoot?.querySelector('slot');
-      if (slot) {
-        this._applyStyles(slot.assignedElements({ flatten: true }));
-      }
-    }
-  }
-
-  /** The slotchange DSD swallows; see shared/hydrate-slots.js. */
-  firstUpdated() {
-    hydrateSlots(this);
-  }
-
   render() {
     return html`
-      <div
-        class="list"
-        part="base list"
-        role="list"
-        style="--cols: ${this.columns}"
-      >
-        <slot @slotchange=${this._onSlotChange}></slot>
+      <div class="list-frame">
+        <div
+          class="list"
+          part="base list"
+          role="list"
+          style="--cols: ${this.columns}"
+        >
+          <slot></slot>
+        </div>
       </div>
     `;
   }

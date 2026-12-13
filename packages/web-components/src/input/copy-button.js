@@ -140,39 +140,71 @@ export class ArcCopyButton extends DeclaredPropsMixin(LitElement) {
     super.disconnectedCallback();
     if (this._timeout) {
       clearTimeout(this._timeout);
+      this._timeout = null;
     }
+    this._copied = false;
+  }
+
+  _fallbackCopy(text) {
+    if (typeof document === 'undefined' || !document.body) return false;
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    ta.style.pointerEvents = 'none';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand?.('copy') === true;
+    } catch {
+      ok = false;
+    } finally {
+      ta.remove();
+    }
+    return ok;
   }
 
   async _copy() {
     if (this.disabled || this._copied) return;
 
+    let copied = false;
     try {
-      await navigator.clipboard.writeText(this.value);
-      this._copied = true;
-
-      this.dispatchEvent(
-        new CustomEvent('arc-copy', {
-          detail: { value: this.value },
-          bubbles: true,
-          composed: true,
-        }),
-      );
-
-      this._timeout = setTimeout(
-        () => {
-          this._copied = false;
-        },
-        this.iconOnly ? 1400 : 2000,
-      );
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(this.value);
+        copied = true;
+      }
     } catch {
-      // Clipboard API may fail in non-secure contexts
+      // Fall through to execCommand fallback in non-secure / restricted contexts.
     }
+    if (!copied) copied = this._fallbackCopy(this.value);
+    if (!copied || !this.isConnected) return;
+
+    this._copied = true;
+
+    this.dispatchEvent(
+      new CustomEvent('arc-copy', {
+        detail: { value: this.value },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+
+    this._timeout = setTimeout(
+      () => {
+        this._timeout = null;
+        this._copied = false;
+      },
+      this.iconOnly ? 1400 : 2000,
+    );
   }
 
   render() {
     return html`
       <button
         class="copy-btn ${this._copied ? 'is-copied' : ''}"
+        type="button"
         @click=${this._copy}
         ?disabled=${this.disabled}
         aria-label=${this._copied ? 'Copied' : this.label || 'Copy to clipboard'}

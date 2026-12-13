@@ -12,6 +12,7 @@ import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
  * @tag arc-hover-card
  * @status stable
  * @prop {'bottom' | 'top' | 'left' | 'right'} position - Controls which side of the trigger the card appears on. The card is centered along the perpendicular axis using CSS transforms.
+ * @prop {string} label - Accessible name for the hover card dialog region. Defaults to "Details".
  * @prop {number} openDelay - Milliseconds to wait after hover/focus before showing the card. Prevents accidental activation during fast cursor movement.
  * @prop {number} closeDelay - Milliseconds to wait after the cursor leaves the trigger before hiding the card. Moving into the card cancels this timer.
  * @fires {CustomEvent<void>} arc-open - Fired when the hover card becomes visible
@@ -25,6 +26,7 @@ import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
 export class ArcHoverCard extends DeclaredPropsMixin(LitElement) {
   static properties = {
     position: oneOf(['bottom', 'top', 'left', 'right']),
+    label: { type: String },
     openDelay: { type: Number, attribute: 'open-delay' },
     closeDelay: { type: Number, attribute: 'close-delay' },
     _visible: { state: true },
@@ -67,7 +69,8 @@ export class ArcHoverCard extends DeclaredPropsMixin(LitElement) {
         transition:
           opacity var(--transition-base),
           transform var(--transition-base),
-          display var(--transition-base) allow-discrete;
+          display var(--transition-base);
+        transition-behavior: allow-discrete;
       }
 
       .hovercard__card--visible {
@@ -85,6 +88,7 @@ export class ArcHoverCard extends DeclaredPropsMixin(LitElement) {
 
   constructor() {
     super();
+    this.label = '';
     this.openDelay = 400;
     this.closeDelay = 300;
     this._visible = false;
@@ -100,18 +104,23 @@ export class ArcHoverCard extends DeclaredPropsMixin(LitElement) {
 
   connectedCallback() {
     super.connectedCallback();
-    this.addEventListener('keydown', this._onKeyDown);
+    if (this._visible) document.addEventListener('keydown', this._onKeyDown);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    this.removeEventListener('keydown', this._onKeyDown);
+    document.removeEventListener('keydown', this._onKeyDown);
     clearTimeout(this._openTimeout);
     clearTimeout(this._closeTimeout);
+    this._openTimeout = null;
+    this._closeTimeout = null;
   }
 
   _onKeyDown(e) {
+    if (e.defaultPrevented) return;
     if (e.key === 'Escape' && this._visible) {
+      e.preventDefault();
+      e.stopPropagation();
       this._hide();
     }
   }
@@ -119,7 +128,13 @@ export class ArcHoverCard extends DeclaredPropsMixin(LitElement) {
   updated(changed) {
     if (changed.has('_visible')) {
       this._syncTriggerAria();
-      this._visible ? this._position.show() : this._position.hide();
+      if (this._visible) {
+        this._position.show();
+        document.addEventListener('keydown', this._onKeyDown);
+      } else {
+        this._position.hide();
+        document.removeEventListener('keydown', this._onKeyDown);
+      }
     }
     if (changed.has('position') && this._visible) this._position.show();
   }
@@ -132,8 +147,12 @@ export class ArcHoverCard extends DeclaredPropsMixin(LitElement) {
 
   _scheduleOpen() {
     clearTimeout(this._closeTimeout);
+    this._closeTimeout = null;
     if (this._visible) return;
+    clearTimeout(this._openTimeout);
     this._openTimeout = setTimeout(() => {
+      this._openTimeout = null;
+      if (!this.isConnected || this._visible) return;
       this._visible = true;
       this.dispatchEvent(
         new CustomEvent('arc-open', {
@@ -146,19 +165,26 @@ export class ArcHoverCard extends DeclaredPropsMixin(LitElement) {
 
   _scheduleClose() {
     clearTimeout(this._openTimeout);
+    this._openTimeout = null;
     if (!this._visible) return;
+    clearTimeout(this._closeTimeout);
     this._closeTimeout = setTimeout(() => {
+      this._closeTimeout = null;
       this._hide();
     }, this.closeDelay);
   }
 
   _cancelClose() {
     clearTimeout(this._closeTimeout);
+    this._closeTimeout = null;
   }
 
   _hide() {
     clearTimeout(this._openTimeout);
     clearTimeout(this._closeTimeout);
+    this._openTimeout = null;
+    this._closeTimeout = null;
+    if (!this._visible) return;
     if (
       !this.dispatchEvent(
         new CustomEvent('arc-close', {
@@ -193,7 +219,10 @@ export class ArcHoverCard extends DeclaredPropsMixin(LitElement) {
         class="hovercard__card ${this._visible ? 'hovercard__card--visible' : ''}"
         @mouseenter=${this._cancelClose}
         @mouseleave=${this._scheduleClose}
+        @focusin=${this._cancelClose}
+        @focusout=${this._scheduleClose}
         role="dialog"
+        aria-label=${this.label || 'Details'}
         aria-hidden=${String(!this._visible)}
         part="card"
       >

@@ -50,10 +50,11 @@ const SRC = path.join(ROOT, 'packages', 'web-components', 'src');
  * class of thing this file exists to catch.
  */
 const SHEETS = [
-  { file: path.join(SRC, 'base.css'), floor: 5.5, label: 'base.css' },
+  { file: path.join(SRC, 'base.css'), floor: 5.5, surfaceFloor: 4.5, label: 'base.css' },
   {
     file: path.join(SRC, 'themes', 'high-contrast.css'),
     floor: 7,
+    surfaceFloor: 7,
     label: 'themes/high-contrast.css',
   },
 ];
@@ -71,6 +72,9 @@ const FOREGROUNDS = [
   '--color-warning',
   '--color-info',
 ];
+
+/** All surface steps a foreground may be painted over. */
+const SURFACES = ['--bg-deep', '--bg-surface', '--bg-base', '--bg-card', '--bg-elevated'];
 
 /** Split a stylesheet into blocks, keeping the selector each one opened with. */
 function blocks(css) {
@@ -90,7 +94,7 @@ function blocks(css) {
 const failures = [];
 let measured = 0;
 
-for (const { file, floor, label } of SHEETS) {
+for (const { file, floor, surfaceFloor, label } of SHEETS) {
   if (!fs.existsSync(file)) {
     failures.push({ label, msg: `missing — run \`pnpm generate\`` });
     continue;
@@ -108,27 +112,37 @@ for (const { file, floor, label } of SHEETS) {
   }
 
   for (const { selector, decls } of schemes) {
-    let ground;
-    try {
-      ground = parseColor(decls['--bg-deep']);
-    } catch {
-      continue; // a var() reference rather than a literal; nothing to measure
+    const parsedSurfaces = [];
+    for (const sKey of SURFACES) {
+      const val = decls[sKey];
+      if (!val || val.includes('var(') || val.includes('color-mix')) continue;
+      try {
+        parsedSurfaces.push([sKey, val, parseColor(val)]);
+      } catch {
+        // skip unparseable
+      }
     }
+    if (!parsedSurfaces.length) continue;
+
     for (const name of FOREGROUNDS) {
       const value = decls[name];
       if (!value || value.includes('var(') || value.includes('color-mix')) continue;
-      let ratio;
+      let fg;
       try {
-        ratio = contrast(parseColor(value), ground);
+        fg = parseColor(value);
       } catch {
         continue;
       }
-      measured++;
-      if (ratio >= floor) continue;
-      failures.push({
-        label,
-        msg: `${selector}  ${name} is ${ratio.toFixed(2)}:1 on ${decls['--bg-deep']}, owes ${floor}`,
-      });
+      for (const [sKey, sRaw, ground] of parsedSurfaces) {
+        const ratio = contrast(fg, ground);
+        const min = sKey === '--bg-deep' ? floor : surfaceFloor;
+        measured++;
+        if (ratio >= min) continue;
+        failures.push({
+          label,
+          msg: `${selector}  ${name} is ${ratio.toFixed(2)}:1 on ${sKey} (${sRaw}), owes ${min}`,
+        });
+      }
     }
   }
 }

@@ -28,6 +28,7 @@
  */
 export function hydrateSlots(host) {
   const fire = () => {
+    if (!host.isConnected) return;
     const root = host.renderRoot;
     if (!root?.querySelectorAll) return;
     for (const slot of root.querySelectorAll('slot')) {
@@ -95,10 +96,13 @@ export function hydrateSlots(host) {
  * @param {Map<string, unknown>} changed - Lit's changed-properties map.
  * @param {string[]} names - Properties the owner renders from.
  */
-export function notifyOwner(child, changed, names) {
-  const moved = names.some((name) => changed.has(name) && changed.get(name) !== undefined);
-  if (!moved) return;
-
+/**
+ * Ask the nearest Lit ancestor (or slot host) to re-render immediately.
+ *
+ * @param {Element} child
+ * @returns {void}
+ */
+export function requestOwnerUpdate(child) {
   // The nearest Lit ancestor, rather than a tag name: arc-option has four
   // different owners and arc-menu-item has two, so naming one would be wrong
   // for the others and a per-component list would be a table to keep in step.
@@ -108,4 +112,14 @@ export function notifyOwner(child, changed, names) {
       return;
     }
   }
+  const slotHost = child.assignedSlot?.getRootNode?.()?.host;
+  if (typeof slotHost?.requestUpdate === 'function') {
+    slotHost.requestUpdate();
+  }
+}
+
+export function notifyOwner(child, changed, names) {
+  const moved = names.some((name) => changed.has(name) && changed.get(name) !== undefined);
+  if (!moved) return;
+  requestOwnerUpdate(child);
 }

@@ -71,8 +71,8 @@ export class ArcDescriptionItem extends LitElement {
   render() {
     return html`
       <div class="item" part="base item" role="listitem">
-        <div class="item__term" part="term">${this.term}</div>
-        <div class="item__detail" part="detail"><slot></slot></div>
+        <div class="item__term" part="term" role="term">${this.term}</div>
+        <div class="item__detail" part="detail" role="definition"><slot></slot></div>
       </div>
     `;
   }

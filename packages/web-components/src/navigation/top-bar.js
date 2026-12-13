@@ -1,9 +1,8 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
-import { breakpoints } from '../generated/breakpoints.js';
-import '../layout/container.register.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
+import { sanitizeCssValue, sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
  * Fixed header bar that anchors every page with a brand slot on the left, an optional center
@@ -23,8 +22,8 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @prop {'sidebar' | 'nav' | 'none'} mobileMenu - What the hamburger does below the nav-collapse breakpoint. `sidebar` (the default) fires `arc-sidebar-toggle` for an app shell's drawer; `nav` fires `arc-mobile-menu-toggle` for your own panel; `none` renders no hamburger, for a site with nothing to open.
  * @prop {string} menuPosition - Position of the mobile menu panel when mobile-menu is active.
  * @prop {'center' | 'end' | 'hidden'} mobileCenter - Where the center slot goes below the nav-collapse breakpoint. `center` (the default) keeps it centered; `end` moves it to the right, next to the actions and the menu button; `hidden` removes it, for a center whose content the mobile menu already carries.
- * @fires arc-sidebar-toggle - Fired when the mobile menu toggle is clicked (sidebar mode)
- * @fires arc-mobile-menu-toggle - Fired when the mobile hamburger button is clicked and mobile-menu mode is active. Use this to toggle your own mobile navigation panel.
+ * @fires {CustomEvent<{ value: boolean }>} arc-sidebar-toggle - Fired when the mobile menu toggle is clicked (sidebar mode)
+ * @fires {CustomEvent<{ value: boolean }>} arc-mobile-menu-toggle - Fired when the mobile hamburger button is clicked and mobile-menu mode is active. Use this to toggle your own mobile navigation panel.
  * @slot logo
  * @slot subtitle
  * @slot center
@@ -72,7 +71,7 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
       :host {
         display: block;
         width: 100%;
-        z-index: 100;
+        z-index: var(--z-sticky);
       }
 
       :host([fixed]) {
@@ -85,9 +84,12 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
       .topbar {
         position: relative;
         height: var(--nav-height);
-        background: color-mix(in srgb, var(--surface-base) 85%, transparent);
-        backdrop-filter: blur(12px) saturate(130%);
-        -webkit-backdrop-filter: blur(12px) saturate(130%);
+        /* Inheritable --_topbar-bg / --_topbar-blur are set by .theme-fixed-*
+           in base.css so BOTH wrapper placement (<div class="theme-fixed-dark">
+           <arc-top-bar>) AND direct host placement drop translucency cleanly. */
+        background: var(--_topbar-bg, color-mix(in srgb, var(--surface-base) 85%, transparent));
+        backdrop-filter: var(--_topbar-blur, blur(12px) saturate(130%));
+        -webkit-backdrop-filter: var(--_topbar-blur, blur(12px) saturate(130%));
         border-bottom: 1px solid var(--divider);
         transition:
           background var(--transition-slow),
@@ -95,17 +97,6 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
           border-color var(--transition-slow);
       }
 
-      /* A pinned region has to be one color, not two.
-         arc-footer paints --surface-base flat, while this bar mixes it 85% with
-         transparent. When the region's scheme matches the page that costs
-         nothing: 15% of a near-black page bleeds through as near-black. When
-         it doesn't, the 15% is 15% of the opposite ground, so the identical
-         token renders one color up here and another down there, and two regions
-         pinned to the same scheme visibly disagree. Opaque when the region is
-         pinned; the translucency stays for bars that follow the page, which are
-         the ones with something worth seeing behind them. The blur goes with
-         it, and loses nothing: it was already imperceptible behind an
-         85%-opaque fill. */
       :host(.theme-fixed-dark) .topbar,
       :host(.theme-fixed-light) .topbar {
         background: var(--surface-base);
@@ -399,6 +390,7 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
     this._onScroll = this._onScroll.bind(this);
     this._actionsEmpty = false;
     this._actionsObserver = null;
+    this._scrollEl = null;
   }
 
   connectedCallback() {
@@ -410,8 +402,12 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
     // bar never learned it had been scrolled past.
     document.addEventListener('scroll', this._onScroll, { capture: true, passive: true });
     this._measure();
-    // Moved rather than created: no slotchange comes, so pick the watch back up.
-    for (const el of this._actionsEls ?? []) this._actionsObserver?.observe(el);
+    // Moved rather than created: no slotchange comes, so recreate & pick the watch back up.
+    if (this._actionsEls?.length && typeof ResizeObserver !== 'undefined') {
+      this._actionsObserver ??= new ResizeObserver(() => this._readActions());
+      for (const el of this._actionsEls) this._actionsObserver.observe(el);
+      this._readActions();
+    }
   }
 
   disconnectedCallback() {
@@ -421,6 +417,7 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
     document.removeEventListener('scroll', this._onScroll, { capture: true });
     if (this._rafId) cancelAnimationFrame(this._rafId);
     this._rafId = null;
+    this._scrollEl = null;
     this._actionsObserver?.disconnect();
     this._actionsObserver = null;
   }
@@ -447,12 +444,32 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
     this._readActions();
   }
 
+  _isActionVisible(el) {
+    if (el.offsetWidth > 0 || el.offsetHeight > 0) return true;
+    if (typeof getComputedStyle === 'function' && getComputedStyle(el).display === 'contents') {
+      for (const child of el.children) {
+        if (this._isActionVisible(child)) return true;
+      }
+    }
+    return false;
+  }
+
   _readActions() {
-    this._actionsEmpty = (this._actionsEls ?? []).every((el) => el.offsetWidth === 0);
+    this._actionsEmpty = (this._actionsEls ?? []).every((el) => !this._isActionVisible(el));
   }
 
   /** Coalesce a burst of scroll events into one measurement per frame. */
-  _onScroll() {
+  _onScroll(e) {
+    const target = e?.target;
+    if (
+      typeof Element !== 'undefined' &&
+      target instanceof Element &&
+      target !== document.documentElement &&
+      target !== document.body &&
+      target.scrollHeight > target.clientHeight
+    ) {
+      this._scrollEl = target;
+    }
     if (this._rafId) return;
     this._rafId = requestAnimationFrame(() => {
       this._rafId = null;
@@ -462,7 +479,8 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
 
   _measure() {
     const doc = document.scrollingElement || document.documentElement;
-    this.scrolled = doc.scrollTop > 20;
+    const containerTop = this._scrollEl?.isConnected ? this._scrollEl.scrollTop : 0;
+    this.scrolled = Math.max(doc.scrollTop, containerTop) > 20;
   }
 
   /**
@@ -490,19 +508,29 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
 
   _toggleMenu() {
     this.menuOpen = !this.menuOpen;
-    const eventName = this.mobileMenu === 'nav' ? 'arc-mobile-menu-toggle' : 'arc-sidebar-toggle';
-    this.dispatchEvent(
-      new CustomEvent(eventName, {
-        detail: { value: this.menuOpen },
-        bubbles: true,
-        composed: true,
-      }),
-    );
+    if (this.mobileMenu === 'nav') {
+      this.dispatchEvent(
+        new CustomEvent('arc-mobile-menu-toggle', {
+          detail: { value: this.menuOpen },
+          bubbles: true,
+          composed: true,
+        }),
+      );
+    } else {
+      this.dispatchEvent(
+        new CustomEvent('arc-sidebar-toggle', {
+          detail: { value: this.menuOpen },
+          bubbles: true,
+          composed: true,
+        }),
+      );
+    }
   }
 
   _renderMenuButton() {
     return html`
       <button
+        type="button"
         class="topbar__menu-btn ${this.menuOpen ? 'topbar__menu-btn--open' : ''}"
         @click=${this._toggleMenu}
         aria-label="Toggle menu"
@@ -524,6 +552,11 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
     return ['sm', 'md', 'lg', 'xl', 'full'].includes(size) ? size : 'md';
   }
 
+  get _containerCustomWidth() {
+    if (!this.contained || ['sm', 'md', 'lg', 'xl', 'full'].includes(this.contained)) return '';
+    return sanitizeCssValue(this.contained);
+  }
+
   /** Brand contents, shared by the linked and unlinked forms. */
   _renderBrand() {
     return html`
@@ -539,9 +572,9 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
       <div class="topbar__content" part="content">
         ${menu && menuLeft ? this._renderMenuButton() : ''}
         ${
-          this.homeHref
+          this.homeHref && sanitizeUrl(this.homeHref)
             ? html`
-            <a class="topbar__brand" href=${this.homeHref} part="brand">
+            <a class="topbar__brand" href=${sanitizeUrl(this.homeHref)} part="brand">
               ${this._renderBrand()}
             </a>`
             : html`<div class="topbar__brand" part="brand">${this._renderBrand()}</div>`
@@ -560,12 +593,16 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
   render() {
     const menuLeft = this.menuPosition !== 'right';
     const size = this._containerSize;
+    const customWidth = this._containerCustomWidth;
 
     return html`
       <header class="topbar" part="base topbar">
         ${
           size
-            ? html`<arc-container size=${size}>${this._renderContent(menuLeft)}</arc-container>`
+            ? html`<arc-container
+                size=${size}
+                style=${customWidth ? `--_container-max-width: ${customWidth}` : nothing}
+              >${this._renderContent(menuLeft)}</arc-container>`
             : this._renderContent(menuLeft)
         }
         <div class="topbar__glow"></div>

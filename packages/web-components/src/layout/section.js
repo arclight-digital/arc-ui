@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 
 /**
@@ -54,8 +54,8 @@ export class ArcSection extends LitElement {
 
   render() {
     return html`
-      <section class="section" part="base section">
-        ${this.label ? html`<span class="section__label" part="label">${this.label}</span>` : ''}
+      <section class="section" part="base section" aria-labelledby=${this.label ? 'section-label' : nothing}>
+        ${this.label ? html`<span id="section-label" class="section__label" part="label">${this.label}</span>` : ''}
         <slot></slot>
       </section>
     `;

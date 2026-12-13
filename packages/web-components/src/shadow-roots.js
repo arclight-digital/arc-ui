@@ -34,15 +34,26 @@ export function attachShadowRoots(root) {
     }
     const mode = template.getAttribute('shadowrootmode') ?? template.getAttribute('shadowroot');
     if (mode !== 'open' && mode !== 'closed') continue;
-    const shadow = host.attachShadow({
-      mode,
-      delegatesFocus: template.hasAttribute('shadowrootdelegatesfocus'),
-      clonable: template.hasAttribute('shadowrootclonable'),
-      serializable: template.hasAttribute('shadowrootserializable'),
-    });
-    shadow.setHTMLUnsafe(template.innerHTML);
+    let shadow;
+    try {
+      shadow = host.attachShadow({
+        mode,
+        delegatesFocus: template.hasAttribute('shadowrootdelegatesfocus'),
+        clonable: template.hasAttribute('shadowrootclonable'),
+        serializable: template.hasAttribute('shadowrootserializable'),
+      });
+    } catch {
+      // Host already has a closed shadow root or does not allow attachShadow.
+      template.remove();
+      continue;
+    }
+    // Move the already-parsed template fragment directly rather than
+    // round-tripping through setHTMLUnsafe (works on older browsers and under
+    // Trusted Types CSP), then recurse so nested declarative shadow roots are
+    // attached and counted too.
+    shadow.append(template.content);
     template.remove();
-    attached++;
+    attached += 1 + attachShadowRoots(shadow);
   }
   return attached;
 }

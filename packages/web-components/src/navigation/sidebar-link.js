@@ -45,12 +45,23 @@ export class ArcSidebarLink extends DeclaredPropsMixin(LitElement) {
     return resolveCarrierHref(this, this.href);
   }
 
-  /** textContent already reaches through an anchor child, so this needs no special case. */
+  /** textContent already reaches through an anchor child, so this needs no special case. @returns {string} */
   get label() {
     return this.textContent.trim();
   }
 
+  updated(changed) {
+    const keys = ['href', 'active', 'level', 'icon', 'external'];
+    if (keys.some((k) => changed.has(k) && changed.get(k) !== undefined)) {
+      this.closest?.('arc-sidebar')?.requestUpdate?.();
+    }
+  }
+
+  _onSlotChange() {
+    if (this.hasUpdated) this.closest?.('arc-sidebar')?.requestUpdate?.();
+  }
+
   render() {
-    return html`<slot></slot>`;
+    return html`<slot @slotchange=${this._onSlotChange}></slot>`;
   }
 }

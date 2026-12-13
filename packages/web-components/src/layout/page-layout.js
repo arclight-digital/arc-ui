@@ -2,6 +2,7 @@ import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
+import { sanitizeCssValue } from '../shared/sanitize-markup.js';
 
 /**
  * Page structure primitive that arranges content into sidebar-left, sidebar-right, centered, or
@@ -39,9 +40,7 @@ export class ArcPageLayout extends DeclaredPropsMixin(LitElement) {
 
       .page-layout {
         padding: var(--space-xl) var(--space-lg);
-        /* --gap is written from script, so a server render and the frame
-           before upgrade have none; the fallback is the prop's default. */
-        gap: var(--gap, var(--space-xl));
+        gap: var(--_page-gap, var(--gap, var(--space-xl)));
         min-height: 100%;
         box-sizing: border-box;
       }
@@ -49,7 +48,7 @@ export class ArcPageLayout extends DeclaredPropsMixin(LitElement) {
       /* Centered layout */
       :host([layout='centered']) .page-layout {
         display: block;
-        max-width: var(--max-width);
+        max-width: var(--_page-max-width, var(--max-width, 1120px));
         margin: 0 auto;
       }
 
@@ -105,27 +104,21 @@ export class ArcPageLayout extends DeclaredPropsMixin(LitElement) {
     this.gap = 'var(--space-xl)';
   }
 
-  // Also on the host, where it has always been and where a page can read it;
-  // the template carries it for the server's render.
-  updated(changed) {
-    if (changed.has('maxWidth')) {
-      this.style.setProperty('--max-width', this.maxWidth);
-    }
-    if (changed.has('gap')) {
-      this.style.setProperty('--gap', this.gap);
-    }
-  }
-
   render() {
-    // In the template rather than written onto the host from updated(): the
-    // server renders a template and never runs updated(), so a page-layout
-    // with a gap or max width of its own drew with the defaults until its
-    // script arrived. Slotted content still inherits both through this div.
+    const vars = {};
+    if (this.layout === 'centered' && this.maxWidth && this.maxWidth !== '1120px') {
+      const safeMax = sanitizeCssValue(this.maxWidth);
+      if (safeMax) vars['--_page-max-width'] = safeMax;
+    }
+    if (this.gap && this.gap !== 'var(--space-xl)') {
+      const safeGap = sanitizeCssValue(this.gap);
+      if (safeGap) vars['--_page-gap'] = safeGap;
+    }
     return html`
       <div
         class="page-layout"
         part="base layout"
-        style=${styleMap({ '--max-width': this.maxWidth, '--gap': this.gap })}
+        style=${styleMap(vars)}
       >
         <div class="sidebar" part="sidebar">
           <slot name="sidebar"></slot>

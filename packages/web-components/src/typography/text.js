@@ -19,7 +19,7 @@ export class ArcText extends DeclaredPropsMixin(LitElement) {
       ['display', 'heading', 'body', 'muted', 'ghost', 'accent', 'label', 'wordmark', 'code'],
       { default: 'body' },
     ),
-    as: oneOf(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span'], { reflect: false }),
+    as: oneOf(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span']),
   };
 
   static styles = [
@@ -27,7 +27,14 @@ export class ArcText extends DeclaredPropsMixin(LitElement) {
     css`
       :host { display: block; }
       :host([variant="accent"]),
-      :host([variant="code"]) { display: inline; }
+      :host([variant="code"]),
+      :host([as="span"]) { display: inline; }
+      :host([as="h1"]),
+      :host([as="h2"]),
+      :host([as="h3"]),
+      :host([as="h4"]),
+      :host([as="h5"]),
+      :host([as="h6"]) { display: block; }
 
       .text--display {
         font-family: var(--font-display);
@@ -92,6 +99,16 @@ export class ArcText extends DeclaredPropsMixin(LitElement) {
         text-transform: uppercase;
         color: var(--text-primary);
         text-shadow: 0 0 30px var(--accent-primary-glow);
+      }
+
+      @media (forced-colors: active) {
+        .text--display,
+        .text--accent {
+          background: none;
+          -webkit-text-fill-color: CanvasText;
+          color: CanvasText;
+          filter: none;
+        }
       }
 
       .text--code {

@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import { tokenStyles } from '../shared-styles.js';
-import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
+import { DeclaredPropsMixin, oneOf, int } from '../shared/props.js';
 
 /**
  * Pinterest-style vertical-pack grid using CSS columns for efficient masonry layout without
@@ -17,7 +17,7 @@ import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
  */
 export class ArcMasonry extends DeclaredPropsMixin(LitElement) {
   static properties = {
-    columns: { type: Number, reflect: true },
+    columns: int({ default: 3, min: 1, clamp: 'toRange', reflect: true }),
     gap: oneOf(['sm', 'md', 'lg'], { default: 'md' }),
   };
 
@@ -62,7 +62,6 @@ export class ArcMasonry extends DeclaredPropsMixin(LitElement) {
 
   constructor() {
     super();
-    this.columns = 3;
   }
 
   render() {

@@ -55,6 +55,13 @@ export class ArcSpinner extends DeclaredPropsMixin(LitElement) {
         border-color: var(--text-primary);
         border-top-color: transparent;
       }
+
+      @media (prefers-reduced-motion: reduce) {
+        .spinner {
+          animation-duration: 2.4s !important;
+          animation-iteration-count: infinite !important;
+        }
+      }
     `,
   ];
 

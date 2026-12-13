@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
@@ -10,7 +10,7 @@ import { DeclaredPropsMixin, flag } from '../shared/props.js';
  * @tag arc-sortable-list
  * @status stable
  * @prop {boolean} disabled - Disables all interaction, reducing opacity to 40% and blocking pointer events.
- * @fires arc-change - Fired when a drag or keyboard move is dropped, with updated order in detail. Escape during a keyboard move restores the order from pick-up and fires nothing.
+ * @fires {CustomEvent<{ value: number[], order: number[] }>} arc-change - Fired when a drag or keyboard move is dropped, with updated order in detail. Escape during a keyboard move restores the order from pick-up and fires nothing.
  * @slot - Default content.
  * @csspart base - The root element.
  * @csspart list
@@ -149,11 +149,12 @@ export class ArcSortableList extends DeclaredPropsMixin(LitElement) {
   ];
 
   /** @internal Slots read on the server and before hydration; see ssr.js. */
-  static slotReaders = { '': '_onSlotChange', 'item-${item.originalIndex}': '_onRowSlotChange' };
+  static slotReaders = { '': '_onSlotChange' };
 
   constructor() {
     super();
     this._items = [];
+    this._nextIndex = 0;
     this._announcement = '';
     this._dragIndex = -1;
     this._overIndex = -1;
@@ -180,12 +181,35 @@ export class ArcSortableList extends DeclaredPropsMixin(LitElement) {
    * rebuilding `_items` from it would empty the list one frame after filling it.
    */
   _onSlotChange(e) {
-    const incoming = e.target.assignedElements({ flatten: true });
-    if (incoming.length > 0) {
-      const from = this._items.length;
-      const added = incoming.map((el, i) => ({ node: el, originalIndex: from + i }));
-      for (const item of added) item.node.slot = `item-${item.originalIndex}`;
-      this._items = [...this._items, ...added];
+    const tracked = new Set(this._items.map((item) => item.node));
+    const additions = [];
+
+    // Adopt direct children already carrying `slot="item-N"` (from SSR
+    // writeBackLightDom or pre-slotted markup), preserving their numeric order.
+    const preSlotted = [];
+    for (const child of this.children ?? []) {
+      if (tracked.has(child)) continue;
+      const m = /^item-(\d+)$/.exec(child.getAttribute?.('slot') ?? '');
+      if (!m) continue;
+      const idx = Number(m[1]);
+      preSlotted.push({ node: child, originalIndex: idx });
+      tracked.add(child);
+      if (idx >= this._nextIndex) this._nextIndex = idx + 1;
+    }
+    preSlotted.sort((a, b) => a.originalIndex - b.originalIndex);
+    additions.push(...preSlotted);
+
+    // Adopt newly added unassigned children from the default collector slot.
+    const incoming = e.target.assignedElements({ flatten: true }).filter((el) => !tracked.has(el));
+    for (const el of incoming) {
+      const idx = this._nextIndex++;
+      el.slot = `item-${idx}`;
+      additions.push({ node: el, originalIndex: idx });
+      tracked.add(el);
+    }
+
+    if (additions.length > 0) {
+      this._items = [...this._items, ...additions];
     }
 
     this._pruneRemoved();
@@ -238,6 +262,7 @@ export class ArcSortableList extends DeclaredPropsMixin(LitElement) {
   }
 
   _onDragOver(e, index) {
+    if (this.disabled) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
     if (index === this._dragIndex) {
@@ -248,10 +273,12 @@ export class ArcSortableList extends DeclaredPropsMixin(LitElement) {
   }
 
   _onDragLeave() {
+    if (this.disabled) return;
     this._overIndex = -1;
   }
 
   _onDrop(e, dropIndex) {
+    if (this.disabled) return;
     e.preventDefault();
     this._overIndex = -1;
     const from = this._dragIndex;
@@ -267,7 +294,7 @@ export class ArcSortableList extends DeclaredPropsMixin(LitElement) {
   /* ---- Keyboard reorder ---- */
 
   _onKeydown(e, index) {
-    if (this.disabled) return;
+    if (this.disabled || e.target !== e.currentTarget) return;
 
     switch (e.key) {
       case ' ':
@@ -453,9 +480,10 @@ export class ArcSortableList extends DeclaredPropsMixin(LitElement) {
                 ${isKbMoving ? 'sortable__item--kb-moving' : ''}"
               part="item"
               role="option"
-              tabindex="0"
+              tabindex=${this.disabled ? '-1' : '0'}
+              aria-disabled=${this.disabled ? 'true' : nothing}
               aria-roledescription="sortable item"
-              draggable="true"
+              draggable=${this.disabled ? 'false' : 'true'}
               @dragstart=${(e) => this._onDragStart(e, i)}
               @dragover=${(e) => this._onDragOver(e, i)}
               @dragleave=${this._onDragLeave}

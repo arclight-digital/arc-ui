@@ -1,9 +1,9 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { FormControlMixin } from '../shared/form-control-mixin.js';
 import { isOptionDisabled } from '../shared/option.js';
-import { DeclaredPropsMixin, flag } from '../shared/props.js';
+import { DeclaredPropsMixin } from '../shared/props.js';
 
 /**
  * A radio-group-style toggle bar that renders slotted arc-option elements as a row of mutually
@@ -25,7 +25,8 @@ export class ArcSegmentedControl extends DeclaredPropsMixin(FormControlMixin(Lit
   static properties = {
     value: { type: String, reflect: true },
     name: { type: String, reflect: true },
-    disabled: flag(false),
+    // NOT flag(): native form-associated disabled semantics win; see shared/props.js.
+    disabled: { type: Boolean, reflect: true },
     _options: { state: true },
   };
 
@@ -120,6 +121,7 @@ export class ArcSegmentedControl extends DeclaredPropsMixin(FormControlMixin(Lit
     super();
     this.value = '';
     this.name = '';
+    this.disabled = false;
     this._options = [];
   }
 
@@ -184,10 +186,11 @@ export class ArcSegmentedControl extends DeclaredPropsMixin(FormControlMixin(Lit
   }
 
   _select(optionValue) {
-    if (this.disabled || optionValue === this.value) return;
+    if (this.disabled || this.readonly || optionValue === this.value) return;
     const option = this._options.find((opt) => (opt.getAttribute('value') || '') === optionValue);
     if (option && this._isDisabled(option)) return;
     this.value = optionValue;
+    this._updateFormValue();
     this.dispatchEvent(
       new CustomEvent('arc-change', {
         detail: { value: this.value },
@@ -198,6 +201,7 @@ export class ArcSegmentedControl extends DeclaredPropsMixin(FormControlMixin(Lit
   }
 
   _handleKeydown(e, index) {
+    if (this.disabled || this.readonly) return;
     let nextIndex = index;
 
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
@@ -232,7 +236,17 @@ export class ArcSegmentedControl extends DeclaredPropsMixin(FormControlMixin(Lit
     });
   }
 
+  _tabStopIndex() {
+    if (this.disabled) return -1;
+    const activeIdx = this._options.findIndex(
+      (opt) => (opt.getAttribute('value') || '') === this.value && !this._isDisabled(opt),
+    );
+    if (activeIdx >= 0) return activeIdx;
+    return this._options.findIndex((opt) => !this._isDisabled(opt));
+  }
+
   render() {
+    const tabStopIdx = this._tabStopIndex();
     return html`
       <div part="base" class="segmented__slot-host">
         <slot @slotchange=${this._onSlotChange}></slot>
@@ -241,6 +255,7 @@ export class ArcSegmentedControl extends DeclaredPropsMixin(FormControlMixin(Lit
         class="segmented"
         role="radiogroup"
         aria-disabled=${this.disabled ? 'true' : 'false'}
+        aria-readonly=${this.readonly ? 'true' : nothing}
         part="control"
       >
         ${this._options.map((opt, i) => {
@@ -251,9 +266,10 @@ export class ArcSegmentedControl extends DeclaredPropsMixin(FormControlMixin(Lit
           return html`
             <button
               class="segmented__option ${isActive ? 'is-active' : ''}"
+              type="button"
               role="radio"
               aria-checked=${isActive ? 'true' : 'false'}
-              tabindex=${isActive ? '0' : '-1'}
+              tabindex=${i === tabStopIdx ? '0' : '-1'}
               ?disabled=${this.disabled || optionDisabled}
               @click=${() => this._select(val)}
               @keydown=${(e) => this._handleKeydown(e, i)}

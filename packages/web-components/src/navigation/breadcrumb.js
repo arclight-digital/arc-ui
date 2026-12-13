@@ -11,7 +11,8 @@ import { hydrateSlots } from '../shared/hydrate-slots.js';
  * @child arc-breadcrumb-item
  * @requires arc-breadcrumb-item
  * @prop {string} separator - Character used as the separator between breadcrumb items. Common options: '/', '>', '•'.
- * @fires arc-navigate - Fired when a breadcrumb item is clicked
+ * @prop {string} label - Accessible name for the breadcrumb `<nav>` landmark. Defaults to `"Breadcrumb"`.
+ * @fires {CustomEvent<{ href: string }>} arc-navigate - Fired when a breadcrumb item is clicked. Cancelable: `preventDefault()` stops native link navigation.
  * @slot - `arc-breadcrumb-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.
  * @csspart base - The root element.
  * @csspart breadcrumb
@@ -41,6 +42,13 @@ export class ArcBreadcrumb extends LitElement {
         letter-spacing: var(--label-spacing);
         text-transform: uppercase;
         flex-wrap: wrap;
+      }
+
+      .breadcrumb__list {
+        display: contents;
+        list-style: none;
+        margin: 0;
+        padding: 0;
       }
 
       .breadcrumb__item {
@@ -121,14 +129,18 @@ export class ArcBreadcrumb extends LitElement {
       .filter((el) => el.tagName === 'ARC-BREADCRUMB-ITEM');
   }
 
-  _handleClick(href) {
-    this.dispatchEvent(
+  _handleClick(e, href) {
+    const allowed = this.dispatchEvent(
       new CustomEvent('arc-navigate', {
         detail: { href },
         bubbles: true,
         composed: true,
+        cancelable: true,
       }),
     );
+    if (!allowed) {
+      e.preventDefault();
+    }
   }
 
   /** The slotchange DSD swallows: see shared/hydrate-slots.js. */
@@ -138,29 +150,31 @@ export class ArcBreadcrumb extends LitElement {
 
   render() {
     return html`
-      <div part="base" class="breadcrumb__slot-host">
+      <div class="breadcrumb__slot-host">
         <slot @slotchange=${this._onSlotChange}></slot>
       </div>
-      <nav class="breadcrumb" aria-label=${this.label} part="breadcrumb">
-        ${this._items.map((item, i) => {
-          const isLast = i === this._items.length - 1;
-          return html`
-            <span class="breadcrumb__item">
-              ${
-                isLast
-                  ? html`<span class="breadcrumb__current" aria-current="page" part="current">${item.label}</span>`
-                  : html`
-                    ${
-                      item.resolvedHref
-                        ? html`<a class="breadcrumb__link" href=${item.resolvedHref} part="link">${item.label}</a>`
-                        : html`<button class="breadcrumb__link" @click=${() => this._handleClick(item.resolvedHref)} part="link">${item.label}</button>`
-                    }
-                    <span class="breadcrumb__separator" aria-hidden="true" part="separator">${this.separator}</span>
-                  `
-              }
-            </span>
-          `;
-        })}
+      <nav class="breadcrumb" aria-label=${this.label} part="base breadcrumb">
+        <ol class="breadcrumb__list">
+          ${this._items.map((item, i) => {
+            const isLast = i === this._items.length - 1;
+            return html`
+              <li class="breadcrumb__item">
+                ${
+                  isLast
+                    ? html`<span class="breadcrumb__current" aria-current="page" part="current">${item.label}</span>`
+                    : html`
+                      ${
+                        item.resolvedHref
+                          ? html`<a class="breadcrumb__link" href=${item.resolvedHref} @click=${(e) => this._handleClick(e, item.resolvedHref)} part="link">${item.label}</a>`
+                          : html`<button type="button" class="breadcrumb__link" @click=${(e) => this._handleClick(e, item.resolvedHref)} part="link">${item.label}</button>`
+                      }
+                      <span class="breadcrumb__separator" aria-hidden="true" part="separator">${this.separator}</span>
+                    `
+                }
+              </li>
+            `;
+          })}
+        </ol>
       </nav>
     `;
   }

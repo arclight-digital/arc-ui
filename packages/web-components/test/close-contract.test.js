@@ -58,11 +58,13 @@ describe('cancelable arc-close', () => {
     el.addEventListener('arc-close', (e) => e.preventDefault(), { once: true });
     el.shadowRoot.querySelector('arc-icon-button').click();
     await el.updateComplete;
-    expect(el.style.display, 'vetoed dismiss must not hide the alert').to.not.equal('none');
+    expect(el.hidden, 'vetoed dismiss must not hide the alert').to.equal(false);
+    expect(getComputedStyle(el).display, 'vetoed dismiss stays rendered').to.not.equal('none');
 
     el.shadowRoot.querySelector('arc-icon-button').click();
     await el.updateComplete;
-    expect(el.style.display).to.equal('none');
+    expect(el.hidden).to.equal(true);
+    expect(getComputedStyle(el).display).to.equal('none');
   });
 });
 

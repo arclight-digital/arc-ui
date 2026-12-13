@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import solid from 'vite-plugin-solid';
+import solid from '@solidjs/vite-plugin';
 import { isAbsolute } from 'node:path';
 import { entriesFromExports } from '../../scripts/lib/wrapper-entries.js';
 

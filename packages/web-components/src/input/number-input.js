@@ -1,7 +1,7 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { FormControlMixin } from '../shared/form-control-mixin.js';
-import { DeclaredPropsMixin, flag, oneOf, num } from '../shared/props.js';
+import { DeclaredPropsMixin, oneOf, num } from '../shared/props.js';
 
 let numberInputIdCounter = 0;
 
@@ -182,6 +182,8 @@ export class ArcNumberInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
     `,
   ];
 
+  static autoValidates = false;
+
   constructor() {
     super();
     // Nullable declarations own their own "unset" default; see props.js.
@@ -191,10 +193,65 @@ export class ArcNumberInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
     this.name = '';
     this.disabled = false;
     this._fieldId = `arc-number-input-${++numberInputIdCounter}`;
+    this._committedValue = this.value;
+    this._isTyping = false;
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this._committedValue = this.value;
+    this._syncValidity();
+  }
+
+  updated(changed) {
+    super.updated(changed);
+    if (changed.has('value') && !this._isTyping) {
+      this._committedValue = this.value;
+    }
+    if (
+      changed.has('value') ||
+      changed.has('min') ||
+      changed.has('max') ||
+      changed.has('required') ||
+      changed.has('readonly') ||
+      changed.has('disabled')
+    ) {
+      this._syncValidity();
+    }
   }
 
   _formValue() {
-    return this.value == null ? null : String(this.value);
+    return this.value == null || !Number.isFinite(this.value) ? null : String(this.value);
+  }
+
+  _syncValidity() {
+    if (this.readonly || this.disabled) {
+      this._setValidity({});
+      return;
+    }
+    if (this.required && this._formValueIsEmpty(this._formValue())) {
+      this._setValidity({ valueMissing: true }, 'Please fill out this field.');
+      return;
+    }
+    if (this.min != null && Number.isFinite(this.value) && this.value < this.min) {
+      this._setValidity(
+        { rangeUnderflow: true },
+        `Value must be greater than or equal to ${this.min}.`,
+      );
+      return;
+    }
+    if (this.max != null && Number.isFinite(this.value) && this.value > this.max) {
+      this._setValidity(
+        { rangeOverflow: true },
+        `Value must be less than or equal to ${this.max}.`,
+      );
+      return;
+    }
+    this._setValidity({});
+  }
+
+  get _safeStep() {
+    return Number.isFinite(this.step) && this.step > 0 ? this.step : 1;
   }
 
   get _atMin() {
@@ -212,6 +269,21 @@ export class ArcNumberInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
     return clamped;
   }
 
+  _stepAdd(base, delta) {
+    const decimals = (n) => {
+      const s = String(n);
+      if (s.includes('e') || s.includes('E')) {
+        const [coeff, exp] = s.toLowerCase().split('e');
+        const frac = (coeff.split('.')[1] || '').length;
+        return Math.max(0, frac - Number(exp));
+      }
+      return (s.split('.')[1] || '').length;
+    };
+    const precision = Math.min(12, Math.max(decimals(base), decimals(delta)));
+    const factor = 10 ** precision;
+    return Math.round((base + delta) * factor) / factor;
+  }
+
   /**
    * @param {number} newValue
    * @param {{ commit?: boolean }} [opts] - `commit: false` while the user is
@@ -222,64 +294,134 @@ export class ArcNumberInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
    * is both an edit and a commit in one gesture.
    */
   _setValue(newValue, { commit = true } = {}) {
-    const clamped = this._clamp(newValue);
-    if (clamped === this.value) return;
-    this.value = clamped;
-    this._updateFormValue();
-    this.dispatchEvent(
-      new CustomEvent('arc-input', {
-        detail: { value: this.value },
-        bubbles: true,
-        composed: true,
-      }),
-    );
+    if (!Number.isFinite(newValue)) return;
+    const next = commit ? this._clamp(newValue) : newValue;
+    const valueChanged = next !== this.value;
+    this._isTyping = !commit;
+
+    if (valueChanged) {
+      this.value = next;
+      this._updateFormValue();
+      this._syncValidity();
+      this.dispatchEvent(
+        new CustomEvent('arc-input', {
+          detail: { value: this.value },
+          bubbles: true,
+          composed: true,
+        }),
+      );
+    }
+
     if (!commit) return;
-    this.dispatchEvent(
-      new CustomEvent('arc-change', {
-        detail: { value: this.value },
-        bubbles: true,
-        composed: true,
-      }),
-    );
+
+    const field = this.shadowRoot?.querySelector('.number-input__field');
+    if (field && field.value !== String(this.value)) {
+      field.value = String(this.value);
+    }
+
+    if (this.value !== this._committedValue) {
+      this._committedValue = this.value;
+      this.dispatchEvent(
+        new CustomEvent('arc-change', {
+          detail: { value: this.value },
+          bubbles: true,
+          composed: true,
+        }),
+      );
+    }
   }
 
   _decrement() {
-    if (this.readonly) return;
-    this._setValue(this.value - this.step);
+    if (this.readonly || this.disabled) return;
+    this._setValue(this._stepAdd(this.value, -this._safeStep));
   }
 
   _increment() {
-    if (this.readonly) return;
-    this._setValue(this.value + this.step);
+    if (this.readonly || this.disabled) return;
+    this._setValue(this._stepAdd(this.value, this._safeStep));
+  }
+
+  _handleFocus() {
+    this._committedValue = this.value;
+  }
+
+  /** Commit helper for `change` (Enter) and `blur`. */
+  _commitField(field) {
+    if (this.readonly || this.disabled) return;
+    const raw = field.value.trim();
+    const parsed = raw === '' ? Number.NaN : Number(raw);
+    if (Number.isFinite(parsed)) {
+      const clamped = this._clamp(parsed);
+      const prev = this.value;
+      this._isTyping = false;
+      this.value = clamped;
+      field.value = String(clamped);
+      this._updateFormValue();
+      this._syncValidity();
+      if (clamped !== prev) {
+        this.dispatchEvent(
+          new CustomEvent('arc-input', {
+            detail: { value: this.value },
+            bubbles: true,
+            composed: true,
+          }),
+        );
+      }
+      if (clamped !== this._committedValue) {
+        this._committedValue = clamped;
+        this.dispatchEvent(
+          new CustomEvent('arc-change', {
+            detail: { value: this.value },
+            bubbles: true,
+            composed: true,
+          }),
+        );
+      }
+    } else {
+      // Revert invalid / cleared text back to the last committed value.
+      this._isTyping = false;
+      const fallback = this._clamp(this._committedValue);
+      this.value = fallback;
+      field.value = String(fallback);
+      this._updateFormValue();
+      this._syncValidity();
+    }
   }
 
   /** The field's `change`: blur or Enter. A commit. */
   _handleInput(e) {
-    const parsed = parseFloat(e.target.value);
-    if (!isNaN(parsed)) {
-      this._setValue(parsed);
-    }
+    this._commitField(e.target);
+  }
+
+  /** Ensure clamped or cleared input resets visually even when native `change` does not fire. */
+  _handleBlur(e) {
+    this._commitField(e.target);
   }
 
   /** The field's `input`: every keystroke. Not a commit. */
   _handleTyping(e) {
-    if (this.readonly) return;
-    const parsed = parseFloat(e.target.value);
-    if (!isNaN(parsed)) {
+    if (this.readonly || this.disabled) return;
+    const raw = e.target.value.trim();
+    const parsed = raw === '' ? Number.NaN : Number(raw);
+    if (Number.isFinite(parsed)) {
       this._setValue(parsed, { commit: false });
+    } else {
+      this._isTyping = true;
     }
   }
 
   _handleKeydown(e) {
-    if (this.readonly) return;
+    if (this.readonly || this.disabled) return;
     const multiplier = e.shiftKey ? 10 : 1;
 
     if (e.key === 'ArrowUp') {
       e.preventDefault();
-      this._setValue(this.value + this.step * multiplier);
+      this._setValue(this._stepAdd(this.value, this._safeStep * multiplier));
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      this._setValue(this.value - this.step * multiplier);
+      this._setValue(this._stepAdd(this.value, -this._safeStep * multiplier));
+    } else if (e.key === 'Enter') {
+      this._commitField(e.target);
     }
   }
 
@@ -308,6 +450,9 @@ export class ArcNumberInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
             id=${this._fieldId}
             type="number"
             role="spinbutton"
+            min=${this.min ?? nothing}
+            max=${this.max ?? nothing}
+            step=${this._safeStep}
             aria-valuemin=${this.min ?? nothing}
             aria-valuemax=${this.max ?? nothing}
             aria-valuenow=${this.value}
@@ -315,8 +460,10 @@ export class ArcNumberInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
             .value=${String(this.value)}
             ?disabled=${this.disabled}
             ?readonly=${this.readonly}
+            @focus=${this._handleFocus}
             @input=${this._handleTyping}
             @change=${this._handleInput}
+            @blur=${this._handleBlur}
             @keydown=${this._handleKeydown}
             part="field"
           />

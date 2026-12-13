@@ -3,22 +3,16 @@
 import { css } from 'lit';
 
 /**
- * The static token layer every component adopts into its shadow root.
+ * Shadow-local token compositions adopted on `:host` by every component.
  *
- * These are what make a component render correctly with no base.css loaded at
- * all, which is the documented quick start. Colors are deliberately absent: they
- * are themed, and a literal here would pin a component to one theme.
+ * Public tokens (`--space-*`, `--radius-*`, `--focus-*`, `--touch-*`,
+ * `--interactive*`, `--surface-*`, `--on-accent`, etc.) are deliberately NOT
+ * declared on `:host` so themes, `[data-density]`, presets, and `:root`
+ * overrides inherit natively across arbitrary Shadow DOM depth.
  */
 export const hostTokens = css`
     /* Generated from shared/tokens.js by scripts/generate/host-tokens.js. */
-    /* Do not edit by hand — edit the token tree instead. */
-
-    --font-body: var(--font-body-family, 'Host Grotesk'), var(--font-body-fallback, system-ui, sans-serif);
-    --font-label: var(--font-label-family, 'Tomorrow'), var(--font-label-fallback, system-ui, -apple-system, Segoe UI, sans-serif);
-    --font-mono: var(--font-mono-family, 'JetBrains Mono'), var(--font-mono-fallback, ui-monospace, monospace);
-    --font-quote: var(--font-quote-family, Georgia), var(--font-quote-fallback, serif);
-    --font-display: var(--font-display-family, var(--font-body-family, 'Host Grotesk')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
-    --font-accent: var(--font-label);
+    /* Shadow-local compositions only — all public tokens (incl. --font-*) inherit from :root. */
 
     /* Private mirrors: components read these, consumers override --text-*. */
     --_text-xs: var(--text-xs, 12px);
@@ -29,145 +23,19 @@ export const hostTokens = css`
     --_text-2xl: var(--text-2xl, clamp(28px, 3vw, 36px));
     --_text-3xl: var(--text-3xl, clamp(36px, 5vw, 52px));
 
-    --display-xl-size: var(--_text-3xl);
-    --display-xl-weight: var(--font-display-weight, 500);
-    --display-xl-spacing: -1px;
-    --heading-size: var(--_text-xl);
-    --heading-weight: var(--font-display-weight, 500);
-    --heading-lh: 1.2;
-    --body-size: var(--_text-md);
-    --body-weight: var(--font-body-weight, 500);
-    --body-lh: 1.7;
-    --wordmark-size: clamp(20px, 2.5vw, 28px);
-    --wordmark-weight: var(--font-display-weight, 500);
-    --wordmark-spacing: clamp(8px, 1.2vw, 14px);
-    --glyph-lh: 1;
-    --ui-size: 14px;
-    --ui-lh: 1.4;
-    --numeral-size: clamp(24px, 3vw, 36px);
-    --numeral-weight: 200;
-    --label-size: var(--_text-xs);
-    --label-weight: var(--font-label-weight, 600);
-    --label-spacing: 2px;
-    --section-title-size: var(--label-size);
-    --section-title-weight: var(--label-weight);
-    --section-title-spacing: var(--label-spacing);
-    --ui-accent-size: 16px;
-    --ui-accent-weight: var(--font-label-weight, 600);
-    --ui-accent-spacing: 0.5px;
-    --code-size: 14px;
-    --code-lh: 1.8;
-    --label-inline-size: 10px;
-    --label-inline-spacing: 0.75px;
+    /* Status glow (reads shadow-private --_status-rgb + inherited alpha / minimal hook) */
+    --glow-status: var(--_arc-glow-status, 0 0 12px rgba(var(--_status-rgb), var(--glow-status-alpha, 0.15)));
 
-    /* Spacing */
-    --space-xs: 4px;
-    --space-sm: 8px;
-    --space-md: 16px;
-    --space-lg: 24px;
-    --space-xl: 40px;
-    --space-2xl: 64px;
-    --space-3xl: 96px;
-    --space-4xl: 128px;
-
-    /* Radii */
-    --radius-xs: 2px;
-    --radius-sm: 4px;
-    --radius-md: 10px;
-    --radius-lg: 14px;
-    --radius-xl: 20px;
-    --radius-full: 9999px;
-
-    /* Transitions and motion */
-    --transition-fast: var(--duration-fast) var(--ease-standard);
-    --transition-base: var(--duration-base) var(--ease-standard);
-    --transition-slow: var(--duration-slow) var(--ease-standard);
-    --transition-enter: var(--duration-enter) var(--ease-out);
-    --transition-exit: var(--duration-exit) var(--ease-in);
-    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --duration-fast: 120ms;
-    --duration-base: 200ms;
-    --duration-slow: 400ms;
-    --duration-enter: 500ms;
-    --duration-exit: 300ms;
-    --ease-out-expo: var(--ease-out);
-    --ease-in-out: var(--ease-standard);
-
-    /* Z-index */
-    --z-base: 0;
-    --z-dropdown: 1000;
-    --z-tooltip: 1100;
-    --z-overlay: 1200;
-    --z-modal: 1300;
-    --z-toast: 1400;
-    --z-max: 9999;
-
-    /* Glow and focus */
-    --glow-xs: 0 0 6px rgba(var(--accent-primary-rgb), 0.3);
-    --glow-sm: 0 0 8px rgba(var(--accent-primary-rgb), 0.3);
-    --glow-md: 0 0 12px rgba(var(--accent-primary-rgb), 0.25);
-    --glow-status: 0 0 12px rgba(var(--_status-rgb), var(--glow-status-alpha, 0.15));
-    --glow-status-alpha: 0.15;
-    --glow-hover: 0 0 12px rgba(var(--accent-primary-rgb), 0.15);
-    --focus-ring: 0 0 0 1px rgba(var(--accent-primary-rgb),0.25);
-    --focus-glow: 0 0 0 1px rgba(var(--accent-primary-rgb),0.2), 0 0 6px rgba(var(--accent-primary-rgb),0.35), 0 0 16px rgba(var(--accent-primary-rgb),0.2), 0 0 40px rgba(var(--accent-secondary-rgb),0.12);
-    --focus-error: 0 0 0 2px var(--surface-base), 0 0 0 4px var(--color-error), 0 0 16px rgba(var(--color-error-rgb), 0.2);
-    --focus-inset: inset 0 0 0 2px var(--interactive);
-    --focus-thumb: 0 0 8px rgba(var(--interactive-rgb), 0.5), 0 0 20px rgba(var(--interactive-rgb), 0.25);
-
-    /* Decorative presets */
-    --gradient-sunset: linear-gradient(135deg, #ff6b6b, #ffa500, #ff4757);
-    --gradient-ocean: linear-gradient(135deg, #00d2ff, #3a7bd5, #6dd5fa);
-    --orb-close: #ff5f57;
-    --orb-minimize: #febc2e;
-    --orb-maximize: #28c840;
-
-    /* Lobes of light */
-    --lobe-line: linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0));
-    --lobe-start: linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0));
-    --lobe-end: linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)));
-    --lobe-ambient: radial-gradient(var(--lobe-shape, ellipse), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 0.08)) 0%, rgba(var(--lobe-rgb, var(--border-default-rgb)), 0) var(--lobe-extent, 70%));
-
-    /* Semantic aliases */
-    --interactive: var(--accent-primary);
-    --interactive-rgb: var(--accent-primary-rgb);
-    --interactive-hover: var(--glow-hover);
-    --interactive-active: var(--glow-primary);
-    --interactive-focus: var(--focus-glow);
-    --interactive-focus-ring: var(--focus-ring);
-    --interactive-focus-error: var(--focus-error);
-    --interactive-focus-inset: var(--focus-inset);
-    --interactive-focus-thumb: var(--focus-thumb);
-    --interactive-muted: var(--text-ghost);
-    --surface-base: var(--bg-deep);
-    --surface-primary: var(--bg-surface);
-    --surface-raised: var(--bg-card);
-    --surface-overlay: var(--bg-elevated);
-    --surface-hover: var(--bg-hover);
-    --divider: var(--border-subtle);
-    --on-accent: var(--surface-base);
-
-    /* Interactive and layout */
-    --touch-min: 24px;
-    --touch-pad: 4px;
-    --max-width: 1120px;
-    --max-width-sm: 720px;
-    --nav-height: 64px;
-    --nav-row-inset: var(--space-sm);
+    /* Lobes of light (read per-host --lobe-rgb / --lobe-alpha / --lobe-axis / minimal hook) */
+    --lobe-line: var(--_arc-lobe-line, linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0)));
+    --lobe-start: var(--_arc-lobe-start, linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0)));
+    --lobe-end: var(--_arc-lobe-end, linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1))));
+    --lobe-ambient: var(--_arc-lobe-ambient, radial-gradient(var(--lobe-shape, ellipse), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 0.08)) 0%, rgba(var(--lobe-rgb, var(--border-default-rgb)), 0) var(--lobe-extent, 70%)));
 `;
 
 /**
- * Touch targets grow on coarse pointers. Kept separate because it is a media
- * query rather than a declaration list, so it cannot live inside :host { }.
+ * Low-priority `@layer arc-defaults` fallback stylesheet for standalone usage
+ * when `base.css` is not loaded. Adopted once on `document.adoptedStyleSheets`
+ * by `shared-styles.js`.
  */
-export const hostTouchTokens = css`
-  @media (pointer: coarse) {
-    :host {
-      --touch-min: 36px;
-      --touch-pad: 8px;
-    }
-  }
-`;
+export const rootDefaultsCSS = "@layer arc-defaults {\n  :root {\n    --text-xs: 12px;\n    --text-sm: 16px;\n    --text-md: 17px;\n    --text-lg: clamp(18px, 1.5vw, 20px);\n    --text-xl: clamp(22px, 2.5vw, 26px);\n    --text-2xl: clamp(28px, 3vw, 36px);\n    --text-3xl: clamp(36px, 5vw, 52px);\n    --font-body: var(--font-body-family, 'Host Grotesk'), var(--font-body-fallback, system-ui, sans-serif);\n    --font-label: var(--font-label-family, 'Tomorrow'), var(--font-label-fallback, system-ui, -apple-system, Segoe UI, sans-serif);\n    --font-mono: var(--font-mono-family, 'JetBrains Mono'), var(--font-mono-fallback, ui-monospace, monospace);\n    --font-quote: var(--font-quote-family, Georgia), var(--font-quote-fallback, serif);\n    --font-display: var(--font-display-family, var(--font-body-family, 'Host Grotesk')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));\n    --font-accent: var(--font-label);\n    --display-xl-size: var(--text-3xl);\n    --display-xl-weight: var(--font-display-weight, 500);\n    --display-xl-spacing: -1px;\n    --heading-size: var(--text-xl);\n    --heading-weight: var(--font-display-weight, 500);\n    --heading-lh: 1.2;\n    --body-size: var(--text-md);\n    --body-weight: var(--font-body-weight, 500);\n    --body-lh: 1.7;\n    --wordmark-size: clamp(20px, 2.5vw, 28px);\n    --wordmark-weight: var(--font-display-weight, 500);\n    --wordmark-spacing: clamp(8px, 1.2vw, 14px);\n    --glyph-lh: 1;\n    --ui-size: 14px;\n    --ui-lh: 1.4;\n    --numeral-size: clamp(24px, 3vw, 36px);\n    --numeral-weight: 200;\n    --label-size: var(--text-xs);\n    --label-weight: var(--font-label-weight, 600);\n    --label-spacing: 2px;\n    --section-title-size: var(--label-size);\n    --section-title-weight: var(--label-weight);\n    --section-title-spacing: var(--label-spacing);\n    --ui-accent-size: 16px;\n    --ui-accent-weight: var(--font-label-weight, 600);\n    --ui-accent-spacing: 0.5px;\n    --code-size: 14px;\n    --code-lh: 1.8;\n    --label-inline-size: 10px;\n    --label-inline-spacing: 0.75px;\n    --space-xs: 4px;\n    --space-sm: 8px;\n    --space-md: 16px;\n    --space-lg: 24px;\n    --space-xl: 40px;\n    --space-2xl: 64px;\n    --space-3xl: 96px;\n    --space-4xl: 128px;\n    --radius-xs: 2px;\n    --radius-sm: 4px;\n    --radius-md: 10px;\n    --radius-lg: 14px;\n    --radius-xl: 20px;\n    --radius-full: 9999px;\n    --transition-fast: var(--duration-fast) var(--ease-standard);\n    --transition-base: var(--duration-base) var(--ease-standard);\n    --transition-slow: var(--duration-slow) var(--ease-standard);\n    --transition-enter: var(--duration-enter) var(--ease-out);\n    --transition-exit: var(--duration-exit) var(--ease-in);\n    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);\n    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);\n    --ease-in: cubic-bezier(0.7, 0, 0.84, 0);\n    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);\n    --duration-fast: 120ms;\n    --duration-base: 200ms;\n    --duration-slow: 400ms;\n    --duration-enter: 500ms;\n    --duration-exit: 300ms;\n    --ease-out-expo: var(--ease-out);\n    --ease-in-out: var(--ease-standard);\n    --z-base: 0;\n    --z-sticky: 100;\n    --z-chrome: 200;\n    --z-dropdown: 1000;\n    --z-tooltip: 1100;\n    --z-overlay: 1200;\n    --z-modal: 1300;\n    --z-toast: 1400;\n    --z-max: 9999;\n    --glow-xs: 0 0 6px rgba(var(--accent-primary-rgb), 0.3);\n    --glow-sm: 0 0 8px rgba(var(--accent-primary-rgb), 0.3);\n    --glow-md: 0 0 12px rgba(var(--accent-primary-rgb), 0.25);\n    --glow-status-alpha: 0.15;\n    --glow-hover: 0 0 12px rgba(var(--accent-primary-rgb), 0.15);\n    --focus-ring: 0 0 0 1px rgba(var(--accent-primary-rgb),0.25);\n    --focus-glow: 0 0 0 1px rgba(var(--accent-primary-rgb),0.2), 0 0 6px rgba(var(--accent-primary-rgb),0.35), 0 0 16px rgba(var(--accent-primary-rgb),0.2), 0 0 40px rgba(var(--accent-secondary-rgb),0.12);\n    --focus-error: 0 0 0 2px var(--surface-base), 0 0 0 4px var(--color-error), 0 0 16px rgba(var(--color-error-rgb), 0.2);\n    --focus-inset: inset 0 0 0 2px var(--interactive);\n    --focus-thumb: 0 0 8px rgba(var(--interactive-rgb), 0.5), 0 0 20px rgba(var(--interactive-rgb), 0.25);\n    --gradient-sunset: linear-gradient(135deg, #ff6b6b, #ffa500, #ff4757);\n    --gradient-ocean: linear-gradient(135deg, #00d2ff, #3a7bd5, #6dd5fa);\n    --orb-close: #ff5f57;\n    --orb-minimize: #febc2e;\n    --orb-maximize: #28c840;\n    --interactive: var(--accent-primary);\n    --interactive-rgb: var(--accent-primary-rgb);\n    --interactive-hover: var(--glow-hover);\n    --interactive-active: var(--glow-primary);\n    --interactive-focus: var(--focus-glow);\n    --interactive-focus-ring: var(--focus-ring);\n    --interactive-focus-error: var(--focus-error);\n    --interactive-focus-inset: var(--focus-inset);\n    --interactive-focus-thumb: var(--focus-thumb);\n    --interactive-muted: var(--text-ghost);\n    --surface-base: var(--bg-deep);\n    --surface-primary: var(--bg-surface);\n    --surface-raised: var(--bg-card);\n    --surface-overlay: var(--bg-elevated);\n    --surface-hover: var(--bg-hover);\n    --divider: var(--border-subtle);\n    --on-accent: var(--surface-base);\n    --touch-min: 24px;\n    --touch-pad: 4px;\n    --max-width: 1120px;\n    --max-width-sm: 720px;\n    --nav-height: 64px;\n    --nav-row-inset: var(--space-sm);\n  }\n\n  @media (pointer: coarse) {\n    :root {\n      --touch-min: 36px;\n      --touch-pad: 8px;\n    }\n  }\n}";

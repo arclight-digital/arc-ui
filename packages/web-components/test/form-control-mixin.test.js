@@ -345,24 +345,7 @@ describe('FormControlMixin: platform callbacks', () => {
     expect(el.disabled).to.equal(true);
   });
 
-  // BUG (finding #74): `<fieldset disabled>` is a one-way door for all 27 form
-  // controls. formDisabledCallback assigns `this.disabled = true`, which
-  // reflects — and per the HTML spec a form-associated custom element is
-  // disabled if *its own* disabled attribute is present **or** an ancestor
-  // fieldset is disabled. Writing the attribute therefore makes the element
-  // self-disabled, the computed state stops depending on the fieldset, and the
-  // platform never calls formDisabledCallback(false). The control is dead for
-  // the life of the page.
-  //
-  // Measured, not inferred: an otherwise identical form-associated element that
-  // records the callback *without* writing an attribute receives [true, false];
-  // one that reflects receives [true]. Confirmed on arc-input and arc-checkbox,
-  // where the native <input> also stays disabled.
-  //
-  // Not fixed here because every candidate fix changes the disabled contract
-  // itself — see test-findings.md §74. This pin asserts today's behaviour so
-  // the suite stays honest; it flips to the assertion below it when fixed.
-  it('BUG: re-enabling the fieldset does not re-enable the control', async () => {
+  it('re-enabling the fieldset re-enables the control without leaving a stale disabled attribute', async () => {
     const form = mount(`
       <form>
         <fieldset disabled>
@@ -372,12 +355,24 @@ describe('FormControlMixin: platform callbacks', () => {
     const el = form.querySelector('arc-form-probe');
     await settle(el);
     expect(el.disabled, 'disabled by the fieldset').to.equal(true);
+    expect(el.hasAttribute('disabled'), 'fieldset disabled must not reflect an own attribute').to.equal(false);
 
     form.querySelector('fieldset').disabled = false;
     await settle(el);
 
-    expect(el.disabled, 'should be false — this is the bug').to.equal(true);
-    expect(el.hasAttribute('disabled'), 'and the attribute is why').to.equal(true);
+    expect(el.disabled, 're-enabled with the fieldset').to.equal(false);
+    expect(el.hasAttribute('disabled'), 'still no own attribute').to.equal(false);
+  });
+
+  it('bars readonly + required controls from valueMissing validation (HTML §4.10.21.2)', async () => {
+    const el = mount('<arc-form-probe name="f" required readonly></arc-form-probe>');
+    await settle(el);
+    expect(el.checkValidity()).to.equal(true);
+
+    el.readonly = false;
+    await settle(el);
+    expect(el.checkValidity()).to.equal(false);
+    expect(el.validity.valueMissing).to.equal(true);
   });
 
   it('restores a string state from bfcache or autofill', async () => {

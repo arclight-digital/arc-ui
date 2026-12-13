@@ -32,7 +32,7 @@
  * Run via: pnpm check dead-props (and as part of pnpm generate)
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { resolve, join, dirname } from 'node:path';
 import { run, balanced, withoutComments, baseComponentSource } from '../lib/source-walker.js';
 import { SRC_DIR } from '../lib/component-tags.js';
 
@@ -55,7 +55,8 @@ function allSources() {
       const p = join(dir, f);
       if (statSync(p).isDirectory()) walk(p);
       else if (f.endsWith('.js') && !f.endsWith('.register.js')) {
-        out.set(p, withoutComments(readFileSync(p, 'utf-8')));
+        const raw = readFileSync(p, 'utf-8');
+        out.set(p, { raw, code: withoutComments(raw) });
       }
     }
   };
@@ -64,26 +65,56 @@ function allSources() {
 }
 const SOURCES = allSources();
 
+/** Strip `css\`...\`` template bodies so CSS class selectors like `.card.open` do not look like JS property reads. */
+function stripCssTemplates(code) {
+  let out = '';
+  let i = 0;
+  const opener = /\bcss`/g;
+  let m;
+  while ((m = opener.exec(code))) {
+    const start = m.index + m[0].length;
+    out += code.slice(i, start);
+    let j = start;
+    while (j < code.length) {
+      if (code[j] === '\\') j += 2;
+      else if (code[j] === '$' && code[j + 1] === '{') {
+        const inner = balanced(code, j + 1, '{', '}');
+        j = inner ? inner.end + 1 : code.length;
+      } else if (code[j] === '`') {
+        break;
+      } else {
+        j += 1;
+      }
+    }
+    out += ' '.repeat(Math.max(0, j - start));
+    i = j;
+    opener.lastIndex = j + 1;
+  }
+  out += code.slice(i);
+  return out;
+}
+
 /** Mixins every component may pull reads from. */
 const MIXIN_CODE = ['shared/form-control-mixin.js']
-  .map((f) => SOURCES.get(resolve(SRC_DIR, f)) ?? '')
+  .map((f) => SOURCES.get(resolve(SRC_DIR, f))?.code ?? '')
   .join('\n');
 
-/** The code a component's own reads may appear in: minus declarations and constructor. */
+/** The code a component's own reads may appear in: minus `static properties`.
+ *  `constructor()` is kept intact because `readsThis()` already excludes
+ *  `this.<prop> = ...` default assignments while preserving genuine reads inside
+ *  controller callbacks (`observeIntersect`, `PositionController`, `listen`). */
 function readableCode(code) {
   let out = code;
-  const cut = (from) => {
-    if (from === -1) return;
+  const from = out.indexOf('static properties');
+  if (from !== -1) {
     const block = balanced(out, from);
-    if (!block) return;
-    out =
-      out.slice(0, block.start) +
-      ' '.repeat(block.end - block.start + 1) +
-      out.slice(block.end + 1);
-  };
-  cut(out.indexOf('static properties'));
-  const ctor = /^\s{2}constructor\s*\(/m.exec(out);
-  if (ctor) cut(ctor.index);
+    if (block) {
+      out =
+        out.slice(0, block.start) +
+        ' '.repeat(block.end - block.start + 1) +
+        out.slice(block.end + 1);
+    }
+  }
   return out;
 }
 
@@ -115,19 +146,51 @@ export const rule = {
   hint:
     'Wire it (read it in the template, styles or logic), delete it and its @prop line, or,\n' +
     '    if something reads it in a way this check cannot see, add it to WAIVERS with the reason.',
-  component({ tag, file, props, code, source, report }) {
+  component({ tag, meta, file, props, code, source, report }) {
     const own = readableCode(code);
     const base = baseComponentSource(source);
     const baseCode = base ? readableCode(withoutComments(base)) : '';
     const ownPath = resolve(SRC_DIR, '..', '..', '..', file);
+    const ownDir = dirname(ownPath);
+    const importedStyles = [];
+    for (const m of source.matchAll(/from\s+['"](\.[^'"]+-styles\.js)['"]/g)) {
+      const styleEntry = SOURCES.get(resolve(ownDir, m[1]));
+      if (styleEntry) importedStyles.push(styleEntry.code);
+    }
+    const styleCode = [own, baseCode, ...importedStyles].join('\n');
+    const usesFormControlMixin = /\bFormControlMixin\b/.test(code);
+    const tagRe = new RegExp(`(?<![\\w-])${escape(tag)}(?![\\w-])`);
+    const clsRe = meta?.className ? new RegExp(`\\b${escape(meta.className)}\\b`) : null;
+    const IGNORED_SOURCES = new Set([resolve(SRC_DIR, 'dev.js'), resolve(SRC_DIR, 'ssr.js')]);
+    const relatedSources = [];
+    for (const [p, entry] of SOURCES) {
+      if (p === ownPath || IGNORED_SOURCES.has(p)) continue;
+      if (tagRe.test(entry.raw) || (clsRe && clsRe.test(entry.raw))) {
+        relatedSources.push(stripCssTemplates(entry.code));
+      }
+    }
     const isRead = (prop) => {
       if (readsThis(own, prop.name) || (baseCode && readsThis(baseCode, prop.name))) return true;
       const attr = attributeOf(prop);
-      if (attr && new RegExp(`\\[${escape(attr)}(?=[\\]=~|^$*])`).test(own)) return true;
-      if (readsThis(MIXIN_CODE, prop.name)) return true;
-      const elsewhere = new RegExp(`(?<!this)(?<![\\w$])[\\w$\\])]+\\??\\.${escape(prop.name)}\\b`);
-      for (const [path, other] of SOURCES) {
-        if (path !== ownPath && elsewhere.test(other)) return true;
+      if (attr && new RegExp(`\\[${escape(attr)}(?=[\\]=~|^$*])`).test(styleCode)) return true;
+      if (
+        usesFormControlMixin &&
+        (readsThis(MIXIN_CODE, prop.name) ||
+          new RegExp(`changed\\.has\\(\\s*['"]${escape(prop.name)}['"]\\s*\\)`).test(MIXIN_CODE))
+      ) {
+        return true;
+      }
+      // Only check files that actually reference this component (e.g. a parent
+      // reading a data-child's props or attribute), never unrelated files.
+      const elsewhere = new RegExp(
+        `(?<![\\w$])(?!this\\b)[\\w$\\])]+\\??\\.${escape(prop.name)}\\b`,
+      );
+      const attrElsewhere = attr
+        ? new RegExp(`(?:getAttribute|hasAttribute)\\(\\s*['"]${escape(attr)}['"]\\s*\\)`)
+        : null;
+      for (const other of relatedSources) {
+        if (elsewhere.test(other) || (attrElsewhere && attrElsewhere.test(other))) return true;
+        if (prop.name === 'disabled' && /\bisOptionDisabled\s*\(/.test(other)) return true;
       }
       return false;
     };

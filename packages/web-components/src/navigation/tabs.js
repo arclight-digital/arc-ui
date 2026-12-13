@@ -1,18 +1,8 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { observeResize } from '../shared/subscriptions.js';
 import { DeclaredPropsMixin, oneOf, int } from '../shared/props.js';
-
-/**
- * The smallest scroll offset that puts `[start, start + size]` inside a port of
- * `port` currently at `offset`; the one-axis form of "nearest".
- */
-function nearestScroll(offset, port, start, size) {
-  if (start < offset) return start;
-  if (start + size > offset + port) return start + size - port;
-  return offset;
-}
 
 /**
  * Tabbed content navigation with keyboard support and ARIA roles.
@@ -25,7 +15,8 @@ function nearestScroll(offset, port, start, size) {
  * @prop {'start' | 'center' | 'end'} align - Aligns the tab list. Options: 'start', 'center', 'end'.
  * @prop {'underline' | 'pills'} variant - Visual style of the tabs. Options: 'underline', 'pills'.
  * @prop {'horizontal' | 'vertical'} orientation - Layout direction of the tab list. Use 'vertical' to place tabs in a sidebar column with the panel to the right. Arrow-key navigation automatically switches to up/down in vertical mode.
- * @fires arc-change - Fired when the active tab changes
+ * @prop {string} label - Optional accessible name (`aria-label`) for the tablist.
+ * @fires {CustomEvent<{ value: number, label: string }>} arc-change - Fired when the active tab changes
  * @slot - `arc-tab` elements.
  * @csspart base - The root element.
  * @csspart tabs
@@ -42,6 +33,7 @@ export class ArcTabs extends DeclaredPropsMixin(LitElement) {
     align: oneOf(['start', 'center', 'end']),
     variant: oneOf(['underline', 'pills']),
     orientation: oneOf(['horizontal', 'vertical']),
+    label: { type: String },
     _tabs: { state: true },
   };
 
@@ -274,7 +266,8 @@ export class ArcTabs extends DeclaredPropsMixin(LitElement) {
       }
 
       :host([orientation="vertical"]) .tabs__panel {
-        padding: 0 0 0 var(--space-lg);
+        padding: 0;
+        padding-inline-start: var(--space-lg);
         flex: 1;
         min-width: 0;
       }
@@ -302,6 +295,7 @@ export class ArcTabs extends DeclaredPropsMixin(LitElement) {
 
   constructor() {
     super();
+    this.label = '';
     this._tabs = [];
     // Re-measure when the bar's width changes. Wrapping, a font landing late, a
     // pane being dragged: each of them moves every tab after the first, and an
@@ -360,21 +354,25 @@ export class ArcTabs extends DeclaredPropsMixin(LitElement) {
     const list = this.shadowRoot?.querySelector('.tabs__list');
     if (!list) return;
 
-    const left = nearestScroll(
-      list.scrollLeft,
-      list.clientWidth,
-      button.offsetLeft,
-      button.offsetWidth,
-    );
-    const top = nearestScroll(
-      list.scrollTop,
-      list.clientHeight,
-      button.offsetTop,
-      button.offsetHeight,
-    );
-    if (left === list.scrollLeft && top === list.scrollTop) return;
+    // Rect deltas work identically in LTR and RTL (where scrollLeft is negative
+    // or mirrored across browsers), without touching any ancestor scroller.
+    const r = button.getBoundingClientRect();
+    const l = list.getBoundingClientRect();
+    let dx = 0;
+    if (r.left < l.left) dx = r.left - l.left;
+    else if (r.right > l.right) dx = r.right - l.right;
 
-    list.scrollTo({ left, top, behavior: instant ? 'instant' : 'auto' });
+    let dy = 0;
+    if (r.top < l.top) dy = r.top - l.top;
+    else if (r.bottom > l.bottom) dy = r.bottom - l.bottom;
+
+    if (dx === 0 && dy === 0) return;
+
+    list.scrollTo({
+      left: list.scrollLeft + dx,
+      top: list.scrollTop + dy,
+      behavior: instant ? 'instant' : 'auto',
+    });
   }
 
   /** Restart the panel's entrance on the switch that caused it. */
@@ -397,8 +395,11 @@ export class ArcTabs extends DeclaredPropsMixin(LitElement) {
   }
 
   _syncVisibility() {
+    const active = this._tabs.length
+      ? Math.max(0, Math.min(Math.trunc(Number(this.selected) || 0), this._tabs.length - 1))
+      : this.selected;
     this._tabs.forEach((tab, i) => {
-      tab.hidden = i !== this.selected;
+      tab.hidden = i !== active;
     });
   }
 
@@ -422,7 +423,7 @@ export class ArcTabs extends DeclaredPropsMixin(LitElement) {
   }
 
   _select(index) {
-    if (this._isDisabled(index)) return;
+    if (this._isDisabled(index) || index === this.selected) return;
 
     this.selected = index;
     this._syncVisibility();
@@ -444,8 +445,9 @@ export class ArcTabs extends DeclaredPropsMixin(LitElement) {
     let next;
 
     const isVertical = this.orientation === 'vertical';
-    const nextKey = isVertical ? 'ArrowDown' : 'ArrowRight';
-    const prevKey = isVertical ? 'ArrowUp' : 'ArrowLeft';
+    const rtl = !isVertical && getComputedStyle(this).direction === 'rtl';
+    const nextKey = isVertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = isVertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
 
     if (e.key === nextKey) next = this._seek(current, 1);
     else if (e.key === prevKey) next = this._seek(current, -1);
@@ -482,9 +484,18 @@ export class ArcTabs extends DeclaredPropsMixin(LitElement) {
   }
 
   render() {
+    // If the selected tab is disabled, fall back the roving tab stop to the
+    // first enabled tab so the tablist stays reachable via Tab.
+    const tabStop = this._isDisabled(this.selected) ? this._seek(-1, 1) : this.selected;
     return html`
       <div class="tabs" part="base tabs">
-        <div class="tabs__list" role="tablist" aria-orientation=${this.orientation} @keydown=${this._handleKeydown}>
+        <div
+          class="tabs__list"
+          role="tablist"
+          aria-orientation=${this.orientation}
+          aria-label=${this.label || nothing}
+          @keydown=${this._handleKeydown}
+        >
           <!--
             Hidden from assistive tech rather than given a role: a tablist's
             children are tabs, and this one is light. What it marks is already
@@ -494,11 +505,12 @@ export class ArcTabs extends DeclaredPropsMixin(LitElement) {
           ${this._tabs.map(
             (tab, i) => html`
             <button
+              type="button"
               class="tabs__tab"
               role="tab"
               aria-selected=${i === this.selected ? 'true' : 'false'}
               ?disabled=${tab.disabled === true}
-              tabindex=${i === this.selected ? '0' : '-1'}
+              tabindex=${i === tabStop ? '0' : '-1'}
               id="tab-${i}"
               aria-controls="panel"
               @click=${() => this._select(i)}

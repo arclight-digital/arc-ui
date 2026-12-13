@@ -133,16 +133,23 @@ export class ArcSettingsLayout extends DeclaredPropsMixin(LitElement) {
   constructor() {
     super();
     this._onHashChange = this._onHashChange.bind(this);
+    this._navObserver = null;
   }
 
   connectedCallback() {
     super.connectedCallback();
     window.addEventListener('hashchange', this._onHashChange);
+    if (typeof MutationObserver !== 'undefined') {
+      this._navObserver = new MutationObserver(() => this._sync());
+      this._navObserver.observe(this, { childList: true, subtree: true });
+    }
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     window.removeEventListener('hashchange', this._onHashChange);
+    this._navObserver?.disconnect();
+    this._navObserver = null;
   }
 
   firstUpdated() {
@@ -170,6 +177,17 @@ export class ArcSettingsLayout extends DeclaredPropsMixin(LitElement) {
     this._sync();
   }
 
+  _hashId(href) {
+    if (!href || !href.startsWith('#')) return null;
+    const raw = href.slice(1);
+    if (!raw) return null;
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw;
+    }
+  }
+
   /**
    * Mark the item for the current hash active, or the first item when no item
    * matches, and with `sections` show only its section. The URL is the state:
@@ -179,15 +197,62 @@ export class ArcSettingsLayout extends DeclaredPropsMixin(LitElement) {
   _sync() {
     const items = this._items;
     if (!items.length) return;
-    const hash = typeof location === 'undefined' ? '' : location.hash;
-    const current = items.find((i) => i.href && i.href === hash) ?? items[0];
+    const knownIds = new Set(items.map((i) => this._hashId(i.href)).filter(Boolean));
+    const slot = this.shadowRoot?.querySelector('slot:not([name])');
+    const assigned = slot?.assignedElements({ flatten: true }) ?? [];
+
+    // Before first update (SSR and pre-hydration slotReaders), stay deterministic
+    // and avoid mutating child reactive properties (`item.active`) or reading
+    // browser-only `location.hash`, which would cause Lit hydration noCommit desync.
+    if (!this.hasUpdated) {
+      if (!this.sections) return;
+      const id = this._hashId(items[0].href);
+      if (!id) return;
+      for (const el of assigned) {
+        if (el.id && knownIds.has(el.id)) {
+          const hide = el.id !== id;
+          el.hidden = hide;
+          el.toggleAttribute('data-arc-section-hidden', hide);
+        }
+      }
+      return;
+    }
+
+    const rawHash = typeof location === 'undefined' ? '' : location.hash;
+    let decodedHash = rawHash;
+    try {
+      decodedHash = decodeURIComponent(rawHash);
+    } catch {
+      // Malformed percent-encoding: fall back to raw hash.
+    }
+    const matched = rawHash
+      ? items.find((i) => i.href && (i.href === rawHash || i.href === decodedHash))
+      : null;
+    // If an unrelated in-section hash (e.g. `#api-keys` or `#main`) arrives via
+    // hashchange, keep the currently active section rather than resetting to item 0.
+    const existingActive = rawHash && !matched ? items.find((i) => i.active) : null;
+    const current = matched ?? existingActive ?? items[0];
     for (const item of items) item.active = item === current;
-    if (hash) this._revealInNav(current);
-    if (!this.sections) return;
-    const id = current.href?.startsWith('#') ? current.href.slice(1) : null;
-    const slot = this.shadowRoot.querySelector('slot:not([name])');
-    for (const el of slot?.assignedElements({ flatten: true }) ?? []) {
-      if (el.id) el.hidden = el.id !== id;
+    if (matched) this._revealInNav(current);
+
+    if (!this.sections) {
+      for (const el of assigned) {
+        if (el.hasAttribute('data-arc-section-hidden')) {
+          el.hidden = false;
+          el.removeAttribute('data-arc-section-hidden');
+        }
+      }
+      return;
+    }
+
+    const id = this._hashId(current.href);
+    if (!id) return;
+    for (const el of assigned) {
+      if (el.id && knownIds.has(el.id)) {
+        const hide = el.id !== id;
+        el.hidden = hide;
+        el.toggleAttribute('data-arc-section-hidden', hide);
+      }
     }
   }
 

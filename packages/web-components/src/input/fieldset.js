@@ -10,7 +10,13 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  */
 const cascaded = new WeakSet();
 
-const isControl = (el) => !!customElements.get(el.localName)?.formAssociated;
+const NATIVE_CONTROLS = new Set(['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON']);
+const EXTRA_ARC_CONTROLS = new Set(['ARC-BUTTON', 'ARC-ICON-BUTTON', 'ARC-SEARCH']);
+
+const isControl = (el) =>
+  NATIVE_CONTROLS.has(el.tagName) ||
+  EXTRA_ARC_CONTROLS.has(el.tagName) ||
+  !!(el.constructor?.formAssociated || customElements.get(el.localName)?.formAssociated);
 
 /**
  * Grouped form section with legend, description, error message, and optional card variant. Wraps
@@ -178,14 +184,22 @@ export class ArcFieldset extends DeclaredPropsMixin(LitElement) {
    */
   _cascadeDisabled() {
     for (const el of this.querySelectorAll('*')) {
-      if (!isControl(el)) continue;
-      if (el.shadowRoot && !el.hasUpdated) {
+      if (isControl(el)) {
+        if (el.shadowRoot && !el.hasUpdated) {
+          customElements
+            .whenDefined(el.localName)
+            .then(() => el.updateComplete)
+            .then(() => this._syncControl(el));
+        } else {
+          this._syncControl(el);
+        }
+      } else if (el.localName.includes('-') && !customElements.get(el.localName)) {
         customElements
           .whenDefined(el.localName)
           .then(() => el.updateComplete)
-          .then(() => this._syncControl(el));
-      } else {
-        this._syncControl(el);
+          .then(() => {
+            if (isControl(el)) this._syncControl(el);
+          });
       }
     }
   }
@@ -198,7 +212,10 @@ export class ArcFieldset extends DeclaredPropsMixin(LitElement) {
       if (el.hasAttribute('disabled')) return;
       cascaded.add(el);
       el.setAttribute('disabled', '');
-    } else if (cascaded.has(el) && !el.parentElement?.closest('arc-fieldset[disabled]')) {
+    } else if (
+      cascaded.has(el) &&
+      !el.parentElement?.closest('arc-fieldset[disabled], arc-form[disabled]')
+    ) {
       cascaded.delete(el);
       el.removeAttribute('disabled');
     }

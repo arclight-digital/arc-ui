@@ -2,6 +2,7 @@ import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
 import { hydrateImages } from '../shared/hydrate-images.js';
+import { sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
  * Enhanced image component with shimmer loading skeleton, smooth fade-in transition, error
@@ -34,6 +35,7 @@ export class ArcImage extends DeclaredPropsMixin(LitElement) {
     loading: oneOf(['lazy', 'eager'], { reflect: false }),
     fallback: { type: String },
     _state: { state: true },
+    _fallbackFailed: { state: true },
   };
 
   static styles = [
@@ -112,6 +114,19 @@ export class ArcImage extends DeclaredPropsMixin(LitElement) {
         font-size: var(--_text-sm);
       }
 
+      /* Without an explicit aspect ratio, unmounting the <img> on error would
+         collapse an absolute-only wrapper to 0px height. */
+      :host(:not([aspect="1/1"]):not([aspect="4/3"]):not([aspect="16/9"]):not([aspect="21/9"]):not([aspect="3/4"]):not([aspect="9/16"])) .fallback {
+        position: relative;
+        min-height: 120px;
+      }
+
+      .fallback__img {
+        object-fit: contain;
+        max-width: 100%;
+        max-height: 100%;
+      }
+
       .fallback__icon {
         width: 32px;
         height: 32px;
@@ -131,17 +146,22 @@ export class ArcImage extends DeclaredPropsMixin(LitElement) {
     this.alt = '';
     this.fallback = '';
     this._state = 'loading'; // loading | loaded | error
+    this._fallbackFailed = false;
   }
 
   connectedCallback() {
-    super.connectedCallback();
-    // The server's <img> may have finished loading before this listener existed.
+    // Before super: ReactiveElement creates shadowRoot there, so checking
+    // beforehand distinguishes parser-attached DSD from client-created mounts.
     hydrateImages(this);
+    super.connectedCallback();
   }
 
-  updated(changed) {
+  willUpdate(changed) {
     if (changed.has('src')) {
       this._state = 'loading';
+      this._fallbackFailed = false;
+    } else if (changed.has('fallback')) {
+      this._fallbackFailed = false;
     }
   }
 
@@ -165,7 +185,17 @@ export class ArcImage extends DeclaredPropsMixin(LitElement) {
     );
   }
 
+  _onFallbackError() {
+    this._fallbackFailed = true;
+  }
+
   render() {
+    const safeSrc = sanitizeUrl(this.src, { allowDataImage: true, allowBlob: true });
+    const safeFallback =
+      !this._fallbackFailed && this.fallback
+        ? sanitizeUrl(this.fallback, { allowDataImage: true, allowBlob: true })
+        : '';
+
     return html`
       <div class="image-wrapper" part="base wrapper">
         ${
@@ -173,20 +203,20 @@ export class ArcImage extends DeclaredPropsMixin(LitElement) {
             ? html`
             <div class="fallback" part="fallback">
               ${
-                this.fallback
-                  ? html`<img src=${this.fallback} alt=${this.alt} class="loaded" style="object-fit:contain;max-width:60%;max-height:60%;" />`
-                  : html`<svg class="fallback__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>`
+                safeFallback
+                  ? html`<img src=${safeFallback} alt=${this.alt} class="loaded fallback__img" @error=${this._onFallbackError} />`
+                  : html`<svg class="fallback__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>`
               }
             </div>
           `
             : nothing
         }
-        <div class="shimmer ${this._state !== 'loading' ? 'shimmer--hidden' : ''}" aria-hidden="true"></div>
+        <div class="shimmer ${this._state !== 'loading' || !safeSrc ? 'shimmer--hidden' : ''}" aria-hidden="true"></div>
         ${
-          this._state !== 'error'
+          this._state !== 'error' && safeSrc
             ? html`
             <img
-              src=${this.src}
+              src=${safeSrc}
               alt=${this.alt}
               loading=${this.loading}
               class=${this._state === 'loaded' ? 'loaded' : ''}

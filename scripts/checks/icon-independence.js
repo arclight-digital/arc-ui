@@ -185,7 +185,7 @@ if (failures.length > 0) {
   for (const f of failures) console.error(`  ${f}`);
   console.error(
     `\n  Core ships no icons. A library registers itself:\n` +
-      `      import '${ICONS_PKG}/phosphor.register';\n` +
+      `      import '${ICONS_PKG}/phosphor';\n` +
       `  and core's whole side of that seam is iconRegistry.register(). If a component\n` +
       `  needs a specific glyph, register it by hand rather than reaching for a pack.\n`,
   );

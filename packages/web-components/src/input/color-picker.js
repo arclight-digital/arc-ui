@@ -1,7 +1,11 @@
 import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { FormControlMixin } from '../shared/form-control-mixin.js';
-import { DeclaredPropsMixin, flag, oneOf, list } from '../shared/props.js';
+import { DeclaredPropsMixin, oneOf, list } from '../shared/props.js';
+
+const HEX_COLOR_RE = /^#[0-9a-f]{3,8}$/i;
+const safeHex = (val, fallback = '#000000') =>
+  typeof val === 'string' && HEX_COLOR_RE.test(val.trim()) ? val.trim() : fallback;
 
 /** Whether two preset lists would draw the same row of swatches. */
 const sameColors = (a, b) =>
@@ -19,8 +23,8 @@ const sameColors = (a, b) =>
  * @prop {boolean} disabled - Disables all interaction, reducing opacity to 40% and blocking pointer events.
  * @prop {boolean} readonly - Prevents changing the color via the area, hue slider, hex input, or swatches while the picker stays focusable and the value still submits.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the swatch and trigger.
- * @fires arc-input - Fired continuously as the color changes, including every frame of a drag across the saturation area or hue track. Use for live previews. `event.detail.value` contains the hex string.
- * @fires arc-change - Fired once the color is committed: the pointer released after a drag, a preset clicked, or a valid hex typed and blurred. Use for anything expensive. `event.detail.value` contains the hex string.
+ * @fires {CustomEvent<{ value: string }>} arc-input - Fired continuously as the color changes, including every frame of a drag across the saturation area or hue track. Use for live previews. `event.detail.value` contains the hex string.
+ * @fires {CustomEvent<{ value: string }>} arc-change - Fired once the color is committed: the pointer released after a drag, a preset clicked, or a valid hex typed and blurred. Use for anything expensive. `event.detail.value` contains the hex string.
  * @slot none
  * @csspart base - The root element.
  * @csspart picker
@@ -92,6 +96,12 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
         cursor: crosshair;
         overflow: hidden;
         touch-action: none;
+      }
+
+      .picker__area:focus-visible,
+      .picker__hue-track:focus-visible {
+        outline: none;
+        box-shadow: var(--interactive-focus);
       }
 
       .picker__area-gradient {
@@ -283,8 +293,13 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this._draggingArea = false;
+    this._draggingHue = false;
+    this._areaEl = null;
+    this._hueTrackEl = null;
     window.removeEventListener('pointermove', this._onPointerMoveBound);
     window.removeEventListener('pointerup', this._onPointerUpBound);
+    window.removeEventListener('pointercancel', this._onPointerUpBound);
   }
 
   /* ---- Color conversion ---- */
@@ -390,26 +405,54 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
     e.preventDefault();
     this._draggingArea = true;
     this._areaEl = this.shadowRoot.querySelector('.picker__area');
-    e.target.setPointerCapture(e.pointerId);
+    try {
+      e.target.setPointerCapture(e.pointerId);
+    } catch {
+      // Synthetic pointer events in tests may carry an unregistered pointerId.
+    }
     this._updateAreaFromPointer(e);
     window.addEventListener('pointermove', this._onPointerMoveBound);
     window.addEventListener('pointerup', this._onPointerUpBound);
+    window.addEventListener('pointercancel', this._onPointerUpBound);
   }
 
   _updateAreaFromPointer(e) {
     const area = this._areaEl;
     if (!area) return;
     const rect = area.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    // x = saturation (0..100), y inverted = lightness (100..0 mapped through hue)
-    // Using HSB-like mapping: saturation = x, lightness derived from both
-    this._sat = Math.round(x * 100);
-    this._lit = Math.round((1 - y) * 50 + (1 - x) * (1 - y) * 50);
-    // Simpler standard mapping: x = saturation, y = lightness (inverted)
+    // Standard HSL mapping: x = saturation (0..100), y inverted = lightness (100..0).
     this._sat = Math.round(x * 100);
     this._lit = Math.round((1 - y) * 100);
     this._updateFromHSL();
+  }
+
+  _onAreaKeydown(e) {
+    if (this.disabled || this.readonly) return;
+    const step = e.shiftKey ? 10 : 1;
+    let handled = true;
+    switch (e.key) {
+      case 'ArrowRight':
+        this._sat = Math.min(100, Math.round(this._sat) + step);
+        break;
+      case 'ArrowLeft':
+        this._sat = Math.max(0, Math.round(this._sat) - step);
+        break;
+      case 'ArrowUp':
+        this._lit = Math.min(100, Math.round(this._lit) + step);
+        break;
+      case 'ArrowDown':
+        this._lit = Math.max(0, Math.round(this._lit) - step);
+        break;
+      default:
+        handled = false;
+    }
+    if (!handled) return;
+    e.preventDefault();
+    this._updateFromHSL();
+    this._commit();
   }
 
   /* ---- Hue slider interaction ---- */
@@ -419,19 +462,53 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
     e.preventDefault();
     this._draggingHue = true;
     this._hueTrackEl = this.shadowRoot.querySelector('.picker__hue-track');
-    e.target.setPointerCapture(e.pointerId);
+    try {
+      e.target.setPointerCapture(e.pointerId);
+    } catch {
+      // Synthetic pointer events in tests may carry an unregistered pointerId.
+    }
     this._updateHueFromPointer(e);
     window.addEventListener('pointermove', this._onPointerMoveBound);
     window.addEventListener('pointerup', this._onPointerUpBound);
+    window.addEventListener('pointercancel', this._onPointerUpBound);
   }
 
   _updateHueFromPointer(e) {
     const track = this._hueTrackEl;
     if (!track) return;
     const rect = track.getBoundingClientRect();
+    if (rect.width <= 0) return;
     const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     this._hue = Math.round(x * 360);
     this._updateFromHSL();
+  }
+
+  _onHueKeydown(e) {
+    if (this.disabled || this.readonly) return;
+    const step = e.shiftKey ? 10 : 1;
+    let handled = true;
+    switch (e.key) {
+      case 'ArrowRight':
+      case 'ArrowUp':
+        this._hue = Math.min(360, Math.round(this._hue) + step);
+        break;
+      case 'ArrowLeft':
+      case 'ArrowDown':
+        this._hue = Math.max(0, Math.round(this._hue) - step);
+        break;
+      case 'Home':
+        this._hue = 0;
+        break;
+      case 'End':
+        this._hue = 360;
+        break;
+      default:
+        handled = false;
+    }
+    if (!handled) return;
+    e.preventDefault();
+    this._updateFromHSL();
+    this._commit();
   }
 
   /* ---- Shared pointer handlers ---- */
@@ -449,6 +526,7 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
     this._hueTrackEl = null;
     window.removeEventListener('pointermove', this._onPointerMoveBound);
     window.removeEventListener('pointerup', this._onPointerUpBound);
+    window.removeEventListener('pointercancel', this._onPointerUpBound);
     // Releasing the pointer is the commit. Guarded, because this handler is
     // also reached by a pointerup that never dragged anything.
     if (wasDragging) this._commit();
@@ -466,9 +544,11 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
     if (!hex.startsWith('#')) hex = '#' + hex;
     if (/^#[0-9a-f]{6}$/i.test(hex)) {
       hex = hex.toLowerCase();
-      this.value = hex;
       this._hexInput = hex;
+      if (hex === (this.value || '').toLowerCase()) return;
+      this.value = hex;
       this._parseHex(hex);
+      this._updateFormValue();
       // Typing in the hex field is edit-and-commit in one: this runs on blur
       // or Enter, never per keystroke.
       this.dispatchEvent(
@@ -511,7 +591,9 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
   /* ---- Render ---- */
 
   get _areaBackground() {
-    return `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(${this._hue}, 100%, 50%))`;
+    // HSL saturation (x: grey -> full hue) × lightness (y: white -> neutral -> black)
+    // matches the crosshair's (sat%, 100 - lit%) coordinates directly.
+    return `linear-gradient(to bottom, #fff 0%, rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0) 50%, #000 100%), linear-gradient(to right, #808080, hsl(${this._hue}, 100%, 50%))`;
   }
 
   get _crosshairX() {
@@ -527,13 +609,24 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
   }
 
   render() {
+    const safeValue = safeHex(this.value, this._hslToHex(this._hue, this._sat, this._lit));
+    const currentLower = (this.value || '').toLowerCase();
+
     return html`
       <div class="picker" part="base picker">
         ${this.label ? html`<span class="picker__label" part="label">${this.label}</span>` : ''}
 
         <div
           class="picker__area"
+          role="slider"
+          tabindex=${this.disabled ? '-1' : '0'}
+          aria-label="Color saturation and lightness"
+          aria-valuetext="Saturation ${Math.round(this._sat)}%, Lightness ${Math.round(this._lit)}%"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow=${Math.round(this._sat)}
           @pointerdown=${this._onAreaPointerDown}
+          @keydown=${this._onAreaKeydown}
           part="area"
         >
           <div
@@ -542,13 +635,20 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
           ></div>
           <div
             class="picker__crosshair"
-            style="left: ${this._crosshairX}; top: ${this._crosshairY}; background: ${this.value}"
+            style="left: ${this._crosshairX}; top: ${this._crosshairY}; background: ${safeValue}"
           ></div>
         </div>
 
         <div
           class="picker__hue-track"
+          role="slider"
+          tabindex=${this.disabled ? '-1' : '0'}
+          aria-label="Hue"
+          aria-valuemin="0"
+          aria-valuemax="360"
+          aria-valuenow=${Math.round(this._hue)}
           @pointerdown=${this._onHuePointerDown}
+          @keydown=${this._onHueKeydown}
           part="hue-track"
         >
           <div
@@ -560,13 +660,13 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
         <div class="picker__hex-row" part="hex-row">
           <div
             class="picker__preview"
-            style="background: ${this.value}"
+            style="background: ${safeValue}"
             part="preview"
           ></div>
           <input
             class="picker__hex-input"
             type="text"
-            maxlength="7"
+            maxlength="16"
             .value=${this._hexInput}
             ?disabled=${this.disabled}
             ?readonly=${this.readonly}
@@ -582,19 +682,22 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
           this._presets && this._presets.length
             ? html`
           <div class="picker__presets" part="presets" role="listbox" aria-label="Color presets">
-            ${this._presets.map(
-              (c) => html`
+            ${this._presets.map((c) => {
+              const cleanPreset = safeHex(c, '');
+              const active = typeof c === 'string' && c.toLowerCase() === currentLower;
+              return html`
               <button
-                class="picker__swatch ${c.toLowerCase() === this.value ? 'picker__swatch--active' : ''}"
-                style="background: ${c}"
+                class="picker__swatch ${active ? 'picker__swatch--active' : ''}"
+                type="button"
+                style="background: ${cleanPreset}"
                 role="option"
-                aria-selected=${c.toLowerCase() === this.value ? 'true' : 'false'}
+                aria-selected=${active ? 'true' : 'false'}
                 aria-label=${c}
                 ?disabled=${this.disabled}
                 @click=${() => this._selectPreset(c)}
               ></button>
-            `,
-            )}
+            `;
+            })}
           </div>
         `
             : ''

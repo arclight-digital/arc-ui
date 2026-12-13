@@ -1,14 +1,17 @@
 #!/usr/bin/env node
-import { execSync } from 'child_process';
-import { resolve, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync } from 'node:fs';
+import { resolve, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const version = process.argv[2];
 
-if (!version) {
-  console.error('Usage: pnpm bump <version>');
-  console.error('  e.g. pnpm bump 1.4.0');
+if (!version || !SEMVER_RE.test(version)) {
+  console.error('Usage: pnpm bump-versions <version>');
+  console.error('  e.g. pnpm bump-versions 5.0.0');
+  if (version) console.error(`  Invalid semver version: "${version}"`);
   process.exit(1);
 }
 
@@ -31,27 +34,30 @@ if (!version) {
  * keeps the thing that has to stay true: every wrapper's core floor is a caret
  * stamped at pack time, so an unpublished wrapper still accepts the new core.
  */
-const packages = [
-  '.',
-  'packages/web-components',
-  'packages/icons',
-  'packages/react',
-  'packages/vue',
-  'packages/svelte',
-  'packages/angular',
-  'packages/solid',
-  'packages/preact',
-  'packages/html',
-  'docs',
-];
+const workspacePackages = readdirSync(join(root, 'packages'), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => `packages/${entry.name}`)
+  .sort();
+
+const packages = ['.', ...workspacePackages, 'docs'];
 
 for (const pkg of packages) {
   const cwd = resolve(root, pkg);
-  try {
-    execSync(`pnpm version ${version} --no-git-tag-version`, { cwd, stdio: 'pipe' });
-    console.log(`  ${pkg === '.' ? 'root' : pkg} → v${version}`);
-  } catch {
+  if (!existsSync(join(cwd, 'package.json'))) {
     console.log(`  ${pkg} — skipped (no package.json)`);
+    continue;
+  }
+  try {
+    execFileSync('pnpm', ['version', version, '--no-git-tag-version'], {
+      cwd,
+      stdio: 'pipe',
+      encoding: 'utf-8',
+    });
+    console.log(`  ${pkg === '.' ? 'root' : pkg} → v${version}`);
+  } catch (err) {
+    const detail = `${err.stdout ?? ''}${err.stderr ?? ''}`.trim() || err.message;
+    console.error(`  ✗ ${pkg}: failed to bump to v${version}\n    ${detail}`);
+    process.exit(1);
   }
 }
 
@@ -59,6 +65,9 @@ for (const pkg of packages) {
 // leaves it behind and the release workflow's generate-diff gate fails before
 // it publishes anything — which is exactly how v2.11.1 stalled.
 console.log('\nRegenerating version-stamped output…');
-execSync('node scripts/generate.js', { cwd: root, stdio: 'inherit' });
+execFileSync(process.execPath, [resolve(root, 'scripts/generate.js')], {
+  cwd: root,
+  stdio: 'inherit',
+});
 
 console.log(`\nAll packages bumped to v${version}`);

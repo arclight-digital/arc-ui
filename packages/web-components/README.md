@@ -116,11 +116,16 @@ attribute, and attribute-value completion (with hover docs) in plain HTML:
 
 React 19 renders custom elements natively. If you use the tags directly
 instead of [`@arclux/arc-ui-react`](https://www.npmjs.com/package/@arclux/arc-ui-react),
-opt into typed JSX for all `arc-*` tags:
+opt into typed JSX for all `arc-*` tags by adding a reference in your project's
+`env.d.ts` (or `src/arc-ui.d.ts`):
 
-```json
-{ "compilerOptions": { "types": ["@arclux/arc-ui/react-jsx"] } }
+```ts
+/// <reference path="../node_modules/@arclux/arc-ui/types/react-jsx.d.ts" />
 ```
+
+(Or add `"node_modules/@arclux/arc-ui/types/react-jsx.d.ts"` to `"include"` in
+`tsconfig.json` — TypeScript's `compilerOptions.types` does not resolve scoped
+subpath exports.)
 
 `<arc-button variant="primry">` then fails to compile with
 *Did you mean '"primary"'?*.

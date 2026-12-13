@@ -82,9 +82,8 @@ if (typeof customElements !== 'undefined' && typeof document !== 'undefined') {
   const define = customElements.define.bind(customElements);
   let warned = false;
 
-  customElements.define = function arcHydrationOrderCheck(name, constructor, options) {
-    define(name, constructor, options);
-    if (warned || !name.startsWith('arc-')) return;
+  const checkConstructor = (name, constructor) => {
+    if (warned || !name.startsWith('arc-') || !constructor) return;
     if (!document.documentElement?.hasAttribute('data-arc-ssr')) return;
 
     let patched;
@@ -120,4 +119,28 @@ if (typeof customElements !== 'undefined' && typeof document !== 'undefined') {
         'becomes a cross-chunk import too, and keeps its source order.',
     );
   };
+
+  customElements.define = function arcHydrationOrderCheck(name, constructor, options) {
+    define(name, constructor, options);
+    checkConstructor(name, constructor);
+  };
+
+  // Catch static-import hoisting where every customElements.define() already
+  // executed before hydrate.js ran (so the define wrapper above sees zero calls).
+  const checkExisting = () => {
+    if (warned || !document.documentElement?.hasAttribute('data-arc-ssr')) return;
+    const seen = new Set();
+    for (const el of document.querySelectorAll('*')) {
+      const tag = el.localName;
+      if (!tag.startsWith('arc-') || seen.has(tag)) continue;
+      seen.add(tag);
+      const ctor = customElements.get(tag);
+      if (ctor) checkConstructor(tag, ctor);
+      if (warned) return;
+    }
+  };
+  queueMicrotask(checkExisting);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', checkExisting, { once: true });
+  }
 }

@@ -1,8 +1,9 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { observeResize } from '../shared/subscriptions.js';
 import { DeclaredPropsMixin, num } from '../shared/props.js';
 import { hydrateImages } from '../shared/hydrate-images.js';
+import { sanitizeUrl } from '../shared/sanitize-markup.js';
 
 const MIN_SIZE = 32;
 const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
@@ -19,10 +20,11 @@ const ARROW_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
  * @tag arc-image-cropper
  * @status beta
  * @prop {string} src - Image URL, object URL, or data URL to crop. Must be same-origin or CORS-enabled for canvas export.
+ * @prop {string} crossorigin - CORS mode forwarded to the inner `<img>` (`anonymous`, `use-credentials`, or empty string to omit). Defaults to `anonymous`.
  * @prop {number} height - Fixed stage height in pixels. The image is letterboxed to fit.
  * @prop {number} aspect - Crop aspect ratio as width/height (e.g. `1`, `16/9`). `0` allows free-form cropping.
  * @prop {number} zoom - Image zoom factor, clamped to 1-4 on the property as well as on the slider. Scales the image around its center; also settable via the built-in slider.
- * @fires arc-crop-change - Fired when the crop changes (drag, resize, keyboard, zoom, stage resize). `event.detail` is `{ x, y, width, height }` in natural image pixels, debounced to animation frames.
+ * @fires {CustomEvent<{ x: number, y: number, width: number, height: number }>} arc-crop-change - Fired when the crop changes (drag, resize, keyboard, zoom, stage resize). `event.detail` is `{ x, y, width, height }` in natural image pixels, debounced to animation frames.
  * @slot none
  * @csspart base - The root element.
  * @csspart stage
@@ -36,7 +38,8 @@ const ARROW_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
 export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
   static properties = {
     src: { type: String, reflect: true },
-    height: { type: Number, reflect: true },
+    crossorigin: { type: String },
+    height: num({ default: 320, min: 1, clamp: 'toRange', reflect: true }),
     aspect: num({ default: 0, min: 0, clamp: 'toRange', reflect: true }),
     /**
      * The docs said "clamped to 1-4" and nothing clamped (finding #47). The
@@ -276,8 +279,8 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
   constructor() {
     super();
     this.src = '';
-    this.height = 320;
-    // `zoom` is seeded from its declaration; see DeclaredPropsMixin.
+    this.crossorigin = 'anonymous';
+    // `zoom` and `height` are seeded from their declarations; see DeclaredPropsMixin.
     this._loaded = false;
     this._errored = false;
     this._rect = null;
@@ -287,23 +290,47 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
     this._natH = 0;
     this._drag = null;
     this._changeRaf = 0;
+    this._needsChange = false;
     this._onPointerMoveBound = this._onPointerMove.bind(this);
     this._onPointerUpBound = this._onPointerUp.bind(this);
     // The stage is handed back on each delivery rather than closed over, so a
     // re-rendered stage cannot leave this measuring a detached element.
     observeResize(this, '.stage', (stage) => {
+      const prevGeom = this._geom;
+      const prevNorm =
+        this._rect && prevGeom && prevGeom.dispW > 0 && prevGeom.dispH > 0
+          ? {
+              x: (this._rect.x - prevGeom.imgX) / prevGeom.dispW,
+              y: (this._rect.y - prevGeom.imgY) / prevGeom.dispH,
+              width: this._rect.width / prevGeom.dispW,
+              height: this._rect.height / prevGeom.dispH,
+            }
+          : null;
       this._stageW = stage.clientWidth;
-      if (this._rect) {
-        this._rect = this._clampRect(this._rect);
+      if (!this._rect && this._loaded && this._stageW > 0) {
+        this._initRect();
+        this._scheduleChange();
+      } else if (this._rect) {
+        const nextGeom = this._geom;
+        if (prevNorm && nextGeom) {
+          this._rect = this._clampRect({
+            x: nextGeom.imgX + prevNorm.x * nextGeom.dispW,
+            y: nextGeom.imgY + prevNorm.y * nextGeom.dispH,
+            width: prevNorm.width * nextGeom.dispW,
+            height: prevNorm.height * nextGeom.dispH,
+          });
+        } else {
+          this._rect = this._clampRect(this._rect);
+        }
         this._scheduleChange();
       }
     });
   }
 
   connectedCallback() {
-    super.connectedCallback();
-    // The server's <img> may have finished loading before this listener existed.
+    // Before super: distinguishes parser-attached DSD from client-created mounts.
     hydrateImages(this);
+    super.connectedCallback();
   }
 
   firstUpdated() {
@@ -314,21 +341,22 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
     super.disconnectedCallback();
     if (this._changeRaf) cancelAnimationFrame(this._changeRaf);
     this._changeRaf = 0;
+    this._drag = null;
     window.removeEventListener('pointermove', this._onPointerMoveBound);
     window.removeEventListener('pointerup', this._onPointerUpBound);
+    window.removeEventListener('pointercancel', this._onPointerUpBound);
   }
 
   willUpdate(changed) {
+    super.willUpdate?.(changed);
     if (changed.has('src') && changed.get('src') !== undefined) {
       this._loaded = false;
       this._errored = false;
       this._rect = null;
       this._natW = 0;
       this._natH = 0;
+      return;
     }
-  }
-
-  updated(changed) {
     if (!this._loaded || !this._rect) return;
     if (changed.has('aspect') && this._aspect > 0) {
       const r = this._rect;
@@ -341,9 +369,17 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
         width: r.width,
         height: h,
       });
-      this._scheduleChange();
+      this._needsChange = true;
     } else if (changed.has('zoom') || changed.has('height')) {
       this._rect = this._clampRect(this._rect);
+      this._needsChange = true;
+    }
+  }
+
+  updated(changed) {
+    super.updated?.(changed);
+    if (this._needsChange) {
+      this._needsChange = false;
       this._scheduleChange();
     }
   }
@@ -434,9 +470,14 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
     e.preventDefault();
     const mode = e.target.dataset?.handle || 'move';
     this._drag = { mode, startX: e.clientX, startY: e.clientY, rect: { ...this._rect } };
-    e.target.setPointerCapture(e.pointerId);
+    try {
+      e.target.setPointerCapture(e.pointerId);
+    } catch {
+      // Synthetic pointer events in tests carry an unregistered pointerId.
+    }
     window.addEventListener('pointermove', this._onPointerMoveBound);
     window.addEventListener('pointerup', this._onPointerUpBound);
+    window.addEventListener('pointercancel', this._onPointerUpBound);
   }
 
   _onPointerMove(e) {
@@ -456,6 +497,7 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
     this._drag = null;
     window.removeEventListener('pointermove', this._onPointerMoveBound);
     window.removeEventListener('pointerup', this._onPointerUpBound);
+    window.removeEventListener('pointercancel', this._onPointerUpBound);
   }
 
   _resizeRect(r0, hd, dx, dy) {
@@ -485,9 +527,11 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
     if (hasE || hasW) {
       const anchorX = hasW ? r0.x + r0.width : r0.x;
       const anchorY = hasN ? r0.y + r0.height : r0.y;
-      let w = r0.width + (hasE ? dx : -dx);
+      const candW = r0.width + (hasE ? dx : -dx);
+      let w = candW;
       if (hasN || hasS) {
-        w = Math.max(w, (r0.height + (hasS ? dy : -dy)) * a);
+        const wFromH = (r0.height + (hasS ? dy : -dy)) * a;
+        w = Math.abs(candW - r0.width) >= Math.abs(wFromH - r0.width) ? candW : wFromH;
       }
       const horizRoom = hasE ? g.bRight - anchorX : anchorX - g.bx;
       let vertRoom;
@@ -620,11 +664,13 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
     const y = clampY((r.y - g.imgY) / g.scale);
     const right = clampX((r.x + r.width - g.imgX) / g.scale);
     const bottom = clampY((r.y + r.height - g.imgY) / g.scale);
+    const rx = Math.min(Math.round(x), Math.max(0, this._natW - 1));
+    const ry = Math.min(Math.round(y), Math.max(0, this._natH - 1));
     return {
-      x: Math.round(x),
-      y: Math.round(y),
-      width: Math.max(1, Math.round(right - x)),
-      height: Math.max(1, Math.round(bottom - y)),
+      x: rx,
+      y: ry,
+      width: Math.max(1, Math.min(this._natW - rx, Math.round(right - x))),
+      height: Math.max(1, Math.min(this._natH - ry, Math.round(bottom - y))),
     };
   }
 
@@ -726,14 +772,15 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
     return html`
       <div class="stage" part="base stage" style="height:${this.height}px">
         ${
-          this.src && !this._errored
+          sanitizeUrl(this.src, { allowDataImage: true, allowBlob: true }) && !this._errored
             ? html`
           <img
             class="stage__img ${this._loaded && g ? '' : 'stage__img--hidden'}"
             part="image"
-            src=${this.src}
+            src=${sanitizeUrl(this.src, { allowDataImage: true, allowBlob: true }) || nothing}
+            crossorigin=${this.crossorigin || nothing}
             alt=""
-            style=${g ? `left:${g.imgX}px;top:${g.imgY}px;width:${g.dispW}px;height:${g.dispH}px` : ''}
+            style=${g ? `left:${g.imgX}px;top:${g.imgY}px;width:${g.dispW}px;height:${g.dispH}px` : nothing}
             @load=${this._onImgLoad}
             @error=${this._onImgError}
           />

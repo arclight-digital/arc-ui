@@ -10,6 +10,7 @@ import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
  * @status stable
  * @prop {number} max - Maximum number of avatars to display. Excess avatars are hidden and a "+N" overflow badge is shown.
  * @prop {'sm' | 'md' | 'lg'} overlap - Overlap density preset. sm = -8px, md = -12px, lg = -16px negative margin between avatars.
+ * @prop {string} label - Accessible label for the avatar group. Defaults to `"Avatar group"`.
  * @slot - Default content.
  * @csspart base - The root element.
  * @csspart group
@@ -19,13 +20,14 @@ export class ArcAvatarGroup extends DeclaredPropsMixin(LitElement) {
   static properties = {
     max: { type: Number },
     overlap: oneOf(['sm', 'md', 'lg'], { default: 'md' }),
+    label: { type: String },
     _overflow: { state: true },
   };
 
   static styles = [
     tokenStyles,
     css`
-      :host { display: inline-flex; }
+      :host { display: inline-flex; isolation: isolate; }
 
       .group {
         display: flex;
@@ -42,7 +44,7 @@ export class ArcAvatarGroup extends DeclaredPropsMixin(LitElement) {
 
       ::slotted(:hover) {
         transform: translateY(-2px) scale(1.08);
-        z-index: 100 !important;
+        z-index: 1;
         box-shadow: 0 0 0 3px var(--surface-base), var(--shadow-md);
       }
 
@@ -70,20 +72,36 @@ export class ArcAvatarGroup extends DeclaredPropsMixin(LitElement) {
   constructor() {
     super();
     this.max = Infinity;
+    this.label = '';
     this._overflow = 0;
+  }
+
+  updated(changed) {
+    if (changed.has('max') || changed.has('overlap')) {
+      const slot = this.shadowRoot?.querySelector('slot');
+      if (slot) this._syncAvatars(slot.assignedElements());
+    }
   }
 
   /** @private */
   _handleSlotChange(e) {
-    const nodes = e.target.assignedElements();
-    const overflow = nodes.length - this.max;
+    this._syncAvatars(e.target.assignedElements());
+  }
+
+  /** @private */
+  _syncAvatars(nodes) {
+    const limit =
+      this.max === Infinity || Number.isNaN(Number(this.max))
+        ? Infinity
+        : Math.max(0, Math.floor(Number(this.max)));
+    const overflow = limit === Infinity ? 0 : nodes.length - limit;
     const margins = { sm: -8, md: -12, lg: -16 };
     const ml = margins[this.overlap] ?? margins.md;
 
     nodes.forEach((node, i) => {
-      node.style.display = i < this.max ? '' : 'none';
+      node.style.display = i < limit ? '' : 'none';
       node.style.zIndex = nodes.length - i;
-      node.style.marginLeft = i === 0 ? '0' : `${ml}px`;
+      node.style.marginInlineStart = i === 0 ? '0' : `${ml}px`;
     });
 
     // State the template renders, not text written into the counter: the
@@ -99,7 +117,7 @@ export class ArcAvatarGroup extends DeclaredPropsMixin(LitElement) {
 
   render() {
     return html`
-      <div class="group" part="base group" role="group" aria-label="Avatar group">
+      <div class="group" part="base group" role="group" aria-label=${this.label || 'Avatar group'}>
         <slot @slotchange=${this._handleSlotChange}></slot>
         ${
           this._overflow > 0

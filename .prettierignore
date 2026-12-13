@@ -15,6 +15,7 @@ packages/react/src
 packages/vue/src
 packages/svelte/src
 packages/angular/src
+packages/angular/[A-Z]*/
 packages/solid/src
 packages/preact/src
 

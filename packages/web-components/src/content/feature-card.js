@@ -1,6 +1,8 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { cardHoverStyles } from '../card-styles.js';
+import { hydrateSlots } from '../shared/hydrate-slots.js';
+import { sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
  * Card with icon, heading, description, and animated hover effects.
@@ -29,6 +31,7 @@ export class ArcFeatureCard extends LitElement {
     description: { type: String },
     href: { type: String },
     action: { type: String, reflect: true },
+    _hasIcon: { state: true },
   };
 
   static styles = [
@@ -42,6 +45,16 @@ export class ArcFeatureCard extends LitElement {
       }
 
       .card { height: 100%; }
+
+      /* Suppress hover chrome on static (non-link) feature cards so users are not
+         misled into expecting click navigation. */
+      div.card:hover {
+        background: var(--border-subtle);
+      }
+
+      div.card:hover .card__inner {
+        box-shadow: none;
+      }
 
       .card__inner {
         padding: var(--space-lg);
@@ -63,7 +76,11 @@ export class ArcFeatureCard extends LitElement {
         transition: box-shadow var(--transition-slow), border-color var(--transition-slow), transform var(--transition-slow);
       }
 
-      .card:hover .card__icon {
+      .card__icon[hidden] {
+        display: none;
+      }
+
+      a.card:hover .card__icon {
         border-color: rgba(var(--accent-primary-rgb),0.3);
         box-shadow: 0 0 20px var(--accent-primary-glow), 0 0 6px var(--accent-primary-border);
         transform: translateY(-2px);
@@ -77,7 +94,7 @@ export class ArcFeatureCard extends LitElement {
         margin: 0;
       }
 
-      .card:hover .card__title { color: var(--text-primary); }
+      a.card:hover .card__title { color: var(--text-primary); }
 
       .card__desc {
         color: var(--text-secondary);
@@ -101,7 +118,7 @@ export class ArcFeatureCard extends LitElement {
         transition: color var(--transition-fast), gap var(--transition-fast);
       }
 
-      .card:hover .card__action {
+      a.card:hover .card__action {
         color: var(--accent-primary);
         gap: 10px;
       }
@@ -113,7 +130,7 @@ export class ArcFeatureCard extends LitElement {
         transition: transform var(--transition-fast);
       }
 
-      .card:hover .card__action-arrow {
+      a.card:hover .card__action-arrow {
         transform: translateX(2px);
       }
 
@@ -125,13 +142,16 @@ export class ArcFeatureCard extends LitElement {
         transition: opacity var(--transition-slow), width var(--transition-slow);
       }
 
-      .card:hover .card__rule { opacity: 0.5; width: 48px; }
+      a.card:hover .card__rule { opacity: 0.5; width: 48px; }
 
       @media (max-width: 768px) { /* --breakpoint-md */
         .card__inner { padding: var(--space-md); }
       }
     `,
   ];
+
+  /** @internal Slots read on the server and before hydration; see ssr.js. */
+  static slotReaders = { icon: '_onIconSlot' };
 
   constructor() {
     super();
@@ -140,14 +160,28 @@ export class ArcFeatureCard extends LitElement {
     this.description = '';
     this.href = '';
     this.action = '';
+    this._hasIcon = false;
+  }
+
+  _onIconSlot(e) {
+    this._hasIcon = e.target
+      .assignedNodes({ flatten: true })
+      .some((n) => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim().length > 0));
+  }
+
+  firstUpdated() {
+    hydrateSlots(this);
   }
 
   render() {
+    const showIcon = Boolean(this.icon) || this._hasIcon;
     const inner = html`
       <div class="card__inner" part="inner">
-        <div class="card__icon" part="icon"><slot name="icon">${this.icon}</slot></div>
-        <h3 class="card__title" part="title">${this.heading}</h3>
-        <p class="card__desc" part="description">${this.description}</p>
+        <div class="card__icon" part="icon" aria-hidden="true" ?hidden=${!showIcon}>
+          <slot name="icon" @slotchange=${this._onIconSlot}>${this.icon}</slot>
+        </div>
+        ${this.heading ? html`<h3 class="card__title" part="title">${this.heading}</h3>` : nothing}
+        ${this.description ? html`<p class="card__desc" part="description">${this.description}</p>` : nothing}
         ${
           this.action && this.href
             ? html`
@@ -158,14 +192,15 @@ export class ArcFeatureCard extends LitElement {
             </svg>
           </span>
         `
-            : ''
+            : nothing
         }
-        <span class="card__rule"></span>
+        ${this.href ? html`<span class="card__rule" aria-hidden="true"></span>` : nothing}
       </div>
     `;
 
     if (this.href) {
-      return html`<a class="card" href=${this.href} part="base card">${inner}</a>`;
+      const safeHref = sanitizeUrl(this.href);
+      return html`<a class="card" href=${safeHref || nothing} part="base card">${inner}</a>`;
     }
     return html`<div class="card" part="base card">${inner}</div>`;
   }

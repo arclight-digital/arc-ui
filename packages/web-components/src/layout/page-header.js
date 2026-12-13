@@ -155,9 +155,11 @@ export class ArcPageHeader extends DeclaredPropsMixin(LitElement) {
    * `assignedNodes().length` alone would call every empty slot full.
    */
   _onSlotChange(name, e) {
+    // Numeric nodeType constants (3 = TEXT_NODE, 8 = COMMENT_NODE) so this runs
+    // cleanly in Node SSR without the browser `Node` global.
     const filled = e.target
       .assignedNodes({ flatten: true })
-      .some((n) => n.nodeType !== Node.TEXT_NODE || n.textContent.trim());
+      .some((n) => n.nodeType !== 8 && (n.nodeType !== 3 || n.textContent.trim()));
     if (this._filled[name] === filled) return;
     this._filled = { ...this._filled, [name]: filled };
   }

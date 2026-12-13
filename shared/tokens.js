@@ -42,6 +42,7 @@ import {
   solveContrast,
   composite,
   contrast,
+  luminance,
   parseColor,
   formatRgb,
   oklchToRgb,
@@ -391,6 +392,8 @@ export const tokens = {
   /* ── Z-Index ── */
   zIndex: {
     base: 0,
+    sticky: 100,
+    chrome: 200,
     dropdown: 1000,
     tooltip: 1100,
     overlay: 1200,
@@ -499,7 +502,8 @@ export const tokens = {
   gradient: {
     displayText: 'linear-gradient(135deg, rgb(232, 232, 236) 0%, rgb(124, 124, 137) 100%)',
     accentText: 'linear-gradient(90deg, rgb(77, 126, 247), rgb(139, 92, 246))',
-    divider: 'linear-gradient(90deg, rgba(24, 24, 30, 0), rgb(24, 24, 30), rgba(24, 24, 30, 0))',
+    divider:
+      'linear-gradient(90deg, rgba(var(--border-default-rgb), 0), rgb(var(--border-default-rgb)), rgba(var(--border-default-rgb), 0))',
     dividerGlow:
       'linear-gradient(90deg, rgba(var(--accent-primary-rgb),0), rgba(var(--accent-primary-rgb),0.2), rgba(var(--accent-secondary-rgb),0.12), rgba(var(--accent-secondary-rgb),0))',
     /* arc-gradient-text's two decorative presets. Not brand colors and not
@@ -570,16 +574,16 @@ export const tokens = {
    * to live on `:host`, where it would beat a consumer's `:root` value.
    */
   lobe: {
-    line: 'linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0))',
+    line: 'var(--_arc-lobe-line, linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0)))',
     start:
-      'linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0))',
-    end: 'linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)))',
+      'var(--_arc-lobe-start, linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0)))',
+    end: 'var(--_arc-lobe-end, linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1))))',
     /* The soft wash behind a section rather than the lit edge of one. Sized and
        placed by the caller, because where the light comes from is the whole
        design decision — `--lobe-shape` takes anything radial-gradient's first
        argument does. */
     ambient:
-      'radial-gradient(var(--lobe-shape, ellipse), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 0.08)) 0%, rgba(var(--lobe-rgb, var(--border-default-rgb)), 0) var(--lobe-extent, 70%))',
+      'var(--_arc-lobe-ambient, radial-gradient(var(--lobe-shape, ellipse), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 0.08)) 0%, rgba(var(--lobe-rgb, var(--border-default-rgb)), 0) var(--lobe-extent, 70%)))',
   },
 
   /* ── Glow (box-shadow presets) ── */
@@ -637,7 +641,8 @@ export const tokens = {
        its light-theme retune at :root, unreachable. The themable part is only
        the alpha, so that is what crosses the boundary: --glow-status-alpha is a
        bare number, forwarded like any literal, overridden per theme below. */
-    status: '0 0 12px rgba(var(--_status-rgb), var(--glow-status-alpha, 0.15))',
+    status:
+      'var(--_arc-glow-status, 0 0 12px rgba(var(--_status-rgb), var(--glow-status-alpha, 0.15)))',
   },
 
   /* The themable half of --glow-status — see the note on glowScale.status. */
@@ -710,9 +715,6 @@ export const tokens = {
  * both rather than the one that happened to get measured. */
 const ACCENT_TINT_ALPHAS = [0.06, 0.1];
 const BODY_TEXT_CONTRAST = 4.5; // WCAG AA, normal-size text
-
-const accentTintOver = (palette) =>
-  composite(parseColor(palette.accentPrimary), ACCENT_TINT_ALPHA, parseColor(palette.bgDeep));
 
 /* The accents that are ever set as text, each on the subtle tint of itself —
  * the background they actually sit on in a badge, a callout, a current-page
@@ -857,28 +859,49 @@ const contractFor = (
 ) => ramp[key] ?? borders[key] ?? floor;
 
 /**
- * Raise every foreground and border in a palette to the contract, against that
- * palette's own `bgDeep`.
+ * Raise every foreground and border in a palette to the contract:
+ *   - Borders clear their ratio against `bgDeep`.
+ *   - Foregrounds clear their ratio against `bgDeep` AND clear `surfaceFloor`
+ *     (4.5:1 WCAG AA for base/soft schemes, 7:1 WCAG AAA for high-contrast)
+ *     against every surface in `SURFACE_KEYS` (`bgDeep` through `bgElevated`),
+ *     so menus, cards, and popovers never fall under WCAG.
  *
  * @param {object} palette - A complete color set: surfaces, text, borders, accents.
  * @param {string} label - Scheme name, for the error when a target is unreachable.
- * @param {{floor?: number, borders?: Record<string, number>}} [contract] - Raise
- *   the bar. The high-contrast preset passes AAA and its own border ratios; the
- *   four shipped schemes pass nothing and take the defaults.
+ * @param {{floor?: number, surfaceFloor?: number, borders?: Record<string, number>, ramp?: Record<string, number>}} [contract]
  */
-function solvePalette(palette, label, contract) {
+function solvePalette(palette, label, contract = {}) {
   const ground = palette.bgDeep;
+  const surfaces = SURFACE_KEYS.filter((k) => palette[k]).map((k) => palette[k]);
+  const surfaceFloor = contract.surfaceFloor ?? BODY_TEXT_CONTRAST;
   const out = { ...palette };
 
-  for (const key of [...FOREGROUND_KEYS, ...BORDER_KEYS]) {
+  for (const key of FOREGROUND_KEYS) {
+    if (!palette[key]) continue;
+    const target = contractFor(key, contract);
+    let solved = solveContrast(palette[key], ground, target);
+    if (solved && surfaces.length) {
+      // Also enforce `surfaceFloor` across all elevated/card/surface grounds.
+      solved = solveContrast(solved, surfaces, surfaceFloor);
+    }
+    if (!solved) {
+      throw new Error(
+        `tokens.js: the ${label} scheme cannot carry ${key} at ${target.toFixed(2)}:1 on ` +
+          `${ground} (and ${surfaceFloor.toFixed(2)}:1 across surfaces) without leaving its hue. ` +
+          `Move the ground, or lower the contract for this key deliberately.`,
+      );
+    }
+    out[key] = solved;
+  }
+
+  for (const key of BORDER_KEYS) {
     if (!palette[key]) continue;
     const target = contractFor(key, contract);
     const solved = solveContrast(palette[key], ground, target);
     if (!solved) {
       throw new Error(
         `tokens.js: the ${label} scheme cannot carry ${key} at ${target.toFixed(2)}:1 on ` +
-          `${ground} without leaving its hue — only black or white would reach it. Move the ` +
-          `ground, or lower the contract for this key deliberately.`,
+          `${ground}. Move the ground, or lower the contract for this key deliberately.`,
       );
     }
     out[key] = solved;
@@ -982,13 +1005,13 @@ export const cssVariables = `
   --color-success: ${tokens.color.success};
   --color-success-rgb: ${tokens.rgb.success};
   --color-error: ${tokens.color.error};
-  --color-error-subtle: rgba(${tokens.rgb.error}, 0.1);
+  --color-error-subtle: rgba(var(--color-error-rgb), 0.1);
   --color-warning: ${tokens.color.warning};
   --color-warning-rgb: ${tokens.rgb.warning};
-  --color-warning-subtle: rgba(${tokens.rgb.warning}, 0.1);
+  --color-warning-subtle: rgba(var(--color-warning-rgb), 0.1);
   --color-info: ${tokens.color.info};
   --color-info-rgb: ${tokens.rgb.info};
-  --color-info-subtle: rgba(${tokens.rgb.info}, 0.1);
+  --color-info-subtle: rgba(var(--color-info-rgb), 0.1);
 
   --chart-1: ${tokens.color.chart1};
   --chart-2: ${tokens.color.chart2};
@@ -1012,6 +1035,8 @@ export const cssVariables = `
   --shadow-inset: ${tokens.shadow.inset};
 
   --z-base: ${tokens.zIndex.base};
+  --z-sticky: ${tokens.zIndex.sticky};
+  --z-chrome: ${tokens.zIndex.chrome};
   --z-dropdown: ${tokens.zIndex.dropdown};
   --z-tooltip: ${tokens.zIndex.tooltip};
   --z-overlay: ${tokens.zIndex.overlay};
@@ -1410,14 +1435,10 @@ export const lightTokens = {
 /* The light scheme, brought to the same contract. Unlike dark, most of it
    moves: this is the palette that shipped at the AA line, and the whole
    downstream family of light-mode special cases traces back to it. */
+const solvedLight = solvePalette({ ...tokens.color, ...lightTokens.color }, 'light');
 Object.assign(
   lightTokens.color,
-  Object.fromEntries(
-    [...FOREGROUND_KEYS, ...BORDER_KEYS].map((key) => [
-      key,
-      solvePalette({ ...tokens.color, ...lightTokens.color }, 'light')[key],
-    ]),
-  ),
+  Object.fromEntries([...FOREGROUND_KEYS, ...BORDER_KEYS].map((key) => [key, solvedLight[key]])),
 );
 syncChannels(lightTokens.color, lightTokens.rgb);
 
@@ -1537,6 +1558,7 @@ function liftRamp(ratios, target) {
 
 const HIGH_CONTRAST = {
   floor: AAA,
+  surfaceFloor: AAA,
   borders: { borderSubtle: 1.66, borderDefault: 2.27, borderBright: 3.63 },
   ramp: liftRamp(
     ratiosOf(tokens.color, ['textPrimary', 'textSecondary', 'textMuted', 'textGhost']),
@@ -1621,16 +1643,43 @@ const BRAND_SECONDARY = '--_brand-secondary';
  * onto it manufactured a saturated color out of a grey. Monochrome came out
  * pink.
  */
-const accentShape = (palette) =>
-  Object.fromEntries(
+/**
+ * Re-light the brand to a scheme's accent lightness, keeping the consumer's
+ * hue and capping chroma at the level `L` was solved for (`min(c, maxC)`).
+ *
+ * Capping chroma with `min(c, maxC)` preserves monochrome (`c = 0` stays 0,
+ * never tinting greys pink) and keeps moderate brand chromas verbatim, while
+ * preventing hyper-saturated inputs (like `#0000ff` or light-mode royal blue)
+ * from dropping contrast under 4.5:1 on elevated soft-dark surfaces.
+ */
+const ACCENT_MAX_C = 0.17;
+const accentShape = (palette) => {
+  const surfaces = SURFACE_KEYS.filter((k) => palette[k]).map((k) => parseColor(palette[k]));
+  const ground = parseColor(palette.bgDeep);
+  const darker = luminance(ground) > 0.18;
+  return Object.fromEntries(
     [
       ['accentPrimary', BRAND_PRIMARY],
       ['accentSecondary', BRAND_SECONDARY],
     ].map(([key, source]) => {
-      const { l } = rgbToOklch(parseColor(palette[key]));
-      return [key, `oklch(from var(${source}) ${l.toFixed(4)} c h)`];
+      let { l } = rgbToOklch(parseColor(palette[key]));
+      // Verify `l` at worst-case blue/red hues at ACCENT_MAX_C against every
+      // surface so arbitrary consumer brand hues stay >= 4.5:1 on bgElevated.
+      const step = darker ? -0.005 : 0.005;
+      for (let i = 0; i < 60; i++) {
+        const worst = Math.min(
+          ...[264, 29, 145, 310].flatMap((hue) => {
+            const sample = oklchToRgb({ l, c: ACCENT_MAX_C, h: hue });
+            return surfaces.map((bg) => contrast(sample, bg));
+          }),
+        );
+        if (worst >= BODY_TEXT_CONTRAST) break;
+        l = Math.min(1, Math.max(0, l + step));
+      }
+      return [key, `oklch(from var(${source}) ${l.toFixed(4)} min(c, ${ACCENT_MAX_C}) h)`];
     }),
   );
+};
 
 /**
  * Ground and border steps as the brand laid over the scheme's extreme — the
@@ -1946,10 +1995,18 @@ const REGION_EXCLUDED = new Set([
   '--_brand-secondary',
 ]);
 
-/** The properties a scheme retunes. The light overrides define the set. */
-const schemeNames = collectOverrides(lightTokens, 'light theme').map(([name]) => name);
+/** The properties a scheme retunes (light overrides + softened status channels). */
+const schemeNames = [
+  ...new Set([
+    ...collectOverrides(lightTokens, 'light theme').map(([name]) => name),
+    '--color-success-rgb',
+    '--color-error-rgb',
+    '--color-warning-rgb',
+    '--color-info-rgb',
+  ]),
+];
 
-/** :root properties that must re-substitute inside a fixed-scheme region. */
+/** :root properties that must re-substitute inside a themed or fixed-scheme region. */
 const dependentDeclarations = (() => {
   const needed = new Set(schemeNames);
   const out = new Map();
@@ -1969,14 +2026,21 @@ const dependentDeclarations = (() => {
 })();
 
 /**
- * One scheme's complete declaration block, for a selector other than :root.
+ * One scheme's declaration block, for a selector other than :root.
  *
- * @param {object|null} overrides - The scheme's override tree, or null for
- *   dark, whose values are :root's own and are read back from it rather than
- *   restated — that is what keeps the pinned region and the dark page identical
- *   by construction.
+ * Base `.theme-fixed-dark` / `.theme-fixed-light` blocks include
+ * `dependentDeclarations` (plus `--_topbar-bg` / `--_topbar-blur` so both
+ * host-placed and wrapper-placed `<arc-top-bar>` stay opaque without a seam).
+ * Soft-scheme overrides target the exact same `.theme-fixed-*` element, so
+ * they pass `includeDependents: false` and let the base block's declarations
+ * re-substitute against the overridden inputs without duplicating 28 lines × 4.
  */
-function schemeBlock(overrides, label, indent = '  ') {
+function schemeBlock(
+  overrides,
+  label,
+  indent = '  ',
+  { includeDependents = true, pinnedTopbar = false } = {},
+) {
   const own = overrides
     ? collectOverrides(overrides, label)
     : schemeNames.map((name) => {
@@ -1990,7 +2054,16 @@ function schemeBlock(overrides, label, indent = '  ') {
         }
         return [name, value];
       });
-  return renderDecls([...withoutBrandChannels(own), ...dependentDeclarations], indent);
+  const extra = pinnedTopbar
+    ? [
+        ['--_topbar-bg', 'var(--surface-base)'],
+        ['--_topbar-blur', 'none'],
+      ]
+    : [];
+  return renderDecls(
+    [...withoutBrandChannels(own), ...(includeDependents ? dependentDeclarations : []), ...extra],
+    indent,
+  );
 }
 
 /**
@@ -2026,101 +2099,6 @@ function wrapTagList(tags) {
   }
   if (current) lines.push(current);
   return lines.join('\n');
-}
-
-/**
- * Tokens the forwarding rule must not touch.
- *
- * The font compositions are composed on :host *from slots* — and the slots are
- * deliberately not declared there, so they already inherit from :root. A
- * consumer overriding --font-body-family works today; forwarding the composed
- * --font-body on top of that would add nothing and would put the composition's
- * literal defaults at the mercy of base.css being complete.
- *
- * The private size mirrors are excluded for the same reason: --_text-md already
- * reads the public --text-md, which inherits.
- */
-/**
- * Held back from the forwarding rule below.
- *
- * The role slots and the private size mirrors were always here. `--lobe-*`
- * joined them in 4.5 for the reason the forwarding docstring already names as
- * its own trade: `inherit` delivers a composition *already substituted in the
- * parent's scope*, so a per-element override of one of its inputs no longer
- * re-resolves it. For --glow-md that trade is worth making. For a lobe it is
- * fatal — the whole point is that a component sets --lobe-rgb on its own host
- * and the shape resolves against it, and forwarding would hand every component
- * :root's already-resolved hairline instead. This cost an afternoon: the CSS
- * was correct, the components were correct, and every divider rendered in the
- * border color regardless.
- */
-const NOT_FORWARDED = /^--(font-(body|label|mono|display|quote|accent)$|_text-|lobe-)/;
-
-/**
- * Re-expose the :host static token layer to a :root override.
- *
- * The problem this solves: every token the :host layer declares is *set on the
- * host element*, and a value set on an element always beats one inherited into
- * it. So `:root { --space-md: 20px }` could not reach a component — the tokens
- * were overridable per instance but not globally, which is backwards from what
- * consumers expect and from what the docs imply.
- *
- * The fix is one rule in the document, not a rename of ~2166 var() reads.
- * `--space-md: inherit` on the host takes the value from :root, and because the
- * cascade weighs *encapsulation context before specificity* for normal
- * declarations, this zero-specificity :where() rule in the outer tree beats the
- * :host declaration in the shadow tree. Per-instance overrides keep working,
- * since a consumer's own `arc-card { … }` outranks :where() on specificity.
- *
- * This can only live in base.css. `inherit` makes the token take the parent's
- * value, so shipping the rule without the :root declarations it forwards would
- * leave every token guaranteed-invalid. base.css is the file that declares them.
- *
- * @param {string[]} tags - ARC's own custom element names.
- */
-function renderTokenForwarding(tags) {
-  if (!tags.length) return '';
-
-  // Derived from the :host layer itself rather than a hand-kept list, so a token
-  // added to the tree is forwarded automatically.
-  //
-  // Only tokens that reference a *shadow-private* variable (var(--_…)) are held
-  // back. A private token is only ever declared inside a shadow root —
-  // --_status-rgb comes from status-styles.js — so forwarding its composition
-  // would make the value inherit from a scope where the reference is
-  // guaranteed-invalid. Everything else is forwarded, compositions included:
-  // an accent compound like --glow-md or --focus-glow resolves fine at :root
-  // (the accent channels are declared there), and forwarding is exactly what
-  // lets the [data-theme="light"] retunes of those recipes reach into shadow
-  // DOM — a blanket "no var()" exclusion here is what once stranded them at
-  // :root while the :host copies kept the dark alphas.
-  //
-  // The trade `inherit` makes on a composition: the value arrives already
-  // substituted in the parent's scope, so a *per-element* override of a base
-  // token (`arc-button { --accent-primary: red }`) no longer re-resolves the
-  // compounds on that element. Overriding the compound itself on the element
-  // still works — an element selector outranks :where() — and :root/theme/
-  // region overrides of the base token now cascade correctly, which is the
-  // behavior consumers actually rely on.
-  const names = [...generateHostTokensCSS('').matchAll(/^(--[a-zA-Z0-9_-]+)\s*:\s*([^;]+);/gm)]
-    .filter(([, , value]) => !value.includes('var(--_'))
-    .map((m) => m[1])
-    .filter((n) => !NOT_FORWARDED.test(n));
-
-  const decls = [...new Set(names)].map((n) => `  ${n}: inherit;`).join('\n');
-
-  return `/* Let a :root override reach into shadow DOM.
-   Each of these is also declared on :host by every component — which is what
-   makes a component render correctly with no base.css at all — and a value set
-   on the host beats one inherited into it. Without this rule
-   \`:root { --space-md: 20px }\` would be silently ignored.
-   Scoped to ARC's own tags: this must never be a universal selector, which
-   would push these values onto every element in the consumer's page. */
-:where(
-${wrapTagList(tags)}
-) {
-${decls}
-}`;
 }
 
 function renderUndefinedGuard(tags) {
@@ -2211,17 +2189,17 @@ function weightWithFallback(value) {
 
 const hostValue = (value) => weightWithFallback(privatiseScale(value));
 
+const CHART_KEYS = ['chart1', 'chart2', 'chart3', 'chart4', 'chart5', 'chart6'];
+
 /**
  * Generate `themes/high-contrast.css`.
  *
- * The palettes are solved above; this only spells them, plus the handful of
- * declarations that are not colors and therefore have no contrast contract to
- * verify. Those stay literal and each says why it is here — a preset that only
- * darkened the page and left the focus ring at its default width would be
- * solving half the problem it claims to.
+ * Every foreground is solved at >= 7:1 WCAG AAA against EVERY surface step
+ * (`bgDeep` through `bgElevated`), in both dark and light schemes, and covers
+ * pinned `.theme-fixed-*` regions so navs/footers stay AAA too.
  */
 export function generateHighContrastCSS() {
-  const scheme = (variant, indent) => {
+  const scheme = (variant, indent, { includeDependents = false } = {}) => {
     const palette = highContrastPalettes[variant];
     const channels = {};
     for (const key of Object.keys(rgbVarMap)) {
@@ -2231,18 +2209,24 @@ export function generateHighContrastCSS() {
       ...SURFACE_KEYS.map((k) => [colorVarMap[k], palette[k]]),
       ...FOREGROUND_KEYS.map((k) => [colorVarMap[k], palette[k]]),
       ...BORDER_KEYS.map((k) => [colorVarMap[k], palette[k]]),
+      ...CHART_KEYS.map((k) => [colorVarMap[k], palette[k]]),
       ...Object.entries(channels).map(([k, v]) => [rgbVarMap[k], v]),
       /* Not solved: a hover wash is a translucent overlay, not a foreground,
          so it has no ratio to clear. Stronger than the base scheme's for the
          same reason the borders are. */
       ['--bg-hover', variant === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)'],
+      ...(variant === 'light'
+        ? [['--on-accent', 'rgb(var(--white-rgb))']]
+        : [['--on-accent', 'var(--surface-base)']]),
     ].filter(([name, value]) => name && value);
-    return renderDecls(lines, indent);
+    const deps = includeDependents
+      ? dependentDeclarations.filter(([name]) => !lines.some(([k]) => k === name))
+      : [];
+    return renderDecls([...lines, ...deps], indent);
   };
 
   /* Not colors, so nothing above verifies them — and nothing needs to. A wider
-     ring and a larger touch target are the non-color half of "high contrast",
-     carried across unchanged from the hand-written file this replaces. */
+     ring and a larger touch target are the non-color half of "high contrast". */
   const structural = [
     ['--focus-ring', '0 0 0 3px var(--accent-primary)'],
     [
@@ -2262,20 +2246,16 @@ export function generateHighContrastCSS() {
     ['--touch-pad', '6px'],
   ];
 
+  const pinnedStructural = renderDecls(structural.slice(0, 8), '  ');
+
   return `/* Generated from shared/tokens.js — do not edit by hand */
 
 /**
  * ARC UI — High Contrast Theme Preset
  *
- * Import AFTER base.css. Every foreground below clears 7:1 against its own
- * ground, and that is checked rather than claimed: the palettes are solved by
- * the same contrast contract as the four shipped schemes, and \`pnpm generate\`
- * fails if a target cannot be reached without leaving the color's hue.
- *
- * The hand-written file this replaces carried the same claim in its header and
- * missed it in ten of thirty pairings — text-ghost, error and accent-secondary
- * in both schemes, and success and warning in light mode at 4.87 and 4.86,
- * which is AA and nothing more.
+ * Import AFTER base.css. Every foreground below clears 7:1 (WCAG AAA) across
+ * every surface step (\`--bg-deep\` through \`--bg-elevated\`), including pinned
+ * \`.theme-fixed-*\` regions, verified by \`pnpm check\`.
  *
  * Usage:
  *   @import '@arclux/arc-ui/base.css';
@@ -2288,6 +2268,12 @@ ${scheme('dark', '  ')}
 ${renderDecls(structural, '  ')}
 }
 
+@media (pointer: coarse) {
+  :root {
+    --touch-pad: ${tokens.touch.mobilePad};
+  }
+}
+
 [data-theme='light'] {
 ${scheme('light', '  ')}
 }
@@ -2297,14 +2283,146 @@ ${scheme('light', '  ')}
 ${scheme('light', '    ')}
   }
 }
+
+.theme-fixed-dark,
+[data-theme='light'] .theme-fixed-dark {
+${scheme('dark', '  ')}
+${pinnedStructural}
+}
+
+@media (prefers-color-scheme: light) {
+  [data-theme='auto'] .theme-fixed-dark {
+${scheme('dark', '    ')}
+  }
+}
+
+.theme-fixed-light,
+[data-theme='dark'] .theme-fixed-light,
+:root:not([data-theme]) .theme-fixed-light {
+${scheme('light', '  ')}
+${pinnedStructural}
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='auto'] .theme-fixed-light {
+${scheme('light', '    ')}
+  }
+}
 `;
 }
 
 /**
- * Generate the declarations for the `:host` static token layer.
+ * Generate `themes/minimal.css`.
  *
- * Returns declaration lines only — no selector — so shared-styles.js can keep
- * its own prose around them.
+ * Generated alongside `high-contrast.css` so v3/v4 illumination, lobe, and
+ * focus tokens stay in sync and pinned `.theme-fixed-*` regions stay flat.
+ */
+export function generateMinimalCSS() {
+  const decls = [
+    /* Kill all glow effects */
+    ['--glow-primary', 'none'],
+    ['--glow-secondary', 'none'],
+    ['--glow-white', 'none'],
+    ['--glow-xs', 'none'],
+    ['--glow-sm', 'none'],
+    ['--glow-md', 'none'],
+    ['--glow-status', 'none'],
+    ['--_arc-glow-status', 'none'],
+    ['--glow-status-alpha', '0'],
+    ['--glow-hover', 'none'],
+    ['--glow-card-hover', 'none'],
+    ['--glow-line-white', 'none'],
+    ['--glow-line-blue', 'none'],
+    ['--glow-line-gradient', 'none'],
+    ['--accent-primary-glow', 'none'],
+    ['--accent-secondary-glow', 'none'],
+    ['--feedback-error-glow', 'none'],
+    ['--feedback-success-glow', 'none'],
+    ['--feedback-warning-glow', 'none'],
+    ['--feedback-info-glow', 'none'],
+
+    /* Flatten lobes of light to solid subtle lines (both public tokens for
+       standalone CSS and internal hooks that cross into Shadow DOM :host) */
+    ['--lobe-line', 'var(--divider)'],
+    ['--lobe-start', 'var(--divider)'],
+    ['--lobe-end', 'var(--divider)'],
+    ['--lobe-ambient', 'none'],
+    ['--_arc-lobe-line', 'var(--divider)'],
+    ['--_arc-lobe-start', 'var(--divider)'],
+    ['--_arc-lobe-end', 'var(--divider)'],
+    ['--_arc-lobe-ambient', 'none'],
+
+    /* Flatten focus to simple solid rings */
+    ['--focus-ring', '0 0 0 2px var(--accent-primary)'],
+    ['--focus-glow', '0 0 0 2px var(--accent-primary)'],
+    ['--focus-error', '0 0 0 2px var(--color-error)'],
+    ['--focus-thumb', '0 0 0 2px var(--interactive)'],
+
+    /* Semantic interactive overrides */
+    ['--interactive-hover', 'none'],
+    ['--interactive-active', 'none'],
+    ['--interactive-focus', '0 0 0 2px var(--interactive)'],
+    ['--interactive-focus-ring', '0 0 0 2px var(--interactive)'],
+    ['--interactive-focus-error', '0 0 0 2px var(--color-error)'],
+    ['--interactive-focus-thumb', '0 0 0 2px var(--interactive)'],
+    ['--divider-glow', 'var(--divider)'],
+
+    /* Remove gradient effects */
+    ['--gradient-divider-glow', 'var(--gradient-divider)'],
+    ['--gradient-border-glow', 'none'],
+    ['--gradient-ambient', 'none'],
+    ['--gradient-page-ambient', 'none'],
+    ['--gradient-accent-text', 'var(--accent-primary)'],
+    ['--gradient-display-text', 'var(--text-primary)'],
+
+    /* Flatten shadows to subtle depth */
+    ['--shadow-xs', '0 1px 2px rgba(0, 0, 0, 0.1)'],
+    ['--shadow-sm', '0 1px 3px rgba(0, 0, 0, 0.12)'],
+    ['--shadow-md', '0 2px 6px rgba(0, 0, 0, 0.14)'],
+    ['--shadow-lg', '0 4px 12px rgba(0, 0, 0, 0.16)'],
+    ['--shadow-xl', '0 8px 24px rgba(0, 0, 0, 0.18)'],
+    ['--shadow-overlay', '0 4px 16px rgba(0, 0, 0, 0.2)'],
+
+    /* Simplify radii */
+    ['--radius-lg', '8px'],
+    ['--radius-xl', '12px'],
+  ];
+
+  return `/* Generated from shared/tokens.js — do not edit by hand */
+
+/**
+ * ARC UI — Minimal Theme Preset
+ * Import AFTER base.css to strip glows, gradients, lobes, and depth effects.
+ * Applies to \`:root\` and pinned \`.theme-fixed-*\` subtrees alike.
+ *
+ * Usage:
+ *   @import '@arclux/arc-ui/base.css';
+ *   @import '@arclux/arc-ui/themes/minimal';
+ */
+
+:root,
+.theme-fixed-dark,
+.theme-fixed-light {
+${renderDecls(decls, '  ')}
+}
+`;
+}
+
+/**
+ * Generate the minimal `:host` shadow-local token layer.
+ *
+ * Only tokens that MUST compute locally on `:host` belong here:
+ *   - Font compositions reading inherited `--font-*-family`/`--font-*-fallback` slots
+ *   - Private size mirrors (`--_text-*`) reading inherited `--text-*`
+ *   - `--lobe-*` reading per-host `--lobe-rgb`/`--lobe-alpha`/`--lobe-axis`
+ *   - `--glow-status` reading shadow-private `--_status-rgb` + inherited `--glow-status-alpha`
+ *
+ * Every other public token (`--space-*`, `--radius-*`, `--focus-*`, `--touch-*`,
+ * `--interactive*`, `--surface-*`, `--on-accent`, type contexts, etc.) lives
+ * on `:root` (via `base.css` or the low-priority `@layer arc-defaults` sheet
+ * adopted by `shared-styles.js`), so themes, `[data-density]`, `high-contrast`,
+ * `minimal`, and `:root` overrides inherit natively through arbitrary Shadow DOM
+ * nesting without needing a light-DOM `:where(arc-*)` workaround.
  *
  * @param {string} [indent='    ']
  */
@@ -2315,39 +2433,64 @@ export function generateHostTokensCSS(indent = '    ') {
   const note = (text) => out.push(`${indent}/* ${text} */`);
 
   note('Generated from shared/tokens.js by scripts/generate/host-tokens.js.');
-  note('Do not edit by hand — edit the token tree instead.');
+  note('Shadow-local compositions only — all public tokens (incl. --font-*) inherit from :root.');
   blank();
 
-  // ── Font roles, composed from the slots rather than from literal faces. A
-  // value on :host beats one inherited from :root, so spelling a typeface here
-  // would make --font-<role>-family on the document root unreachable. Only the
-  // slots are inherited; the composition is local.
-  for (const [role, def] of Object.entries(tokens.font)) {
-    if (!def.family) continue;
-    add(
-      `--font-${role}`,
-      `var(--font-${role}-family, ${def.family}), var(--font-${role}-fallback, ${def.fallback})`,
-    );
-  }
-  // display has no family of its own: it follows body until assigned one.
-  add(
-    '--font-display',
-    `var(--font-display-family, var(--font-body-family, ${tokens.font.body.family})), ` +
-      `var(--font-display-fallback, var(--font-body-fallback, ${tokens.font.body.fallback}))`,
-  );
-  add('--font-accent', 'var(--font-label)');
-  blank();
-
-  // ── The size scale, as private mirrors of the public names. The public name
-  // must not be declared here: that is what made a :root override unreachable,
-  // and a token cannot fall back to itself.
   note('Private mirrors: components read these, consumers override --text-*.');
   for (const step of ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl']) {
     out.push(`${indent}--_text-${step}: var(--text-${step}, ${tokens.fontSize[step]});`);
   }
   blank();
 
-  // ── Typography contexts.
+  note('Status glow (reads shadow-private --_status-rgb + inherited alpha / minimal hook)');
+  add('--glow-status', tokens.glowScale.status);
+  blank();
+
+  note('Lobes of light (read per-host --lobe-rgb / --lobe-alpha / --lobe-axis / minimal hook)');
+  for (const [k, v] of Object.entries(tokens.lobe)) add(`--lobe-${k}`, v);
+
+  return out.join('\n').replace(/\n+$/, '');
+}
+
+/**
+ * Generate the `@layer arc-defaults` `:root` fallback stylesheet adopted once
+ * into `document.adoptedStyleSheets` by `shared-styles.js`.
+ *
+ * Gives standalone components (used without importing `base.css`) every static
+ * default token while staying strictly beneath unlayered `base.css`, theme
+ * presets, and consumer `:root` rules — and allowing native inheritance across
+ * arbitrary Shadow DOM depth.
+ */
+export function generateRootDefaultsCSS() {
+  const out = [];
+  const add = (name, value) => out.push(`    ${name}: ${weightWithFallback(value)};`);
+
+  for (const step of ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl']) {
+    add(`--text-${step}`, tokens.fontSize[step]);
+  }
+  add(
+    '--font-body',
+    `var(--font-body-family, ${tokens.font.body.family}), var(--font-body-fallback, ${tokens.font.body.fallback})`,
+  );
+  add(
+    '--font-label',
+    `var(--font-label-family, ${tokens.font.label.family}), var(--font-label-fallback, ${tokens.font.label.fallback})`,
+  );
+  add(
+    '--font-mono',
+    `var(--font-mono-family, ${tokens.font.mono.family}), var(--font-mono-fallback, ${tokens.font.mono.fallback})`,
+  );
+  add(
+    '--font-quote',
+    `var(--font-quote-family, ${tokens.font.quote.family}), var(--font-quote-fallback, ${tokens.font.quote.fallback})`,
+  );
+  add(
+    '--font-display',
+    `var(--font-display-family, var(--font-body-family, ${tokens.font.body.family})), ` +
+      `var(--font-display-fallback, var(--font-body-fallback, ${tokens.font.body.fallback}))`,
+  );
+  add('--font-accent', 'var(--font-label)');
+
   const contexts = [
     ['display-xl', 'displayXl'],
     ['heading', 'heading'],
@@ -2364,9 +2507,6 @@ export function generateHostTokensCSS(indent = '    ') {
   ];
   for (const [cssName, key] of contexts) {
     if (tokens.fontSize[key] !== undefined) add(`--${cssName}-size`, tokens.fontSize[key]);
-    // --field-weight is deliberately never emitted: it bottoms out in a literal
-    // rather than a role slot, so a value here would beat the one inherited from
-    // :root. The fields spell var(--field-weight, 400) at the point of use.
     if (key !== 'field' && tokens.fontWeight[key] !== undefined) {
       add(`--${cssName}-weight`, tokens.fontWeight[key]);
     }
@@ -2374,86 +2514,64 @@ export function generateHostTokensCSS(indent = '    ') {
       add(`--${cssName}-spacing`, tokens.letterSpacing[key]);
     if (tokens.lineHeight[key] !== undefined) add(`--${cssName}-lh`, tokens.lineHeight[key]);
   }
-  blank();
 
-  const group = (label, entries) => {
-    note(label);
-    for (const [name, value] of entries) add(name, value);
-    blank();
-  };
+  for (const [k, v] of Object.entries(tokens.space)) add(`--space-${k}`, v);
+  for (const [k, v] of Object.entries(tokens.radius)) add(`--radius-${k}`, v);
+  for (const [k, v] of Object.entries(tokens.transition)) add(`--transition-${k}`, v);
+  for (const [k, v] of Object.entries(tokens.easing)) add(`--ease-${k}`, v);
+  for (const [k, v] of Object.entries(tokens.duration)) add(`--duration-${k}`, v);
+  add('--ease-out-expo', 'var(--ease-out)');
+  add('--ease-in-out', 'var(--ease-standard)');
+  for (const [k, v] of Object.entries(tokens.zIndex)) add(`--z-${k}`, v);
+  for (const [k, v] of Object.entries(tokens.glowScale)) {
+    if (k !== 'status') add(`--glow-${k}`, v);
+  }
+  add('--glow-status-alpha', tokens.glowStatusAlpha);
+  add('--glow-hover', tokens.glowHover);
+  add('--focus-ring', tokens.focus.ring);
+  add('--focus-glow', tokens.focus.glow);
+  add('--focus-error', tokens.focus.error);
+  add('--focus-inset', tokens.focus.inset);
+  add('--focus-thumb', tokens.focus.thumb);
+  add('--gradient-sunset', tokens.gradient.sunset);
+  add('--gradient-ocean', tokens.gradient.ocean);
+  for (const [k, v] of Object.entries(tokens.orb)) add(`--orb-${k}`, v);
+  add('--interactive', 'var(--accent-primary)');
+  add('--interactive-rgb', 'var(--accent-primary-rgb)');
+  add('--interactive-hover', 'var(--glow-hover)');
+  add('--interactive-active', 'var(--glow-primary)');
+  add('--interactive-focus', 'var(--focus-glow)');
+  add('--interactive-focus-ring', 'var(--focus-ring)');
+  add('--interactive-focus-error', 'var(--focus-error)');
+  add('--interactive-focus-inset', 'var(--focus-inset)');
+  add('--interactive-focus-thumb', 'var(--focus-thumb)');
+  add('--interactive-muted', 'var(--text-ghost)');
+  add('--surface-base', 'var(--bg-deep)');
+  add('--surface-primary', 'var(--bg-surface)');
+  add('--surface-raised', 'var(--bg-card)');
+  add('--surface-overlay', 'var(--bg-elevated)');
+  add('--surface-hover', 'var(--bg-hover)');
+  add('--divider', 'var(--border-subtle)');
+  add('--on-accent', 'var(--surface-base)');
+  add('--touch-min', tokens.touch.min);
+  add('--touch-pad', tokens.touch.pad);
+  add('--max-width', tokens.layout.maxWidth);
+  add('--max-width-sm', tokens.layout.maxWidthSm);
+  add('--nav-height', tokens.layout.navHeight);
+  add('--nav-row-inset', tokens.layout.navRowInset);
 
-  group(
-    'Spacing',
-    Object.entries(tokens.space).map(([k, v]) => [`--space-${k}`, v]),
-  );
-  group(
-    'Radii',
-    Object.entries(tokens.radius).map(([k, v]) => [`--radius-${k}`, v]),
-  );
-  group('Transitions and motion', [
-    ...Object.entries(tokens.transition).map(([k, v]) => [`--transition-${k}`, v]),
-    ...Object.entries(tokens.easing).map(([k, v]) => [`--ease-${k}`, v]),
-    ...Object.entries(tokens.duration).map(([k, v]) => [`--duration-${k}`, v]),
-    // Back-compat aliases for the two curve names published before the motion
-    // scale existed. Both targets are declared just above on this same :host,
-    // so the reference resolves locally and the alias cannot dangle.
-    ['--ease-out-expo', 'var(--ease-out)'],
-    ['--ease-in-out', 'var(--ease-standard)'],
-  ]);
-  group(
-    'Z-index',
-    Object.entries(tokens.zIndex).map(([k, v]) => [`--z-${k}`, v]),
-  );
-  group('Glow and focus', [
-    ...Object.entries(tokens.glowScale).map(([k, v]) => [`--glow-${k}`, v]),
-    // The status glow's themable half: a bare number, so it forwards where the
-    // shadow-private composition above it cannot. See glowScale.status.
-    ['--glow-status-alpha', tokens.glowStatusAlpha],
-    ['--glow-hover', tokens.glowHover],
-    ['--focus-ring', tokens.focus.ring],
-    ['--focus-glow', tokens.focus.glow],
-    ['--focus-error', tokens.focus.error],
-    ['--focus-inset', tokens.focus.inset],
-    ['--focus-thumb', tokens.focus.thumb],
-  ]);
-  group('Decorative presets', [
-    ['--gradient-sunset', tokens.gradient.sunset],
-    ['--gradient-ocean', tokens.gradient.ocean],
-    ...Object.entries(tokens.orb).map(([k, v]) => [`--orb-${k}`, v]),
-  ]);
-  group(
-    'Lobes of light',
-    Object.entries(tokens.lobe).map(([k, v]) => [`--lobe-${k}`, v]),
-  );
-  group('Semantic aliases', [
-    ['--interactive', 'var(--accent-primary)'],
-    ['--interactive-rgb', 'var(--accent-primary-rgb)'],
-    ['--interactive-hover', 'var(--glow-hover)'],
-    ['--interactive-active', 'var(--glow-primary)'],
-    ['--interactive-focus', 'var(--focus-glow)'],
-    ['--interactive-focus-ring', 'var(--focus-ring)'],
-    ['--interactive-focus-error', 'var(--focus-error)'],
-    ['--interactive-focus-inset', 'var(--focus-inset)'],
-    ['--interactive-focus-thumb', 'var(--focus-thumb)'],
-    ['--interactive-muted', 'var(--text-ghost)'],
-    ['--surface-base', 'var(--bg-deep)'],
-    ['--surface-primary', 'var(--bg-surface)'],
-    ['--surface-raised', 'var(--bg-card)'],
-    ['--surface-overlay', 'var(--bg-elevated)'],
-    ['--surface-hover', 'var(--bg-hover)'],
-    ['--divider', 'var(--border-subtle)'],
-    ['--on-accent', 'var(--surface-base)'],
-  ]);
-  group('Interactive and layout', [
-    ['--touch-min', tokens.touch.min],
-    ['--touch-pad', tokens.touch.pad],
-    ['--max-width', tokens.layout.maxWidth],
-    ['--max-width-sm', tokens.layout.maxWidthSm],
-    ['--nav-height', tokens.layout.navHeight],
-    ['--nav-row-inset', tokens.layout.navRowInset],
-  ]);
+  return `@layer arc-defaults {
+  :root {
+${out.join('\n')}
+  }
 
-  return out.join('\n').replace(/\n+$/, '');
+  @media (pointer: coarse) {
+    :root {
+      --touch-min: ${tokens.touch.mobileMin};
+      --touch-pad: ${tokens.touch.mobilePad};
+    }
+  }
+}`;
 }
 
 /**
@@ -2465,14 +2583,16 @@ export function generateHostTokensCSS(indent = '    ') {
  */
 export function generateTokensCSS({ tags = [] } = {}) {
   const undefinedGuard = renderUndefinedGuard(tags);
-  const tokenForwarding = renderTokenForwarding(tags);
 
-  /* Density presets: the spacing scale restated, not multiplied. See the
-     density block in the tree for why that distinction matters. */
+  /* Density presets: the spacing scale restated, not multiplied. Also restate
+     `--nav-row-inset` so it re-evaluates against the region's `--space-sm`. */
   const scaleAt = (factor) =>
-    Object.entries(tokens.space)
-      .map(([step, value]) => `  --space-${step}: ${Math.round(parseFloat(value) * factor)}px;`)
-      .join('\n');
+    [
+      ...Object.entries(tokens.space).map(
+        ([step, value]) => `  --space-${step}: ${Math.round(parseFloat(value) * factor)}px;`,
+      ),
+      `  --nav-row-inset: var(--space-sm);`,
+    ].join('\n');
 
   const densityBlocks = Object.entries(tokens.density)
     .map(([name, factor]) => `[data-density="${name}"] {\n${scaleAt(factor)}\n}`)
@@ -2487,33 +2607,30 @@ export function generateTokensCSS({ tags = [] } = {}) {
     '}',
   ].join('\n');
 
-  const lightVars = renderOverrides(lightTokens);
-  const lightVarsNested = renderOverrides(lightTokens, '    ');
-  /* ── Pinned regions declare nothing on a page of their own scheme ──
-   *
-   * "Fixed dark" means the region looks like dark mode no matter what the page
-   * is doing — and on a dark page, dark mode is whatever the page says it is,
-   * including every token a consumer retuned. Restating ARC's own literals
-   * there does not pin the scheme, it pins *our palette*, and the difference is
-   * invisible until someone themes the library: an orange theme produced a warm
-   * page with two stubbornly neutral bars welded across the top of it.
-   *
-   * So the scheme is forced only where it has to be — when the page is the
-   * opposite one — and inherited otherwise. That also makes the dark path the
-   * one that needs no machinery, which is the right way round for a dark-first
-   * library; before this the derived light-on-dark path was the one that
-   * carried a consumer's colors and the plain dark path was the one that
-   * dropped them.
-   */
+  const lightOwn = collectOverrides(lightTokens, 'light theme');
+  const lightOwnNames = new Set(lightOwn.map(([k]) => k));
+  const lightDependents = dependentDeclarations.filter(([k]) => !lightOwnNames.has(k));
+  const lightVars = renderDecls([...lightOwn, ...lightDependents], '  ');
+  const lightVarsNested = renderDecls([...lightOwn, ...lightDependents], '    ');
+
   const forced = {
-    dark: schemeBlock(null, 'fixed dark'),
-    darkNested: schemeBlock(null, 'fixed dark', '    '),
-    light: schemeBlock(lightTokens, 'fixed light'),
-    lightNested: schemeBlock(lightTokens, 'fixed light', '    '),
-    softDark: schemeBlock(softTokens(softPalettes.dark), 'soft dark'),
-    softDarkNested: schemeBlock(softTokens(softPalettes.dark), 'soft dark', '    '),
-    softLight: schemeBlock(softTokens(softPalettes.light), 'soft light'),
-    softLightNested: schemeBlock(softTokens(softPalettes.light), 'soft light', '    '),
+    dark: schemeBlock(null, 'fixed dark', '  ', { includeDependents: true, pinnedTopbar: true }),
+    light: schemeBlock(lightTokens, 'fixed light', '  ', {
+      includeDependents: true,
+      pinnedTopbar: true,
+    }),
+    softDark: schemeBlock(softTokens(softPalettes.dark), 'soft dark', '  ', {
+      includeDependents: false,
+    }),
+    softDarkNested: schemeBlock(softTokens(softPalettes.dark), 'soft dark', '    ', {
+      includeDependents: false,
+    }),
+    softLight: schemeBlock(softTokens(softPalettes.light), 'soft light', '  ', {
+      includeDependents: false,
+    }),
+    softLightNested: schemeBlock(softTokens(softPalettes.light), 'soft light', '    ', {
+      includeDependents: false,
+    }),
   };
 
   /* The same forced values, derived from the brand capture instead of baked, so
@@ -2539,6 +2656,7 @@ export function generateTokensCSS({ tags = [] } = {}) {
     );
 
   return `/* Generated from shared/tokens.js — do not edit by hand */
+@layer arc-defaults;
 
 ${undefinedGuard}
 
@@ -2568,8 +2686,6 @@ ${lightVarsNested}
   }
 }
 
-${tokenForwarding}
-
 /* Fixed Scheme — a subtree pinned to one scheme regardless of the page theme.
 
    Two classes, each with two landing points. A pinned dark region is plain
@@ -2580,17 +2696,10 @@ ${tokenForwarding}
    (No backticks anywhere in this comment: it lives inside a template literal,
    so one would end the string and take the rest of the stylesheet with it.)
 
-   The lifted palette is not a third option a consumer picks. It is where the
-   pin *resolves* when the page disagrees, which is why it has no name in the
-   API: naming it alongside the scheme made it look like an independent choice
-   and produced a hard/soft axis that nothing needed.
-
-   Each block also restates every :root property that resolves against these —
-   the semantic aliases, the glows, the focus recipes. A custom property
-   substitutes where it is DECLARED and then inherits the resolved value, so
-   without the restatement --surface-base and friends arrive carrying the page's
-   colors and quietly ignore the scheme set here. That list is computed to a
-   fixpoint rather than hand-kept. */
+   Base .theme-fixed-dark / .theme-fixed-light blocks restate every dependent
+   :root property to a fixpoint so semantic aliases, glows, feedback composites,
+   and focus recipes re-substitute inside the pinned subtree. The soft-scheme
+   overrides match the same element and override only the base inputs. */
 .theme-fixed-dark {
   color-scheme: dark;
 ${forced.dark}
@@ -2631,7 +2740,7 @@ ${forced.softLightNested}
    @supports because relative color syntax is what moves a hue to another
    scheme's lightness without washing it out; without it a region keeps the
    baked palette above, which is right for ARC's own accent and merely fixed. */
-@supports (color: oklch(from red l c h)) {
+@supports (color: oklch(from red 0.7 min(c, 0.17) h)) {
   .theme-fixed-dark {
 ${forcedAccents(tokens.color, '    ')}
   }

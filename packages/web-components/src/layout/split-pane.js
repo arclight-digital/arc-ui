@@ -65,11 +65,32 @@ export class ArcSplitPane extends DeclaredPropsMixin(LitElement) {
       }
 
       .split-pane__handle {
+        position: relative;
         flex-shrink: 0;
         background: var(--divider);
         transition: background var(--transition-fast);
         user-select: none;
         touch-action: none;
+      }
+
+      /* Expand hit area for touch and pointer grabbing, matching arc-resizable */
+      .split-pane__handle::before {
+        content: '';
+        position: absolute;
+      }
+
+      :host([orientation='horizontal']) .split-pane__handle::before {
+        top: 0;
+        bottom: 0;
+        inset-inline-start: -4px;
+        inset-inline-end: -4px;
+      }
+
+      :host([orientation='vertical']) .split-pane__handle::before {
+        inset-inline-start: 0;
+        inset-inline-end: 0;
+        top: -4px;
+        bottom: -4px;
       }
 
       .split-pane__handle:hover,
@@ -105,10 +126,18 @@ export class ArcSplitPane extends DeclaredPropsMixin(LitElement) {
     super();
     this.label = '';
     this._dragging = false;
+    this._stopDrag = null;
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._stopDrag?.();
   }
 
   _clamp(value) {
-    return Math.min(this.maxRatio, Math.max(this.minRatio, value));
+    if (!Number.isFinite(value)) return this.ratio;
+    const hi = Math.max(this.minRatio, this.maxRatio);
+    return Math.min(hi, Math.max(this.minRatio, value));
   }
 
   /** Move the divider, and announce it only if it actually moved. */
@@ -125,70 +154,71 @@ export class ArcSplitPane extends DeclaredPropsMixin(LitElement) {
     );
   }
 
-  /**
-   * The drag, on pointer events (finding #34).
-   *
-   * It was wired to mousedown/mousemove/mouseup, which touch and pen never
-   * produce, so the divider could not be moved at all on a tablet. Every other
-   * draggable control in the library (arc-knob, arc-waveform, arc-image-compare,
-   * arc-signature-pad, arc-resizable) was already on pointer events; this was
-   * the only one that was not.
-   *
-   * Capture on the handle rather than listeners on `window`, matching
-   * arc-resizable: the capture follows the pointer outside the element without a
-   * second teardown path that has to pair correctly with disconnect.
-   */
   _onPointerDown(e) {
+    if (this._dragging) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     this._dragging = true;
     const container = this.shadowRoot.querySelector('.split-pane');
     const handle = e.currentTarget;
-    handle.setPointerCapture(e.pointerId);
+    const pointerId = e.pointerId;
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    try {
+      handle.setPointerCapture?.(pointerId);
+    } catch {
+      /* Synthetic pointer events in tests carry an unregistered pointerId. */
+    }
 
     const onMove = (ev) => {
+      if (pointerId !== undefined && ev.pointerId !== pointerId) return;
       if (!container) return;
       const rect = container.getBoundingClientRect();
-      // arc-resize fires from here, per move. Its own docs say "fired during
-      // divider drag" and the dispatch used to sit in the mouseup handler, so a
-      // consumer syncing a layout live got nothing until the user let go
-      // (finding #35).
-      this._setRatio(
-        this.orientation === 'horizontal'
-          ? (ev.clientX - rect.left) / rect.width
-          : (ev.clientY - rect.top) / rect.height,
-      );
+      if (this.orientation === 'horizontal') {
+        if (rect.width <= 0) return;
+        const offset = rtl ? rect.right - ev.clientX : ev.clientX - rect.left;
+        this._setRatio(offset / rect.width);
+      } else {
+        if (rect.height <= 0) return;
+        this._setRatio((ev.clientY - rect.top) / rect.height);
+      }
     };
 
-    const onUp = (ev) => {
+    const cleanupDrag = () => {
       this._dragging = false;
-      handle.releasePointerCapture(ev.pointerId);
+      this._stopDrag = null;
+      try {
+        if (handle.hasPointerCapture?.(pointerId)) handle.releasePointerCapture(pointerId);
+      } catch {
+        /* ignore */
+      }
       handle.removeEventListener('pointermove', onMove);
       handle.removeEventListener('pointerup', onUp);
       handle.removeEventListener('pointercancel', onUp);
+      handle.removeEventListener('lostpointercapture', cleanupDrag);
       this.requestUpdate();
     };
 
+    const onUp = (ev) => {
+      if (pointerId !== undefined && ev.pointerId !== pointerId) return;
+      cleanupDrag();
+    };
+
+    this._stopDrag = cleanupDrag;
     handle.addEventListener('pointermove', onMove);
     handle.addEventListener('pointerup', onUp);
     handle.addEventListener('pointercancel', onUp);
+    handle.addEventListener('lostpointercapture', cleanupDrag);
     this.requestUpdate();
   }
 
-  /**
-   * Arrow keys move the divider (finding #33).
-   *
-   * The handle was a bare `<div>` with a single `@mousedown`: no role, no tab
-   * stop, no aria-value*, and no keydown handler anywhere in the file, so a
-   * keyboard user could not move it and a screen reader had nothing to
-   * announce. `arc-resizable` solved all of it one file away.
-   */
   _onKeydown(e) {
     const step = e.shiftKey ? ArcSplitPane.STEP_LARGE : ArcSplitPane.STEP;
     const inline = this.orientation === 'horizontal';
+    const rtl = inline && getComputedStyle(this).direction === 'rtl';
     let delta;
 
-    if (e.key === (inline ? 'ArrowRight' : 'ArrowDown')) delta = step;
-    else if (e.key === (inline ? 'ArrowLeft' : 'ArrowUp')) delta = -step;
+    if (e.key === (inline ? 'ArrowRight' : 'ArrowDown')) delta = rtl ? -step : step;
+    else if (e.key === (inline ? 'ArrowLeft' : 'ArrowUp')) delta = rtl ? step : -step;
     else if (e.key === 'Home') delta = this.minRatio - this.ratio;
     else if (e.key === 'End') delta = this.maxRatio - this.ratio;
     else return;

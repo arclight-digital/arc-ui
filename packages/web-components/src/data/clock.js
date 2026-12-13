@@ -11,7 +11,7 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @prop {string} timezone - IANA timezone name (e.g. "Asia/Tokyo"). Defaults to the viewer's local timezone; an unrecognized value falls back to local.
  * @prop {string} label - Optional caption rendered under the face.
  * @prop {boolean} showSeconds - Show seconds on the digital face, or the second hand on the analog face.
- * @prop {boolean} hour12 - Force 12-hour display on the digital face. When unset, the viewer's locale decides. Set the property to false to force 24-hour display.
+ * @prop {boolean | null} hour12 - Force 12-hour display on the digital face. When unset, the viewer's locale decides. Set the property to false to force 24-hour display.
  * @prop {boolean} showTimezone - Render the timezone abbreviation, muted, beside the digital time.
  * @slot none
  * @csspart base - The root element.
@@ -83,6 +83,14 @@ export class ArcClock extends DeclaredPropsMixin(LitElement) {
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
+      }
+
+      @media (forced-colors: active) {
+        .label {
+          background: none;
+          -webkit-text-fill-color: CanvasText;
+          color: CanvasText;
+        }
       }
 
       .dial {
@@ -161,41 +169,72 @@ export class ArcClock extends DeclaredPropsMixin(LitElement) {
     // touches Date or Intl, and so does the client's hydrating render.
     this._now = null;
     this._intervalId = null;
+    this._tzCacheKey = null;
+    this._tzCacheVal = undefined;
+    this._fmtCache = new Map();
   }
 
   connectedCallback() {
     super.connectedCallback();
     // Reconnect only. On the *first* connect the timer is started by
     // firstUpdated() instead: see _start().
-    if (this.hasUpdated) this._start();
+    if (this.hasUpdated) this._start(false);
   }
 
   firstUpdated() {
-    this._start();
+    this._start(true);
+  }
+
+  updated(changed) {
+    if ((changed.has('showSeconds') || changed.has('variant')) && this._intervalId) {
+      this._scheduleNext();
+    }
+  }
+
+  get _tickStepMs() {
+    return this.showSeconds || this.variant === 'analog' ? 1000 : 60000;
   }
 
   /**
-   * Take the first tick and keep ticking.
+   * Take the first tick and keep ticking, aligned to the wall-clock boundary.
    *
    * Wall-clock time is the one thing this component renders that the server
    * cannot agree with, so it must not exist during the first render: hydration
    * adopts the server's DOM by rendering the same template against the same
-   * state, and a `_now` set in connectedCallback, which runs before that
-   * render, puts the viewer's time where the server wrote 12:00 / --:--, which
-   * throws instead of adopting. firstUpdated() is the first moment after the
-   * comparison is over, so the face is live one frame later and hydration never
-   * sees a value the server could not have had.
+   * state. On firstUpdated() the first reactive write is deferred to a microtask
+   * while the timer handle is scheduled immediately so lifecycle checks see it.
    */
-  _start() {
+  _start(deferTick = false) {
     if (this._intervalId) return;
-    this._tick();
-    this._intervalId = setInterval(() => this._tick(), 1000);
+    if (deferTick) {
+      queueMicrotask(() => {
+        if (this.isConnected && this._now === null) this._tick();
+      });
+    } else {
+      this._tick();
+    }
+    this._scheduleNext();
+  }
+
+  _scheduleNext() {
+    if (this._intervalId) {
+      clearTimeout(this._intervalId);
+      this._intervalId = null;
+    }
+    const step = this._tickStepMs;
+    const delay = step - (Date.now() % step) + 10;
+    this._intervalId = setTimeout(() => {
+      this._intervalId = null;
+      if (!this.isConnected) return;
+      this._tick();
+      this._scheduleNext();
+    }, delay);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     if (this._intervalId) {
-      clearInterval(this._intervalId);
+      clearTimeout(this._intervalId);
       this._intervalId = null;
     }
   }
@@ -205,18 +244,32 @@ export class ArcClock extends DeclaredPropsMixin(LitElement) {
   }
 
   /**
-   * The timezone to hand to Intl, validated so a typo degrades to local time
-   * instead of throwing mid-render.
+   * The timezone to hand to Intl, validated and cached so a typo degrades to
+   * local time instead of throwing mid-render.
    * @returns {string|undefined}
    */
   get _safeTimeZone() {
-    if (!this.timezone) return undefined;
-    try {
-      new Intl.DateTimeFormat('en-US', { timeZone: this.timezone });
-      return this.timezone;
-    } catch {
+    if (this._tzCacheKey === this.timezone) return this._tzCacheVal;
+    this._tzCacheKey = this.timezone;
+    if (!this.timezone) {
+      this._tzCacheVal = undefined;
       return undefined;
     }
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: this.timezone });
+      this._tzCacheVal = this.timezone;
+    } catch {
+      this._tzCacheVal = undefined;
+    }
+    return this._tzCacheVal;
+  }
+
+  _getFmt(key, locale, opts) {
+    if (!this._fmtCache.has(key)) {
+      if (this._fmtCache.size > 16) this._fmtCache.clear();
+      this._fmtCache.set(key, new Intl.DateTimeFormat(locale, opts));
+    }
+    return this._fmtCache.get(key);
   }
 
   /**
@@ -227,13 +280,15 @@ export class ArcClock extends DeclaredPropsMixin(LitElement) {
    */
   _timeParts() {
     if (this._now == null) return { h: 0, m: 0, s: 0 };
-    const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: this._safeTimeZone,
+    const tz = this._safeTimeZone;
+    const fmt = this._getFmt(`parts|${tz ?? ''}`, 'en-US', {
+      timeZone: tz,
       hourCycle: 'h23',
       hour: 'numeric',
       minute: 'numeric',
       second: 'numeric',
-    }).formatToParts(new Date(this._now));
+    });
+    const parts = fmt.formatToParts(new Date(this._now));
     const num = (type) => Number(parts.find((p) => p.type === type)?.value ?? 0);
     return { h: num('hour'), m: num('minute'), s: num('second') };
   }
@@ -241,21 +296,26 @@ export class ArcClock extends DeclaredPropsMixin(LitElement) {
   /** @returns {string} the formatted digital time, or a dash placeholder pre-hydration */
   _formatTime() {
     if (this._now == null) return this.showSeconds ? '--:--:--' : '--:--';
+    const tz = this._safeTimeZone;
+    const h12 = typeof this.hour12 === 'boolean' ? this.hour12 : 'auto';
+    const key = `time|${tz ?? ''}|${this.showSeconds ? '1' : '0'}|${h12}`;
     /** @type {Intl.DateTimeFormatOptions} */
-    const opts = { timeZone: this._safeTimeZone, hour: 'numeric', minute: '2-digit' };
+    const opts = { timeZone: tz, hour: 'numeric', minute: '2-digit' };
     if (this.showSeconds) opts.second = '2-digit';
     if (typeof this.hour12 === 'boolean') opts.hour12 = this.hour12;
-    return new Intl.DateTimeFormat(undefined, opts).format(new Date(this._now));
+    return this._getFmt(key, undefined, opts).format(new Date(this._now));
   }
 
   /** @returns {string} short zone name for the current time, e.g. "GMT+9" or "PST" */
   _zoneAbbr() {
     if (this._now == null) return '';
-    const parts = new Intl.DateTimeFormat(undefined, {
-      timeZone: this._safeTimeZone,
+    const tz = this._safeTimeZone;
+    const fmt = this._getFmt(`zone|${tz ?? ''}`, undefined, {
+      timeZone: tz,
       timeZoneName: 'short',
       hour: 'numeric',
-    }).formatToParts(new Date(this._now));
+    });
+    const parts = fmt.formatToParts(new Date(this._now));
     return parts.find((p) => p.type === 'timeZoneName')?.value ?? '';
   }
 
@@ -267,7 +327,8 @@ export class ArcClock extends DeclaredPropsMixin(LitElement) {
    */
   _accessibleTime() {
     if (this._now == null) return '';
-    const zone = this.timezone ? ` ${this._zoneAbbr()}` : '';
+    const abbr = this.timezone || this.showTimezone ? this._zoneAbbr() : '';
+    const zone = abbr ? ` ${abbr}` : '';
     return `${this.label ? `${this.label}: ` : ''}${this._formatTime()}${zone}`;
   }
 

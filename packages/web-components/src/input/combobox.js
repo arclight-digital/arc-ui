@@ -6,9 +6,8 @@ import { isOptionDisabled } from '../shared/option.js';
 import { managedPanelStyles } from '../shared/position-styles.js';
 import { FormControlMixin } from '../shared/form-control-mixin.js';
 import { DismissController } from '../shared/dismiss-controller.js';
-import '../shared/option.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
-import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
+import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
 
 /**
  * Searchable dropdown with type-ahead filtering.
@@ -16,14 +15,15 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @tag arc-combobox
  * @status stable
  * @child arc-option
+ * @requires arc-option
  * @prop {string} value - The currently selected option value. Reflected as an attribute so it can be read from the DOM. Updated automatically when the user selects an option.
  * @prop {string} placeholder - Placeholder text shown in the input when no value is entered.
  * @prop {string} label - Visible label rendered above the input. Also used as the accessible label for the combobox.
  * @prop {boolean} disabled - Disables the input and prevents interaction. The host element receives reduced opacity and pointer-events: none.
  * @prop {boolean} readonly - Prevents typing and selecting an option while the input stays focusable; the list can still be opened for viewing and the value still submits.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the field padding.
- * @fires arc-input - Fired on every keystroke in the filter input. `event.detail.value` contains the current query text.
- * @fires arc-change - Fired when an option is selected. `event.detail.value` contains the selected option value.
+ * @fires {CustomEvent<{ value: string }>} arc-input - Fired on every keystroke in the filter input. `event.detail.value` contains the current query text.
+ * @fires {CustomEvent<{ value: string, item: { value: string, label: string } }>} arc-change - Fired when an option is selected. `event.detail.value` contains the selected option value.
  * @slot - `arc-option` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.
  * @csspart base - The root element.
  * @csspart label
@@ -205,6 +205,7 @@ export class ArcCombobox extends DeclaredPropsMixin(FormControlMixin(LitElement)
     this._query = '';
     this._open = false;
     this._options = [];
+    this._userInteracted = false;
     this._comboId = `combobox-${++ArcCombobox._idCounter}`;
     this._dismiss = new DismissController(this, {
       onDismiss: () => {
@@ -270,6 +271,7 @@ export class ArcCombobox extends DeclaredPropsMixin(FormControlMixin(LitElement)
   }
 
   _onInput(e) {
+    this._userInteracted = true;
     this._query = e.target.value;
     this._open = true;
     this._listbox.reset();
@@ -287,11 +289,13 @@ export class ArcCombobox extends DeclaredPropsMixin(FormControlMixin(LitElement)
   }
 
   _selectItem(item) {
-    if (this.readonly || item?.disabled) return;
+    if (this.disabled || this.readonly || item?.disabled) return;
+    this._userInteracted = true;
     this.value = item.value;
     this._query = item.label;
     this._open = false;
     this._listbox.reset();
+    this._updateFormValue();
 
     this.dispatchEvent(
       new CustomEvent('arc-change', {
@@ -311,11 +315,30 @@ export class ArcCombobox extends DeclaredPropsMixin(FormControlMixin(LitElement)
 
   willUpdate(changed) {
     super.willUpdate(changed);
+    if (changed.has('_open') && !this._open) {
+      this._listbox.reset();
+      if (this.value) {
+        const item = this._normalizedItems.find((i) => i.value === this.value);
+        this._query = item ? item.label : '';
+      } else {
+        this._query = '';
+      }
+    }
     // The field shows the chosen option's label. Written before the pass, not
-    // after it, so a bound value renders its label in the same update.
-    if (changed.has('value') && !this._open) {
-      const item = this._normalizedItems.find((i) => i.value === this.value);
-      if (item) this._query = item.label;
+    // after it, so a bound value (or late-arriving slotted options) renders its
+    // label in the same update.
+    if ((changed.has('value') || changed.has('_options')) && !this._open) {
+      if (!this.value) {
+        this._query = '';
+      } else {
+        const item = this._normalizedItems.find((i) => i.value === this.value);
+        if (item) {
+          this._query = item.label;
+          if (changed.has('_options') && !this._userInteracted) {
+            this._recaptureFormResetState();
+          }
+        }
+      }
     }
     // Virtual focus is render-time state, so it is settled here, before the
     // pass, rather than in updated(): moved afterwards, it paints one frame
@@ -342,7 +365,7 @@ export class ArcCombobox extends DeclaredPropsMixin(FormControlMixin(LitElement)
   render() {
     const filtered = this._filteredItems;
     const listboxId = `${this._comboId}-listbox`;
-    const activeId = this._listbox.activeDescendantId;
+    const activeId = this._open ? this._listbox.activeDescendantId : undefined;
 
     return html`
       <div part="base" class="combobox__slot-host">
@@ -362,7 +385,7 @@ export class ArcCombobox extends DeclaredPropsMixin(FormControlMixin(LitElement)
           ?readonly=${this.readonly}
           aria-expanded=${String(this._open)}
           aria-controls=${listboxId}
-          aria-activedescendant=${activeId || ''}
+          aria-activedescendant=${activeId || nothing}
           aria-autocomplete="list"
           @input=${this._onInput}
           @focus=${this._onFocus}
@@ -385,6 +408,7 @@ export class ArcCombobox extends DeclaredPropsMixin(FormControlMixin(LitElement)
                   role="option"
                   aria-selected=${item.value === this.value ? 'true' : 'false'}
                   aria-disabled=${item.disabled ? 'true' : nothing}
+                  @mousedown=${(e) => e.preventDefault()}
                   @click=${() => this._selectItem(item)}
                   part="option"
                 >${item.label}</div>

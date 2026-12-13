@@ -1,4 +1,5 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
+import { repeat } from 'lit/directives/repeat.js';
 import { tokenStyles } from '../shared-styles.js';
 import { getStatusIcon } from '../status-utils.js';
 import { DeclaredPropsMixin, flag, oneOf, int } from '../shared/props.js';
@@ -43,12 +44,12 @@ function statusStyle(variant) {
  * @prop {number} maxVisible - Maximum toasts on screen at once (attribute: max-visible). Further show() calls queue FIFO and release as visible toasts dismiss. Set to 0 for no cap.
  * @prop {boolean} dedupe - When true, a show() whose message and variant match a visible or queued toast is coalesced: the existing toast gains a "(×N)" counter and a fresh timer instead of a second toast appearing. Set the property to false from JS to disable.
  * @prop {number} queueLimit - Maximum queued (not visible) toasts (attribute: queue-limit). Beyond it the oldest queued entries are dropped and arc-queue-overflow fires with the drop count.
- * @fires arc-close - Fired when a toast notification is dismissed. detail: { id }, the id show() returned.
- * @fires arc-queue-change - Fired whenever the visible or queued count changes. detail: { visible, queued }.
- * @fires arc-queue-overflow - Fired when the queue exceeds queueLimit and the oldest queued entries are dropped. detail: { dropped }.
- * @fires arc-action - Fired when the user clicks a toast's action button, before it dismisses. detail: { id }. Absorbed from arc-snackbar, whose action was reachable as an event as well as the `action` callback; a callback cannot be attached declaratively.
- * @fires arc-complete - Fired when a progress toast is completed with complete(id). detail: { id }.
- * @fires arc-cancel - Fired when the user clicks a progress toast's cancel button. detail: { id }.
+ * @fires {CustomEvent<{ id: string | number }>} arc-close - Fired when a toast notification is dismissed. detail: { id }, the id show() returned.
+ * @fires {CustomEvent<{ visible: number, queued: number }>} arc-queue-change - Fired whenever the visible or queued count changes. detail: { visible, queued }.
+ * @fires {CustomEvent<{ dropped: number }>} arc-queue-overflow - Fired when the queue exceeds queueLimit and the oldest queued entries are dropped. detail: { dropped }.
+ * @fires {CustomEvent<{ id: string | number }>} arc-action - Fired when the user clicks a toast's action button, before it dismisses. detail: { id }. Absorbed from arc-snackbar, whose action was reachable as an event as well as the `action` callback; a callback cannot be attached declaratively.
+ * @fires {CustomEvent<{ id: string | number }>} arc-complete - Fired when a progress toast is completed with complete(id). detail: { id }.
+ * @fires {CustomEvent<{ id: string | number }>} arc-cancel - Fired when the user clicks a progress toast's cancel button. detail: { id }.
  * @slot none
  * @csspart base - The root element.
  * @csspart container
@@ -221,6 +222,7 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
     this._toasts = [];
     this._queue = [];
     this._counter = 0;
+    this._uidCounter = 0;
     this._timers = new Set();
     this._lastCounts = { visible: 0, queued: 0 };
     /*
@@ -252,6 +254,20 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
     for (const [name, handler] of Object.entries(this._docHandlers)) {
       document.addEventListener(name, handler);
     }
+    // Clear any toasts that were mid-exit on disconnect and re-arm active timers.
+    const surviving = this._toasts.filter((t) => !t.exiting);
+    if (surviving.length !== this._toasts.length) {
+      this._toasts = surviving;
+      this._release();
+      this._notify();
+    }
+    for (const entry of this._toasts) {
+      entry._hovered = false;
+      entry._focused = false;
+      if (!entry.options?.persistent) {
+        this._armTimer(entry, entry._remainingMs ?? entry.options?.duration ?? this.duration);
+      }
+    }
   }
 
   disconnectedCallback() {
@@ -269,6 +285,15 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
       fn();
     }, ms);
     this._timers.add(timer);
+    return timer;
+  }
+
+  _clearEntryTimer(entry) {
+    if (entry._timer) {
+      clearTimeout(entry._timer);
+      this._timers.delete(entry._timer);
+      entry._timer = null;
+    }
   }
 
   /**
@@ -307,7 +332,7 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
    */
   show(options = {}) {
     const { message = '', variant = 'info', progress, id: givenId } = options;
-    const isProgress = typeof progress === 'number';
+    const isProgress = typeof progress === 'number' && Number.isFinite(progress);
 
     // A progress toast is never deduped and never auto-dismisses. Two uploads
     // of a file with the same name are two uploads, not one that happened
@@ -317,7 +342,7 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
     // dedupe to have to except itself from.
     if (this.dedupe && !isProgress) {
       const existing = [...this._toasts, ...this._queue].find(
-        (t) => t.message === message && t.variant === variant,
+        (t) => !t.exiting && t.message === message && t.variant === variant,
       );
       if (existing) {
         existing.count += 1;
@@ -331,6 +356,9 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
     }
 
     const entry = {
+      // Internal monotonic key for Lit's repeat() and DOM lookup so duplicate
+      // or special-character caller ids never collide or break CSS selectors.
+      _uid: ++this._uidCounter,
       // A caller-supplied id is the one case where this element is not the
       // source of truth for a toast's identity; see the document route in the
       // constructor. Uniqueness is the caller's to keep; nothing here can check
@@ -339,9 +367,15 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
       message,
       variant,
       count: 1,
+      exiting: false,
       options: isProgress ? { ...options, persistent: true } : options,
       progress: isProgress ? progress : undefined,
       onCancel: options.onCancel,
+      _timer: null,
+      _timerStartedAt: 0,
+      _remainingMs: null,
+      _hovered: false,
+      _focused: false,
     };
 
     if (this._hasRoom()) {
@@ -408,22 +442,44 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
     this._restartTimer(entry);
   }
 
-  /**
-   * (Re)start an entry's auto-dismiss timer.
-   *
-   * The old timer is abandoned rather than cleared, _dismiss() is a no-op for an
-   * id that has already gone, so a stale timer firing is harmless, and tracking
-   * one handle per entry to cancel it would be more state for no gain.
-   */
-  _restartTimer(entry) {
-    const dur = entry.options.duration ?? this.duration;
+  _armTimer(entry, ms) {
+    this._clearEntryTimer(entry);
+    if (entry.options.persistent || !(ms > 0) || entry.exiting) {
+      entry._remainingMs = null;
+      return;
+    }
+    entry._remainingMs = ms;
+    if (entry._hovered || entry._focused) return;
     entry.timerGeneration = (entry.timerGeneration ?? 0) + 1;
     const generation = entry.timerGeneration;
-    if (entry.options.persistent || dur <= 0) return;
-    this._setTimer(() => {
-      // Only the newest timer for this entry may dismiss it.
-      if (entry.timerGeneration === generation) this._dismiss(entry.id);
-    }, dur);
+    entry._timerStartedAt = Date.now();
+    entry._timer = this._setTimer(() => {
+      entry._timer = null;
+      if (entry.timerGeneration === generation && !entry.exiting) {
+        this._dismiss(entry.id);
+      }
+    }, ms);
+  }
+
+  _restartTimer(entry) {
+    const dur = entry.options.duration ?? this.duration;
+    this._armTimer(entry, dur);
+  }
+
+  _pauseTimer(entry) {
+    if (entry.options.persistent || entry.exiting || !entry._timer) return;
+    const elapsed = Date.now() - entry._timerStartedAt;
+    entry._remainingMs = Math.max(0, (entry._remainingMs ?? 0) - elapsed);
+    this._clearEntryTimer(entry);
+  }
+
+  _resumeTimer(entry) {
+    if (entry.options.persistent || entry.exiting || entry._hovered || entry._focused) return;
+    if (entry._remainingMs != null && entry._remainingMs > 0) {
+      this._armTimer(entry, entry._remainingMs);
+    } else if (entry._remainingMs === 0) {
+      this._dismiss(entry.id);
+    }
   }
 
   /** Release queued toasts into any free slots. */
@@ -469,19 +525,19 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
   updateToast(id, { progress, message } = {}) {
     let touched = false;
     const apply = (t) => {
-      if (t.id !== id) return t;
+      if (t.id !== id) return;
       touched = true;
-      return {
-        ...t,
-        progress: progress !== undefined ? progress : t.progress,
-        message: message !== undefined ? message : t.message,
-      };
+      if (progress !== undefined && Number.isFinite(progress)) t.progress = progress;
+      if (message !== undefined) t.message = message;
     };
-    this._toasts = this._toasts.map(apply);
+    for (const t of this._toasts) apply(t);
     // Queued entries too: a progress toast can be behind maxVisible, and an
     // upload does not pause because its toast is not on screen yet.
-    this._queue = this._queue.map(apply);
-    if (touched) this.requestUpdate();
+    for (const t of this._queue) apply(t);
+    if (touched) {
+      this._toasts = [...this._toasts];
+      this.requestUpdate();
+    }
   }
 
   /**
@@ -533,79 +589,110 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
    *   the user, which is the one thing `arc-close` is supposed to mean.
    */
   _dismiss(id, { silent = false } = {}) {
-    if (!this._toasts.some((t) => t.id === id)) return;
-    const el = this.shadowRoot.querySelector(`[data-toast-id="${id}"]`);
+    const entry = this._toasts.find((t) => t.id === id && !t.exiting);
+    if (!entry) return;
+    this._clearEntryTimer(entry);
+    const el = this.shadowRoot?.querySelector(`[data-toast-uid="${entry._uid}"]`);
+    const finish = () => {
+      if (!this._toasts.includes(entry)) return;
+      this._toasts = this._toasts.filter((t) => t !== entry);
+      if (!silent) {
+        this.dispatchEvent(
+          new CustomEvent('arc-close', {
+            detail: { id },
+            bubbles: true,
+            composed: true,
+          }),
+        );
+      }
+      this._release();
+      this._notify();
+    };
     if (el) {
-      el.classList.add('is-exiting');
+      entry.exiting = true;
+      this._toasts = [...this._toasts];
       let done = false;
       const cleanup = () => {
         if (done) return;
         done = true;
-        this._toasts = this._toasts.filter((t) => t.id !== id);
-        if (!silent) {
-          this.dispatchEvent(
-            new CustomEvent('arc-close', {
-              detail: { id },
-              bubbles: true,
-              composed: true,
-            }),
-          );
-        }
-        this._release();
-        this._notify();
+        finish();
       };
       el.addEventListener('animationend', cleanup, { once: true });
       // Safety fallback if animation doesn't fire (e.g. prefers-reduced-motion)
       this._setTimer(cleanup, 300);
     } else {
-      this._toasts = this._toasts.filter((t) => t.id !== id);
-      this._release();
-      this._notify();
+      finish();
     }
   }
 
   render() {
     return html`
-      <div class="toast-container" role="status" aria-live="polite" aria-atomic="false" part="base container">
-        ${this._toasts.map(
-          (t) => html`
-          <div class="toast" style=${statusStyle(t.variant)} data-toast-id=${t.id} part="toast">
+      <div class="toast-container" role="region" aria-label="Notifications" part="base container">
+        ${repeat(
+          this._toasts,
+          (t) => t._uid,
+          (t) => {
+            const isUrgent = t.variant === 'error' || t.variant === 'warning';
+            const pct = Number.isFinite(t.progress) ? Math.min(100, Math.max(0, t.progress)) : null;
+            return html`
+          <div
+            class="toast ${t.exiting ? 'is-exiting' : ''}"
+            role=${isUrgent ? 'alert' : 'status'}
+            aria-live=${isUrgent ? 'assertive' : 'polite'}
+            aria-atomic="true"
+            style=${statusStyle(t.variant)}
+            data-toast-id=${t.id}
+            data-toast-uid=${t._uid}
+            @mouseenter=${() => {
+              t._hovered = true;
+              this._pauseTimer(t);
+            }}
+            @mouseleave=${() => {
+              t._hovered = false;
+              this._resumeTimer(t);
+            }}
+            @focusin=${() => {
+              t._focused = true;
+              this._pauseTimer(t);
+            }}
+            @focusout=${(e) => {
+              if (e.currentTarget?.contains(e.relatedTarget)) return;
+              t._focused = false;
+              this._resumeTimer(t);
+            }}
+            part="toast"
+          >
             <span class="toast__icon" aria-hidden="true">${getStatusIcon(t.variant)}</span>
             <div class="toast__body">
               <span class="toast__message">${this._label(t)}</span>
               ${
-                typeof t.progress === 'number'
+                pct !== null
                   ? html`
-                <div class="toast__track" part="track">
+                <div
+                  class="toast__track"
+                  role="progressbar"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow=${Math.round(pct)}
+                  aria-label=${t.message || 'Progress'}
+                  part="track"
+                >
                   <div
                     class="toast__fill"
-                    style="width:${Math.min(100, Math.max(0, t.progress))}%"
+                    style="width:${pct}%"
                     part="fill"
                   ></div>
                 </div>
               `
-                  : ''
+                  : nothing
               }
             </div>
             ${
-              /* `t.options.actionLabel`, not `t.actionLabel`.
-
-                  show() has only ever put the payload on `entry.options`,
-                  `const entry = { id, message, variant, count: 1, options }`,
-                  so `t.actionLabel` was undefined for every toast that ever
-                  rendered, and this button has never once appeared. The
-                  documented `part="action"` was undeliverable, and
-                  `_handleAction`'s `toast.action` was undefined on the same
-                  terms. Found while absorbing arc-snackbar, whose whole point
-                  is an action button. Nothing caught it because a conditional
-                  part is exempt from the derived part sweep by construction
-                  (conformance-surface.test.js:16-28); it cannot tell a part
-                  that is conditional from one that is unreachable. */
               t.options?.actionLabel
                 ? html`
               <arc-button variant="ghost" size="sm" @click=${() => this._handleAction(t)} part="action">${t.options.actionLabel}</arc-button>
             `
-                : ''
+                : nothing
             }
             ${
               t.onCancel
@@ -617,7 +704,8 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
             `
             }
           </div>
-        `,
+        `;
+          },
         )}
       </div>
     `;

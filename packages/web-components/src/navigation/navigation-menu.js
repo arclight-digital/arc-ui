@@ -1,7 +1,9 @@
-import { LitElement, html, css, render as litRender } from 'lit';
+import { LitElement, html, css, nothing, render as litRender } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { breakpoints } from '../generated/breakpoints.js';
 import { lockScroll, unlockScroll } from '../shared/scroll-lock.js';
+import { trapTabKey, focusFirst, deepActiveElement } from '../shared/focus-trap.js';
+import { DismissController } from '../shared/dismiss-controller.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 
 /**
@@ -13,7 +15,7 @@ import { hydrateSlots } from '../shared/hydrate-slots.js';
  * @status stable
  * @child arc-nav-item
  * @requires arc-nav-item
- * @fires arc-navigate - Fired when a navigation item is selected
+ * @fires {CustomEvent<{ href: string, item: { label: string, href: string, description: string } }>} arc-navigate - Fired when a navigation item is selected
  * @fires {CustomEvent<{ value: boolean }>} arc-mobile-menu-toggle - Fired when the mobile hamburger button is clicked. Bubbles composed from the host, so listening on the element or on document both work.
  * @slot - `arc-nav-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.
  * @csspart base - The root element.
@@ -222,18 +224,30 @@ export class ArcNavigationMenu extends LitElement {
         padding: var(--space-sm);
         box-shadow: var(--shadow-overlay);
         z-index: var(--z-dropdown);
+        display: none;
         opacity: 0;
-        visibility: hidden;
         transform: translateY(4px);
         pointer-events: none;
-        transition: opacity var(--transition-fast), visibility var(--transition-fast), transform var(--transition-fast);
+        transition:
+          opacity var(--transition-fast),
+          transform var(--transition-fast),
+          display var(--transition-fast),
+          overlay var(--transition-fast);
+        transition-behavior: allow-discrete;
       }
 
       .nav__dropdown--open {
+        display: block;
         opacity: 1;
-        visibility: visible;
         transform: translateY(0);
         pointer-events: auto;
+      }
+
+      @starting-style {
+        .nav__dropdown--open {
+          opacity: 0;
+          transform: translateY(4px);
+        }
       }
 
       .nav__dropdown-item {
@@ -617,12 +631,20 @@ export class ArcNavigationMenu extends LitElement {
     this._mobileClosing = false;
     this._mobileExpandedIndex = -1;
     this._closeTimeout = null;
+    this._mobileCloseTimer = null;
+    this._mobileFocusRaf = 0;
+    this._mobileReturnFocus = null;
     this._touchStartY = null;
     this._panelAtTop = false;
     this._onKeyDown = this._onKeyDown.bind(this);
+    this._onDocumentKeyDown = this._onDocumentKeyDown.bind(this);
     this._onMobileToggle = this._onMobileToggle.bind(this);
     this._onResize = this._onResize.bind(this);
     this._onPanelAnimEnd = this._onPanelAnimEnd.bind(this);
+    this._dismiss = new DismissController(this, {
+      onDismiss: () => this._close(),
+      when: () => this._openIndex >= 0,
+    });
   }
 
   connectedCallback() {
@@ -630,15 +652,25 @@ export class ArcNavigationMenu extends LitElement {
     this.addEventListener('keydown', this._onKeyDown);
     document.addEventListener('arc-mobile-menu-toggle', this._onMobileToggle);
     window.addEventListener('resize', this._onResize);
+    if (this._mobileOpen) {
+      document.addEventListener('keydown', this._onDocumentKeyDown);
+    }
     this._createPortal();
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.removeEventListener('keydown', this._onKeyDown);
+    document.removeEventListener('keydown', this._onDocumentKeyDown);
     document.removeEventListener('arc-mobile-menu-toggle', this._onMobileToggle);
     window.removeEventListener('resize', this._onResize);
     clearTimeout(this._closeTimeout);
+    clearTimeout(this._mobileCloseTimer);
+    this._mobileCloseTimer = null;
+    if (this._mobileFocusRaf) {
+      cancelAnimationFrame(this._mobileFocusRaf);
+      this._mobileFocusRaf = 0;
+    }
     this._unlockScroll();
     this._destroyPortal();
   }
@@ -697,9 +729,24 @@ export class ArcNavigationMenu extends LitElement {
     this._items = items;
   }
 
+  _onDocumentKeyDown(e) {
+    if (!this._mobileOpen) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      this._closeMobile();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const panel = this._portalRoot?.querySelector('.mobile-panel');
+      if (panel) trapTabKey(e, panel);
+    }
+  }
+
   _onKeyDown(e) {
     if (e.key === 'Escape') {
       if (this._mobileOpen) {
+        e.preventDefault();
         this._closeMobile();
         return;
       }
@@ -709,10 +756,50 @@ export class ArcNavigationMenu extends LitElement {
         // and the optional chaining swallowed it. Escape closed the panel and
         // dropped focus to the top of the document, silently (finding #66).
         const index = this._openIndex;
+        e.preventDefault();
         this._close();
         const triggers = this.shadowRoot.querySelectorAll('.nav__trigger');
         triggers[index]?.focus();
       }
+      return;
+    }
+
+    // WAI-ARIA role="menu" keyboard navigation inside the open desktop dropdown.
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
+      const items = this.shadowRoot?.querySelectorAll('.nav__item') ?? [];
+      if (this._openIndex < 0) {
+        const trigger = e
+          .composedPath?.()
+          .find((n) => n?.classList?.contains?.('nav__trigger--has-children'));
+        if (trigger && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+          const allTriggers = [...this.shadowRoot.querySelectorAll('.nav__trigger')];
+          const idx = allTriggers.indexOf(trigger);
+          if (idx >= 0) {
+            e.preventDefault();
+            this._open(idx);
+            this.updateComplete.then(() => {
+              const links = [...(items[idx]?.querySelectorAll('[role="menuitem"]') ?? [])];
+              if (links.length) (e.key === 'ArrowUp' ? links[links.length - 1] : links[0]).focus();
+            });
+          }
+        }
+        return;
+      }
+
+      const openDropdown = items[this._openIndex]?.querySelector('.nav__dropdown');
+      const links = [...(openDropdown?.querySelectorAll('[role="menuitem"]') ?? [])];
+      if (!links.length) return;
+
+      e.preventDefault();
+      const active = this.shadowRoot.activeElement;
+      const cur = links.indexOf(active);
+      let next = 0;
+      if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = links.length - 1;
+      else if (e.key === 'ArrowDown') next = cur < 0 ? 0 : (cur + 1) % links.length;
+      else if (e.key === 'ArrowUp')
+        next = cur < 0 ? links.length - 1 : (cur - 1 + links.length) % links.length;
+      links[next]?.focus();
     }
   }
 
@@ -739,17 +826,18 @@ export class ArcNavigationMenu extends LitElement {
   _navigate(e, href, item) {
     this._close();
     if (this._mobileOpen) this._closeMobile();
-    const nav = new CustomEvent('arc-navigate', {
-      detail: {
-        href,
-        item: { label: item.label, href: item.resolvedHref, description: item.description },
-      },
-      bubbles: true,
-      composed: true,
-      cancelable: true,
-    });
-    this.dispatchEvent(nav);
-    if (nav.defaultPrevented) {
+    const allowed = this.dispatchEvent(
+      new CustomEvent('arc-navigate', {
+        detail: {
+          href,
+          item: { label: item.label, href: item.resolvedHref, description: item.description },
+        },
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      }),
+    );
+    if (!allowed) {
       e.preventDefault();
     }
   }
@@ -795,15 +883,33 @@ export class ArcNavigationMenu extends LitElement {
   }
 
   _openMobile() {
-    if (this._mobileOpen) return;
+    clearTimeout(this._mobileCloseTimer);
+    this._mobileCloseTimer = null;
+    if (this._mobileOpen && !this._mobileClosing) return;
+    const reopening = this._mobileClosing;
+    this._mobileClosing = false;
     this._mobileOpen = true;
+    if (!reopening) {
+      this._mobileReturnFocus = deepActiveElement();
+    }
     this._lockScroll();
+    document.addEventListener('keydown', this._onDocumentKeyDown);
+    if (this._mobileFocusRaf) cancelAnimationFrame(this._mobileFocusRaf);
+    this._mobileFocusRaf = requestAnimationFrame(() => {
+      this._mobileFocusRaf = 0;
+      if (!this._mobileOpen || this._mobileClosing) return;
+      const panel = this._portalRoot?.querySelector('.mobile-panel');
+      if (panel) focusFirst(panel);
+    });
   }
 
   _closeMobile() {
     if (!this._mobileOpen || this._mobileClosing) return;
     this._mobileClosing = true;
     this._mobileExpandedIndex = -1;
+    clearTimeout(this._mobileCloseTimer);
+    // Safety fallback if animationend never fires (e.g. animation: none).
+    this._mobileCloseTimer = setTimeout(() => this._finishMobileClose(), 400);
     this.dispatchEvent(
       new CustomEvent('arc-mobile-menu-toggle', {
         detail: { value: false },
@@ -813,11 +919,27 @@ export class ArcNavigationMenu extends LitElement {
     );
   }
 
+  _finishMobileClose() {
+    if (!this._mobileOpen && !this._mobileClosing) return;
+    clearTimeout(this._mobileCloseTimer);
+    this._mobileCloseTimer = null;
+    if (this._mobileFocusRaf) {
+      cancelAnimationFrame(this._mobileFocusRaf);
+      this._mobileFocusRaf = 0;
+    }
+    this._mobileOpen = false;
+    this._mobileClosing = false;
+    document.removeEventListener('keydown', this._onDocumentKeyDown);
+    this._unlockScroll();
+    if (this._mobileReturnFocus?.isConnected) {
+      this._mobileReturnFocus.focus?.();
+    }
+    this._mobileReturnFocus = null;
+  }
+
   _onPanelAnimEnd(e) {
     if (e.animationName === 'mobile-slide-out') {
-      this._mobileOpen = false;
-      this._mobileClosing = false;
-      this._unlockScroll();
+      this._finishMobileClose();
     }
   }
 
@@ -847,17 +969,22 @@ export class ArcNavigationMenu extends LitElement {
       this._touchStartY = null;
       return;
     }
+    const panel = this._portalRoot?.querySelector('.mobile-panel');
+    const stillAtTop = !panel || (panel.scrollTop <= 0 && panel.scrollHeight <= panel.clientHeight);
     const endY = e.changedTouches[0].clientY;
     const delta = this._touchStartY - endY;
     this._touchStartY = null;
 
-    if (delta > 80) {
+    if (stillAtTop && delta > 80) {
       this._closeMobile();
     }
   }
 
-  updated() {
-    super.updated();
+  updated(changed) {
+    super.updated(changed);
+    if (changed.has('_openIndex')) {
+      this._openIndex >= 0 ? this._dismiss.activate() : this._dismiss.deactivate();
+    }
     this._renderPortal();
   }
 
@@ -928,7 +1055,8 @@ export class ArcNavigationMenu extends LitElement {
                   : html`
                 <a
                   class="nav__trigger ${item.active ? 'nav__trigger--active' : ''} ${item.variant && item.variant !== 'default' ? `nav__trigger--${item.variant}` : ''}"
-                  href=${item.resolvedHref}
+                  href=${item.resolvedHref || nothing}
+                  aria-current=${item.active ? 'page' : nothing}
                   @click=${(e) => this._handleTriggerClick(e, item, i)}
                   part="trigger"
                 >
@@ -951,7 +1079,8 @@ export class ArcNavigationMenu extends LitElement {
                     (child) => html`
                     <a
                       class="nav__dropdown-item"
-                      href=${child.resolvedHref}
+                      href=${child.resolvedHref || nothing}
+                      aria-current=${child.active ? 'page' : nothing}
                       role="menuitem"
                       @click=${(e) => this._navigate(e, child.resolvedHref, child)}
                       part="dropdown-item"
@@ -1021,7 +1150,8 @@ export class ArcNavigationMenu extends LitElement {
                         (child) => html`
                         <a
                           class="mobile-child"
-                          href=${child.resolvedHref}
+                          href=${child.resolvedHref || nothing}
+                          aria-current=${child.active ? 'page' : nothing}
                           @click=${(e) => this._navigate(e, child.resolvedHref, child)}
                         >
                           <span class="mobile-child-label">${child.label}</span>
@@ -1041,7 +1171,8 @@ export class ArcNavigationMenu extends LitElement {
                     : html`
                   <a
                     class="mobile-trigger ${item.active ? 'mobile-trigger--active' : ''} ${item.variant && item.variant !== 'default' ? `mobile-trigger--${item.variant}` : ''}"
-                    href=${item.resolvedHref}
+                    href=${item.resolvedHref || nothing}
+                    aria-current=${item.active ? 'page' : nothing}
                     @click=${(e) => this._handleMobileTriggerClick(e, item, i)}
                   >
                     ${item.label}

@@ -1,13 +1,14 @@
 import { expect } from '@esm-bundle/chai';
 import { LitElement } from 'lit';
 import { tokenStyles } from '../src/shared-styles.js';
-import { hostTokens } from '../src/generated/host-tokens.js';
+import { hostTokens, rootDefaultsCSS } from '../src/generated/host-tokens.js';
 import { cleanup } from './helpers.js';
 
-/** Parse `--name: value;` pairs out of a stylesheet text. */
+/** Parse `--name: value;` pairs out of a stylesheet text (ignoring comments). */
 function declarations(text) {
   const out = new Map();
-  for (const [, name, value] of text.matchAll(/(--[a-zA-Z0-9_-]+)\s*:\s*([^;]+);/g)) {
+  const clean = text.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [, name, value] of clean.matchAll(/(--[a-zA-Z0-9_-]+)\s*:\s*([^;]+);/g)) {
     out.set(name, value.replace(/\s+/g, ' ').trim());
   }
   return out;
@@ -46,13 +47,19 @@ function normalise(value) {
 }
 
 /**
- * The first :root block only. base.css re-declares --touch-min and --touch-pad
- * inside a coarse-pointer media query, and those belong to hostTouchTokens
- * rather than to the block under comparison.
+ * The first :root block only. base.css and rootDefaultsCSS both re-declare
+ * --touch-min and --touch-pad inside a coarse-pointer media query, so stop at
+ * the matching brace of the first :root block.
  */
 function rootBlock(text) {
   const at = text.indexOf(':root {');
-  return text.slice(at, text.indexOf('\n}', at));
+  if (at === -1) return '';
+  let depth = 0;
+  for (let i = at; i < text.length; i++) {
+    if (text[i] === '{') depth++;
+    else if (text[i] === '}' && --depth === 0) return text.slice(at, i + 1);
+  }
+  return text.slice(at);
 }
 
 async function fetchText(url) {
@@ -108,6 +115,26 @@ describe('token drift: :host and :root come from one source', () => {
     const host = declarations(hostTokens.cssText);
     const public_ = [...host.keys()].filter((n) => /^--text-(xs|sm|md|lg|xl|2xl|3xl)$/.test(n));
     expect(public_).to.deep.equal([]);
+  });
+
+  it('declares every standalone @layer arc-defaults token at :root in base.css too', async () => {
+    const base = declarations(
+      rootBlock(await fetchText(new URL('../src/base.css', import.meta.url))),
+    );
+    const defaults = declarations(rootBlock(rootDefaultsCSS));
+
+    const problems = [];
+    for (const [name, value] of defaults) {
+      if (!base.has(name)) {
+        problems.push(`${name} is in rootDefaultsCSS but missing from base.css`);
+        continue;
+      }
+      if (normalise(value) !== normalise(base.get(name))) {
+        problems.push(`${name}\n      defaults ${value}\n      :root    ${base.get(name)}`);
+      }
+    }
+
+    expect(problems, `\n  ${problems.join('\n  ')}\n`).to.deep.equal([]);
   });
 });
 

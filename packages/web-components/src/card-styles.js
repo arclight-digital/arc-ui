@@ -38,5 +38,16 @@ export const cardHoverStyles = css`
     box-shadow: inset 0 1px 0 var(--surface-hover), var(--glow-card-hover);
   }
 
-  .card:focus-visible { outline: none; box-shadow: var(--interactive-focus); border-radius: var(--radius-lg); }
+  .card:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--interactive-focus); border-radius: var(--radius-lg); }
+
+  @media (forced-colors: active) {
+    .card {
+      padding: 0;
+      border: 1px solid CanvasText;
+      background: Canvas;
+    }
+    .card__inner {
+      border-radius: var(--radius-lg);
+    }
+  }
 `;

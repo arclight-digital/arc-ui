@@ -62,7 +62,7 @@ export class ArcDivider extends DeclaredPropsMixin(LitElement) {
         --lobe-rgb: var(--accent-secondary-rgb);
         --lobe-alpha: 0.4;
       }
-      :host([variant="glow"]) .divider::after {
+      :host([variant="glow"]) .divider:not(.divider--labeled)::after {
         content: '';
         position: absolute;
         inset: 0;
@@ -243,6 +243,7 @@ export class ArcDivider extends DeclaredPropsMixin(LitElement) {
         align-items: center;
         gap: var(--space-md);
         height: auto;
+        max-width: none !important;
         background: none !important;
         box-shadow: none !important;
       }
@@ -251,6 +252,25 @@ export class ArcDivider extends DeclaredPropsMixin(LitElement) {
         flex: 1;
         height: 1px;
         background: var(--gradient-divider);
+      }
+
+      :host([variant="glow"]) .divider__line {
+        background: var(--gradient-divider-glow);
+      }
+
+      :host([variant="line-white"]) .divider__line,
+      :host([variant="line-primary"]) .divider__line,
+      :host([variant="line-gradient"]) .divider__line {
+        height: 2px;
+      }
+
+      :host([variant="line-white"]) .divider__line,
+      :host([variant="line-primary"]) .divider__line {
+        background: var(--lobe-line);
+      }
+
+      :host([variant="line-gradient"]) .divider__line {
+        background: var(--divider-glow);
       }
 
       :host([variant="dashed"]) .divider__line,
@@ -290,6 +310,21 @@ export class ArcDivider extends DeclaredPropsMixin(LitElement) {
 
       @media (prefers-reduced-motion: reduce) {
         :host([variant="glow"]) .divider::after { animation: none; }
+      }
+
+      @media (forced-colors: active) {
+        .divider,
+        .divider__line {
+          background: none !important;
+          border-block-start: 1px solid CanvasText;
+          height: 0;
+        }
+        :host([vertical]) .divider {
+          border-block-start: none;
+          border-inline-start: 1px solid CanvasText;
+          width: 0;
+          height: 100%;
+        }
       }
     `,
   ];

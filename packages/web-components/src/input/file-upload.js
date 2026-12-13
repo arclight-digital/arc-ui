@@ -1,18 +1,21 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
-import { DeclaredPropsMixin, flag, num } from '../shared/props.js';
+import { FormControlMixin } from '../shared/form-control-mixin.js';
+import { DeclaredPropsMixin, flag, list, num } from '../shared/props.js';
 
 /**
  * Drag-and-drop file upload zone with preview.
  *
  * @tag arc-file-upload
  * @status stable
- * @prop {string} accept - Comma-separated list of accepted file types, passed directly to the native file input accept attribute. Examples: "image/*", ".pdf,.docx", "audio/mp3".
+ * @prop {string} name - Form field name submitted with the selected files via FormData.
+ * @prop {File[]} files - Currently selected files.
+ * @prop {string} accept - Comma-separated list of accepted file types (MIME types, `type/*` wildcards, or `.ext` extensions), enforced on both browse and drag-and-drop. Examples: "image/*", ".pdf,.docx", "audio/mp3".
  * @prop {boolean} multiple - When true, allows selecting multiple files. Each drop or browse interaction appends to the existing file list rather than replacing it.
  * @prop {number} maxSize - Maximum file size in bytes. Files exceeding this limit are rejected with an inline error message. Set to 0 for no limit.
  * @prop {boolean} disabled - Disables the dropzone, preventing drag-and-drop and click interactions. Reduces opacity to 0.4.
- * @fires arc-change - Fired when files are added or dropped
- * @fires arc-remove - Fired when a file is removed from the list
+ * @fires {CustomEvent<{ value: File[] }>} arc-change - Fired when files are added or dropped
+ * @fires {CustomEvent<{ value: File, index: number }>} arc-remove - Fired when a file is removed from the list
  * @slot none
  * @csspart base - The root element.
  * @csspart wrapper
@@ -21,13 +24,15 @@ import { DeclaredPropsMixin, flag, num } from '../shared/props.js';
  * @csspart file-list
  * @csspart file-item
  */
-export class ArcFileUpload extends DeclaredPropsMixin(LitElement) {
+export class ArcFileUpload extends DeclaredPropsMixin(FormControlMixin(LitElement)) {
   static properties = {
+    name: { type: String, reflect: true },
     accept: { type: String },
     multiple: flag(false),
     maxSize: num({ default: 0, min: 0, clamp: 'toRange', attribute: 'max-size' }),
-    disabled: flag(false),
-    _files: { state: true },
+    // NOT flag(): native form-associated disabled semantics win; see shared/props.js.
+    disabled: { type: Boolean, reflect: true },
+    files: list(),
     _dragOver: { state: true },
     _error: { state: true },
   };
@@ -172,9 +177,47 @@ export class ArcFileUpload extends DeclaredPropsMixin(LitElement) {
 
   constructor() {
     super();
+    this.name = '';
     this.accept = '';
-    this._files = [];
+    this.disabled = false;
     this._dragOver = false;
+    this._error = '';
+  }
+
+  updated(changed) {
+    super.updated(changed);
+    if (changed.has('files')) {
+      this._updateFormValue();
+    }
+  }
+
+  /**
+   * Clear all selected files and any error message.
+   *
+   * @returns {void}
+   */
+  clear() {
+    this.files = [];
+    this._error = '';
+    this._updateFormValue();
+  }
+
+  _formValue() {
+    if (this.files.length === 0) return null;
+    if (this.name) {
+      const data = new FormData();
+      for (const file of this.files) data.append(this.name, file);
+      return data;
+    }
+    return this.files[0];
+  }
+
+  _formResetState() {
+    return { files: [] };
+  }
+
+  _applyFormState(state) {
+    this.files = Array.isArray(state?.files) ? state.files : [];
     this._error = '';
   }
 
@@ -185,16 +228,48 @@ export class ArcFileUpload extends DeclaredPropsMixin(LitElement) {
     return `${(bytes / Math.pow(1024, i)).toFixed(i > 0 ? 1 : 0)} ${units[i]}`;
   }
 
+  _matchesAccept(file) {
+    if (!this.accept || !this.accept.trim()) return true;
+    const tokens = this.accept
+      .split(',')
+      .map((t) => t.trim().toLowerCase())
+      .filter(Boolean);
+    if (tokens.length === 0) return true;
+    const name = (file.name || '').toLowerCase();
+    const type = (file.type || '').toLowerCase();
+    return tokens.some((tok) => {
+      if (tok === '*' || tok === '*/*') return true;
+      if (tok.startsWith('.')) return name.endsWith(tok);
+      if (tok.endsWith('/*')) return type.startsWith(tok.slice(0, -1));
+      return type === tok;
+    });
+  }
+
   _validateFiles(fileList) {
-    const files = [...fileList];
+    let files = [...fileList];
+    const errors = [];
     this._error = '';
+
+    if (this.accept && this.accept.trim()) {
+      const rejected = files.filter((f) => !this._matchesAccept(f));
+      if (rejected.length > 0) {
+        errors.push(`${rejected.map((f) => f.name).join(', ')} not accepted (${this.accept})`);
+        files = files.filter((f) => this._matchesAccept(f));
+      }
+    }
 
     if (this.maxSize > 0) {
       const oversized = files.filter((f) => f.size > this.maxSize);
       if (oversized.length > 0) {
-        this._error = `${oversized.map((f) => f.name).join(', ')} exceeded max size of ${this._formatSize(this.maxSize)}`;
-        return files.filter((f) => f.size <= this.maxSize);
+        errors.push(
+          `${oversized.map((f) => f.name).join(', ')} exceeded max size of ${this._formatSize(this.maxSize)}`,
+        );
+        files = files.filter((f) => f.size <= this.maxSize);
       }
+    }
+
+    if (errors.length > 0) {
+      this._error = errors.join('; ');
     }
 
     return files;
@@ -205,14 +280,15 @@ export class ArcFileUpload extends DeclaredPropsMixin(LitElement) {
     if (valid.length === 0) return;
 
     if (this.multiple) {
-      this._files = [...this._files, ...valid];
+      this.files = [...this.files, ...valid];
     } else {
-      this._files = [valid[0]];
+      this.files = [valid[0]];
     }
 
+    this._updateFormValue();
     this.dispatchEvent(
       new CustomEvent('arc-change', {
-        detail: { value: [...this._files] },
+        detail: { value: [...this.files] },
         bubbles: true,
         composed: true,
       }),
@@ -220,9 +296,11 @@ export class ArcFileUpload extends DeclaredPropsMixin(LitElement) {
   }
 
   _removeFile(index) {
-    const removed = this._files[index];
-    this._files = this._files.filter((_, i) => i !== index);
+    if (this.disabled || this.readonly) return;
+    const removed = this.files[index];
+    this.files = this.files.filter((_, i) => i !== index);
     this._error = '';
+    this._updateFormValue();
 
     this.dispatchEvent(
       new CustomEvent('arc-remove', {
@@ -234,7 +312,7 @@ export class ArcFileUpload extends DeclaredPropsMixin(LitElement) {
 
     this.dispatchEvent(
       new CustomEvent('arc-change', {
-        detail: { value: [...this._files] },
+        detail: { value: [...this.files] },
         bubbles: true,
         composed: true,
       }),
@@ -245,7 +323,7 @@ export class ArcFileUpload extends DeclaredPropsMixin(LitElement) {
     // `:host([disabled]) { pointer-events: none }` was the only enforcement,
     // and it says nothing about the keyboard: Enter on the dropzone opened the
     // file picker on a disabled control (finding #61).
-    if (this.disabled) return;
+    if (this.disabled || this.readonly) return;
     this.shadowRoot.querySelector('input[type="file"]')?.click();
   }
 
@@ -258,6 +336,7 @@ export class ArcFileUpload extends DeclaredPropsMixin(LitElement) {
   }
 
   _handleDragOver(e) {
+    if (this.disabled || this.readonly) return;
     e.preventDefault();
     e.stopPropagation();
     this._dragOver = true;
@@ -266,6 +345,7 @@ export class ArcFileUpload extends DeclaredPropsMixin(LitElement) {
   _handleDragLeave(e) {
     e.preventDefault();
     e.stopPropagation();
+    if (e.currentTarget?.contains(e.relatedTarget)) return;
     this._dragOver = false;
   }
 
@@ -275,7 +355,7 @@ export class ArcFileUpload extends DeclaredPropsMixin(LitElement) {
     this._dragOver = false;
     // A drop is a pointer gesture, but the drag-and-drop API delivers it
     // regardless of pointer-events, so this needs its own guard too.
-    if (this.disabled) return;
+    if (this.disabled || this.readonly) return;
 
     if (e.dataTransfer?.files.length > 0) {
       this._addFiles(e.dataTransfer.files);
@@ -327,7 +407,7 @@ export class ArcFileUpload extends DeclaredPropsMixin(LitElement) {
 
         <input
           type="file"
-          accept=${this.accept || undefined}
+          accept=${this.accept || nothing}
           ?multiple=${this.multiple}
           @change=${this._handleInputChange}
           aria-hidden="true"
@@ -343,22 +423,24 @@ export class ArcFileUpload extends DeclaredPropsMixin(LitElement) {
         }
 
         ${
-          this._files.length > 0
+          this.files.length > 0
             ? html`
           <div class="file-list" part="file-list" role="list" aria-label="Selected files">
-            ${this._files.map(
+            ${this.files.map(
               (file, i) => html`
               <div class="file-item" part="file-item" role="listitem">
                 <span class="file-icon" aria-hidden="true">\u{1F4CE}</span>
-                <span class="file-name">${file.name}</span>
-                <span class="file-size">${this._formatSize(file.size)}</span>
+                <span class="file-name">${file?.name ?? ''}</span>
+                <span class="file-size">${this._formatSize(file?.size ?? 0)}</span>
                 <button
                   class="file-remove"
+                  type="button"
+                  ?disabled=${this.disabled || this.readonly}
                   @click=${(e) => {
                     e.stopPropagation();
                     this._removeFile(i);
                   }}
-                  aria-label="Remove ${file.name}"
+                  aria-label="Remove ${file?.name ?? ''}"
                 >&times;</button>
               </div>
             `,

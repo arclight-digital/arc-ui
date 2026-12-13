@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { PositionController } from '../shared/position-controller.js';
 import { ListboxController } from '../shared/listbox-controller.js';
@@ -26,7 +26,7 @@ import { DeclaredPropsMixin, flag, oneOf, list, int } from '../shared/props.js';
  * @prop {string} error - Error message shown below the field; also applies error styling to the border.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the field height and padding.
  * @fires {CustomEvent<{ value: string[] }>} arc-change - Fired when a tag is added or removed; detail contains `{ value }`
- * @fires arc-input - Fired as the user types; detail contains `{ query }`
+ * @fires {CustomEvent<{ value: string, query: string }>} arc-input - Fired as the user types; detail contains `{ query }`
  * @slot none
  * @csspart base - The root element.
  * @csspart label
@@ -283,6 +283,7 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
     this._query = '';
     this._open = false;
     this._focused = false;
+    this._suppressOpenOnFocus = false;
     this._shakeValue = null;
     this._shakeTimer = 0;
     this._tiId = `tag-input-${++ArcTagInput._idCounter}`;
@@ -300,11 +301,11 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
     });
     this._listbox = new ListboxController(this, {
       getItemCount: () => this._filteredSuggestions.length,
-      isOpen: () => this._open,
+      isOpen: () => this._dropdownVisible,
       // Only open on a direction key when there is something to show: an empty
       // suggestion list would otherwise open a blank panel.
       onOpen: () => {
-        if ((this.suggestions || []).length > 0) this._open = true;
+        if (!this._atMax && this._filteredSuggestions.length > 0) this._open = true;
       },
       onClose: () => {
         this._open = false;
@@ -339,10 +340,23 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
     this.value = [...(state.value || [])];
   }
 
+  willUpdate(changed) {
+    super.willUpdate?.(changed);
+    if (changed.has('_open') && !this._open) {
+      this._listbox.reset();
+    }
+  }
+
   updated(changed) {
     super.updated(changed);
-    if (changed.has('_open')) {
-      this._open ? this._position.show() : this._position.hide();
+    if (
+      changed.has('_open') ||
+      changed.has('_query') ||
+      changed.has('suggestions') ||
+      changed.has('value') ||
+      changed.has('maxTags')
+    ) {
+      this._dropdownVisible ? this._position.show() : this._position.hide();
     }
     // Keyed on `_focused` as well as `_open`, because this control carries focus
     // state that outlives its panel: the field keeps its focus ring while the
@@ -367,6 +381,10 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
     return this.maxTags > 0 && (this.value || []).length >= this.maxTags;
   }
 
+  get _dropdownVisible() {
+    return this._open && !this._atMax && this._filteredSuggestions.length > 0;
+  }
+
   get _filteredSuggestions() {
     const tags = (this.value || []).map((t) => t.toLowerCase());
     const q = this._query.trim().toLowerCase();
@@ -376,6 +394,7 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
   }
 
   _emitChange() {
+    this._updateFormValue();
     this.dispatchEvent(
       new CustomEvent('arc-change', {
         detail: { value: this.value },
@@ -422,11 +441,28 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
     }, 450);
   }
 
-  _removeTag(tag, e) {
+  _removeTag(tag, e, index = -1) {
     e?.stopPropagation();
-    if (this.readonly) return;
-    this.value = (this.value || []).filter((t) => t !== tag);
+    if (this.disabled || this.readonly) return;
+    const removedButtonFocused =
+      e?.currentTarget && this.shadowRoot?.activeElement === e.currentTarget;
+    const wasOpen = this._open;
+    const prevTags = this.value || [];
+    const removeIdx = index >= 0 ? index : prevTags.indexOf(tag);
+    this.value = prevTags.filter((t) => t !== tag);
     this._emitChange();
+    if (removedButtonFocused) {
+      this.updateComplete.then(() => {
+        const remaining = this.shadowRoot?.querySelectorAll('.ti__tag-remove');
+        if (remaining?.length > 0) {
+          remaining[Math.min(Math.max(removeIdx, 0), remaining.length - 1)].focus();
+        } else {
+          if (!wasOpen) this._suppressOpenOnFocus = true;
+          this.shadowRoot?.querySelector('.ti__input')?.focus();
+          this._suppressOpenOnFocus = false;
+        }
+      });
+    }
   }
 
   _onInput(e) {
@@ -435,13 +471,18 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
       // typed or pasted delimiters: commit every complete segment, keep the remainder
       const parts = raw.split(this.delimiter);
       const remainder = parts.pop();
-      for (const part of parts) this._commit(part);
-      this._query = remainder;
-      e.target.value = remainder;
+      for (const part of parts) {
+        if (this._atMax) break;
+        this._commit(part);
+      }
+      const nextQuery = this._atMax ? '' : remainder;
+      this._query = nextQuery;
+      e.target.value = nextQuery;
     } else {
-      this._query = raw;
+      this._query = this._atMax ? '' : raw;
+      if (this._atMax) e.target.value = '';
     }
-    this._open = (this.suggestions || []).length > 0;
+    this._open = !this._atMax && (this.suggestions || []).length > 0;
     this._listbox.reset();
     this.dispatchEvent(
       new CustomEvent('arc-input', {
@@ -454,10 +495,13 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
 
   _onFocusIn() {
     this._focused = true;
-    if ((this.suggestions || []).length > 0) this._open = true;
+    if (!this._suppressOpenOnFocus && !this._atMax && (this.suggestions || []).length > 0) {
+      this._open = true;
+    }
   }
 
   _onKeyDown(e) {
+    if (e.isComposing || e.keyCode === 229) return;
     if (this.delimiter && e.key === this.delimiter) {
       e.preventDefault();
       this._commit(this._query);
@@ -536,7 +580,7 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
     const tags = this.value || [];
     const filtered = this._filteredSuggestions;
     const atMax = this._atMax;
-    const dropdownOpen = this._open && !atMax && filtered.length > 0;
+    const dropdownOpen = this._dropdownVisible;
     const hasError = !!this.error;
     const inputId = `${this._tiId}-input`;
     const listboxId = `${this._tiId}-listbox`;
@@ -563,7 +607,8 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
             ${tag}
             <button
               class="ti__tag-remove"
-              @click=${(e) => this._removeTag(tag, e)}
+              type="button"
+              @click=${(e) => this._removeTag(tag, e, i)}
               @keydown=${(e) => this._onTagKeyDown(e, i)}
               aria-label="Remove ${tag}"
               tabindex="-1"
@@ -584,7 +629,7 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
           aria-disabled=${atMax || this.disabled ? 'true' : 'false'}
           aria-expanded=${String(dropdownOpen)}
           aria-controls=${listboxId}
-          aria-activedescendant=${activeId || ''}
+          aria-activedescendant=${activeId || nothing}
           aria-autocomplete="list"
           aria-invalid=${hasError ? 'true' : 'false'}
           @input=${this._onInput}
@@ -606,6 +651,7 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
             class="ti__option ${i === this._listbox.activeIndex ? 'ti__option--active' : ''}"
             role="option"
             aria-selected=${String((this.value || []).includes(item))}
+            @mousedown=${(e) => e.preventDefault()}
             @click=${() => this._commit(item)}
             part="option"
           >${item}</div>

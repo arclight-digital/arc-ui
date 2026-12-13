@@ -6,6 +6,7 @@ import { OverlayController } from '../shared/overlay-controller.js';
 import { DeclaredPropsMixin, flag, list, int } from '../shared/props.js';
 import { hydrateImages } from '../shared/hydrate-images.js';
 import { observeResize } from '../shared/subscriptions.js';
+import { sanitizeSrcset, sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /** Whether two galleries hold the same entries in the same order. */
 const sameEntries = (a, b) =>
@@ -19,10 +20,18 @@ const sameLinks = (a, b) =>
   Array.isArray(a) &&
   Array.isArray(b) &&
   a.length === b.length &&
-  a.every((e, i) => e.src === b[i].src && e.alt === b[i].alt && e.caption === b[i].caption);
+  a.every(
+    (e, i) =>
+      e.src === b[i].src &&
+      e.alt === b[i].alt &&
+      e.caption === b[i].caption &&
+      e.thumb === b[i].thumb,
+  );
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 4;
+/** Cap on retained preload HTMLImageElements to prevent unbounded memory growth. */
+const MAX_PRELOADED = 24;
 /** Load time under which no spinner shows, so a cached image never flashes one. */
 const LOADING_DELAY = 150;
 /** Pointer idle time before the bar and the arrows fade out. */
@@ -72,7 +81,7 @@ const capture = (el, id) => {
  * @tag arc-lightbox
  * @status stable
  * @requires arc-icon-button
- * @prop {Array} images - The gallery to display. Each entry is either a `src` string or an object of shape `{ src, alt, caption, srcset, sizes, width, height, thumb, origin }`; everything but `src` is optional. `width` and `height` reserve the image's shape while it loads. `thumb` is a small source for the filmstrip (it falls back to `src`). `origin` is the element the picture grows out of on open and back into on close, as an element or a selector; without it the viewer uses the element that was clicked or focused when `show()` ran, for the image it opened on. Set as a property, or as a JSON attribute for a gallery that is static.
+ * @prop {Array<string | { src: string, alt?: string, caption?: string, srcset?: string, sizes?: string, width?: number, height?: number, thumb?: string, origin?: Element | string }>} images - The gallery to display. Each entry is either a `src` string or an object of shape `{ src, alt, caption, srcset, sizes, width, height, thumb, origin }`; everything but `src` is optional. `width` and `height` reserve the image's shape while it loads. `thumb` is a small source for the filmstrip (it falls back to `src`). `origin` is the element the picture grows out of on open and back into on close, as an element or a selector; without it the viewer uses the element that was clicked or focused when `show()` ran, for the image it opened on. Set as a property, or as a JSON attribute for a gallery that is static.
  * @prop {number} index - Index of the image currently displayed. Navigation wraps at both ends, so setting it out of range shows the nearest valid image.
  * @prop {boolean} open - Controls the visible state of the viewer. Set to `true` to open at the current `index` and activate the focus trap; set to `false` to close and restore focus to the previously-focused element.
  * @prop {boolean} thumbnails - Shows a filmstrip of small thumbnails under the image. Each is a button that jumps to its image; the strip stays faint until pointed at or focused, and fades with the other controls when idle.
@@ -108,7 +117,7 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
     thumbnails: flag(false),
     // The gallery actually rendered. See willUpdate.
     _images: { state: true },
-    _scale: { state: true },
+    _isZoomed: { state: true },
     _loaded: { state: true },
     _failed: { state: true },
     _slow: { state: true },
@@ -145,8 +154,9 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
         opacity: 0;
         transition:
           opacity var(--transition-base),
-          overlay var(--transition-base) allow-discrete,
-          display var(--transition-base) allow-discrete;
+          overlay var(--transition-base),
+          display var(--transition-base);
+        transition-behavior: allow-discrete;
       }
 
       /* display on the open rule: a closed dialog is display:none by UA
@@ -529,8 +539,11 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
         .lightbox__bar,
         .lightbox__nav,
         .lightbox__thumbs,
-        .lightbox__thumb img { transition: none; }
-        .lightbox__spinner { animation-duration: 2.4s; }
+        .lightbox__thumb img { transition-duration: 0.01ms; }
+        .lightbox__spinner {
+          animation-duration: 2.4s !important;
+          animation-iteration-count: infinite !important;
+        }
       }
     `,
   ];
@@ -545,7 +558,8 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
     this.gallery = null;
     this.thumbnails = false;
     this._images = [];
-    this._scale = 1;
+    this._scale = MIN_SCALE;
+    this._isZoomed = false;
     this._loaded = false;
     this._failed = false;
     this._slow = false;
@@ -715,6 +729,7 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
         src: a.href || a.getAttribute('href') || '',
         alt: img?.getAttribute('alt') ?? a.getAttribute('aria-label') ?? '',
         caption: a.dataset.caption ?? img?.getAttribute('title') ?? '',
+        thumb: img?.currentSrc || img?.getAttribute('src') || '',
       };
     });
   }
@@ -818,6 +833,7 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
     // Compared by content, not identity: the seed above is a fresh array, so an
     // identity test would re-render every lightbox that has no gallery at all.
     if (changed.has('images') && !sameEntries(this._images, this.images)) {
+      this._preloaded.clear();
       if (this.images?.length || !this.gallery) this._images = this.images;
       else this._syncGallery();
     }
@@ -875,23 +891,32 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
     if (images.length < 2 || typeof Image === 'undefined') return;
     for (const offset of [1, -1]) {
       const entry = images[(this.index + offset + images.length) % images.length];
-      if (!entry?.src || this._preloaded.has(entry.src)) continue;
+      const safeSrc = sanitizeUrl(entry?.src, { allowDataImage: true, allowBlob: true });
+      if (!safeSrc || this._preloaded.has(safeSrc)) continue;
       const img = new Image();
       if (entry.sizes) img.sizes = entry.sizes;
-      if (entry.srcset) img.srcset = entry.srcset;
-      img.src = entry.src;
-      // Held so the request isn't collected mid-flight.
-      this._preloaded.set(entry.src, img);
+      if (entry.srcset) {
+        const safeSrcset = sanitizeSrcset(entry.srcset, { allowDataImage: true, allowBlob: true });
+        if (safeSrcset) img.srcset = safeSrcset;
+      }
+      img.src = safeSrc;
+      // Held so the request isn't collected mid-flight; bounded to prevent leaks.
+      if (this._preloaded.size >= MAX_PRELOADED) {
+        const oldest = this._preloaded.keys().next().value;
+        if (oldest !== undefined) this._preloaded.delete(oldest);
+      }
+      this._preloaded.set(safeSrc, img);
     }
   }
 
   connectedCallback() {
-    super.connectedCallback();
-    // The server's <img> may have finished loading before this listener existed.
+    // Before super: distinguishes parser-attached DSD from client-created mounts.
     hydrateImages(this);
+    super.connectedCallback();
     this._galleryRoot = this.getRootNode();
     this._galleryRoot.addEventListener('click', this._onGalleryClick);
     document.addEventListener('pointerdown', this._onPress, true);
+    if (this.open) document.addEventListener('keydown', this._onNavKeyDown);
   }
 
   disconnectedCallback() {
@@ -900,6 +925,7 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
     this._galleryRoot?.removeEventListener('click', this._onGalleryClick);
     this._galleryRoot = null;
     document.removeEventListener('pointerdown', this._onPress, true);
+    this._preloaded.clear();
     this._clearTimers();
     this._endMotion();
   }
@@ -1006,6 +1032,7 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
 
   _resetZoom() {
     this._scale = MIN_SCALE;
+    this._isZoomed = false;
     this._panX = 0;
     this._panY = 0;
     this._gesture = null;
@@ -1108,6 +1135,7 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
    * point the centre of the view stays put.
    */
   _zoomTo(scale, x, y) {
+    if (this._failed) return;
     const next = clamp(scale, MIN_SCALE, MAX_SCALE);
     const img = this._img();
     if (!img || next === this._scale) return;
@@ -1128,6 +1156,7 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
       this._panY = clamp(ty, ...b.y);
     }
     this._scale = next;
+    this._isZoomed = next > MIN_SCALE;
     img.style.transform = this._transform();
   }
 
@@ -1201,6 +1230,7 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
     if (this._pointers.size === 0) this._suppressClick = false;
     if (!this._current() || this._failed) return;
     if (e.pointerType === 'mouse' && (e.button !== 0 || !this._zoomed)) return;
+    if (this._pointers.size >= 2 && !this._pointers.has(e.pointerId)) return;
     this._pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const img = this._img();
     if (!img) return;
@@ -1260,10 +1290,11 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
       const ty = mid.y - g.origin.y - k * (g.mid.y - g.origin.y - g.panY);
       const bounds = this._bounds(img, scale);
       this._scale = scale;
+      this._isZoomed = scale > MIN_SCALE;
       this._panX = scale === MIN_SCALE ? 0 : clamp(tx, ...bounds.x);
       this._panY = scale === MIN_SCALE ? 0 : clamp(ty, ...bounds.y);
-      // Style is written directly: a re-render per pointermove is per-frame
-      // work the motion budget doesn't allow.
+      // Style is written directly: _scale is non-reactive so continuous pinch
+      // frames stay off the Lit render budget.
       img.style.transform = this._transform();
       return;
     }
@@ -1324,25 +1355,28 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
     this._pointers.clear();
     this._gesture = null;
 
+    const cancelled = e.type === 'pointercancel';
     const dx = e.clientX - g.startX;
     const dy = e.clientY - g.startY;
     const dt = Math.max(1, performance.now() - (g.t ?? 0));
 
-    if (g.mode === 'swipe') {
-      const width = this.shadowRoot.querySelector('.lightbox__figure').clientWidth;
-      const far = Math.abs(dx) > Math.max(50, width * 0.18);
-      const fast = Math.abs(dx) / dt > 0.5 && Math.abs(dx) > 20;
-      if ((far || fast) && this._normalized().length > 1) {
-        if (dx < 0) this.next();
-        else this.prev();
-        return;
+    if (!cancelled) {
+      if (g.mode === 'swipe') {
+        const width = this.shadowRoot.querySelector('.lightbox__figure').clientWidth;
+        const far = Math.abs(dx) > Math.max(50, width * 0.18);
+        const fast = Math.abs(dx) / dt > 0.5 && Math.abs(dx) > 20;
+        if ((far || fast) && this._normalized().length > 1) {
+          if (dx < 0) this.next();
+          else this.prev();
+          return;
+        }
+      } else if (g.mode === 'dismiss') {
+        const far = dy > 120;
+        const fast = dy / dt > 0.6 && dy > 40;
+        if ((far || fast) && this._close()) return;
+      } else if (!g.mode && g.pointerType !== 'mouse') {
+        this._onTap(e);
       }
-    } else if (g.mode === 'dismiss') {
-      const far = dy > 120;
-      const fast = dy / dt > 0.6 && dy > 40;
-      if ((far || fast) && this._close()) return;
-    } else if (!g.mode && e.type === 'pointerup' && g.pointerType !== 'mouse') {
-      this._onTap(e);
     }
     this._settle(img);
   }
@@ -1350,6 +1384,7 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
   /** Ease back to the committed transform after a gesture lets go. */
   _settle(img) {
     this._gesture = null;
+    this._isZoomed = this._scale > MIN_SCALE;
     this._gestureStyle(img, false);
     img.style.opacity = '';
     img.style.transform = this._transform();
@@ -1757,7 +1792,7 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
               aria-current=${i === index ? 'true' : nothing}
               @click=${() => this._goTo(i, i > index ? 1 : -1)}
             >
-              <img src=${entry.thumb || entry.src} alt="" loading="lazy" decoding="async" draggable="false" />
+              <img src=${sanitizeUrl(entry.thumb || entry.src, { allowDataImage: true, allowBlob: true }) || nothing} alt="" loading="lazy" decoding="async" draggable="false" />
             </button>
           `,
         )}
@@ -1789,8 +1824,12 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
               this._loaded ? '' : 'lightbox__img--loading'
             } ${this._failed ? 'lightbox__img--failed' : ''}"
             part="image"
-            src=${current.src}
-            srcset=${ifDefined(current.srcset || undefined)}
+            src=${sanitizeUrl(current.src, { allowDataImage: true, allowBlob: true }) || nothing}
+            srcset=${ifDefined(
+              (current.srcset &&
+                sanitizeSrcset(current.srcset, { allowDataImage: true, allowBlob: true })) ||
+                undefined,
+            )}
             sizes=${ifDefined(current.sizes || undefined)}
             width=${ifDefined(current.width ?? undefined)}
             height=${ifDefined(current.height ?? undefined)}
@@ -1814,6 +1853,7 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
             ${
               this._captionLong || this._captionOpen
                 ? html`<button
+                    type="button"
                     class="lightbox__caption-toggle"
                     part="caption-toggle"
                     aria-expanded=${this._captionOpen ? 'true' : 'false'}
@@ -1855,6 +1895,7 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
               name=${this._zoomed ? 'minus' : 'plus'}
               label=${this._zoomed ? 'Zoom out' : 'Zoom in'}
               variant="ghost"
+              ?disabled=${!current || this._failed}
               @click=${this._toggleZoom}
               part="zoom"
             ></arc-icon-button>

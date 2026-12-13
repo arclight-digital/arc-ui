@@ -30,7 +30,7 @@
  * sized at 4x its nominal interval, not enough to push an honest test past
  * Mocha's 2000ms on its own.
  */
-import { playwrightLauncher } from '@web/test-runner-playwright';
+import baseConfig from '../../web-test-runner.config.mjs';
 
 const MS = Number(process.env.JITTER_MS ?? 60);
 const GAP = Number(process.env.JITTER_GAP ?? 300);
@@ -60,13 +60,12 @@ const jitter = `
 </script>`;
 
 export default {
-  files: 'packages/web-components/test/**/*.test.js',
-  nodeResolve: true,
-  browsers: [playwrightLauncher({ product: 'chromium' })],
+  ...baseConfig,
   testRunnerHtml: (testFramework) => `
     <html>
       <body>
         ${jitter}
+        <script type="module" src="/packages/web-components/test/setup/node-safe-assertions.js"></script>
         <script type="module" src="${testFramework}"></script>
       </body>
     </html>`,

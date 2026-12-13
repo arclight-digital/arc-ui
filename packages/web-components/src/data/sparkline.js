@@ -1,6 +1,7 @@
-import { LitElement, html, css, svg } from 'lit';
+import { LitElement, html, css, svg, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, flag, oneOf, num } from '../shared/props.js';
+import { sanitizeCssValue } from '../shared/sanitize-markup.js';
 
 /**
  * An "r, g, b" triplet, the form `color` documented before it took any CSS
@@ -9,8 +10,9 @@ import { DeclaredPropsMixin, flag, oneOf, num } from '../shared/props.js';
 const TRIPLET = /^\s*\d+(\.\d+)?\s*,\s*\d+(\.\d+)?\s*,\s*\d+(\.\d+)?\s*$/;
 
 function cssColor(value) {
-  if (!value) return '';
-  return TRIPLET.test(value) ? `rgb(${value})` : value;
+  const safe = sanitizeCssValue(value);
+  if (!safe) return '';
+  return TRIPLET.test(safe) ? `rgb(${safe})` : safe;
 }
 
 /**
@@ -26,6 +28,7 @@ function cssColor(value) {
  * @prop {number} width - SVG viewport width in pixels.
  * @prop {number} height - SVG viewport height in pixels.
  * @prop {boolean} fill - When true and type is "line", fills the area beneath the curve with `color` at 10% opacity.
+ * @prop {string} label - Optional accessible name. When provided, exposes the SVG as `role="img"` with `aria-label`; otherwise decorative (`aria-hidden="true"`).
  * @slot none
  * @csspart base - The root element.
  * @csspart area
@@ -41,6 +44,7 @@ export class ArcSparkline extends DeclaredPropsMixin(LitElement) {
     width: num({ default: 120, min: 1, clamp: 'toRange' }),
     height: num({ default: 32, min: 1, clamp: 'toRange' }),
     fill: flag(false, { reflect: false }),
+    label: { type: String },
   };
 
   static styles = [
@@ -112,38 +116,39 @@ export class ArcSparkline extends DeclaredPropsMixin(LitElement) {
     super();
     this.data = '';
     this.color = '';
+    this.label = '';
   }
 
-  /** Parse comma-separated data string into number array */
+  /** Parse comma-separated data string into finite number array */
   _parseData() {
     if (!this.data) return [];
     return this.data
       .split(',')
       .map((s) => parseFloat(s.trim()))
-      .filter((n) => !isNaN(n));
+      .filter((n) => Number.isFinite(n));
   }
 
   /** Build polyline points string and optional area path */
   _buildLine(values) {
-    if (values.length === 0) return { points: '', areaPath: '' };
+    if (values.length === 0) return { points: '', areaPath: '', coords: [] };
 
-    const padding = 2;
     const w = this.width;
     const h = this.height;
+    const padding = Math.min(2, h / 4);
     const min = Math.min(...values);
     const max = Math.max(...values);
-    const range = max - min || 1;
+    const range = max - min;
 
     const coords = values.map((v, i) => {
       const x = values.length === 1 ? w / 2 : (i / (values.length - 1)) * w;
-      const y = padding + ((max - v) / range) * (h - padding * 2);
+      const y = range === 0 ? h / 2 : padding + ((max - v) / range) * (h - padding * 2);
       return [x, y];
     });
 
     const points = coords.map(([x, y]) => `${x},${y}`).join(' ');
 
     let areaPath = '';
-    if (this.fill && coords.length > 0) {
+    if (this.fill && coords.length > 1) {
       const pathParts = coords.map(([x, y], i) => (i === 0 ? `M${x},${y}` : `L${x},${y}`));
       const lastX = coords[coords.length - 1][0];
       const firstX = coords[0][0];
@@ -172,11 +177,24 @@ export class ArcSparkline extends DeclaredPropsMixin(LitElement) {
     const { points, areaPath, coords } = this._buildLine(values);
     if (!points) return svg``;
 
+    if (coords.length === 1) {
+      return svg`
+        <circle
+          class="sparkline-dot"
+          part="line"
+          cx=${coords[0][0]}
+          cy=${coords[0][1]}
+          r="2"
+          fill="var(--_sparkline-color, var(--accent-primary))"
+        />
+      `;
+    }
+
     const dashLen = this._calcLineLength(coords);
 
     return svg`
       ${
-        this.fill
+        this.fill && areaPath
           ? svg`
         <path
           class="sparkline-area sparkline-area-animated"
@@ -198,16 +216,18 @@ export class ArcSparkline extends DeclaredPropsMixin(LitElement) {
   _renderBars(values) {
     if (values.length === 0) return svg``;
 
-    const padding = 2;
-    const gap = 2;
     const h = this.height;
+    const padding = Math.min(2, h / 4);
+    const gap = 2;
     const min = Math.min(...values);
     const max = Math.max(...values);
-    const range = max - min || 1;
+    const range = max - min;
+    const usable = Math.max(1, h - padding * 2);
     const barWidth = Math.max(1, (this.width - gap * (values.length - 1)) / values.length);
 
     return values.map((v, i) => {
-      const barHeight = Math.max(1, ((v - min) / range) * (h - padding * 2));
+      const ratio = range === 0 ? (v > 0 ? 0.5 : 0) : (v - min) / range;
+      const barHeight = Math.max(1, ratio * usable);
       const x = i * (barWidth + gap);
       const y = h - barHeight - padding;
 
@@ -237,7 +257,9 @@ export class ArcSparkline extends DeclaredPropsMixin(LitElement) {
         height=${this.height}
         viewBox="0 0 ${this.width} ${this.height}"
         style=${colorStyle}
-        aria-hidden="true"
+        role=${this.label ? 'img' : nothing}
+        aria-label=${this.label || nothing}
+        aria-hidden=${this.label ? nothing : 'true'}
       >
         ${this.type === 'bar' ? this._renderBars(values) : this._renderLine(values)}
         <line

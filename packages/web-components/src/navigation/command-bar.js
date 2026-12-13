@@ -33,6 +33,8 @@ export class ArcCommandBar extends LitElement {
     css`
       :host {
         display: inline-flex;
+        width: 240px;
+        max-width: 100%;
       }
 
       .command-bar {
@@ -46,7 +48,8 @@ export class ArcCommandBar extends LitElement {
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-md);
         padding: var(--space-xs) var(--space-sm);
-        min-width: 240px;
+        width: 100%;
+        min-width: 0;
         transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
       }
 
@@ -73,6 +76,7 @@ export class ArcCommandBar extends LitElement {
         font: inherit;
         color: var(--text-primary);
         flex: 1;
+        min-width: 0;
         font-size: var(--_text-sm);
       }
 
@@ -94,6 +98,16 @@ export class ArcCommandBar extends LitElement {
     this.value = '';
     this.icon = 'magnifying-glass';
     this.label = '';
+  }
+
+  /**
+   * Focus the search input inside the command bar.
+   *
+   * @param {FocusOptions} [options]
+   * @returns {void}
+   */
+  focus(options) {
+    this.shadowRoot?.querySelector('.command-bar__input')?.focus(options);
   }
 
   _onInput(e) {
@@ -136,6 +150,7 @@ export class ArcCommandBar extends LitElement {
           class="command-bar__input"
           part="input"
           type="text"
+          role="searchbox"
           .value=${this.value}
           aria-label=${this.label || 'Search'}
           placeholder=${this.placeholder}

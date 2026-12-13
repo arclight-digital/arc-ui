@@ -28,7 +28,7 @@
     },
     {
       "name": "arc-aspect-ratio",
-      "description": "Container that enforces a consistent width-to-height ratio on its content, ideal for images,\nvideos, and embedded media.\n---\n\n\n### **Methods:**\n - **parseRatio(value)** - `W/H` if the string is a usable ratio, else null.\n\nA zero on either side is rejected: `0/5` would reach the CSS as\n`aspect-ratio: 0 / 5` and collapse the box.\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **container**\n- **inner**",
+      "description": "Container that enforces a consistent width-to-height ratio on its content, ideal for images,\nvideos, and embedded media.\n---\n\n\n### **Methods:**\n - **parseRatio(value: _string_): _string | null_** - `W/H` if the string is a usable ratio, else null.\n\nA zero on either side is rejected: `0/5` would reach the CSS as\n`aspect-ratio: 0 / 5` and collapse the box.\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **container**\n- **inner**",
       "attributes": [
         {
           "name": "ratio",
@@ -51,6 +51,11 @@
           "name": "overlap",
           "description": "Overlap density preset. sm = -8px, md = -12px, lg = -16px negative margin between avatars.",
           "values": [{ "name": "sm" }, { "name": "md" }, { "name": "lg" }]
+        },
+        {
+          "name": "label",
+          "description": "Accessible label for the avatar group. Defaults to `\"Avatar group\"`.",
+          "values": []
         }
       ],
       "references": []
@@ -129,7 +134,7 @@
       "description": "A scrollable slide container with navigation arrows, dot indicators, auto-play, looping, and\nkeyboard controls.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the active slide changes\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **carousel**\n- **viewport**\n- **arrow-prev**\n- **arrow-next**\n- **dots**\n- **dot**",
       "attributes": [
         {
-          "name": "autoPlay",
+          "name": "auto-play",
           "description": "Enables automatic slide advancement on a timer. Pauses on hover and focus, respects prefers-reduced-motion.",
           "values": []
         },
@@ -144,13 +149,33 @@
           "values": []
         },
         {
-          "name": "showDots",
+          "name": "show-dots",
           "description": "Shows dot indicators below the viewport for direct slide navigation.",
           "values": []
         },
         {
-          "name": "showArrows",
+          "name": "show-arrows",
           "description": "Shows previous/next arrow buttons on the left and right edges of the viewport.",
+          "values": []
+        },
+        {
+          "name": "label",
+          "description": "Accessible label for the carousel region. Defaults to `\"Carousel\"`.",
+          "values": []
+        },
+        {
+          "name": "no-loop",
+          "description": "Disables `loop` from HTML markup.",
+          "values": []
+        },
+        {
+          "name": "no-dots",
+          "description": "Disables `showDots` from HTML markup.",
+          "values": []
+        },
+        {
+          "name": "no-arrows",
+          "description": "Disables `showArrows` from HTML markup.",
           "values": []
         }
       ],
@@ -354,13 +379,14 @@
         },
         {
           "name": "size",
-          "description": "Icon dimensions: `xs` (12px), `sm` (16px), `md` (20px), `lg` (24px), `xl` (32px).",
+          "description": "Icon dimensions: `xs` (12px), `sm` (16px), `md` (20px), `lg` (24px), `xl` (32px), or any positive pixel number as a string (e.g. `\"20\"`).",
           "values": [
             { "name": "xs" },
             { "name": "sm" },
             { "name": "md" },
             { "name": "lg" },
-            { "name": "xl" }
+            { "name": "xl" },
+            { "name": "(string & {})" }
           ]
         },
         {
@@ -490,7 +516,13 @@
         {
           "name": "images",
           "description": "The gallery to display. Each entry is either a `src` string or an object of shape `{ src, alt, caption, srcset, sizes, width, height, thumb, origin }`; everything but `src` is optional. `width` and `height` reserve the image's shape while it loads. `thumb` is a small source for the filmstrip (it falls back to `src`). `origin` is the element the picture grows out of on open and back into on close, as an element or a selector; without it the viewer uses the element that was clicked or focused when `show()` ran, for the image it opened on. Set as a property, or as a JSON attribute for a gallery that is static.",
-          "values": [{ "name": "Array" }]
+          "values": [
+            { "name": "Array<string" },
+            {
+              "name": "{ src: string, alt?: string, caption?: string, srcset?: string, sizes?: string, width?: number, height?: number, thumb?: string, origin?: Element"
+            },
+            { "name": "string }>" }
+          ]
         },
         {
           "name": "index",
@@ -530,13 +562,18 @@
           "values": [{ "name": "left" }, { "name": "right" }]
         },
         {
-          "name": "pauseOnHover",
+          "name": "pause-on-hover",
           "description": "When true, the animation pauses while the cursor hovers over the marquee.",
           "values": []
         },
         {
           "name": "gap",
           "description": "CSS length value for the gap between slotted items. Accepts any valid CSS length or custom property.",
+          "values": []
+        },
+        {
+          "name": "no-pause-on-hover",
+          "description": "Disables `pauseOnHover` from HTML markup.",
           "values": []
         }
       ],
@@ -572,7 +609,7 @@
           "values": []
         },
         {
-          "name": "quietZone",
+          "name": "quiet-zone",
           "description": "Width of the empty border around the code, measured in modules. Scanners rely on this margin to find the code; keep at least 2 against busy backgrounds.",
           "values": []
         },
@@ -601,6 +638,11 @@
             { "name": "horizontal" },
             { "name": "both" }
           ]
+        },
+        {
+          "name": "label",
+          "description": "Accessible label for the scrollable region. Defaults to `\"Scrollable content\"`.",
+          "values": []
         }
       ],
       "references": []
@@ -658,6 +700,11 @@
         {
           "name": "count",
           "description": "Renders multiple skeleton items stacked vertically with spacing. Useful for placeholder lists.",
+          "values": []
+        },
+        {
+          "name": "announce",
+          "description": "Opt-in live-region announcement (`role=\"status\"`). Leave off in multi-skeleton grids to avoid announcing every placeholder individually.",
           "values": []
         }
       ],
@@ -781,6 +828,22 @@
             { "name": "metadata" },
             { "name": "auto" }
           ]
+        },
+        {
+          "name": "tracks",
+          "description": "Optional caption, subtitle, or description `<track>` definitions rendered inside the native `<video>` element.",
+          "values": [
+            { "name": "Array<{src: string" },
+            { "name": "kind?: string" },
+            { "name": "srclang?: string" },
+            { "name": "label?: string" },
+            { "name": "default?: boolean}>" }
+          ]
+        },
+        {
+          "name": "no-controls",
+          "description": "Disables `controls` from HTML markup.",
+          "values": []
         }
       ],
       "references": []
@@ -792,10 +855,10 @@
         {
           "name": "items",
           "description": "The full data array. Only the visible slice is rendered at any given time.",
-          "values": [{ "name": "Array" }]
+          "values": [{ "name": "unknown[]" }]
         },
         {
-          "name": "itemHeight",
+          "name": "item-height",
           "description": "Height in pixels of each row. Must match what actually renders, and must be at least 1: it is a divisor, so a zero would put NaN through every window calculation.",
           "values": []
         },
@@ -831,7 +894,7 @@
           "values": []
         },
         {
-          "name": "weekStart",
+          "name": "week-start",
           "description": "Which day starts each column: \"sunday\" (default, the GitHub convention) or \"monday\". An unrecognised value falls back to sunday.",
           "values": [{ "name": "sunday" }, { "name": "monday" }]
         },
@@ -843,6 +906,11 @@
         {
           "name": "legend",
           "description": "Whether to render the Less→More swatch strip under the grid. Default true; disable from markup with either `no-legend` or `legend=\"false\"`.",
+          "values": []
+        },
+        {
+          "name": "no-legend",
+          "description": "Disables `legend` from HTML markup.",
           "values": []
         }
       ],
@@ -931,7 +999,13 @@
         {
           "name": "items",
           "description": "The rows, as `{ label, value, display?, href?, highlight? }` objects. `highlight: true` emphasises a row: its bar takes `--bar-list-highlight` and its label is set in bold, so the emphasis is not carried by colour alone. Set from script, a framework binding, or a JSON attribute. Rows whose value is not a finite number are dropped. `display` is the text shown for the value (e.g. \"1.2k\"); without it the number is shown as is, so server and client render the same text in any locale. With `href`, a row's label is a link.",
-          "values": [{ "name": "Array" }]
+          "values": [
+            { "name": "Array<{ label: string" },
+            { "name": "value: number" },
+            { "name": "display?: string" },
+            { "name": "href?: string" },
+            { "name": "highlight?: boolean }>" }
+          ]
         },
         {
           "name": "max",
@@ -1009,12 +1083,12 @@
           "values": []
         },
         {
-          "name": "hideLegend",
+          "name": "hide-legend",
           "description": "Suppresses the legend. By default the legend renders for two or more series and is omitted for a single series.",
           "values": []
         },
         {
-          "name": "hideAxis",
+          "name": "hide-axis",
           "description": "Removes the axis layer (gridlines, y tick labels, and x category labels) for compact trend panels where exact values are read from the tooltip.",
           "values": []
         },
@@ -1024,7 +1098,7 @@
           "values": []
         },
         {
-          "name": "valueFormat",
+          "name": "value-format",
           "description": "How values are formatted in tooltips, the axis, and the accessible data table, via Intl.NumberFormat. Percent expects fractional data (0.24 → 24%). Axis numbers are abbreviated (1.2k, 3.4M).",
           "values": [
             { "name": "number" },
@@ -1060,7 +1134,7 @@
           "values": []
         },
         {
-          "name": "showSeconds",
+          "name": "show-seconds",
           "description": "Show seconds on the digital face, or the second hand on the analog face.",
           "values": []
         },
@@ -1070,7 +1144,7 @@
           "values": []
         },
         {
-          "name": "showTimezone",
+          "name": "show-timezone",
           "description": "Render the timezone abbreviation, muted, beside the digital time.",
           "values": []
         }
@@ -1093,8 +1167,8 @@
         },
         {
           "name": "values",
-          "description": "Values matching the features order. Settable as a property, or as a JSON array in markup. Use \"true\"/\"false\" for check/cross icons, or any string for text values.",
-          "values": [{ "name": "string[]" }]
+          "description": "Values matching the features order. Settable as a property, or as a JSON array in markup. Use \"true\"/\"false\" or booleans for check/cross icons, or any string for text values.",
+          "values": [{ "name": "Array<string" }, { "name": "boolean>" }]
         }
       ],
       "references": []
@@ -1107,6 +1181,11 @@
           "name": "features",
           "description": "Feature label strings, one row each. Settable as a property, or as a JSON array in markup: `features='[\"Storage\",\"Bandwidth\"]'`. A malformed value falls back to an empty list rather than throwing.",
           "values": [{ "name": "string[]" }]
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the comparison table.",
+          "values": []
         }
       ],
       "references": []
@@ -1131,7 +1210,7 @@
           "values": []
         },
         {
-          "name": "hideZeroSegments",
+          "name": "hide-zero-segments",
           "description": "Hide leading segments that are zero",
           "values": []
         }
@@ -1169,7 +1248,7 @@
           ]
         },
         {
-          "name": "manualSort",
+          "name": "manual-sort",
           "description": "Skips internal sorting. Rows render in the order given, while headers still cycle the `sort` state and emit `arc-sort`; use this to implement server-side sorting.",
           "values": []
         },
@@ -1184,7 +1263,7 @@
           "values": []
         },
         {
-          "name": "rowHeight",
+          "name": "row-height",
           "description": "Height in pixels of each row when virtual scrolling is enabled. Must match the actual rendered row height for correct scroll calculations.",
           "values": []
         },
@@ -1201,6 +1280,16 @@
         {
           "name": "striped",
           "description": "Alternating row backgrounds. On by default, which is what this grid has always drawn; `no-striped` turns them off, which is what an unstriped `arc-table` looked like.",
+          "values": []
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the data grid table (`aria-label`).",
+          "values": []
+        },
+        {
+          "name": "no-striped",
+          "description": "Disables `striped` from HTML markup.",
           "values": []
         }
       ],
@@ -1235,6 +1324,11 @@
         {
           "name": "dividers",
           "description": "Show horizontal dividers between rows and vertical dividers between columns.",
+          "values": []
+        },
+        {
+          "name": "no-dividers",
+          "description": "Disables `dividers` from HTML markup.",
           "values": []
         }
       ],
@@ -1312,7 +1406,7 @@
           "values": [{ "name": "full" }, { "name": "half" }]
         },
         {
-          "name": "showValue",
+          "name": "show-value",
           "description": "Whether to render the numeric value in the center of the arc. Defaults to true; disable via the `showValue` property.",
           "values": []
         },
@@ -1328,6 +1422,11 @@
         {
           "name": "center",
           "description": "The midpoint of a diverging gauge. Defaults to halfway between `min` and `max`. Ignored by the other modes.",
+          "values": []
+        },
+        {
+          "name": "no-value",
+          "description": "Disables `showValue` from HTML markup.",
           "values": []
         }
       ],
@@ -1348,8 +1447,13 @@
           "values": []
         },
         {
-          "name": "keysQuoted",
+          "name": "keys-quoted",
           "description": "Render object keys with quotes. Off by default, matching devtools.",
+          "values": []
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the tree widget.",
           "values": []
         }
       ],
@@ -1590,6 +1694,11 @@
           "name": "fill",
           "description": "When true and type is \"line\", fills the area beneath the curve with `color` at 10% opacity.",
           "values": []
+        },
+        {
+          "name": "label",
+          "description": "Optional accessible name. When provided, exposes the SVG as `role=\"img\"` with `aria-label`; otherwise decorative (`aria-hidden=\"true\"`).",
+          "values": []
         }
       ],
       "references": []
@@ -1651,6 +1760,11 @@
         {
           "name": "active",
           "description": "Zero-indexed active step; steps before this index show as completed. Clamped to the range of rendered steps.",
+          "values": []
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the stepper progress list.",
           "values": []
         }
       ],
@@ -1714,8 +1828,13 @@
       "description": "Vertical timeline with dated events.\n---\n\n\n### **Slots:**\n - _default_ - `arc-timeline-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **timeline**\n- **item**\n- **marker**\n- **dot**\n- **line**\n- **content**\n- **title**\n- **description**\n- **date**",
       "attributes": [
         {
-          "name": "headingLevel",
+          "name": "heading-level",
           "description": "ARIA heading level for each event title. Clamped to 1 or greater: `aria-level` below 1 is invalid and is dropped by assistive technology.",
+          "values": []
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the timeline list.",
           "values": []
         }
       ],
@@ -1723,7 +1842,7 @@
     },
     {
       "name": "arc-uptime",
-      "description": "Status-page uptime history strip: one slim tick per period, colored by\nstatus. Hovering or arrow-keying across the strip raises a tick with the\nhouse status glow and shows its detail in a small built-in bubble. Accepts\nplain uptime fractions (thresholds decide the status) or explicit status\nobjects, and renders the computed overall percentage above the track.\n---\n\n\n### **Methods:**\n - **statusOf(value)** - Map an uptime fraction to a status name; anything non-finite is none.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **uptime**\n- **summary**\n- **track**\n- **tick**\n- **detail**\n- **caption**",
+      "description": "Status-page uptime history strip: one slim tick per period, colored by\nstatus. Hovering or arrow-keying across the strip raises a tick with the\nhouse status glow and shows its detail in a small built-in bubble. Accepts\nplain uptime fractions (thresholds decide the status) or explicit status\nobjects, and renders the computed overall percentage above the track.\n---\n\n\n### **Methods:**\n - **statusOf(value: _number_): _'up' | 'degraded' | 'down' | 'none'_** - Map an uptime fraction to a status name; anything non-finite is none.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **uptime**\n- **summary**\n- **track**\n- **tick**\n- **detail**\n- **caption**",
       "attributes": [
         {
           "name": "data",
@@ -1750,6 +1869,11 @@
           "name": "summary",
           "description": "Whether to render the overall percentage above the track (default true; set the attribute to the string \"false\" to disable from markup). The percentage is the mean of every finite value in the data; when no entry carries a value the line is omitted regardless.",
           "values": []
+        },
+        {
+          "name": "no-summary",
+          "description": "Disables `summary` from HTML markup.",
+          "values": []
         }
       ],
       "references": []
@@ -1764,7 +1888,16 @@
           "values": []
         },
         { "name": "heading", "description": "Card title", "values": [] },
-        { "name": "description", "description": "Card body text", "values": [] }
+        {
+          "name": "description",
+          "description": "Card body text",
+          "values": []
+        },
+        {
+          "name": "heading-level",
+          "description": "ARIA heading level for the card title (1–6, default 3).",
+          "values": []
+        }
       ],
       "references": []
     },
@@ -1775,7 +1908,7 @@
         {
           "name": "peaks",
           "description": "Peak amplitudes as a number array, each value 0 to 1. Set it from script, a framework binding, or a JSON attribute. Values outside the range are clamped. An empty or missing array renders an empty track.",
-          "values": [{ "name": "Array" }]
+          "values": [{ "name": "number[]" }]
         },
         {
           "name": "position",
@@ -1847,7 +1980,7 @@
         },
         {
           "name": "dismissible",
-          "description": "When true, renders a close button in the top-right corner. Clicking it removes the alert from the DOM and fires an \"arc-close\" event that parent components can listen to.",
+          "description": "When true, renders a close button in the top-right corner. Clicking it hides the alert via `hidden` and fires a cancelable \"arc-close\" event that parent components can listen to.",
           "values": []
         },
         {
@@ -1860,7 +1993,7 @@
     },
     {
       "name": "arc-announcement",
-      "description": "ARIA live-region wrapper with no visual output. Announces dynamic content changes to screen\nreaders.\n---\n\n\n### **CSS Parts:**\n - **base** - The root element.\n- **region**",
+      "description": "ARIA live-region wrapper with no visual output. Announces dynamic content changes to screen\nreaders.\n---\n\n\n### **Methods:**\n - **announce(message: _string_, politeness: _'polite' | 'assertive'_): _void_** - Programmatically announce a message, clearing first so identical\nconsecutive announcements are reliably re-read by screen readers.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **region**",
       "attributes": [
         {
           "name": "politeness",
@@ -1881,7 +2014,7 @@
       "attributes": [
         {
           "name": "variant",
-          "description": "Controls the semantic color palette and icon. Use \"info\" for neutral announcements, \"success\" for positive confirmations, \"warning\" for caution states, and \"error\" for outages or critical failures.",
+          "description": "Controls the semantic color palette, icon, and ARIA role (`error`/`warning` → `alert`, `success` → `status`, `info` → `note`). Use \"info\" for neutral announcements, \"success\" for positive confirmations, \"warning\" for caution states, and \"error\" for outages or critical failures.",
           "values": [
             { "name": "info" },
             { "name": "success" },
@@ -1890,8 +2023,18 @@
           ]
         },
         {
+          "name": "live",
+          "description": "Announcement behaviour. `auto` (the default) derives it from `variant`: error and warning are assertive, success is polite, info is static (`note`). Set explicitly when urgency disagrees with severity.",
+          "values": [
+            { "name": "auto" },
+            { "name": "off" },
+            { "name": "polite" },
+            { "name": "assertive" }
+          ]
+        },
+        {
           "name": "dismissible",
-          "description": "When true, renders a close button on the right side. Clicking it collapses the banner and fires an \"arc-close\" event.",
+          "description": "When true, renders a close button on the right side. Clicking it hides the banner via `hidden` and fires a cancelable \"arc-close\" event.",
           "values": []
         },
         {
@@ -1918,6 +2061,11 @@
       "name": "arc-command-item",
       "description": "Action item inside a CommandPalette.\n---\n\n\n### **Slots:**\n - _default_ - Default content.",
       "attributes": [
+        {
+          "name": "label",
+          "description": "Display text for the command item. Falls back to slotted text content when unset.",
+          "values": []
+        },
         {
           "name": "shortcut",
           "description": "Keyboard shortcut hint",
@@ -1970,7 +2118,7 @@
     },
     {
       "name": "arc-confirm",
-      "description": "Confirmation prompt, in both of the shapes a confirmation needs.\n\n**Imperative:** `ArcConfirm.open({ heading, message, variant })` returns a `Promise<boolean>`,\nthe shape you want at a call site that has to decide something before continuing.\n**Declarative:** the element itself, with `open` bound and `arc-confirm`/`arc-cancel` listened\nfor: the shape you want when the prompt is part of a template.\n\nV4-SCOPE §3.3: those two are different shapes rather than duplicates of each other, which is why\nboth survive. The duplicate was the old `<arc-dialog>`, a third spelling of this same prompt,\nwith a strict subset of these props and no slot, and it merged in here. The `arc-dialog` tag\nnow names the modal primitive this is built on (renamed from `arc-modal`), and that component\nthrows in dev if it is handed `message` or `confirmLabel`, so the reuse of the name cannot fail\nquietly.\n---\n\n\n### **Events:**\n - **arc-confirm** - Fired when the user clicks the confirm button\n- **arc-cancel** - Fired when the user clicks cancel, presses Escape, or clicks the backdrop\n\n### **Slots:**\n - _default_ - Body content, for when the confirmation needs markup the `message` string cannot carry, such as a filename in `<code>`, an emphasized consequence, a short list of what is about to change. Falls back to `message` when nothing is slotted.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **message**\n- **cancel**\n- **confirm**",
+      "description": "Confirmation prompt, in both of the shapes a confirmation needs.\n\n**Imperative:** `ArcConfirm.open({ heading, message, variant })` returns a `Promise<boolean>`,\nthe shape you want at a call site that has to decide something before continuing.\n**Declarative:** the element itself, with `open` bound and `arc-confirm`/`arc-cancel` listened\nfor: the shape you want when the prompt is part of a template.\n\nV4-SCOPE §3.3: those two are different shapes rather than duplicates of each other, which is why\nboth survive. The duplicate was the old `<arc-dialog>`, a third spelling of this same prompt,\nwith a strict subset of these props and no slot, and it merged in here. The `arc-dialog` tag\nnow names the modal primitive this is built on (renamed from `arc-modal`), and that component\nthrows in dev if it is handed `message` or `confirmLabel`, so the reuse of the name cannot fail\nquietly.\n---\n\n\n### **Events:**\n - **arc-confirm** - Fired when the user clicks the confirm button\n- **arc-cancel** - Fired when the user clicks cancel, presses Escape, or clicks the backdrop\n\n### **Methods:**\n - **open(options: _{ heading?: string; message?: string; confirmLabel?: string; cancelLabel?: string; variant?: 'default' | 'error' }_): _Promise<boolean>_** - Programmatic API: ArcConfirm.open({ heading, message, ... }) returns Promise<boolean>.\n\n### **Slots:**\n - _default_ - Body content, for when the confirmation needs markup the `message` string cannot carry, such as a filename in `<code>`, an emphasized consequence, a short list of what is about to change. Falls back to `message` when nothing is slotted.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **message**\n- **cancel**\n- **confirm**",
       "attributes": [
         {
           "name": "open",
@@ -2008,7 +2156,7 @@
     {
       "name": "arc-connection-status",
       "description": "Auto-detects online/offline via navigator API. Offline triggers a persistent warning bar with\namber glow pulse. Reconnection auto-dismisses with success flash.\n---\n\n\n### **Events:**\n - **arc-online** - Fired when the browser regains network connectivity\n- **arc-offline** - Fired when the browser loses network connectivity\n\n### **CSS Parts:**\n - **base** - The root element.\n- **status**\n- **dot**\n- **label**",
-      "attributes": [{ "name": "online", "values": [] }],
+      "attributes": [],
       "references": []
     },
     {
@@ -2025,11 +2173,21 @@
     },
     {
       "name": "arc-conversation",
-      "description": "A chat transcript: the scrollable column that holds arc-message children. Built for AI\nassistant panels: the layout, the role alignment, and the scroll behavior all assume messages\narrive while the user is reading. While the reader sits near the bottom, new or growing\nmessages keep the view pinned to the latest; once they scroll up to re-read, the transcript\nnever yanks them back down. The arc-scroll-away and arc-scroll-return events report those\ntransitions with the distance from the bottom, so a consumer can float a \"jump to latest\" chip\nand wire it to scrollToEnd().\n---\n\n\n### **Events:**\n - **arc-scroll-away** - Fired once when the reader scrolls up out of the near-bottom zone of the transcript. detail.value is the distance from the bottom in pixels.\n- **arc-scroll-return** - Fired once when the reader comes back within the near-bottom zone. detail.value is the distance from the bottom in pixels.\n\n### **Methods:**\n - **scrollToEnd(): _void_** - Scroll the transcript to its newest message.\n\n### **Slots:**\n - _default_ - Default content: the arc-message children making up the transcript.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **conversation**",
+      "description": "A chat transcript: the scrollable column that holds arc-message children. Built for AI\nassistant panels: the layout, the role alignment, and the scroll behavior all assume messages\narrive while the user is reading. While the reader sits near the bottom, new or growing\nmessages keep the view pinned to the latest; once they scroll up to re-read, the transcript\nnever yanks them back down. The arc-scroll-away and arc-scroll-return events report those\ntransitions with the distance from the bottom, so a consumer can float a \"jump to latest\" chip\nand wire it to scrollToEnd().\n---\n\n\n### **Events:**\n - **arc-scroll-return** - Fired once when the reader comes back within the near-bottom zone. detail.value is the distance from the bottom in pixels.\n- **arc-scroll-away** - Fired once when the reader scrolls up out of the near-bottom zone of the transcript. detail.value is the distance from the bottom in pixels.\n\n### **Methods:**\n - **scrollToEnd(): _void_** - Scroll the transcript to its newest message.\n\n### **Slots:**\n - _default_ - Default content: the arc-message children making up the transcript.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **conversation**",
       "attributes": [
         {
-          "name": "autoScroll",
+          "name": "auto-scroll",
           "description": "Follow new content: when a message is added or grows while the reader is near the bottom, scroll to keep the latest visible. A reader who has scrolled up is never pulled back down. Defaults to true; set the property to false to leave scrolling entirely to the consumer.",
+          "values": []
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the conversation log region. Defaults to `\"Conversation\"`.",
+          "values": []
+        },
+        {
+          "name": "no-auto-scroll",
+          "description": "Disables `autoScroll` from HTML markup.",
           "values": []
         }
       ],
@@ -2063,6 +2221,11 @@
           "name": "dismissible",
           "description": "When `true`, renders the built-in X close button and allows dismissal via Escape key and backdrop click. Set to `false` for critical decisions the user must resolve through the footer buttons. Note the default: a dialog is dismissible unless you say otherwise, where an alert is not dismissible unless you say so; the name is the convention, the default belongs to the component.",
           "values": []
+        },
+        {
+          "name": "no-dismissible",
+          "description": "Disables `dismissible` from HTML markup.",
+          "values": []
         }
       ],
       "references": []
@@ -2092,6 +2255,11 @@
             { "name": "left" },
             { "name": "right" }
           ]
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the hover card dialog region. Defaults to \"Details\".",
+          "values": []
         },
         {
           "name": "open-delay",
@@ -2166,7 +2334,7 @@
     },
     {
       "name": "arc-notification-panel",
-      "description": "Notification dropdown panel triggered by a button.\n---\n\n\n### **Events:**\n - **arc-open** - Fired when the notification panel opens\n- **arc-close** - Fired when the notification panel closes\n\n### **Slots:**\n - **trigger**\n- **header**\n- _default_ - Default content.\n- **footer**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **trigger**\n- **panel**\n- **header**\n- **body**\n- **footer**",
+      "description": "Notification dropdown panel triggered by a button.\n---\n\n\n### **Events:**\n - **arc-close** - Fired when the notification panel closes. Cancelable: `preventDefault()` vetoes the close.\n- **arc-open** - Fired when the notification panel opens\n\n### **Slots:**\n - **trigger**\n- **header**\n- _default_ - Default content.\n- **footer**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **trigger**\n- **panel**\n- **header**\n- **body**\n- **footer**",
       "attributes": [
         {
           "name": "open",
@@ -2181,6 +2349,11 @@
         {
           "name": "max-height",
           "description": "Maximum height of the scrollable body area. Prevents long notification lists from overflowing the viewport.",
+          "values": []
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the notifications dialog panel. Defaults to `\"Notifications\"`.",
           "values": []
         }
       ],
@@ -2204,6 +2377,11 @@
             { "name": "left" },
             { "name": "right" }
           ]
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the popover dialog region. Defaults to \"Popover\".",
+          "values": []
         },
         {
           "name": "trigger",
@@ -2238,7 +2416,7 @@
           "values": []
         },
         {
-          "name": "showValue",
+          "name": "show-value",
           "description": "Displays the current percentage value next to the label.",
           "values": []
         },
@@ -2277,7 +2455,7 @@
         {
           "name": "snap-points",
           "description": "Heights a bottom sheet rests at, smallest first, as a comma-separated list of CSS lengths (`snap-points=\"120px, 50dvh, 88dvh\"`). From script, a string or an array. The handle then drags between them, snapping to the nearest on release or to the next on a flick, and dragging well below the smallest requests a close. The handle is also a slider: arrow keys move between heights. Ignored by a right sheet.",
-          "values": []
+          "values": [{ "name": "string[]" }]
         },
         {
           "name": "snap",
@@ -2287,6 +2465,11 @@
         {
           "name": "persistent",
           "description": "The user cannot dismiss the sheet: Escape, a backdrop click and the drag-down close are ignored, dragging below the smallest snap point settles back on it, and there is no close button. For a permanent peek strip. Setting `open` from script still closes it.",
+          "values": []
+        },
+        {
+          "name": "no-modal",
+          "description": "Disables `modal` from HTML markup.",
           "values": []
         }
       ],
@@ -2324,8 +2507,13 @@
           "values": []
         },
         {
-          "name": "queueLimit",
+          "name": "queue-limit",
           "description": "Maximum queued (not visible) toasts (attribute: queue-limit). Beyond it the oldest queued entries are dropped and arc-queue-overflow fires with the drop count.",
+          "values": []
+        },
+        {
+          "name": "no-dedupe",
+          "description": "Disables `dedupe` from HTML markup.",
           "values": []
         }
       ],
@@ -2382,7 +2570,7 @@
     },
     {
       "name": "arc-button",
-      "description": "Primary call-to-action element with three visual variants that map to action hierarchy. Supports\nprefix and suffix slots for icons. Renders as an anchor when given an href, making it ideal for\nnavigation-driven actions across landing pages, toolbars, and forms.\n---\n\n\n### **Slots:**\n - **prefix**\n- _default_ - Default content. Slotting a single `<a>` as the only child adopts it as the button's control: the recommended form for links that must work before hydration or without JavaScript, since the anchor is real HTML in the initial markup. Put any icons inside that anchor; the `prefix`/`suffix` slots and `::part(button)` do not apply in this form.\n- **suffix**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **button**",
+      "description": "Primary call-to-action element with three visual variants that map to action hierarchy. Supports\nprefix and suffix slots for icons. Renders as an anchor when given an href, making it ideal for\nnavigation-driven actions across landing pages, toolbars, and forms.\n---\n\n\n### **Methods:**\n - **focus(options: _FocusOptions_): _void_** - Forward focus to the internal button, link, or adopted slotted anchor.\n\n### **Slots:**\n - **prefix**\n- _default_ - Default content. Slotting a single `<a>` as the only child adopts it as the button's control: the recommended form for links that must work before hydration or without JavaScript, since the anchor is real HTML in the initial markup. Put any icons inside that anchor; the `prefix`/`suffix` slots and `::part(button)` do not apply in this form.\n- **suffix**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **button**",
       "attributes": [
         {
           "name": "variant",
@@ -2435,7 +2623,7 @@
           "values": []
         },
         {
-          "name": "firstDayOfWeek",
+          "name": "first-day-of-week",
           "description": "Which day the week starts on, 1 = Monday … 7 = Sunday. 0 (the default) follows the locale's own convention. An unrecognised value falls back to 0 rather than reaching weekdayOffset() and reordering the week arbitrarily.",
           "values": [
             { "name": "0" },
@@ -2478,7 +2666,7 @@
     },
     {
       "name": "arc-checkbox",
-      "description": "Multi-select form control supporting checked, indeterminate, and disabled states. Ideal for\npreferences, bulk-selection patterns, and consent forms where users need to toggle one or more\nindependent options.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the checked state changes\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **checkbox**\n- **box**\n- **label**",
+      "description": "Multi-select form control supporting checked, indeterminate, and disabled states. Ideal for\npreferences, bulk-selection patterns, and consent forms where users need to toggle one or more\nindependent options.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the checked state changes\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **checkbox**\n- **box**\n- **label**",
       "attributes": [
         {
           "name": "checked",
@@ -2522,7 +2710,7 @@
     },
     {
       "name": "arc-chip",
-      "description": "A toggleable pill-shaped element for filters, tags, or multi-select options, with a selected\nstate highlighted in accent-primary.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the chip selected state changes\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **chip**",
+      "description": "A toggleable pill-shaped element for filters, tags, or multi-select options, with a selected\nstate highlighted in accent-primary.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the chip selected state changes\n\n### **Methods:**\n - **focus(options: _FocusOptions_): _void_** - Forward focus to the interactive chip element.\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **chip**",
       "attributes": [
         {
           "name": "selected",
@@ -2544,7 +2732,7 @@
     },
     {
       "name": "arc-color-picker",
-      "description": "Full-featured color picker with a saturation/lightness area, hue slider, hex input, and optional\npreset swatches.\n---\n\n\n### **Events:**\n - **arc-input** - Fired continuously as the color changes, including every frame of a drag across the saturation area or hue track. Use for live previews. `event.detail.value` contains the hex string.\n- **arc-change** - Fired once the color is committed: the pointer released after a drag, a preset clicked, or a valid hex typed and blurred. Use for anything expensive. `event.detail.value` contains the hex string.\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **picker**\n- **label**\n- **area**\n- **hue-track**\n- **hex-row**\n- **preview**\n- **hex-input**\n- **presets**",
+      "description": "Full-featured color picker with a saturation/lightness area, hue slider, hex input, and optional\npreset swatches.\n---\n\n\n### **Events:**\n - **arc-input** - Fired continuously as the color changes, including every frame of a drag across the saturation area or hue track. Use for live previews. `event.detail.value` contains the hex string.\n- **arc-change** - Fired once the color is committed: the pointer released after a drag, a preset clicked, or a valid hex typed and blurred. Use for anything expensive. `event.detail.value` contains the hex string.\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **picker**\n- **label**\n- **area**\n- **hue-track**\n- **hex-row**\n- **preview**\n- **hex-input**\n- **presets**",
       "attributes": [
         {
           "name": "size",
@@ -2579,7 +2767,7 @@
     },
     {
       "name": "arc-combobox",
-      "description": "Searchable dropdown with type-ahead filtering.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on every keystroke in the filter input. `event.detail.value` contains the current query text.\n- **arc-change** - Fired when an option is selected. `event.detail.value` contains the selected option value.\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - _default_ - `arc-option` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **label**\n- **wrapper**\n- **input**\n- **listbox**\n- **option**",
+      "description": "Searchable dropdown with type-ahead filtering.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on every keystroke in the filter input. `event.detail.value` contains the current query text.\n- **arc-change** - Fired when an option is selected. `event.detail.value` contains the selected option value.\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - _default_ - `arc-option` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **label**\n- **wrapper**\n- **input**\n- **listbox**\n- **option**",
       "attributes": [
         {
           "name": "size",
@@ -2627,7 +2815,7 @@
           "values": []
         },
         {
-          "name": "iconOnly",
+          "name": "icon-only",
           "description": "Shows the icon alone in a round, borderless 30px button, for a toolbar or a header bar. The icon turns into a check for 1.4 seconds after copying.",
           "values": []
         },
@@ -2641,7 +2829,7 @@
     },
     {
       "name": "arc-date-picker",
-      "description": "Calendar-based date picker with keyboard navigation.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when a date is selected\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **wrapper**\n- **label**\n- **input-wrapper**\n- **input**\n- **dropdown**",
+      "description": "Calendar-based date picker with keyboard navigation.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when a date is selected\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **wrapper**\n- **label**\n- **input-wrapper**\n- **input**\n- **dropdown**",
       "attributes": [
         {
           "name": "size",
@@ -2701,7 +2889,7 @@
     },
     {
       "name": "arc-date-range-picker",
-      "description": "Dual-calendar picker for selecting a start/end date range with presets and full keyboard\nnavigation.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when a complete range is committed (second day clicked or preset applied). `detail.value` is the ISO 8601 interval string, the same shape as the `value` property; `start` and `end` carry the two ends separately.\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **calendar**\n- **panel-title**\n- **day**\n- **wrapper**\n- **label**\n- **input-wrapper**\n- **input**\n- **panel**\n- **presets**\n- **preset**\n- **header**",
+      "description": "Dual-calendar picker for selecting a start/end date range with presets and full keyboard\nnavigation.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when a complete range is committed (second day clicked or preset applied). `detail.value` is the ISO 8601 interval string, the same shape as the `value` property; `start` and `end` carry the two ends separately.\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **calendar**\n- **panel-title**\n- **day**\n- **wrapper**\n- **label**\n- **input-wrapper**\n- **input**\n- **panel**\n- **presets**\n- **preset**\n- **header**",
       "attributes": [
         {
           "name": "size",
@@ -2726,6 +2914,11 @@
         {
           "name": "end",
           "description": "Range end date as an ISO string (YYYY-MM-DD). Empty when unset or while an end date is pending.",
+          "values": []
+        },
+        {
+          "name": "value",
+          "description": "Read-derived ISO 8601 interval (\"start/end\") when both dates are set, otherwise an empty string. This is the value submitted with forms. Assigning \"start/end\" sets both dates.",
           "values": []
         },
         {
@@ -2863,11 +3056,16 @@
     },
     {
       "name": "arc-file-upload",
-      "description": "Drag-and-drop file upload zone with preview.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when files are added or dropped\n- **arc-remove** - Fired when a file is removed from the list\n\n### **CSS Parts:**\n - **base** - The root element.\n- **wrapper**\n- **dropzone**\n- **error**\n- **file-list**\n- **file-item**",
+      "description": "Drag-and-drop file upload zone with preview.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when files are added or dropped\n- **arc-remove** - Fired when a file is removed from the list\n\n### **Methods:**\n - **clear(): _void_** - Clear all selected files and any error message.\n- **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **wrapper**\n- **dropzone**\n- **error**\n- **file-list**\n- **file-item**",
       "attributes": [
         {
+          "name": "name",
+          "description": "Form field name submitted with the selected files via FormData.",
+          "values": []
+        },
+        {
           "name": "accept",
-          "description": "Comma-separated list of accepted file types, passed directly to the native file input accept attribute. Examples: \"image/*\", \".pdf,.docx\", \"audio/mp3\".",
+          "description": "Comma-separated list of accepted file types (MIME types, `type/*` wildcards, or `.ext` extensions), enforced on both browse and drag-and-drop. Examples: \"image/*\", \".pdf,.docx\", \"audio/mp3\".",
           "values": []
         },
         {
@@ -2876,7 +3074,7 @@
           "values": []
         },
         {
-          "name": "maxSize",
+          "name": "max-size",
           "description": "Maximum file size in bytes. Files exceeding this limit are rejected with an inline error message. Set to 0 for no limit.",
           "values": []
         },
@@ -2884,7 +3082,14 @@
           "name": "disabled",
           "description": "Disables the dropzone, preventing drag-and-drop and click interactions. Reduces opacity to 0.4.",
           "values": []
-        }
+        },
+        {
+          "name": "files",
+          "description": "Currently selected files.",
+          "values": [{ "name": "File[]" }]
+        },
+        { "name": "required", "values": [] },
+        { "name": "readonly", "values": [] }
       ],
       "references": []
     },
@@ -2918,8 +3123,13 @@
           "values": []
         },
         {
-          "name": "errorSummary",
+          "name": "error-summary",
           "description": "When true, renders an aggregated list of validation errors above the submit area after a failed submission attempt. Set to false to handle error display manually.",
+          "values": []
+        },
+        {
+          "name": "no-error-summary",
+          "description": "Disables `errorSummary` from HTML markup.",
           "values": []
         }
       ],
@@ -2949,7 +3159,7 @@
     },
     {
       "name": "arc-icon-button",
-      "description": "Compact button that renders an icon with optional text label, supporting ghost, secondary, and\nprimary variants.\n---\n\n\n### **Slots:**\n - _default_ - Default content. Slotting a single `<a>` as the only child adopts it as the button's control: the recommended form for links that must work before hydration or without JavaScript. Put the icon inside that anchor; `::part(button)` does not apply in this form.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **button**",
+      "description": "Compact button that renders an icon with optional text label, supporting ghost, secondary, and\nprimary variants.\n---\n\n\n### **Methods:**\n - **focus(options: _FocusOptions_): _void_** - Forward focus to the internal button, link, or adopted slotted anchor.\n\n### **Slots:**\n - _default_ - Default content. Slotting a single `<a>` as the only child adopts it as the button's control: the recommended form for links that must work before hydration or without JavaScript. Put the icon inside that anchor; `::part(button)` does not apply in this form.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **button**",
       "attributes": [
         {
           "name": "name",
@@ -2998,7 +3208,11 @@
         {
           "name": "type",
           "description": "HTML button type attribute. Only applies when `href` is not set.",
-          "values": []
+          "values": [
+            { "name": "button" },
+            { "name": "submit" },
+            { "name": "reset" }
+          ]
         }
       ],
       "references": []
@@ -3010,6 +3224,11 @@
         {
           "name": "src",
           "description": "Image URL, object URL, or data URL to crop. Must be same-origin or CORS-enabled for canvas export.",
+          "values": []
+        },
+        {
+          "name": "crossorigin",
+          "description": "CORS mode forwarded to the inner `<img>` (`anonymous`, `use-credentials`, or empty string to omit). Defaults to `anonymous`.",
           "values": []
         },
         {
@@ -3032,7 +3251,7 @@
     },
     {
       "name": "arc-inline-edit",
-      "description": "Click-to-edit text: renders as plain text until activated, then swaps to a\npre-filled field. Enter or blur commits, Escape cancels. Built for track\nrenames, document titles, and other fields where a permanent input box would\nbe visual noise.\n\nThe display text inherits the surrounding typography (`font: inherit`) and\nthe edit field matches it, so the swap never changes the text's metrics:\nan inline-edit inside a heading edits at heading size, one in a table cell\nat cell size. This is why there is no `size` prop: sizing comes from\ncontext, and a fixed scale would fight it.\n\nWhile editing, keystrokes accumulate in an internal draft. `value` (and the\nvalue a form submits) only changes on commit, so Escape can always revert\nand a half-typed rename is never submitted. Committing an unchanged value\nfires no event at all.\n---\n\n\n### **Events:**\n - **arc-change** - Fired once on commit when the value actually changed, with the new value in detail.value.\n- **arc-cancel** - Fired when an edit is canceled (Escape or cancel()), with the retained value in detail.value. No arc-change accompanies it.\n- **arc-input** - Fired on each keystroke while editing, with the draft text in detail.value.\n\n### **Methods:**\n - **focus(options: _FocusOptions_): _void_** - Move focus to whichever element is currently the control: the field while\nediting, the display row otherwise.\n\nThe host sets no `delegatesFocus` and everything focusable lives in the\nshadow root, so `el.focus()` used to do nothing at all, silently, which\ncost a consumer a \"Rename\" menu item that appeared dead. `edit()` is the\nway *into* editing and stays that way; this is only the obvious call\nlanding where a caller expects it.\n- **edit(): _void_** - Enter edit mode: focus the field and select its text. No-op when disabled, readonly, or already editing.\n- **commit(): _void_** - Commit the current draft and leave edit mode. Fires arc-change only if the value changed.\n- **cancel(): _void_** - Discard the draft, keep the previous value, and leave edit mode. Fires arc-cancel.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **display** - The display-state button wrapping the text and pencil affordance.\n- **field** - The input or textarea shown while editing.\n- **icon** - The pencil affordance icon.",
+      "description": "Click-to-edit text: renders as plain text until activated, then swaps to a\npre-filled field. Enter or blur commits, Escape cancels. Built for track\nrenames, document titles, and other fields where a permanent input box would\nbe visual noise.\n\nThe display text inherits the surrounding typography (`font: inherit`) and\nthe edit field matches it, so the swap never changes the text's metrics:\nan inline-edit inside a heading edits at heading size, one in a table cell\nat cell size. This is why there is no `size` prop: sizing comes from\ncontext, and a fixed scale would fight it.\n\nWhile editing, keystrokes accumulate in an internal draft. `value` (and the\nvalue a form submits) only changes on commit, so Escape can always revert\nand a half-typed rename is never submitted. Committing an unchanged value\nfires no event at all.\n---\n\n\n### **Events:**\n - **arc-change** - Fired once on commit when the value actually changed, with the new value in detail.value.\n- **arc-cancel** - Fired when an edit is canceled (Escape or cancel()), with the retained value in detail.value. No arc-change accompanies it.\n- **arc-input** - Fired on each keystroke while editing, with the draft text in detail.value.\n\n### **Methods:**\n - **focus(options: _FocusOptions_): _void_** - Move focus to whichever element is currently the control: the field while\nediting, the display row otherwise.\n\nThe host sets no `delegatesFocus` and everything focusable lives in the\nshadow root, so `el.focus()` used to do nothing at all, silently, which\ncost a consumer a \"Rename\" menu item that appeared dead. `edit()` is the\nway *into* editing and stays that way; this is only the obvious call\nlanding where a caller expects it.\n- **edit(): _void_** - Enter edit mode: focus the field and select its text. No-op when disabled, readonly, or already editing.\n- **commit(): _void_** - Commit the current draft and leave edit mode. Fires arc-change only if the value changed.\n- **cancel(): _void_** - Discard the draft, keep the previous value, and leave edit mode. Fires arc-cancel.\n- **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **display** - The display-state button wrapping the text and pencil affordance.\n- **field** - The input or textarea shown while editing.\n- **icon** - The pencil affordance icon.",
       "attributes": [
         {
           "name": "value",
@@ -3083,7 +3302,7 @@
     },
     {
       "name": "arc-input",
-      "description": "Form control supporting single-line text, email, password, and multiline textarea\nmodes with built-in label, placeholder, and validation states. Pairs with Form for complete\ndata-entry workflows.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on each keystroke with { value } detail\n- **arc-change** - Fired on blur when value has changed\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - **prefix**\n- **suffix**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **field**\n- **label**\n- **wrapper** - The box around the field. Its border, radius and shadow read `--input-border`, `--input-radius` and `--input-shadow`, so a container such as arc-input-group can draw the box itself.\n- **prefix**\n- **suffix**\n- **error**",
+      "description": "Form control supporting single-line text, email, password, and multiline textarea\nmodes with built-in label, placeholder, and validation states. Pairs with Form for complete\ndata-entry workflows.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on each keystroke with { value } detail\n- **arc-change** - Fired on blur when value has changed\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - **prefix**\n- **suffix**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **field**\n- **label**\n- **wrapper** - The box around the field. Its border, radius and shadow read `--input-border`, `--input-radius` and `--input-shadow`, so a container such as arc-input-group can draw the box itself.\n- **prefix**\n- **suffix**\n- **error**",
       "attributes": [
         {
           "name": "type",
@@ -3152,7 +3371,7 @@
     },
     {
       "name": "arc-knob",
-      "description": "Rotary knob input for continuous parameters: the control a slider can't be when the panel\nis a rack of channel strips. A 270-degree arc track fills from min to the current value with\na glowing indicator line, a monospace readout below, and synth-style interaction: vertical\ndrag to turn (Shift for fine adjustment), mouse wheel and arrow keys to step, optional\nmagnetic detents at named values.\n---\n\n\n### **Events:**\n - **arc-input** - Fired continuously while the knob is turning: every drag movement, wheel notch, or key step. Use for real-time preview such as a filter cutoff or gain applied live.\n- **arc-change** - Fired once when a turn commits: on drag release, and after each discrete wheel or key step. Use for persisting the value or triggering an expensive operation.\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **knob**\n- **label**\n- **dial**\n- **track**\n- **fill**\n- **indicator**\n- **value**",
+      "description": "Rotary knob input for continuous parameters: the control a slider can't be when the panel\nis a rack of channel strips. A 270-degree arc track fills from min to the current value with\na glowing indicator line, a monospace readout below, and synth-style interaction: vertical\ndrag to turn (Shift for fine adjustment), mouse wheel and arrow keys to step, optional\nmagnetic detents at named values.\n---\n\n\n### **Events:**\n - **arc-input** - Fired continuously while the knob is turning: every drag movement, wheel notch, or key step. Use for real-time preview such as a filter cutoff or gain applied live.\n- **arc-change** - Fired once when a turn commits: on drag release, and after each discrete wheel or key step. Use for persisting the value or triggering an expensive operation.\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **knob**\n- **label**\n- **dial**\n- **track**\n- **fill**\n- **indicator**\n- **value**",
       "attributes": [
         {
           "name": "size",
@@ -3229,7 +3448,7 @@
     },
     {
       "name": "arc-masked-input",
-      "description": "Text field that enforces a character mask as you type: dates, card numbers,\nphone numbers, license keys. The mask's literals are typed for the user;\n`value` holds only the raw characters, and the raw value is what forms\nreceive, so the mask stays presentation.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on each accepted edit. `value` is the raw characters; `formatted` is the presentation string. A rejected character fires nothing.\n- **arc-change** - Fired on blur or Enter when the value changed, and immediately when the last mask position fills. A complete mask is a committed value (the fixed-length precedent set by OTP Input).\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - **prefix**\n- **suffix**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **field**\n- **label**\n- **wrapper**\n- **prefix**\n- **suffix**\n- **hint**\n- **error**",
+      "description": "Text field that enforces a character mask as you type: dates, card numbers,\nphone numbers, license keys. The mask's literals are typed for the user;\n`value` holds only the raw characters, and the raw value is what forms\nreceive, so the mask stays presentation.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on each accepted edit. `value` is the raw characters; `formatted` is the presentation string. A rejected character fires nothing.\n- **arc-change** - Fired on blur or Enter when the value changed, and immediately when the last mask position fills. A complete mask is a committed value (the fixed-length precedent set by OTP Input).\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - **prefix**\n- **suffix**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **field**\n- **label**\n- **wrapper**\n- **prefix**\n- **suffix**\n- **hint**\n- **error**",
       "attributes": [
         {
           "name": "mask",
@@ -3287,7 +3506,7 @@
     },
     {
       "name": "arc-multi-select",
-      "description": "Multi-value select with tag chips, inline search filtering, and keyboard navigation.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the selected values change\n- **arc-input** - Fired on every keystroke in the filter input. `event.detail.value` contains the current query text.\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - _default_ - `arc-option` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **label**\n- **control**\n- **tag**\n- **input**\n- **dropdown**\n- **option**",
+      "description": "Multi-value select with tag chips, inline search filtering, and keyboard navigation.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the selected values change\n- **arc-input** - Fired on every keystroke in the filter input. `event.detail.value` contains the current query text.\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - _default_ - `arc-option` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **label**\n- **control**\n- **tag**\n- **input**\n- **dropdown**\n- **option**",
       "attributes": [
         {
           "name": "size",
@@ -3322,7 +3541,7 @@
     },
     {
       "name": "arc-number-input",
-      "description": "A numeric stepper input with decrement and increment buttons flanking a central text field,\nsupporting min/max clamping, step increments, and keyboard shortcuts.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on every edit, including each keystroke while typing. Use for live previews.\n- **arc-change** - Fired when the value is committed: blur or Enter after typing, or immediately on a stepper click or arrow key, which are edit and commit in one gesture.\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **wrapper**\n- **label**\n- **controls**\n- **decrement**\n- **field**\n- **increment**",
+      "description": "A numeric stepper input with decrement and increment buttons flanking a central text field,\nsupporting min/max clamping, step increments, and keyboard shortcuts.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on every edit, including each keystroke while typing. Use for live previews.\n- **arc-change** - Fired when the value is committed: blur or Enter after typing, or immediately on a stepper click or arrow key, which are edit and commit in one gesture.\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **wrapper**\n- **label**\n- **controls**\n- **decrement**\n- **field**\n- **increment**",
       "attributes": [
         {
           "name": "size",
@@ -3367,7 +3586,7 @@
     },
     {
       "name": "arc-password-input",
-      "description": "Password entry field with a built-in visibility toggle and an optional four-segment strength\nmeter. Shares its styling and form behavior with Input, so mixed forms stay visually uniform.\n---\n\n\n### **Events:**\n - **arc-strength-change** - Fired when the strength score changes (only while show-strength is set), with { score } detail (0-4)\n- **arc-input** - Fired on each keystroke with { value } detail\n- **arc-change** - Fired on blur when value has changed, with { value } detail\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **strength**\n- **label**\n- **field**\n- **input**\n- **toggle**\n- **error**",
+      "description": "Password entry field with a built-in visibility toggle and an optional four-segment strength\nmeter. Shares its styling and form behavior with Input, so mixed forms stay visually uniform.\n---\n\n\n### **Events:**\n - **arc-strength-change** - Fired when the strength score changes (only while show-strength is set), with { score } detail (0-4)\n- **arc-input** - Fired on each keystroke with { value } detail\n- **arc-change** - Fired on blur when value has changed, with { value } detail\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **strength**\n- **label**\n- **field**\n- **input**\n- **toggle**\n- **error**",
       "attributes": [
         {
           "name": "name",
@@ -3415,7 +3634,7 @@
           "values": []
         },
         {
-          "name": "showStrength",
+          "name": "show-strength",
           "description": "Renders a four-segment strength meter with a Weak / Fair / Good / Strong label under the field, scored by a built-in heuristic (length, character variety, common-pattern penalties).",
           "values": []
         },
@@ -3425,7 +3644,7 @@
     },
     {
       "name": "arc-pin-input",
-      "description": "One-character-per-box input for PINs, OTPs, and verification codes with auto-advance, paste\nsupport, and optional masking.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on every character entry or deletion. `event.detail.value` contains the current partial value.\n- **arc-change** - Fired when the pin is complete: every box filled. That is the commit for a fixed-length value.\n- **arc-complete** - Fired alongside arc-change when all boxes are filled. The more specific name, kept for consumers that auto-submit.\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **pin**\n- **label**\n- **boxes**\n- **box**",
+      "description": "One-character-per-box input for PINs, OTPs, and verification codes with auto-advance, paste\nsupport, and optional masking.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on every character entry or deletion. `event.detail.value` contains the current partial value.\n- **arc-change** - Fired when the pin is complete: every box filled. That is the commit for a fixed-length value.\n- **arc-complete** - Fired alongside arc-change when all boxes are filled. The more specific name, kept for consumers that auto-submit.\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **pin**\n- **label**\n- **boxes**\n- **box**",
       "attributes": [
         {
           "name": "size",
@@ -3479,7 +3698,7 @@
     },
     {
       "name": "arc-radio-group",
-      "description": "Single-select option group with arrow-key navigation and ARIA radiogroup semantics. Ideal for\npricing tiers, settings panels, and any context where exactly one choice must be made from a\nvisible set of options.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the selected radio value changes\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - _default_ - `arc-radio` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **group**\n- **circle**\n- **label**",
+      "description": "Single-select option group with arrow-key navigation and ARIA radiogroup semantics. Ideal for\npricing tiers, settings panels, and any context where exactly one choice must be made from a\nvisible set of options.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the selected radio value changes\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - _default_ - `arc-radio` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **group**\n- **circle**\n- **label**",
       "attributes": [
         {
           "name": "value",
@@ -3530,7 +3749,7 @@
     },
     {
       "name": "arc-range-slider",
-      "description": "Dual-thumb range slider for selecting a numeric interval within a defined range, with\naccent-primary fill between the thumbs and live value display.\n---\n\n\n### **Events:**\n - **arc-input** - Fired continuously as the user drags either thumb. Detail contains the canonical `value` as `[low, high]`, plus `low` and `high` named separately. Use for real-time filtering or preview. Not fired when a key press leaves the range unchanged.\n- **arc-change** - Fired once when the user releases a thumb, indicating the final committed range. Detail contains the canonical `value` as `[low, high]`, plus `low` and `high` named separately. Use for persisting to a database or triggering an expensive operation. Not fired when a key press leaves the range unchanged.\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **range-slider**\n- **header**\n- **label**\n- **values**\n- **track**\n- **rail**\n- **fill**\n- **thumb-low**\n- **thumb-high**",
+      "description": "Dual-thumb range slider for selecting a numeric interval within a defined range, with\naccent-primary fill between the thumbs and live value display.\n---\n\n\n### **Events:**\n - **arc-input** - Fired continuously as the user drags either thumb. Detail contains the canonical `value` as `[low, high]`, plus `low` and `high` named separately. Use for real-time filtering or preview. Not fired when a key press leaves the range unchanged.\n- **arc-change** - Fired once when the user releases a thumb, indicating the final committed range. Detail contains the canonical `value` as `[low, high]`, plus `low` and `high` named separately. Use for persisting to a database or triggering an expensive operation. Not fired when a key press leaves the range unchanged.\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **range-slider**\n- **header**\n- **label**\n- **values**\n- **track**\n- **rail**\n- **fill**\n- **thumb-low**\n- **thumb-high**",
       "attributes": [
         {
           "name": "size",
@@ -3574,18 +3793,23 @@
           "values": []
         },
         {
-          "name": "showValues",
+          "name": "show-values",
           "description": "Whether to display the numeric \"low – high\" readout in the header.",
           "values": []
         },
         { "name": "required", "values": [] },
-        { "name": "readonly", "values": [] }
+        { "name": "readonly", "values": [] },
+        {
+          "name": "no-values",
+          "description": "Disables `showValues` from HTML markup.",
+          "values": []
+        }
       ],
       "references": []
     },
     {
       "name": "arc-rating",
-      "description": "A star-based rating input with hover preview, keyboard navigation, filled/unfilled SVG stars,\nand configurable max value.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the rating value changes\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **star**\n- **rating**",
+      "description": "A star-based rating input with hover preview, keyboard navigation, filled/unfilled SVG stars,\nand configurable max value.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the rating value changes\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **star**\n- **rating**",
       "attributes": [
         {
           "name": "size",
@@ -3624,7 +3848,7 @@
     },
     {
       "name": "arc-search",
-      "description": "Search input with a magnifying glass icon, clear button, loading spinner, and autocomplete\nsuggestions dropdown.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on each keystroke in the search field\n- **arc-clear** - Fired when the clear button is clicked\n- **arc-change** - Fired when the value is committed: Enter in the field, or a suggestion selected by click or keyboard\n- **arc-select** - Fired when a suggestion is selected (before the accompanying arc-change)\n\n### **Slots:**\n - _default_ - `arc-suggestion` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **label**\n- **wrapper**\n- **icon**\n- **input**\n- **spinner**\n- **clear**\n- **suggestions**\n- **suggestion**",
+      "description": "Search input with a magnifying glass icon, clear button, loading spinner, and autocomplete\nsuggestions dropdown.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on each keystroke in the search field\n- **arc-clear** - Fired when the clear button is clicked\n- **arc-change** - Fired when the value is committed: Enter in the field, or a suggestion selected by click or keyboard\n- **arc-select** - Fired when a suggestion is selected (before the accompanying arc-change)\n\n### **Methods:**\n - **focus(options: _FocusOptions_): _void_** - Forward focus to the inner search input.\n\n### **Slots:**\n - _default_ - `arc-suggestion` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **label**\n- **wrapper**\n- **icon**\n- **input**\n- **spinner**\n- **clear**\n- **suggestions**\n- **suggestion**",
       "attributes": [
         {
           "name": "value",
@@ -3661,7 +3885,7 @@
     },
     {
       "name": "arc-segmented-control",
-      "description": "A radio-group-style toggle bar that renders slotted arc-option elements as a row of mutually\nexclusive buttons with an active highlight.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the selected segment changes\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - _default_ - `arc-option` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **control**\n- **option**",
+      "description": "A radio-group-style toggle bar that renders slotted arc-option elements as a row of mutually\nexclusive buttons with an active highlight.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the selected segment changes\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - _default_ - `arc-option` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **control**\n- **option**",
       "attributes": [
         {
           "name": "value",
@@ -3685,7 +3909,7 @@
     },
     {
       "name": "arc-select",
-      "description": "Dropdown select with searchable options, keyboard navigation, and full ARIA listbox semantics\nfor accessible form inputs.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the selected option changes\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - _default_ - `arc-option` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **select**\n- **label**\n- **trigger** - The button that opens the list, showing the chosen value. Its border, radius and shadow read `--input-border`, `--input-radius` and `--input-shadow`, so a container such as arc-input-group can draw the box itself.\n- **dropdown**\n- **error**",
+      "description": "Dropdown select with searchable options, keyboard navigation, and full ARIA listbox semantics\nfor accessible form inputs.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the selected option changes\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - _default_ - `arc-option` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **select**\n- **label**\n- **trigger** - The button that opens the list, showing the chosen value. Its border, radius and shadow read `--input-border`, `--input-radius` and `--input-shadow`, so a container such as arc-input-group can draw the box itself.\n- **dropdown**\n- **error**",
       "attributes": [
         {
           "name": "value",
@@ -3734,7 +3958,7 @@
     },
     {
       "name": "arc-signature-pad",
-      "description": "Canvas signature capture that participates in forms. A bordered drawing surface with a muted\n\"Sign here\" baseline while empty, a velocity-scaled pen line for a natural stroke, and a ghost\nclear button once ink is down. Each completed stroke serializes the whole canvas to a PNG\ndata-URL and submits it as the field value; required-and-blank reports `valueMissing` like any\nother input.\n\nSigning by hand is inherently a pointer gesture: the pad itself offers no keyboard path to\nproduce a signature (the clear button is keyboard-reachable, the canvas is focusable so its\nsigned/empty state is announced). A consumer collecting signatures must offer keyboard users an\nequivalent (a type-to-sign field, an upload) alongside this control; the pad does not\nsimulate one.\n---\n\n\n### **Events:**\n - **arc-clear** - Fired when the pad is cleared, via the clear button or the clear() method.\n- **arc-input** - Fired once per completed stroke with the serialized data-URL. A stroke is the edit unit: nothing fires per point while the pen is down.\n- **arc-change** - Fired when the pointer session ends and the value serializes. A stroke is a discrete gesture, so each stroke end fires arc-input then arc-change together.\n\n### **Methods:**\n - **formStateRestoreCallback(state)** - Restore only what could plausibly be a serialized signature.\n- **clear(): _void_** - Wipe the canvas, empty the value, and bring the placeholder back.\n- **toDataURL(type: _string_): _string_** - The current canvas as a data-URL in the requested format (PNG by\ndefault). Unlike `value`, this reads the canvas directly, so a blank pad\nreturns a blank image rather than an empty string.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **pad**\n- **label**\n- **canvas**\n- **placeholder**\n- **clear**",
+      "description": "Canvas signature capture that participates in forms. A bordered drawing surface with a muted\n\"Sign here\" baseline while empty, a velocity-scaled pen line for a natural stroke, and a ghost\nclear button once ink is down. Each completed stroke serializes the whole canvas to a PNG\ndata-URL and submits it as the field value; required-and-blank reports `valueMissing` like any\nother input.\n\nSigning by hand is inherently a pointer gesture: the pad itself offers no keyboard path to\nproduce a signature (the clear button is keyboard-reachable, the canvas is focusable so its\nsigned/empty state is announced). A consumer collecting signatures must offer keyboard users an\nequivalent (a type-to-sign field, an upload) alongside this control; the pad does not\nsimulate one.\n---\n\n\n### **Events:**\n - **arc-clear** - Fired when the pad is cleared, via the clear button or the clear() method.\n- **arc-input** - Fired once per completed stroke with the serialized data-URL. A stroke is the edit unit: nothing fires per point while the pen is down.\n- **arc-change** - Fired when the pointer session ends and the value serializes. A stroke is a discrete gesture, so each stroke end fires arc-input then arc-change together.\n\n### **Methods:**\n - **formStateRestoreCallback(state)** - Restore only what could plausibly be a serialized signature.\n- **clear(): _void_** - Wipe the canvas, empty the value, and bring the placeholder back.\n- **toDataURL(type: _string_): _string_** - The current canvas as a data-URL in the requested format (PNG by\ndefault). Unlike `value`, this reads the canvas directly, so a blank pad\nreturns a blank image rather than an empty string.\n- **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **pad**\n- **label**\n- **canvas**\n- **placeholder**\n- **clear**",
       "attributes": [
         {
           "name": "value",
@@ -3762,7 +3986,7 @@
           "values": []
         },
         {
-          "name": "penWidth",
+          "name": "pen-width",
           "description": "Base pen width in CSS pixels. The drawn line scales with stroke velocity, up to 40% thicker on slow, deliberate movement and 40% thinner on fast flicks. Attribute: `pen-width`. Default 2.",
           "values": []
         },
@@ -3773,7 +3997,7 @@
     },
     {
       "name": "arc-slider",
-      "description": "Range input slider with a label, live numeric value display, accent-primary fill track, and\ncustomisable min/max/step.\n---\n\n\n### **Events:**\n - **arc-input** - Fired continuously as the user drags the thumb. Use for real-time preview updates like adjusting opacity, volume, or a CSS property live.\n- **arc-change** - Fired once when the user releases the thumb, indicating the final committed value. Use for persisting the value to a database or triggering an expensive operation.\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **slider**\n- **header**\n- **label**\n- **value**\n- **track**\n- **input**",
+      "description": "Range input slider with a label, live numeric value display, accent-primary fill track, and\ncustomisable min/max/step.\n---\n\n\n### **Events:**\n - **arc-input** - Fired continuously as the user drags the thumb. Use for real-time preview updates like adjusting opacity, volume, or a CSS property live.\n- **arc-change** - Fired once when the user releases the thumb, indicating the final committed value. Use for persisting the value to a database or triggering an expensive operation.\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **slider**\n- **header**\n- **label**\n- **value**\n- **track**\n- **input**",
       "attributes": [
         {
           "name": "size",
@@ -3865,7 +4089,7 @@
     },
     {
       "name": "arc-tag-input",
-      "description": "Free-text token entry field with optional autocomplete suggestions, delimiter splitting, and\nduplicate rejection.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when a tag is added or removed; detail contains `{ value }`\n- **arc-input** - Fired as the user types; detail contains `{ query }`\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **label**\n- **field**\n- **tag**\n- **input**\n- **dropdown**\n- **option**\n- **error**",
+      "description": "Free-text token entry field with optional autocomplete suggestions, delimiter splitting, and\nduplicate rejection.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when a tag is added or removed; detail contains `{ value }`\n- **arc-input** - Fired as the user types; detail contains `{ query }`\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **label**\n- **field**\n- **tag**\n- **input**\n- **dropdown**\n- **option**\n- **error**",
       "attributes": [
         {
           "name": "size",
@@ -3888,12 +4112,12 @@
           "values": []
         },
         {
-          "name": "maxTags",
+          "name": "max-tags",
           "description": "Maximum number of tags (0 = unlimited). At the limit, entry is disabled with a \"-- max reached\" hint.",
           "values": []
         },
         {
-          "name": "allowCustom",
+          "name": "allow-custom",
           "description": "When false, only values from `suggestions` can be added; free text is rejected.",
           "values": []
         },
@@ -3923,13 +4147,18 @@
           "values": []
         },
         { "name": "required", "values": [] },
-        { "name": "readonly", "values": [] }
+        { "name": "readonly", "values": [] },
+        {
+          "name": "no-custom",
+          "description": "Disables `allowCustom` from HTML markup.",
+          "values": []
+        }
       ],
       "references": []
     },
     {
       "name": "arc-textarea",
-      "description": "Multi-line text input with integrated label, placeholder, resize control, and live character\ncount that turns red at the limit.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on each keystroke with { value } detail\n- **arc-change** - Fired on blur when value has changed\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **wrapper**\n- **label**\n- **textarea**\n- **error**\n- **counter**",
+      "description": "Multi-line text input with integrated label, placeholder, resize control, and live character\ncount that turns red at the limit.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on each keystroke with { value } detail\n- **arc-change** - Fired on blur when value has changed\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **wrapper**\n- **label**\n- **textarea**\n- **error**\n- **counter**",
       "attributes": [
         {
           "name": "value",
@@ -3987,7 +4216,7 @@
           "values": [{ "name": "sm" }, { "name": "md" }, { "name": "lg" }]
         },
         {
-          "name": "autoResize",
+          "name": "auto-resize",
           "description": "Automatically grows the textarea height to fit its content. Disables manual resize when enabled.",
           "values": []
         },
@@ -4019,7 +4248,7 @@
           "values": []
         },
         {
-          "name": "iconOnly",
+          "name": "icon-only",
           "description": "Renders the button as a compact square without the theme name label, matching an icon-only arc-icon-button of the same size. Attribute name is `icon-only`.",
           "values": []
         },
@@ -4038,7 +4267,7 @@
     },
     {
       "name": "arc-time-picker",
-      "description": "Scrollable column-based time picker with 12h/24h format support.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when a time is selected. Detail contains { value: \"HH:MM\" } in 24-hour format.\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **wrapper**\n- **label**\n- **input-wrapper**\n- **input**\n- **dropdown**",
+      "description": "Scrollable column-based time picker with 12h/24h format support.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when a time is selected. Detail contains { value: \"HH:MM\" } in 24-hour format.\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **wrapper**\n- **label**\n- **input-wrapper**\n- **input**\n- **dropdown**",
       "attributes": [
         {
           "name": "size",
@@ -4103,7 +4332,7 @@
     },
     {
       "name": "arc-toggle",
-      "description": "On/off switch with smooth animation, glow effect, and ARIA switch role. Space or Enter toggles it\nfrom the keyboard; Enter does not submit a surrounding form.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the toggle state changes\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **toggle**\n- **track**\n- **thumb**\n- **label**",
+      "description": "On/off switch with smooth animation, glow effect, and ARIA switch role. Space or Enter toggles it\nfrom the keyboard; Enter does not submit a surrounding form.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the toggle state changes\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **toggle**\n- **track**\n- **thumb**\n- **label**",
       "attributes": [
         {
           "name": "checked",
@@ -4137,7 +4366,7 @@
     },
     {
       "name": "arc-transfer-list",
-      "description": "Dual-listbox for moving items between an available and a selected pane, ideal for permissions\nand settings UIs.\n---\n\n\n### **Events:**\n - **arc-change** - Fired after every move with `{ value }`: the current array of selected values.\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **pane**\n- **pane-header**\n- **search**\n- **listbox**\n- **option**\n- **controls**",
+      "description": "Dual-listbox for moving items between an available and a selected pane, ideal for permissions\nand settings UIs.\n---\n\n\n### **Events:**\n - **arc-change** - Fired after every move with `{ value }`: the current array of selected values.\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **pane**\n- **pane-header**\n- **search**\n- **listbox**\n- **option**\n- **controls**",
       "attributes": [
         {
           "name": "size",
@@ -4190,7 +4419,7 @@
     },
     {
       "name": "arc-tree-select",
-      "description": "Dropdown select whose panel is a hierarchical tree: categories, instrument banks, folder\npickers. Group nodes expand and collapse; only leaf nodes are selectable, which keeps\nsingle-select semantics clean.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when a leaf is selected. `detail.value` is the leaf value, `detail.label` its label, and `detail.path` the array of ancestor group values from root to parent.\n\n### **Methods:**\n - **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **tree-select**\n- **label**\n- **trigger**\n- **panel**\n- **row**\n- **error**",
+      "description": "Dropdown select whose panel is a hierarchical tree: categories, instrument banks, folder\npickers. Group nodes expand and collapse; only leaf nodes are selectable, which keeps\nsingle-select semantics clean.\n---\n\n\n### **Events:**\n - **arc-change** - Fired when a leaf is selected. `detail.value` is the leaf value, `detail.label` its label, and `detail.path` the array of ancestor group values from root to parent.\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **tree-select**\n- **label**\n- **trigger**\n- **panel**\n- **row**\n- **error**",
       "attributes": [
         {
           "name": "items",
@@ -4208,7 +4437,7 @@
           "values": []
         },
         {
-          "name": "expandedValues",
+          "name": "expanded-values",
           "description": "Values of group nodes to render initially expanded. Attribute: `expanded-values` (JSON array). Branches containing the selected value auto-expand on open regardless of this list.",
           "values": [{ "name": "string[]" }]
         },
@@ -4257,7 +4486,7 @@
       "description": "Full-page layout scaffold that composes a TopBar, Sidebar, and scrollable content area into\nan application frame. Handles responsive collapse, sidebar toggling, and optional\ntable-of-contents rail.\n\nA slotted `arc-top-bar` is put out of flow for you: the body already\nreserves `--nav-height` of padding for it, and whatever is slotted into the\nsidebar is stretched to the full height of the rail (`arc-sidebar` or a plain\n`<nav>` alike), so anything drawing an edge draws it the whole way down. The\nrail is 280px wide; set `--sidebar-width` on the shell to change it, which\nmoves the wrapper and the sidebar inside it together.\n\nBy default the shell is a page layout: at least `100vh` tall, with the page\nas the scroll context and a sticky sidebar rail. Set `embedded` to put the\nsame layout inside a box (a card, a dashboard cell, a split pane, a preview)\nwhere it takes its height from the container you give it and scrolls\ninside itself instead of moving the page.\n---\n\n\n### **Events:**\n - **arc-sidebar-toggle** - Fired when the shell itself opens or closes the mobile sidebar: on a backdrop click, on Escape, on navigation, or when the viewport widens past the breakpoint and the drawer stops existing. Listened to by arc-top-bar so its hamburger stays in step, and by any wrapper binding `sidebarOpen`. Not fired for a toggle the shell merely received, so the two cannot echo each other.\n\n### **Slots:**\n - **topbar**\n- **sidebar**\n- _default_ - Default content.\n- **toc**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **shell**\n- **body**\n- **sidebar**\n- **main**\n- **content**\n- **toc**",
       "attributes": [
         {
-          "name": "sidebarOpen",
+          "name": "sidebar-open",
           "description": "Controls whether the sidebar is visible on mobile viewports (below 768 px). On desktop the sidebar is always shown regardless of this attribute. Toggle it from a hamburger button in your TopBar to give mobile users access to navigation.",
           "values": []
         },
@@ -4507,18 +4736,23 @@
           "values": [{ "name": "end" }, { "name": "start" }]
         },
         {
-          "name": "minSize",
+          "name": "min-size",
           "description": "Minimum allowed size in pixels. The panel cannot be dragged smaller than this value.",
           "values": []
         },
         {
-          "name": "maxSize",
+          "name": "max-size",
           "description": "Maximum allowed size in pixels. The panel cannot be dragged larger than this value. Defaults to no limit.",
           "values": []
         },
         {
           "name": "size",
-          "description": "Current size of the panel in pixels. Updated in real time during drag. Maps to the --panel-size CSS custom property.",
+          "description": "Current size of the panel in pixels. Clamped to `minSize`..`maxSize`. Updated in real time during drag. Maps to the --panel-size CSS custom property.",
+          "values": []
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the resize handle (`aria-label`). Defaults to `\"Resize handle\"`.",
           "values": []
         }
       ],
@@ -4564,7 +4798,7 @@
       "description": "Settings page with side navigation and content area.\n\nPut `arc-settings-nav-item` links in the `nav` slot, one per section, each\npointing at a section's hash. The layout marks the item for the current URL hash\nas active, and follows the hash as it changes. On a phone the nav becomes a\nscrolling row of tabs above the content. With `sections`, it also shows only the\ncontent section whose `id` matches the active item, so the page behaves like\ntabs, with the URL to share and the back button to return.\n---\n\n\n### **Slots:**\n - **nav** - `arc-settings-nav-item` links, directly or inside a wrapper such as `<nav>`.\n- _default_ - The settings content: with `sections`, one child per section, each with the `id` its nav item points to.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **layout**\n- **nav**\n- **content**",
       "attributes": [
         {
-          "name": "navPosition",
+          "name": "nav-position",
           "description": "Controls whether the navigation panel appears as a left sidebar (220px wide, CSS Grid) or a top bar (full-width, flexbox column). Below 768px either becomes a scrolling row of tabs.",
           "values": [{ "name": "left" }, { "name": "top" }]
         },
@@ -4608,12 +4842,12 @@
           "values": []
         },
         {
-          "name": "minRatio",
+          "name": "min-ratio",
           "description": "Minimum allowed ratio. The divider cannot be dragged below this value, preventing the primary pane from collapsing.",
           "values": []
         },
         {
-          "name": "maxRatio",
+          "name": "max-ratio",
           "description": "Maximum allowed ratio. The divider cannot be dragged above this value, preventing the secondary pane from collapsing.",
           "values": []
         },
@@ -4633,6 +4867,11 @@
           "name": "position",
           "description": "Controls whether the status bar flows with the document (static) or pins to the bottom of the viewport (fixed). Fixed mode sets bottom: 0, left: 0, right: 0 with z-index: 100.",
           "values": [{ "name": "static" }, { "name": "fixed" }]
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the status bar landmark (`aria-label`). Defaults to `\"Status bar\"`.",
+          "values": []
         }
       ],
       "references": []
@@ -4665,7 +4904,7 @@
         },
         {
           "name": "size",
-          "description": "Controls the toolbar height. `md`, the default, is 48px for primary toolbars; `sm` is 36px for secondary or nested toolbars; `lg` is 60px. The nested arc-icon-button in the overflow menu tracks it.",
+          "description": "Controls the toolbar height. `md`, the default, is 48px for primary toolbars; `sm` is 36px for secondary or nested toolbars; `lg` is 60px.",
           "values": [{ "name": "sm" }, { "name": "md" }, { "name": "lg" }]
         },
         {
@@ -4676,6 +4915,16 @@
         {
           "name": "overflow",
           "description": "Enables responsive overflow collapse. A ResizeObserver measures available width; slotted items that do not fit are collapsed (hidden via the reversible hidden attribute) from the end of the item list, and a \"More\" trigger opens a menu of proxy items that re-dispatch clicks to the hidden originals. Note: because slotted nodes cannot be moved into the overflow panel, complex custom content is represented in the menu only by its text label (or the label attribute on arc-button / arc-icon-button).",
+          "values": []
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the toolbar landmark (`aria-label`). Defaults to `\"Toolbar\"`.",
+          "values": []
+        },
+        {
+          "name": "no-border",
+          "description": "Disables `border` from HTML markup.",
           "values": []
         }
       ],
@@ -4723,6 +4972,11 @@
           "name": "value",
           "description": "The value of the currently active item. Controls which item is highlighted.",
           "values": []
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the bottom navigation landmark.",
+          "values": []
         }
       ],
       "references": []
@@ -4753,26 +5007,34 @@
             { "name": "href?: string}>}>" }
           ]
         },
-        { "name": "label", "values": [] }
+        {
+          "name": "label",
+          "description": "Accessible name for the breadcrumb `<nav>` landmark. Defaults to `\"Breadcrumb\"`.",
+          "values": []
+        }
       ],
       "references": []
     },
     {
       "name": "arc-breadcrumb",
-      "description": "Wayfinding navigation trail that shows the user their current location within a hierarchical\npage structure, with separator icons and current-page indication.\n---\n\n\n### **Events:**\n - **arc-navigate** - Fired when a breadcrumb item is clicked\n\n### **Slots:**\n - _default_ - `arc-breadcrumb-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **breadcrumb**\n- **current**\n- **link**\n- **separator**",
+      "description": "Wayfinding navigation trail that shows the user their current location within a hierarchical\npage structure, with separator icons and current-page indication.\n---\n\n\n### **Events:**\n - **arc-navigate** - Fired when a breadcrumb item is clicked. Cancelable: `preventDefault()` stops native link navigation.\n\n### **Slots:**\n - _default_ - `arc-breadcrumb-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **breadcrumb**\n- **current**\n- **link**\n- **separator**",
       "attributes": [
         {
           "name": "separator",
           "description": "Character used as the separator between breadcrumb items. Common options: '/', '>', '•'.",
           "values": []
         },
-        { "name": "label", "values": [] }
+        {
+          "name": "label",
+          "description": "Accessible name for the breadcrumb `<nav>` landmark. Defaults to `\"Breadcrumb\"`.",
+          "values": []
+        }
       ],
       "references": []
     },
     {
       "name": "arc-command-bar",
-      "description": "Always-visible search input designed to sit inside a top bar. Accent-primary bottom border on\nfocus with glow ring.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on every keystroke with detail: { value }.\n- **arc-submit** - Fired when the user presses Enter with detail: { value }.\n\n### **Slots:**\n - **hint**\n\n### **CSS Parts:**\n - **base**\n- **icon**\n- **input**\n- **hint**",
+      "description": "Always-visible search input designed to sit inside a top bar. Accent-primary bottom border on\nfocus with glow ring.\n---\n\n\n### **Events:**\n - **arc-input** - Fired on every keystroke with detail: { value }.\n- **arc-submit** - Fired when the user presses Enter with detail: { value }.\n\n### **Methods:**\n - **focus(options: _FocusOptions_): _void_** - Focus the search input inside the command bar.\n\n### **Slots:**\n - **hint**\n\n### **CSS Parts:**\n - **base**\n- **icon**\n- **input**\n- **hint**",
       "attributes": [
         {
           "name": "placeholder",
@@ -4820,6 +5082,11 @@
           "name": "modal",
           "description": "Whether the drawer blocks the page. On (the default), the page behind is inert, scroll-locked and dimmed until the drawer closes. Off (`no-modal`), the drawer floats above a page that stays usable: no backdrop, no scroll lock, and opening it leaves focus where it was. Escape still closes it while focus is inside it.",
           "values": []
+        },
+        {
+          "name": "no-modal",
+          "description": "Disables `modal` from HTML markup.",
+          "values": []
         }
       ],
       "references": []
@@ -4847,6 +5114,11 @@
           "name": "align",
           "description": "Controls footer content alignment.",
           "values": [{ "name": "left" }, { "name": "center" }]
+        },
+        {
+          "name": "no-border",
+          "description": "Disables `border` from HTML markup.",
+          "values": []
         }
       ],
       "references": []
@@ -4909,6 +5181,11 @@
             { "name": "shortcut?:string" },
             { "name": "disabled?:boolean}>}>}>" }
           ]
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the menubar.",
+          "values": []
         }
       ],
       "references": []
@@ -4946,7 +5223,7 @@
     },
     {
       "name": "arc-navigation-menu",
-      "description": "Horizontal navigation bar with hover-triggered dropdown sub-menus and full keyboard\naccessibility. Designed for marketing sites, documentation hubs, and product landing pages where\ntop-level sections expand into categorised link lists.\n---\n\n\n### **Events:**\n - **arc-mobile-menu-toggle** - Fired when the mobile hamburger button is clicked. Bubbles composed from the host, so listening on the element or on document both work.\n- **arc-navigate** - Fired when a navigation item is selected\n\n### **Slots:**\n - _default_ - `arc-nav-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **nav**\n- **item**\n- **trigger**\n- **dropdown**\n- **dropdown-item**",
+      "description": "Horizontal navigation bar with hover-triggered dropdown sub-menus and full keyboard\naccessibility. Designed for marketing sites, documentation hubs, and product landing pages where\ntop-level sections expand into categorised link lists.\n---\n\n\n### **Events:**\n - **arc-navigate** - Fired when a navigation item is selected\n- **arc-mobile-menu-toggle** - Fired when the mobile hamburger button is clicked. Bubbles composed from the host, so listening on the element or on document both work.\n\n### **Slots:**\n - _default_ - `arc-nav-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **nav**\n- **item**\n- **trigger**\n- **dropdown**\n- **dropdown-item**",
       "attributes": [{ "name": "label", "values": [] }],
       "references": []
     },
@@ -4967,6 +5244,11 @@
         {
           "name": "clickable",
           "description": "When true, dots become interactive tap targets that dispatch arc-change on click.",
+          "values": []
+        },
+        {
+          "name": "label",
+          "description": "Accessible label for the page indicator.",
           "values": []
         }
       ],
@@ -4995,6 +5277,11 @@
           "name": "compact",
           "description": "Shows only previous/next buttons with a 'current / total' label. Hides individual page numbers.",
           "values": []
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the pagination navigation landmark.",
+          "values": []
         }
       ],
       "references": []
@@ -5020,6 +5307,11 @@
         {
           "name": "expanded",
           "description": "When true, the Rail widens to show text labels beside each icon. Can be toggled on hover or set permanently.",
+          "values": []
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the rail navigation landmark.",
           "values": []
         }
       ],
@@ -5048,6 +5340,16 @@
             { "name": "read" },
             { "name": "both" }
           ]
+        },
+        {
+          "name": "heading",
+          "description": "Heading text shown above the table of contents.",
+          "values": []
+        },
+        {
+          "name": "label",
+          "description": "Accessible name for the table of contents navigation landmark.",
+          "values": []
         }
       ],
       "references": []
@@ -5074,6 +5376,16 @@
         {
           "name": "offset",
           "description": "Distance from viewport edges. Accepts any CSS length value.",
+          "values": []
+        },
+        {
+          "name": "label",
+          "description": "Accessible label for the scroll-to-top button.",
+          "values": []
+        },
+        {
+          "name": "no-smooth",
+          "description": "Disables `smooth` from HTML markup.",
           "values": []
         }
       ],
@@ -5134,6 +5446,11 @@
           "name": "icon",
           "description": "Name of an icon to render before the heading. Ignored when the section has no heading.",
           "values": []
+        },
+        {
+          "name": "no-open",
+          "description": "Disables `open` from HTML markup.",
+          "values": []
         }
       ],
       "references": []
@@ -5167,7 +5484,11 @@
           "description": "Enables an accent glow effect on the active sidebar link for enhanced visual emphasis.",
           "values": []
         },
-        { "name": "label", "values": [] }
+        {
+          "name": "label",
+          "description": "Accessible name for the sidebar navigation landmark.",
+          "values": []
+        }
       ],
       "references": []
     },
@@ -5266,13 +5587,18 @@
           "name": "orientation",
           "description": "Layout direction of the tab list. Use 'vertical' to place tabs in a sidebar column with the panel to the right. Arrow-key navigation automatically switches to up/down in vertical mode.",
           "values": [{ "name": "horizontal" }, { "name": "vertical" }]
+        },
+        {
+          "name": "label",
+          "description": "Optional accessible name (`aria-label`) for the tablist.",
+          "values": []
         }
       ],
       "references": []
     },
     {
       "name": "arc-top-bar",
-      "description": "Fixed header bar that anchors every page with a brand slot on the left, an optional center\nnavigation area, and a right-aligned actions region for user controls, search, and settings.\n---\n\n\n### **Events:**\n - **eventName**\n- **arc-sidebar-toggle** - Fired when the mobile menu toggle is clicked (sidebar mode)\n- **arc-mobile-menu-toggle** - Fired when the mobile hamburger button is clicked and mobile-menu mode is active. Use this to toggle your own mobile navigation panel.\n\n### **Slots:**\n - **logo**\n- **subtitle**\n- **center**\n- **actions**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **menu-btn**\n- **content**\n- **brand**\n- **center**\n- **actions** - The box around the actions slot. A site that hides every action with its own CSS (a phone layout that moves them into the menu) should hide this part in the same rule: the bar can only tell that the slot is empty once it has hydrated, so without it the page renders a gap there first and closes it after.\n- **topbar**",
+      "description": "Fixed header bar that anchors every page with a brand slot on the left, an optional center\nnavigation area, and a right-aligned actions region for user controls, search, and settings.\n---\n\n\n### **Events:**\n - **arc-mobile-menu-toggle** - Fired when the mobile hamburger button is clicked and mobile-menu mode is active. Use this to toggle your own mobile navigation panel.\n- **arc-sidebar-toggle** - Fired when the mobile menu toggle is clicked (sidebar mode)\n\n### **Slots:**\n - **logo**\n- **subtitle**\n- **center**\n- **actions**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **menu-btn**\n- **content**\n- **brand**\n- **center**\n- **actions** - The box around the actions slot. A site that hides every action with its own CSS (a phone layout that moves them into the menu) should hide this part in the same rule: the bar can only tell that the slot is empty once it has hydrated, so without it the page renders a gap there first and closes it after.\n- **topbar**",
       "attributes": [
         {
           "name": "heading",
@@ -5305,7 +5631,7 @@
           "values": []
         },
         {
-          "name": "menuOpen",
+          "name": "menu-open",
           "description": "Reflects whether the mobile hamburger menu is open. Toggling this value updates the aria-expanded attribute on the menu button. Typically managed by AppShell in response to the arc-sidebar-toggle event rather than set directly.",
           "values": []
         },
@@ -5324,7 +5650,7 @@
           "values": []
         },
         {
-          "name": "mobileCenter",
+          "name": "mobile-center",
           "description": "Where the center slot goes below the nav-collapse breakpoint. `center` (the default) keeps it centered; `end` moves it to the right, next to the actions and the menu button; `hidden` removes it, for a center whose content the mobile menu already carries.",
           "values": [
             { "name": "center" },
@@ -5333,7 +5659,7 @@
           ]
         },
         {
-          "name": "navAlign",
+          "name": "nav-align",
           "description": "Controls the alignment of content in the center slot. Pulls nav toward the brand or actions without reordering DOM.",
           "values": [
             { "name": "left" },
@@ -5349,6 +5675,11 @@
       "description": "Node within a TreeView. Can nest for sub-trees.\n---\n\n\n### **Slots:**\n - _default_ - Nested `arc-tree-item` elements, the children of this branch.",
       "attributes": [
         { "name": "label", "description": "Item label text", "values": [] },
+        {
+          "name": "value",
+          "description": "Optional stable identifier reported on `arc-select`. Falls back to `label`.",
+          "values": []
+        },
         { "name": "icon", "description": "Icon or emoji", "values": [] },
         {
           "name": "expanded",
@@ -5361,7 +5692,13 @@
     {
       "name": "arc-tree-view",
       "description": "Hierarchical tree structure with expandable/collapsible nodes, selection tracking, keyboard\nnavigation, and indentation guide lines.\n---\n\n\n### **Events:**\n - **arc-toggle** - Fired when a tree node is expanded or collapsed. `path` is the node's label chain from the root and is what identifies it: two nodes may share a label.\n- **arc-select** - Fired when a tree item is selected. `path` is the node's label chain from the root, matching `arc-toggle`.\n\n### **Slots:**\n - _default_ - `arc-tree-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **tree** - The root list. The nested lists at deeper levels are `group`.\n- **group** - A nested list under an expanded branch.\n- **item**\n- **row**",
-      "attributes": [],
+      "attributes": [
+        {
+          "name": "label",
+          "description": "Accessible name for the tree (`aria-label`). Defaults to `\"Tree\"`.",
+          "values": []
+        }
+      ],
       "references": []
     },
     {
@@ -5424,11 +5761,15 @@
           "values": []
         },
         {
+          "name": "label",
+          "description": "Optional display label override. Falls back to the element's text content when unset.",
+          "values": []
+        },
+        {
           "name": "disabled",
           "description": "When true, dims this option and prevents it from being selected.",
           "values": []
-        },
-        { "name": "selected", "values": [] }
+        }
       ],
       "references": []
     },
@@ -5488,7 +5829,7 @@
           "values": []
         },
         {
-          "name": "lineNumbers",
+          "name": "line-numbers",
           "description": "Shows line numbers in a gutter that is not selected or copied.",
           "values": []
         },
@@ -5508,7 +5849,7 @@
           "values": []
         },
         {
-          "name": "maxLines",
+          "name": "max-lines",
           "description": "Collapses a longer block to this many lines, with a fade and a button to show the rest.",
           "values": []
         }
@@ -5580,7 +5921,7 @@
           "values": []
         },
         {
-          "name": "caseSensitive",
+          "name": "case-sensitive",
           "description": "Whether matching should be case-sensitive",
           "values": []
         }
@@ -5620,6 +5961,11 @@
         {
           "name": "caption",
           "description": "Optional caption rendered below the board in muted text.",
+          "values": []
+        },
+        {
+          "name": "no-labels",
+          "description": "Disables `labels` from HTML markup.",
           "values": []
         }
       ],
@@ -5698,7 +6044,11 @@
         {
           "name": "lines",
           "description": "The transcript, as objects of shape { type: 'command' | 'output' | 'comment', text: string, delay?: number }. Commands get the prompt glyph and type character-by-character; output lines appear whole; comments render muted. `delay` is milliseconds before the line starts (default 500 for commands, 150 otherwise). Set it from script, a framework binding, or a JSON attribute.",
-          "values": [{ "name": "Array" }]
+          "values": [
+            { "name": "Array<{ type: 'command'" },
+            { "name": "output" },
+            { "name": "'comment', text: string, delay?: number }>" }
+          ]
         },
         {
           "name": "prompt",
@@ -5723,6 +6073,11 @@
         {
           "name": "loop",
           "description": "Replay the transcript indefinitely, pausing briefly at the end of each cycle.",
+          "values": []
+        },
+        {
+          "name": "no-autoplay",
+          "description": "Disables `autoplay` from HTML markup.",
           "values": []
         }
       ],
@@ -5782,6 +6137,11 @@
           "name": "locale",
           "description": "BCP 47 locale tag for Intl.RelativeTimeFormat output.",
           "values": []
+        },
+        {
+          "name": "no-live",
+          "description": "Disables `live` from HTML markup.",
+          "values": []
         }
       ],
       "references": []
@@ -5832,10 +6192,19 @@
           "description": "Loop the animation indefinitely",
           "values": []
         },
-        { "name": "nowrap", "values": [] },
+        {
+          "name": "nowrap",
+          "description": "Prevent line wrapping inside the typed text",
+          "values": []
+        },
         {
           "name": "pause-end",
           "description": "Milliseconds to pause at the end before looping",
+          "values": []
+        },
+        {
+          "name": "no-cursor",
+          "description": "Disables `cursor` from HTML markup.",
           "values": []
         }
       ],

@@ -24,7 +24,7 @@ import { DeclaredPropsMixin, flag, oneOf, list } from '../shared/props.js';
  * @prop {boolean} disabled - When true, the trigger becomes non-interactive: it cannot be opened, focused, or clicked, and renders with reduced opacity.
  * @prop {string} error - Error message displayed below the trigger. When set, the trigger border turns red.
  * @prop {boolean} open - Controls whether the tree panel is visible. Automatically set to false when a leaf is selected, Escape is pressed, or the user clicks outside. Held at `false` while `disabled`.
- * @fires arc-change - Fired when a leaf is selected. `detail.value` is the leaf value, `detail.label` its label, and `detail.path` the array of ancestor group values from root to parent.
+ * @fires {CustomEvent<{ value: string, label: string, path: string[] }>} arc-change - Fired when a leaf is selected. `detail.value` is the leaf value, `detail.label` its label, and `detail.path` the array of ancestor group values from root to parent.
  * @slot none
  * @csspart base - The root element.
  * @csspart tree-select
@@ -301,7 +301,7 @@ export class ArcTreeSelect extends DeclaredPropsMixin(FormControlMixin(LitElemen
       getItemCount: () => this._navRows.length,
       isOpen: () => this.open,
       onOpen: () => {
-        this.open = true;
+        if (!this.disabled && !this.readonly) this.open = true;
       },
       onClose: () => {
         this.open = false;
@@ -323,6 +323,9 @@ export class ArcTreeSelect extends DeclaredPropsMixin(FormControlMixin(LitElemen
 
   willUpdate(changed) {
     super.willUpdate?.(changed);
+    if (changed.has('readonly') && this.readonly && this.open) {
+      this.open = false;
+    }
     if (changed.has('expandedValues') && Array.isArray(this.expandedValues)) {
       const next = new Set(this._expandedKeys);
       for (const v of this.expandedValues) next.add(v);
@@ -417,13 +420,15 @@ export class ArcTreeSelect extends DeclaredPropsMixin(FormControlMixin(LitElemen
 
   /** Click or Enter on a row: groups toggle, leaves select, disabled inert. */
   _activateRow(row) {
-    if (!row || row.disabled) return;
+    if (!row || row.disabled || this.disabled) return;
     if (row.hasChildren) {
       this._toggleExpand(row.node.value);
       return;
     }
+    if (this.readonly) return;
     this.value = row.node.value;
     this.open = false;
+    this._updateFormValue();
     this.dispatchEvent(
       new CustomEvent('arc-change', {
         detail: { value: row.node.value, label: row.node.label, path: row.path },
@@ -434,6 +439,7 @@ export class ArcTreeSelect extends DeclaredPropsMixin(FormControlMixin(LitElemen
   }
 
   _handleTriggerKeydown(e) {
+    if (this.disabled || this.readonly) return;
     if (this._listbox.handleKeydown(e)) return;
 
     // Space and Enter open a closed panel, and activate the active row in an
@@ -524,6 +530,7 @@ export class ArcTreeSelect extends DeclaredPropsMixin(FormControlMixin(LitElemen
                 aria-expanded=${row.hasChildren ? String(row.expanded) : nothing}
                 aria-selected=${row.hasChildren ? nothing : isSelected ? 'true' : 'false'}
                 aria-disabled=${row.disabled ? 'true' : nothing}
+                @mousedown=${(e) => e.preventDefault()}
                 @click=${() => this._activateRow(row)}
                 part="row"
               >

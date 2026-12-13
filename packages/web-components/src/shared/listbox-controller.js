@@ -171,7 +171,15 @@ export class ListboxController {
       if (this._activeIndex !== -1) this.reset();
       return;
     }
-    if (this._activeIndex > count - 1) this.setActive(count - 1);
+    if (this._activeIndex > count - 1) {
+      const next = this._seek(count - 1, -1, count);
+      if (next >= 0) this.setActive(next);
+      else this.reset();
+    } else if (this._activeIndex >= 0 && this.isDisabled(this._activeIndex)) {
+      const next = this._seek(this._activeIndex, 1, count);
+      if (next >= 0) this.setActive(next);
+      else this.reset();
+    }
   }
 
   /**
@@ -182,39 +190,42 @@ export class ListboxController {
    *   `if (this._listbox.handleKeydown(e)) return;` ahead of its own keys.
    */
   handleKeydown(e) {
+    if (e.isComposing) return false;
     const open = this.opts.isOpen();
     const count = this.opts.getItemCount();
 
     switch (e.key) {
       case 'ArrowDown':
+        if (e.ctrlKey || e.metaKey) return false;
         e.preventDefault();
         // Opening with a direction key lands on the near end of the list, which
         // is what the pattern calls for and what makes one keypress enough to
         // reach either extreme.
-        if (!open) return this._open(0, 1);
+        if (!open) return this._open('start', 1);
         this._moveActive(this._step(1, count), 1, count);
         return true;
 
       case 'ArrowUp':
+        if (e.ctrlKey || e.metaKey) return false;
         e.preventDefault();
-        if (!open) return this._open(count - 1, -1);
+        if (!open) return this._open('end', -1);
         this._moveActive(this._step(-1, count), -1, count);
         return true;
 
       case 'Home':
-        if (!open || count === 0) return false;
+        if (!open || count === 0 || e.ctrlKey || e.metaKey || e.altKey) return false;
         e.preventDefault();
         this._moveActive(0, 1, count);
         return true;
 
       case 'End':
-        if (!open || count === 0) return false;
+        if (!open || count === 0 || e.ctrlKey || e.metaKey || e.altKey) return false;
         e.preventDefault();
         this._moveActive(count - 1, -1, count);
         return true;
 
       case 'Enter':
-        if (!open || this._activeIndex < 0) return false;
+        if (!open || this._activeIndex < 0 || e.ctrlKey || e.metaKey || e.altKey) return false;
         e.preventDefault();
         // The key is consumed either way: a disabled active option must not
         // fall through to a form submit just because it refused to select.
@@ -240,13 +251,16 @@ export class ListboxController {
    * whose near end is disabled lands on the first selectable option instead of
    * on nothing.
    */
-  _open(index, step) {
+  _open(end, step) {
     this.opts.onOpen?.();
     // After onOpen the option set may only exist post-render, so settle the
     // active index once the host has rendered rather than against a stale count.
     this.host.updateComplete?.then(() => {
+      if (!this.opts.isOpen()) return;
       const count = this.opts.getItemCount();
-      this._moveActive(index < 0 ? 0 : Math.min(index, Math.max(count - 1, 0)), step, count);
+      if (count === 0) return;
+      const start = end === 'end' ? count - 1 : 0;
+      this._moveActive(start, step, count);
     });
     return true;
   }
@@ -291,9 +305,10 @@ export class ListboxController {
       this._typeahead = '';
     }, TYPEAHEAD_TIMEOUT);
 
-    const repeat = this._typeahead === e.key;
-    this._typeahead = repeat ? e.key : this._typeahead + e.key;
-    const needle = this._typeahead.toLowerCase();
+    const ch = e.key.toLowerCase();
+    const repeat = this._typeahead === ch;
+    this._typeahead = repeat ? ch : this._typeahead + ch;
+    const needle = this._typeahead;
 
     // Start the search after the active option so a repeated letter advances
     // instead of matching the same option forever.

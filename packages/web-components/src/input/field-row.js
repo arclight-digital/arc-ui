@@ -87,8 +87,39 @@ export class ArcFieldRow extends LitElement {
     this._drag = null;
   }
 
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    if (this._drag) {
+      this._drag = null;
+      this._dragging = false;
+      this.toggleAttribute('dragging', false);
+      this.style.transform = '';
+    }
+  }
+
   get _name() {
     return this.label || `Row ${this._index + 1}`;
+  }
+
+  _findFocusableField() {
+    const selector =
+      'input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled), [tabindex]:not([tabindex="-1"])';
+    const isInteractive = (el) => {
+      if (!el || el.disabled || el.hasAttribute?.('disabled')) return false;
+      if (el.matches?.(selector)) return true;
+      return !!(el.constructor?.formAssociated || customElements.get(el.localName)?.formAssociated);
+    };
+    const walk = (nodes) => {
+      for (const el of nodes) {
+        if (isInteractive(el)) return el;
+        if (el.children?.length) {
+          const found = walk(el.children);
+          if (found) return found;
+        }
+      }
+      return null;
+    };
+    return walk(this.children);
   }
 
   /**
@@ -96,7 +127,7 @@ export class ArcFieldRow extends LitElement {
    * @returns {void}
    */
   focusFirstField() {
-    const field = [...this.children].find((el) => typeof el.focus === 'function');
+    const field = this._findFocusableField();
     (field ?? this.shadowRoot.querySelector('.handle'))?.focus();
   }
 
@@ -121,28 +152,40 @@ export class ArcFieldRow extends LitElement {
   }
 
   _onHandleDown(e) {
-    if (!this._list) return;
+    if (!this._list || this._drag) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    this._drag = { y: e.clientY };
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch {
+      // Synthetic pointer events in tests carry an unregistered pointerId.
+    }
+    this._drag = { y: e.clientY, pointerId: e.pointerId };
     this._dragging = true;
     this.toggleAttribute('dragging', true);
   }
 
   _onHandleMove(e) {
-    if (!this._drag) return;
+    if (!this._drag || e.pointerId !== this._drag.pointerId) return;
     this.style.transform = `translateY(${e.clientY - this._drag.y}px)`;
   }
 
   _onHandleUp(e) {
-    if (!this._drag) return;
+    if (!this._drag || e.pointerId !== this._drag.pointerId) return;
     this._drag = null;
     this._dragging = false;
     this.toggleAttribute('dragging', false);
     this.style.transform = '';
     const to = this._list?._dropIndex(this._index, e.clientY);
     if (to != null) this._list._requestMove(this._index, to);
+  }
+
+  _onHandleCancel(e) {
+    if (!this._drag || e.pointerId !== this._drag.pointerId) return;
+    this._drag = null;
+    this._dragging = false;
+    this.toggleAttribute('dragging', false);
+    this.style.transform = '';
   }
 
   render() {
@@ -164,7 +207,7 @@ export class ArcFieldRow extends LitElement {
               @pointerdown=${this._onHandleDown}
               @pointermove=${this._onHandleMove}
               @pointerup=${this._onHandleUp}
-              @pointercancel=${this._onHandleUp}
+              @pointercancel=${this._onHandleCancel}
             >${grip}</button>`
             : nothing
         }

@@ -1,6 +1,8 @@
 import { LitElement, html, css } from 'lit';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
+import { sanitizeCssLength } from '../shared/sanitize-markup.js';
 
 /**
  * Container-query-based layout that flips between horizontal and vertical at a threshold width. No
@@ -40,12 +42,6 @@ export class ArcResponsiveSwitcher extends DeclaredPropsMixin(LitElement) {
       :host([gap="lg"]) .switcher { gap: var(--space-lg); }
       :host([gap="xl"]) .switcher { gap: var(--space-xl); }
 
-      @container (min-width: 600px) {
-        .switcher {
-          flex-direction: row;
-        }
-      }
-
       ::slotted(*) {
         flex: 1;
       }
@@ -55,31 +51,13 @@ export class ArcResponsiveSwitcher extends DeclaredPropsMixin(LitElement) {
   constructor() {
     super();
     this.threshold = '600px';
-    this._sheet = null;
-  }
-
-  updated(changed) {
-    if (changed.has('threshold')) {
-      this._updateContainerQuery();
-    }
-  }
-
-  _updateContainerQuery() {
-    if (this._sheet) {
-      this._sheet.replaceSync(
-        `@container (min-width: ${this.threshold}) { .switcher { flex-direction: row; } }`,
-      );
-    } else if (this.shadowRoot) {
-      this._sheet = new CSSStyleSheet();
-      this._sheet.replaceSync(
-        `@container (min-width: ${this.threshold}) { .switcher { flex-direction: row; } }`,
-      );
-      this.shadowRoot.adoptedStyleSheets = [...this.shadowRoot.adoptedStyleSheets, this._sheet];
-    }
   }
 
   render() {
+    const safeThreshold = sanitizeCssLength(this.threshold, '600px');
+    const rule = `<style>@container (min-width: ${safeThreshold}) { .switcher { flex-direction: row; } }</style>`;
     return html`
+      ${unsafeHTML(rule)}
       <div class="switcher" part="base switcher">
         <slot></slot>
       </div>

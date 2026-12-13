@@ -18,9 +18,9 @@ import { DeclaredPropsMixin, flag, oneOf, int } from '../shared/props.js';
  * @prop {boolean} disabled - Disables all boxes, reducing opacity to 40% and blocking input.
  * @prop {boolean} readonly - Prevents entering, deleting, or pasting characters while the boxes stay focusable and the value still submits.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the digit boxes.
- * @fires arc-input - Fired on every character entry or deletion. `event.detail.value` contains the current partial value.
- * @fires arc-change - Fired when the pin is complete: every box filled. That is the commit for a fixed-length value.
- * @fires arc-complete - Fired alongside arc-change when all boxes are filled. The more specific name, kept for consumers that auto-submit.
+ * @fires {CustomEvent<{ value: string }>} arc-input - Fired on every character entry or deletion. `event.detail.value` contains the current partial value.
+ * @fires {CustomEvent<{ value: string }>} arc-change - Fired when the pin is complete: every box filled. That is the commit for a fixed-length value.
+ * @fires {CustomEvent<{ value: string }>} arc-complete - Fired alongside arc-change when all boxes are filled. The more specific name, kept for consumers that auto-submit.
  * @slot none
  * @csspart base - The root element.
  * @csspart pin
@@ -47,6 +47,7 @@ export class ArcPinInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
 
     separator: { type: Number },
     label: { type: String },
+    _slots: { state: true },
   };
 
   static styles = [
@@ -156,11 +157,35 @@ export class ArcPinInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
     this.disabled = false;
     this.separator = 0;
     this.label = '';
+    this._slots = Array.from({ length: 4 }, () => '');
+  }
+
+  willUpdate(changed) {
+    super.willUpdate?.(changed);
+    // DeclaredPropsMixin's hostUpdate() clamps `length` after willUpdate(),
+    // so compute a safe effective integer length defensively here too.
+    const raw = this.length;
+    const parsed =
+      raw === null ||
+      raw === undefined ||
+      typeof raw === 'boolean' ||
+      (typeof raw === 'string' && raw.trim() === '')
+        ? NaN
+        : Number(raw);
+    const len = Number.isFinite(parsed) ? Math.max(1, Math.trunc(parsed)) : 4;
+    const val = this.value || '';
+    if (
+      changed.has('length') ||
+      (changed.has('value') && this._slots.join('') !== val) ||
+      this._slots.length !== len
+    ) {
+      const chars = val.split('');
+      this._slots = Array.from({ length: len }, (_, i) => chars[i] || '');
+    }
   }
 
   get _chars() {
-    const chars = (this.value || '').split('');
-    return Array.from({ length: this.length }, (_, i) => chars[i] || '');
+    return this._slots;
   }
 
   _getInputMode() {
@@ -191,7 +216,8 @@ export class ArcPinInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
 
   _buildValue() {
     const boxes = this._getBoxes();
-    return boxes.map((b) => b.value).join('');
+    this._slots = Array.from({ length: this.length }, (_, i) => boxes[i]?.value || '');
+    return this._slots.join('');
   }
 
   _emitChange() {
@@ -231,13 +257,56 @@ export class ArcPinInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
 
   _onInput(e, index) {
     const input = e.target;
-    let ch = input.value;
-
-    // Only take the last character if multiple were typed
-    if (ch.length > 1) ch = ch.slice(-1);
-
-    if (ch && !this._isValidChar(ch)) {
+    if (this.readonly || this.disabled) {
       input.value = this._chars[index] || '';
+      return;
+    }
+
+    const raw = input.value;
+    if (!raw) {
+      input.value = '';
+      this._emitChange();
+      return;
+    }
+
+    // Overwriting an already-filled single box produces a 2-character value
+    // containing the old character plus the newly typed character.
+    const existing = this._chars[index] || '';
+    if (raw.length === 2 && existing) {
+      const ch = raw[0] === existing ? raw[1] : raw[1] === existing ? raw[0] : raw.slice(-1);
+      if (!this._isValidChar(ch)) {
+        input.value = existing;
+        return;
+      }
+      input.value = ch;
+      this._emitChange();
+      if (index < this.length - 1) this._focusBox(index + 1);
+      return;
+    }
+
+    // Multi-character input (e.g. SMS/email OTP autofill or paste into input):
+    // distribute all valid characters across boxes starting at `index`.
+    if (raw.length > 1) {
+      const valid = [...raw].filter((c) => this._isValidChar(c));
+      if (valid.length === 0) {
+        input.value = existing;
+        return;
+      }
+      const boxes = this._getBoxes();
+      let pos = index;
+      for (const ch of valid) {
+        if (pos >= this.length) break;
+        boxes[pos].value = ch;
+        pos++;
+      }
+      this._emitChange();
+      this._focusBox(Math.min(pos, this.length - 1));
+      return;
+    }
+
+    const ch = raw;
+    if (!this._isValidChar(ch)) {
+      input.value = existing;
       return;
     }
 
@@ -245,7 +314,7 @@ export class ArcPinInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
     this._emitChange();
 
     // Auto-advance
-    if (ch && index < this.length - 1) {
+    if (index < this.length - 1) {
       this._focusBox(index + 1);
     }
   }
@@ -256,10 +325,12 @@ export class ArcPinInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
       if (!input.value && index > 0) {
         e.preventDefault();
         this._focusBox(index - 1);
-        if (!this.readonly) {
+        if (!this.readonly && !this.disabled) {
           const boxes = this._getBoxes();
-          boxes[index - 1].value = '';
-          this._emitChange();
+          if (boxes[index - 1].value) {
+            boxes[index - 1].value = '';
+            this._emitChange();
+          }
         }
       }
     } else if (e.key === 'ArrowLeft' && index > 0) {
@@ -269,7 +340,9 @@ export class ArcPinInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
       e.preventDefault();
       this._focusBox(index + 1);
     } else if (e.key === 'Delete') {
-      if (this.readonly) return;
+      if (this.readonly || this.disabled) return;
+      if (!e.target.value) return;
+      e.preventDefault();
       e.target.value = '';
       this._emitChange();
     }
@@ -277,18 +350,19 @@ export class ArcPinInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
 
   _onPaste(e, index) {
     e.preventDefault();
-    if (this.readonly) return;
-    const pasted = (e.clipboardData || window.clipboardData).getData('text').trim();
+    if (this.readonly || this.disabled) return;
+    const pasted = (e.clipboardData || window.clipboardData)?.getData('text')?.trim() || '';
     if (!pasted) return;
+
+    const valid = [...pasted].filter((ch) => this._isValidChar(ch));
+    if (valid.length === 0) return;
 
     const boxes = this._getBoxes();
     let pos = index;
-    for (const ch of pasted) {
+    for (const ch of valid) {
       if (pos >= this.length) break;
-      if (this._isValidChar(ch)) {
-        boxes[pos].value = ch;
-        pos++;
-      }
+      boxes[pos].value = ch;
+      pos++;
     }
 
     this._emitChange();
@@ -323,13 +397,12 @@ export class ArcPinInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
               class="pin__box"
               type=${this.mask ? 'password' : 'text'}
               inputmode=${inputMode}
-              maxlength="1"
               autocomplete="one-time-code"
               .value=${ch}
               ?disabled=${this.disabled}
               ?readonly=${this.readonly}
               aria-label=${`${this.label || 'PIN'} digit ${i + 1}`}
-              ${pattern ? html`pattern=${pattern}` : nothing}
+              pattern=${pattern ?? nothing}
               @input=${(e) => this._onInput(e, i)}
               @keydown=${(e) => this._onKeydown(e, i)}
               @paste=${(e) => this._onPaste(e, i)}

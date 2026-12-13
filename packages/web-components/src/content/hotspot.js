@@ -212,6 +212,7 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
     /** Assigned by arc-image-hotspots on slotchange; the detail.value fallback. */
     this._index = 0;
     this._openedFrom = null;
+    this._openDispatched = false;
     this._panelId = `hotspot-panel-${++ArcHotspot._idCounter}`;
     this._onKeyDown = this._onKeyDown.bind(this);
     this._dismiss = new DismissController(this, {
@@ -227,6 +228,14 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
     });
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    if (this.open) {
+      this._dismiss.activate();
+      document.addEventListener('keydown', this._onKeyDown);
+    }
+  }
+
   updated(changed) {
     if (changed.has('open')) {
       this.open ? this._position.show() : this._position.hide();
@@ -234,10 +243,20 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
         this._openedFrom = deepActiveElement();
         this._dismiss.activate();
         document.addEventListener('keydown', this._onKeyDown);
+        if (changed.get('open') === false && !this._openDispatched) {
+          this.dispatchEvent(
+            new CustomEvent('arc-open', {
+              bubbles: true,
+              composed: true,
+              detail: { value: this._value },
+            }),
+          );
+        }
       } else {
         this._dismiss.deactivate();
         document.removeEventListener('keydown', this._onKeyDown);
       }
+      this._openDispatched = false;
     }
     // Moving an open pin moves its anchor out from under the panel.
     if ((changed.has('x') || changed.has('y')) && this.open) {
@@ -247,6 +266,7 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this._dismiss.deactivate();
     document.removeEventListener('keydown', this._onKeyDown);
   }
 
@@ -262,7 +282,9 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
   }
 
   _onKeyDown(e) {
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && !e.defaultPrevented && this.open) {
+      e.preventDefault();
+      e.stopPropagation();
       this.close();
     }
   }
@@ -272,6 +294,7 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
       this.close();
       return;
     }
+    this._openDispatched = true;
     this.open = true;
     this.dispatchEvent(
       new CustomEvent('arc-open', {
@@ -319,6 +342,7 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
     return html`
       <div part="base" class="hotspot" style="left: ${this._pct(this.x)}%; top: ${this._pct(this.y)}%;">
         <button
+          type="button"
           class="hotspot__pin"
           part="pin"
           aria-expanded=${this.open ? 'true' : 'false'}

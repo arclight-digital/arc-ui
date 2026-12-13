@@ -10,41 +10,174 @@
  * The scanner itself lives in ../shared/sanitize-markup.js, which explains why
  * there is exactly one implementation rather than a browser and a server one.
  */
-import { sanitizeMarkup, normalizeUrl } from '../shared/sanitize-markup.js';
+import { decodeHtmlEntities, sanitizeMarkup, normalizeUrl } from '../shared/sanitize-markup.js';
 
 /**
- * Elements dropped along with their entire subtree.
+ * Strict static SVG element allowlist. Covers all shipped Phosphor, Lucide,
+ * and built-in glyphs plus custom vector icons (shapes, groups, gradients,
+ * clips, masks, patterns, symbols, and local `<use>`).
  *
- * `foreignObject` is here because it re-enters HTML parsing inside SVG, which
- * puts `<iframe>`, `<object>` and friends back on the table.
+ * Excludes HTML integration points (`desc`, `title`, `foreignObject`), active
+ * elements (`script`, `style`, `a`, `image`, `feImage`), and SMIL animation
+ * tags (`animate*`, `set`, `mpath`).
+ */
+const ALLOWED_ELEMENTS = new Set([
+  'svg',
+  'g',
+  'defs',
+  'symbol',
+  'use',
+  'path',
+  'circle',
+  'ellipse',
+  'rect',
+  'line',
+  'polyline',
+  'polygon',
+  'lineargradient',
+  'radialgradient',
+  'stop',
+  'clippath',
+  'mask',
+  'pattern',
+]);
+
+/**
+ * Elements dropped along with their entire subtree (including RAWTEXT/RCDATA
+ * and SMIL elements so their bodies cannot leak text or mXSS payloads).
  */
 const BANNED_ELEMENTS = new Set([
   'script',
+  'style',
   'foreignobject',
   'iframe',
   'embed',
   'object',
   'handler',
   'annotation-xml',
+  'title',
+  'desc',
+  'textarea',
+  'xmp',
+  'noembed',
+  'noframes',
+  'noscript',
+  'animate',
+  'animatemotion',
+  'animatetransform',
+  'set',
+  'mpath',
+  'image',
+  'feimage',
 ]);
 
-/** Attributes carrying a URL, where a `javascript:` value would execute. */
+/** Safe SVG geometry, presentation, gradient, and accessibility attributes. */
+const ALLOWED_ATTRIBUTES = new Set([
+  'id',
+  'class',
+  'hidden',
+  'role',
+  'xmlns',
+  'xmlns:xlink',
+  'viewbox',
+  'preserveaspectratio',
+  'width',
+  'height',
+  'x',
+  'y',
+  'x1',
+  'y1',
+  'x2',
+  'y2',
+  'cx',
+  'cy',
+  'r',
+  'rx',
+  'ry',
+  'd',
+  'points',
+  'pathlength',
+  'fill',
+  'fill-opacity',
+  'fill-rule',
+  'stroke',
+  'stroke-width',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'stroke-miterlimit',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'stroke-opacity',
+  'opacity',
+  'color',
+  'transform',
+  'transform-origin',
+  'vector-effect',
+  'paint-order',
+  'shape-rendering',
+  'clip-path',
+  'clip-rule',
+  'clippathunits',
+  'mask',
+  'maskunits',
+  'maskcontentunits',
+  'patternunits',
+  'patterncontentunits',
+  'patterntransform',
+  'gradientunits',
+  'gradienttransform',
+  'spreadmethod',
+  'offset',
+  'stop-color',
+  'stop-opacity',
+  'fx',
+  'fy',
+  'fr',
+  'href',
+  'xlink:href',
+  'focusable',
+]);
+
+function isAllowedSvgAttr(_tagName, lowerAttr) {
+  if (ALLOWED_ATTRIBUTES.has(lowerAttr)) return true;
+  if (lowerAttr.startsWith('data-') || lowerAttr.startsWith('aria-')) return true;
+  return false;
+}
+
+/** Attributes carrying a URL, where a remote or `javascript:` value is unsafe. */
 const URL_ATTRIBUTES = new Set(['href', 'xlink:href', 'src', 'from', 'to', 'values']);
 
 /**
- * Whether a URL attribute value is safe to keep.
- *
- * Only same-document references and scheme-less paths survive. A
- * `<use href="https://evil.example/#x">` pulls a remote document into the icon,
- * and `java\tscript:` is a scheme to a browser, so the check happens after
- * stripping the characters browsers throw away.
+ * Only local fragment references (`#id`) are safe on SVG `<use>` references.
+ * Rejects remote URLs, protocol-relative `//` URLs, schemes (`javascript:`,
+ * `data:`), and semicolon-delimited lists.
  */
 function isSafeUrl(value) {
   const normalized = normalizeUrl(value);
-  if (normalized.startsWith('#')) return true;
-  return !/^[a-z][a-z0-9+.-]*:/.test(normalized);
+  return /^#[a-z0-9_:-]+$/i.test(normalized);
 }
 
+/** Attributes that accept `url(...)` paint/clip/mask server references. */
+const PAINT_REF_ATTRIBUTES = new Set(['fill', 'stroke', 'clip-path', 'mask']);
+
+/**
+ * Validate SVG paint/clip/mask attributes so `url(...)` may only reference
+ * local `#id` fragments (never remote network fetches or CSS escapes).
+ */
+function isSafeSvgAttrValue(_tagName, lowerAttr, value) {
+  if (!PAINT_REF_ATTRIBUTES.has(lowerAttr)) return true;
+  const decoded = decodeHtmlEntities(value);
+  if (/\\/.test(decoded)) return false;
+  if (!/url\s*\(/i.test(decoded)) return true;
+  const matches = [...decoded.matchAll(/url\s*\(([^)]*)\)/gi)];
+  if (matches.length === 0) return false;
+  return matches.every((m) => {
+    const inner = m[1].trim().replace(/^['"]|['"]$/g, '');
+    return /^#[a-z0-9_:-]+$/i.test(inner);
+  });
+}
+
+const MAX_CACHE = 1024;
 const _cache = new Map();
 
 /**
@@ -61,10 +194,17 @@ export function sanitizeSvg(source) {
 
   const result = sanitizeMarkup(source, {
     banned: BANNED_ELEMENTS,
+    allowedElements: ALLOWED_ELEMENTS,
+    allowedAttributes: isAllowedSvgAttr,
+    validateAttribute: isSafeSvgAttrValue,
     urlAttributes: URL_ATTRIBUTES,
     isSafeUrl,
     rootTag: 'svg',
   });
+  if (_cache.size >= MAX_CACHE) {
+    const oldest = _cache.keys().next().value;
+    if (oldest !== undefined) _cache.delete(oldest);
+  }
   _cache.set(source, result);
   return result;
 }

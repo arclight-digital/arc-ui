@@ -66,8 +66,16 @@ export class ArcScrollIndicator extends DeclaredPropsMixin(LitElement) {
         will-change: transform;
       }
 
+      :host(:dir(rtl)) .bar__fill {
+        transform-origin: right;
+      }
+
       :host([color="gradient"]) .bar__fill {
         background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      }
+
+      :host(:dir(rtl)[color="gradient"]) .bar__fill {
+        background: linear-gradient(270deg, var(--accent-primary), var(--accent-secondary));
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -89,6 +97,9 @@ export class ArcScrollIndicator extends DeclaredPropsMixin(LitElement) {
     // `_updateProgress` re-reads the current target either way, so the damage
     // was a retained reference to a detached container and wasted frames.
     listen(this, () => this._getTarget(), 'scroll', this._onScroll, { passive: true });
+    listen(this, () => (typeof window !== 'undefined' ? window : null), 'resize', this._onScroll, {
+      passive: true,
+    });
   }
 
   disconnectedCallback() {
@@ -110,7 +121,11 @@ export class ArcScrollIndicator extends DeclaredPropsMixin(LitElement) {
 
   _getTarget() {
     if (!this.target) return window;
-    return document.querySelector(this.target) || window;
+    try {
+      return document.querySelector(this.target) || window;
+    } catch {
+      return window;
+    }
   }
 
   _onScroll() {
@@ -136,7 +151,7 @@ export class ArcScrollIndicator extends DeclaredPropsMixin(LitElement) {
     }
 
     const max = scrollHeight - clientHeight;
-    this._progress = max > 0 ? Math.min(scrollTop / max, 1) : 0;
+    this._progress = max > 0 ? Math.max(0, Math.min(scrollTop / max, 1)) : 0;
   }
 
   render() {

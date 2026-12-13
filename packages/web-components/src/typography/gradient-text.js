@@ -1,6 +1,8 @@
 import { LitElement, html, css } from 'lit';
+import { styleMap } from 'lit/directives/style-map.js';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
+import { sanitizeCssValue } from '../shared/sanitize-markup.js';
 
 /**
  * Inline text wrapper that applies gradient fills to text declaratively.
@@ -46,7 +48,7 @@ export class ArcGradientText extends DeclaredPropsMixin(LitElement) {
       /* --- Variant gradients --- */
 
       :host([variant="accent"]) .gradient-text,
-      :host(:not([variant="display"]):not([variant="ocean"]):not([variant="sunset"])) .gradient-text {
+      :host(:not([variant="display"]):not([variant="ocean"]):not([variant="sunset"]):not([variant="custom"])) .gradient-text {
         background: var(--gradient-accent-text);
         -webkit-background-clip: text;
         background-clip: text;
@@ -85,6 +87,15 @@ export class ArcGradientText extends DeclaredPropsMixin(LitElement) {
         100% { background-position: 0% 50%; }
       }
 
+      @media (forced-colors: active) {
+        .gradient-text {
+          background: none !important;
+          -webkit-text-fill-color: CanvasText;
+          color: CanvasText;
+          filter: none;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         :host([animated]) .gradient-text {
           animation: none;
@@ -100,15 +111,12 @@ export class ArcGradientText extends DeclaredPropsMixin(LitElement) {
   }
 
   render() {
-    const customStyle =
-      this.variant === 'custom' && this.gradient
-        ? `background:${this.gradient};-webkit-background-clip:text;background-clip:text;`
-        : '';
+    const safeGradient = this.variant === 'custom' ? sanitizeCssValue(this.gradient) : '';
 
     return html`<span
       class="gradient-text"
       part="base text"
-      style="${customStyle}"
+      style=${styleMap(safeGradient ? { backgroundImage: safeGradient } : {})}
     ><slot></slot></span>`;
   }
 }

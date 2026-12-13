@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
-import { DeclaredPropsMixin, oneOf, num } from '../shared/props.js';
+import { DeclaredPropsMixin, oneOf, num, int } from '../shared/props.js';
 
 /**
  * Smooth count-up/down number animation with formatting options.
@@ -20,12 +20,12 @@ import { DeclaredPropsMixin, oneOf, num } from '../shared/props.js';
  */
 export class ArcAnimatedNumber extends DeclaredPropsMixin(LitElement) {
   static properties = {
-    value: { type: Number, reflect: true },
+    value: num({ default: 0, reflect: true }),
     duration: num({ default: 1000, min: 0, clamp: 'toRange' }),
     format: oneOf(['number', 'currency', 'percent']),
     prefix: { type: String },
     suffix: { type: String },
-    decimals: { type: Number },
+    decimals: int({ default: 0, min: 0, max: 20, clamp: 'toRange' }),
     locale: { type: String },
   };
 
@@ -41,23 +41,35 @@ export class ArcAnimatedNumber extends DeclaredPropsMixin(LitElement) {
       .value {
         white-space: nowrap;
       }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
     `,
   ];
 
   constructor() {
     super();
-    this.value = 0;
     this.prefix = '';
     this.suffix = '';
-    this.decimals = 0;
     this.locale = 'en-US';
 
     /** @private */
     this._displayValue = 0;
     /** @private */
-    this._previousValue = 0;
-    /** @private */
     this._rafId = null;
+    /** @private */
+    this._formatterKey = '';
+    /** @private */
+    this._formatter = null;
   }
 
   disconnectedCallback() {
@@ -70,9 +82,22 @@ export class ArcAnimatedNumber extends DeclaredPropsMixin(LitElement) {
 
   willUpdate(changed) {
     if (changed.has('value')) {
+      const raw = this.value;
+      const parsed =
+        raw === null ||
+        raw === undefined ||
+        typeof raw === 'boolean' ||
+        (typeof raw === 'string' && raw.trim() === '')
+          ? NaN
+          : Number(raw);
+      const target = Number.isFinite(parsed) ? parsed : 0;
       const oldVal = changed.get('value');
-      this._previousValue = oldVal != null ? oldVal : 0;
-      this._animate(this._previousValue, this.value);
+      if (oldVal === undefined) {
+        // Initial render / hydration: match the server value without an immediate 0->N jump.
+        this._displayValue = target;
+      } else {
+        this._animate(this._displayValue, target);
+      }
     }
   }
 
@@ -101,28 +126,31 @@ export class ArcAnimatedNumber extends DeclaredPropsMixin(LitElement) {
       this._rafId = null;
     }
 
+    const safeTo = Number.isFinite(to) ? to : 0;
+    const safeFrom = Number.isFinite(from) ? from : safeTo;
+
     // Skip animation when motion is reduced or duration is zero
     if (this._prefersReducedMotion() || this.duration <= 0) {
-      this._displayValue = to;
+      this._displayValue = safeTo;
       this.requestUpdate();
       return;
     }
 
     const start = performance.now();
-    const delta = to - from;
+    const delta = safeTo - safeFrom;
 
     const step = (now) => {
-      const elapsed = now - start;
+      const elapsed = Math.max(0, now - start);
       const progress = Math.min(elapsed / this.duration, 1);
       const eased = this._easeOutExpo(progress);
 
-      this._displayValue = from + delta * eased;
+      this._displayValue = safeFrom + delta * eased;
       this.requestUpdate();
 
       if (progress < 1) {
         this._rafId = requestAnimationFrame(step);
       } else {
-        this._displayValue = to;
+        this._displayValue = safeTo;
         this._rafId = null;
         this.requestUpdate();
       }
@@ -131,30 +159,33 @@ export class ArcAnimatedNumber extends DeclaredPropsMixin(LitElement) {
     this._rafId = requestAnimationFrame(step);
   }
 
-  /** Format the current display value using Intl.NumberFormat. */
-  _formatValue(num) {
-    const opts = {
-      minimumFractionDigits: this.decimals,
-      maximumFractionDigits: this.decimals,
-    };
-
-    if (this.format === 'currency') {
-      // Use Intl currency formatting when no custom prefix is supplied
-      if (!this.prefix) {
+  _getFormatter() {
+    const useCurrency = this.format === 'currency' && !this.prefix;
+    const key = `${this.locale}|${useCurrency ? 'USD' : 'num'}|${this.decimals}`;
+    if (this._formatterKey !== key) {
+      this._formatterKey = key;
+      const opts = {
+        minimumFractionDigits: this.decimals,
+        maximumFractionDigits: this.decimals,
+      };
+      if (useCurrency) {
         opts.style = 'currency';
         opts.currency = 'USD';
       }
-    } else if (this.format === 'percent') {
-      // Intl percent expects 0.5 for 50%, but we treat value as 50 for 50%.
-      // So we format manually.
+      try {
+        this._formatter = new Intl.NumberFormat(this.locale, opts);
+      } catch {
+        this._formatter = null;
+      }
     }
+    return this._formatter;
+  }
 
-    let formatted;
-    try {
-      formatted = new Intl.NumberFormat(this.locale, opts).format(num);
-    } catch {
-      formatted = num.toFixed(this.decimals);
-    }
+  /** Format a numeric value using the memoized Intl.NumberFormat. */
+  _formatValue(value) {
+    const safeVal = Number.isFinite(value) ? value : 0;
+    const fmt = this._getFormatter();
+    const formatted = fmt ? fmt.format(safeVal) : safeVal.toFixed(this.decimals);
 
     // Build the full string with prefix/suffix
     const parts = [];
@@ -171,11 +202,8 @@ export class ArcAnimatedNumber extends DeclaredPropsMixin(LitElement) {
 
   render() {
     return html`
-      <span class="value"
-            part="base value"
-            role="status"
-            aria-live="polite"
-      >${this._formatValue(this._displayValue)}</span>
+      <span class="value" part="base value" aria-hidden="true">${this._formatValue(this._displayValue)}</span>
+      <span class="sr-only" role="status" aria-live="polite">${this._formatValue(this.value)}</span>
     `;
   }
 }

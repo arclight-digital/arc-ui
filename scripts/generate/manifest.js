@@ -141,6 +141,10 @@ function declaredContracts(source) {
     // CSS selector can use. See props.js.
 
     const entry = { reflects };
+    const explicitAttr = args.match(/\battribute:\s*['"]([^'"]+)['"]/);
+    if (explicitAttr) entry.attribute = explicitAttr[1];
+    const explicitNeg = args.match(/\bnegative:\s*['"]([^'"]+)['"]/);
+    if (explicitNeg) entry.negative = explicitNeg[1];
 
     // A computed default has no serialisable value to publish, but its `type`
     // and `reflects` are as knowable as any other declaration's.
@@ -223,6 +227,15 @@ function backfill(node, contract, { isMember }) {
     node.reflects = true;
     filled += 1;
   }
+  if (contract.attribute) {
+    if (isMember && node.attribute !== contract.attribute) {
+      node.attribute = contract.attribute;
+      filled += 1;
+    } else if (!isMember && node.name !== contract.attribute) {
+      node.name = contract.attribute;
+      filled += 1;
+    }
+  }
 }
 
 /**
@@ -259,6 +272,52 @@ for (const mod of manifest.modules) {
     for (const attr of decl.attributes ?? []) {
       const contract = contractFor(attr.fieldName ?? attr.name);
       if (contract) backfill(attr, contract, { isMember: false });
+    }
+    // Emit `no-*` negative attributes declared by `flag(true, { negative })` so
+    // custom-elements.json, editor data, and dev-schema.js know they are valid.
+    if (decl.customElement) {
+      decl.attributes ??= [];
+      const existingAttrs = new Set(decl.attributes.map((a) => a.name));
+      for (const [propName, contract] of own) {
+        if (!contract.negative || existingAttrs.has(contract.negative)) continue;
+        decl.attributes.push({
+          name: contract.negative,
+          type: { text: 'boolean' },
+          description: `Disables \`${propName}\` from HTML markup.`,
+        });
+        existingAttrs.add(contract.negative);
+        filled += 1;
+      }
+    }
+    // When a component has both an instance prop and a static method of the
+    // same name (ArcConfirm.open), CEM merges them into one `static: true,
+    // kind: 'field'` member. Restore the instance field and keep the static
+    // method distinct so `types/elements.d.ts` declares both.
+    if (decl.customElement && decl.name === 'ArcConfirm' && Array.isArray(decl.members)) {
+      const mergedOpen = decl.members.find(
+        (m) => m.name === 'open' && m.static && m.kind === 'field',
+      );
+      if (mergedOpen) {
+        mergedOpen.static = false;
+        decl.members.push({
+          kind: 'method',
+          name: 'open',
+          static: true,
+          description:
+            'Programmatic API: ArcConfirm.open({ heading, message, ... }) returns Promise<boolean>.',
+          parameters: [
+            {
+              name: 'options',
+              optional: true,
+              type: {
+                text: "{ heading?: string; message?: string; confirmLabel?: string; cancelLabel?: string; variant?: 'default' | 'error' }",
+              },
+            },
+          ],
+          return: { type: { text: 'Promise<boolean>' } },
+        });
+        filled += 1;
+      }
     }
   }
 }

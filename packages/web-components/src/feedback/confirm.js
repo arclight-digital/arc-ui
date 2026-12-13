@@ -1,7 +1,8 @@
 import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
-import './dialog.js';
+import { ArcDialog } from './dialog.js';
+import { ArcButton } from '../input/button.js';
 
 /**
  * Confirmation prompt, in both of the shapes a confirmation needs.
@@ -90,8 +91,16 @@ export class ArcConfirm extends DeclaredPropsMixin(LitElement) {
 
   /**
    * Programmatic API: ArcConfirm.open({ heading, message, ... }) returns Promise<boolean>.
+   *
+   * @param {{ heading?: string, message?: string, confirmLabel?: string, cancelLabel?: string, variant?: 'default' | 'error' }} [options]
+   * @returns {Promise<boolean>}
    */
   static open({ heading, message, confirmLabel, cancelLabel, variant } = {}) {
+    if (typeof customElements !== 'undefined') {
+      if (!customElements.get('arc-dialog')) customElements.define('arc-dialog', ArcDialog);
+      if (!customElements.get('arc-button')) customElements.define('arc-button', ArcButton);
+      if (!customElements.get('arc-confirm')) customElements.define('arc-confirm', ArcConfirm);
+    }
     const el = document.createElement('arc-confirm');
     el.heading = heading || '';
     el.message = message || '';
@@ -102,23 +111,35 @@ export class ArcConfirm extends DeclaredPropsMixin(LitElement) {
     document.body.appendChild(el);
 
     return new Promise((resolve) => {
-      el.addEventListener(
-        'arc-confirm',
-        () => {
-          resolve(true);
-          el.remove();
-        },
-        { once: true },
-      );
-      el.addEventListener(
-        'arc-cancel',
-        () => {
+      let settled = false;
+      const finish = (result) => {
+        if (settled) return;
+        settled = true;
+        resolve(result);
+        // Wait for the nested arc-dialog to process open=false (unlocking
+        // scroll and restoring focus) before detaching the element.
+        Promise.resolve(el.updateComplete)
+          .then(() => el.shadowRoot?.querySelector('arc-dialog')?.updateComplete)
+          .catch(() => {})
+          .finally(() => el.remove());
+      };
+
+      el._onImperativeDisconnect = () => {
+        if (!settled) {
+          settled = true;
           resolve(false);
-          el.remove();
-        },
-        { once: true },
-      );
+        }
+      };
+
+      el.addEventListener('arc-confirm', () => finish(true), { once: true });
+      el.addEventListener('arc-cancel', () => finish(false), { once: true });
     });
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._onImperativeDisconnect?.();
+    this._onImperativeDisconnect = null;
   }
 
   _confirm() {
@@ -131,7 +152,8 @@ export class ArcConfirm extends DeclaredPropsMixin(LitElement) {
     this.dispatchEvent(new CustomEvent('arc-cancel', { bubbles: true, composed: true }));
   }
 
-  _onModalClose() {
+  _onModalClose(e) {
+    e?.stopPropagation?.();
     this._cancel();
   }
 

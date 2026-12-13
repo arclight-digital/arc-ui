@@ -10,8 +10,8 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @status stable
  * @prop {boolean} open - Controls visibility of the float bar. Set to true when a triggering condition is met (e.g., items selected, form dirty) and false when the condition resolves.
  * @prop {'bottom' | 'top'} position - Which edge of the viewport the float bar appears at. Bottom is standard for bulk-action bars; top works for consent banners or global alerts.
- * @fires arc-open - Fired when the float bar becomes visible after the open prop is set to true.
- * @fires arc-close - Fired when the float bar hides after the open prop is set to false.
+ * @fires {CustomEvent<void>} arc-open - Fired when the float bar becomes visible after the open prop is set to true.
+ * @fires {CustomEvent<void>} arc-close - Fired when the float bar hides after the open prop is set to false.
  * @slot - Default content.
  * @csspart base - The root element.
  * @csspart bar
@@ -44,8 +44,10 @@ export class ArcFloatBar extends DeclaredPropsMixin(LitElement) {
         gap: var(--space-sm);
         z-index: 100;
         transition: transform var(--duration-base) var(--ease-out-expo),
-                    opacity var(--duration-base) var(--ease-out-expo);
+                    opacity var(--duration-base) var(--ease-out-expo),
+                    visibility var(--duration-base) var(--ease-out-expo);
         opacity: 1;
+        visibility: visible;
       }
 
       /* Bottom (default) */
@@ -56,6 +58,7 @@ export class ArcFloatBar extends DeclaredPropsMixin(LitElement) {
       :host(:not([position="top"]):not([open])) .float-bar {
         transform: translateX(-50%) translateY(calc(100% + var(--space-lg)));
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
       }
 
@@ -67,6 +70,7 @@ export class ArcFloatBar extends DeclaredPropsMixin(LitElement) {
       :host([position="top"]:not([open])) .float-bar {
         transform: translateX(-50%) translateY(calc(-100% - var(--space-lg)));
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
       }
     `,
@@ -77,7 +81,7 @@ export class ArcFloatBar extends DeclaredPropsMixin(LitElement) {
   }
 
   updated(changed) {
-    if (changed.has('open')) {
+    if (changed.has('open') && changed.get('open') !== undefined) {
       this.dispatchEvent(
         new CustomEvent(this.open ? 'arc-open' : 'arc-close', {
           bubbles: true,
@@ -89,7 +93,12 @@ export class ArcFloatBar extends DeclaredPropsMixin(LitElement) {
 
   render() {
     return html`
-      <div class="float-bar" part="base bar">
+      <div
+        class="float-bar"
+        part="base bar"
+        ?inert=${!this.open}
+        aria-hidden=${this.open ? 'false' : 'true'}
+      >
         <slot></slot>
       </div>
     `;

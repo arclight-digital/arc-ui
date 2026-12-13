@@ -11,12 +11,12 @@ import { DeclaredPropsMixin, num, oneOf } from '../shared/props.js';
  * @prop {number} value - Current meter value. Clamped between `min` and `max`. Reflected as an attribute.
  * @prop {number} min - Minimum value representing the left edge (empty) of the meter.
  * @prop {number} max - Maximum value representing the right edge (full) of the meter.
- * @prop {number} low - Threshold below which the value is considered low. Used for color zone calculation.
- * @prop {number} high - Threshold above which the value is considered high. Used for color zone calculation.
- * @prop {number} optimum - The optimal value. Determines which end of the range is "good" for color zone logic.
+ * @prop {number | null} low - Threshold below which the value is considered low. Used for color zone calculation.
+ * @prop {number | null} high - Threshold above which the value is considered high. Used for color zone calculation.
+ * @prop {number | null} optimum - The optimal value. Determines which end of the range is "good" for color zone logic.
  * @prop {string} label - Label text displayed in the header row alongside the current percentage.
  * @prop {'zones' | 'plain' | 'diverging'} mode - How the fill is coloured. `zones` (the default) colours by the low/high/optimum thresholds in status colours. `plain` is one colour, `--meter-fill` (default the accent), for a quantity that is not good or bad. `diverging` fills from `center` toward the value, `--meter-below` on one side and `--meter-above` on the other (default chart series 1 and 2), for a lean either way, such as −1 to +1.
- * @prop {number} center - The midpoint of a diverging meter. Defaults to halfway between `min` and `max`. Ignored by the other modes.
+ * @prop {number | null} center - The midpoint of a diverging meter. Defaults to halfway between `min` and `max`. Ignored by the other modes.
  * @slot none
  * @csspart base - The root element.
  * @csspart meter
@@ -156,7 +156,8 @@ export class ArcMeter extends DeclaredPropsMixin(LitElement) {
   get _signed() {
     const clamped = Math.max(this.min, Math.min(this.max, this.value));
     const n = Math.round(clamped * 100) / 100;
-    return `${clamped > this._center ? '+' : ''}${String(n).replace('-', '−')}`;
+    const normalized = Object.is(n, -0) ? 0 : n;
+    return `${normalized > 0 ? '+' : ''}${String(normalized).replace('-', '−')}`;
   }
 
   /**
@@ -169,9 +170,13 @@ export class ArcMeter extends DeclaredPropsMixin(LitElement) {
    * - Fallback when thresholds are not set: use simple thirds.
    */
   get _zone() {
-    const { value, min, max } = this;
-    const low = this.low ?? min + (max - min) * 0.33;
-    const high = this.high ?? min + (max - min) * 0.67;
+    const min = Math.min(this.min, this.max);
+    const max = Math.max(this.min, this.max);
+    const value = Math.max(min, Math.min(max, this.value));
+    const rawLow = this.low ?? min + (max - min) * 0.33;
+    const rawHigh = this.high ?? min + (max - min) * 0.67;
+    const low = Math.max(min, Math.min(max, Math.min(rawLow, rawHigh)));
+    const high = Math.max(min, Math.min(max, Math.max(rawLow, rawHigh)));
     const optimum = this.optimum ?? (low + high) / 2;
 
     // Determine which segment the optimum lives in
@@ -194,7 +199,6 @@ export class ArcMeter extends DeclaredPropsMixin(LitElement) {
 
     // Optimum is in the middle segment
     if (value >= low && value <= high) return 'success';
-    if (value < low) return 'warning';
     return 'warning';
   }
 

@@ -80,10 +80,12 @@ export function rgbToOklch([r, g, b]) {
   const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
   const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
   const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  return { l: L, c: Math.hypot(a, bb), h: (Math.atan2(bb, a) * 180) / Math.PI };
+  const c = Math.hypot(a, bb);
+  const h = c < 1e-6 ? 0 : ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360;
+  return { l: L, c, h };
 }
 
-export function oklchToRgb({ l: L, c: C, h: H }) {
+function oklchToLinearRgb(L, C, H) {
   const hr = (H * Math.PI) / 180;
   const a = C * Math.cos(hr);
   const b = C * Math.sin(hr);
@@ -91,46 +93,70 @@ export function oklchToRgb({ l: L, c: C, h: H }) {
   const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
   return [
-    clamp01(toGamma(+4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)) * 255,
-    clamp01(toGamma(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s)) * 255,
-    clamp01(toGamma(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)) * 255,
+    +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
   ];
+}
+
+const inSrgbGamut = ([r, g, b]) =>
+  r >= -1e-6 && r <= 1 + 1e-6 && g >= -1e-6 && g <= 1 + 1e-6 && b >= -1e-6 && b <= 1 + 1e-6;
+
+/**
+ * Convert OKLCH to sRGB `[0..255]`, mapping out-of-gamut colors back into sRGB
+ * by reducing chroma at fixed lightness and hue rather than clipping channels
+ * independently (which shifts hues toward yellow/brown and caps L=1 below white).
+ */
+export function oklchToRgb({ l: L, c: C, h: H }) {
+  if (L <= 0) return [0, 0, 0];
+  if (L >= 1) return [255, 255, 255];
+
+  let lin = oklchToLinearRgb(L, C, H);
+  if (!inSrgbGamut(lin) && C > 0) {
+    let lo = 0;
+    let hi = C;
+    for (let i = 0; i < 18; i++) {
+      const mid = (lo + hi) / 2;
+      if (inSrgbGamut(oklchToLinearRgb(L, mid, H))) lo = mid;
+      else hi = mid;
+    }
+    lin = oklchToLinearRgb(L, lo, H);
+  }
+  return lin.map((v) => clamp01(toGamma(clamp01(v))) * 255);
 }
 
 /**
  * Move a seed's lightness until it clears `target` against `background`,
- * keeping hue and chroma.
+ * keeping hue and chroma (chroma-reducing gamut mapped only when sRGB clips).
  *
- * Direction is inferred rather than asked for: contrast on a light ground comes
- * from going darker, on a dark ground from going lighter, and the background's
- * own luminance already says which. A seed that already clears the target is
- * returned untouched — the solver is a floor, not a normalizer, so a color
- * chosen deliberately keeps its value.
+ * `background` may be a single color (CSS string or `[r, g, b]`) or an array
+ * of `[r, g, b]` / CSS color grounds — when multiple grounds are passed, the
+ * returned color clears `target` against every one of them.
  *
- * Binary search rather than a formula because OKLCH lightness and WCAG
- * luminance are different curves; fifteen iterations lands inside a thousandth
- * of a step, which is finer than an 8-bit channel can express anyway.
- *
- * Returns null when the target is unreachable in this hue — pure black or white
- * would be the answer, and silently returning it would be a worse lie than
- * saying so. Callers decide whether to widen the target or change the surface.
+ * Returns null when the target is unreachable in this hue.
  */
 export function solveContrast(seed, background, target) {
   const seedRgb = parseColor(seed);
-  const bgRgb = typeof background === 'string' ? parseColor(background) : background;
-  if (contrast(seedRgb, bgRgb) >= target) return formatRgb(seedRgb);
+  const bgList =
+    Array.isArray(background) && (typeof background[0] === 'string' || Array.isArray(background[0]))
+      ? background.map((b) => (typeof b === 'string' ? parseColor(b) : b))
+      : [typeof background === 'string' ? parseColor(background) : background];
 
-  const { c, h } = rgbToOklch(seedRgb);
-  const darker = luminance(bgRgb) > 0.18;
-  let lo = darker ? 0 : rgbToOklch(seedRgb).l;
-  let hi = darker ? rgbToOklch(seedRgb).l : 1;
+  const minContrast = (rgb) => Math.min(...bgList.map((bg) => contrast(rgb, bg)));
+  if (minContrast(seedRgb) >= target) return formatRgb(seedRgb);
+
+  const seedOklch = rgbToOklch(seedRgb);
+  const { c, h } = seedOklch;
+  const darker = luminance(bgList[0]) > 0.18;
+  let lo = darker ? 0 : seedOklch.l;
+  let hi = darker ? seedOklch.l : 1;
 
   const at = (l) => oklchToRgb({ l, c, h });
-  if (contrast(at(darker ? lo : hi), bgRgb) < target) return null;
+  if (minContrast(at(darker ? lo : hi)) < target) return null;
 
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 16; i++) {
     const mid = (lo + hi) / 2;
-    const ok = contrast(at(mid), bgRgb) >= target;
+    const ok = minContrast(at(mid)) >= target;
     // Keep the half that still contains the shallowest passing lightness, so
     // the result is the least change to the seed that satisfies the contract.
     if (darker === ok) lo = mid;
@@ -139,19 +165,20 @@ export function solveContrast(seed, background, target) {
 
   /* The search runs in continuous lightness and the answer ships as three
      8-bit channels, so the rounding can walk the ratio back under the target —
-     by a hundredth, but under. That is the difference between a contract and a
-     claim: the high-contrast preset came out at 6.97, 6.98 and 6.99 against a
-     header promising 7. So the last step is taken on the value that actually
-     ships, walking one small increment further from the ground until the
-     rounded color clears. */
+     by a hundredth, but under. Walk in small increments until the rounded
+     color clears every ground, clamping at the 0/1 boundary rather than
+     overshooting it into a false null. */
   let l = darker ? lo : hi;
   const step = darker ? -0.002 : 0.002;
   for (let i = 0; i < 40; i++) {
     const rounded = at(l).map(Math.round);
-    if (contrast(rounded, bgRgb) >= target) return formatRgb(rounded);
-    l += step;
-    if (l < 0 || l > 1) break;
+    if (minContrast(rounded) >= target) return formatRgb(rounded);
+    const nextL = clamp01(l + step);
+    if (nextL === l) break;
+    l = nextL;
   }
+  const endpoint = at(darker ? 0 : 1).map(Math.round);
+  if (minContrast(endpoint) >= target) return formatRgb(endpoint);
   return null;
 }
 

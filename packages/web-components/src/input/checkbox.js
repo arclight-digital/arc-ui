@@ -93,7 +93,7 @@ export class ArcCheckbox extends DeclaredPropsMixin(FormControlMixin(LitElement)
         width: 12px;
         height: 12px;
         fill: none;
-        stroke: var(--surface-base);
+        stroke: var(--on-accent);
         stroke-width: 2.5;
         stroke-linecap: round;
         stroke-linejoin: round;
@@ -102,7 +102,7 @@ export class ArcCheckbox extends DeclaredPropsMixin(FormControlMixin(LitElement)
         transition: opacity var(--transition-fast), transform var(--transition-fast);
       }
 
-      :host([checked]) .checkbox__icon--check,
+      :host([checked]:not([indeterminate])) .checkbox__icon--check,
       :host([indeterminate]) .checkbox__icon--dash {
         opacity: 1;
         transform: scale(1);
@@ -126,8 +126,24 @@ export class ArcCheckbox extends DeclaredPropsMixin(FormControlMixin(LitElement)
       :host([size="lg"]) .checkbox__label { font-size: var(--_text-md); }
 
       .checkbox__box:focus-visible {
-        outline: none;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
         box-shadow: var(--interactive-focus);
+      }
+
+      @media (forced-colors: active) {
+        .checkbox__box {
+          border-color: CanvasText;
+        }
+        :host([checked]) .checkbox__box,
+        :host([indeterminate]) .checkbox__box {
+          background: Highlight;
+          border-color: Highlight;
+          forced-color-adjust: none;
+        }
+        .checkbox__icon {
+          stroke: HighlightText;
+        }
       }
     `,
   ];
@@ -145,17 +161,22 @@ export class ArcCheckbox extends DeclaredPropsMixin(FormControlMixin(LitElement)
   }
 
   _formResetState() {
-    return { checked: this.checked };
+    return { checked: this.checked, indeterminate: this.indeterminate };
   }
 
   _applyFormState(state) {
-    this.checked = state.checked;
+    this.checked = Boolean(state.checked);
+    this.indeterminate = Boolean(state.indeterminate);
   }
 
   _toggle() {
     if (this.disabled || this.readonly) return;
-    this.indeterminate = false;
-    this.checked = !this.checked;
+    if (this.indeterminate) {
+      this.indeterminate = false;
+      this.checked = true;
+    } else {
+      this.checked = !this.checked;
+    }
     this._updateFormValue();
     this.dispatchEvent(
       new CustomEvent('arc-change', {
@@ -164,6 +185,12 @@ export class ArcCheckbox extends DeclaredPropsMixin(FormControlMixin(LitElement)
         composed: true,
       }),
     );
+  }
+
+  _onLabelClick() {
+    if (this.disabled || this.readonly) return;
+    this.shadowRoot?.querySelector('.checkbox__box')?.focus();
+    this._toggle();
   }
 
   _handleKeydown(e) {
@@ -175,14 +202,13 @@ export class ArcCheckbox extends DeclaredPropsMixin(FormControlMixin(LitElement)
 
   render() {
     return html`
-      <label class="checkbox" part="base checkbox">
+      <label class="checkbox" @click=${this._onLabelClick} part="base checkbox">
         <div
           class="checkbox__box"
           role="checkbox"
           aria-checked=${this.indeterminate ? 'mixed' : this.checked ? 'true' : 'false'}
           aria-label=${this.label || nothing}
           tabindex=${this.disabled ? '-1' : '0'}
-          @click=${this._toggle}
           @keydown=${this._handleKeydown}
           part="box"
         >

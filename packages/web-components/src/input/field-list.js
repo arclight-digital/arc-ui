@@ -90,6 +90,33 @@ export class ArcFieldList extends DeclaredPropsMixin(LitElement) {
     this._rows = [];
     this._announcement = '';
     this._pendingFocus = null;
+    this._pendingTimer = null;
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    if (this._pendingTimer != null) {
+      clearTimeout(this._pendingTimer);
+      this._pendingTimer = null;
+    }
+    this._pendingFocus = null;
+  }
+
+  _setPendingFocus(intent) {
+    if (this._pendingTimer != null) clearTimeout(this._pendingTimer);
+    this._pendingFocus = intent;
+    this._pendingTimer = setTimeout(() => {
+      this._pendingFocus = null;
+      this._pendingTimer = null;
+    }, 500);
+  }
+
+  _clearPendingFocus() {
+    if (this._pendingTimer != null) {
+      clearTimeout(this._pendingTimer);
+      this._pendingTimer = null;
+    }
+    this._pendingFocus = null;
   }
 
   firstUpdated() {
@@ -139,16 +166,19 @@ export class ArcFieldList extends DeclaredPropsMixin(LitElement) {
     if (!want) return;
     const rows = this._rows;
     if (want.kind === 'add' && rows.length > previous) {
-      this._pendingFocus = null;
+      this._clearPendingFocus();
+      if (want.announcement) this._announce(want.announcement);
       const row = rows[rows.length - 1];
       row.updateComplete.then(() => row.focusFirstField());
     } else if (want.kind === 'remove' && rows.length < previous) {
-      this._pendingFocus = null;
+      this._clearPendingFocus();
+      if (want.announcement) this._announce(want.announcement);
       const row = rows[Math.min(want.index, rows.length - 1)];
       if (row) row.updateComplete.then(() => row.focusHandle());
       else this.shadowRoot.querySelector('.add')?.focus();
     } else if (want.kind === 'move' && rows.length === previous) {
-      this._pendingFocus = null;
+      this._clearPendingFocus();
+      if (want.announcement) this._announce(want.announcement);
       const row = rows[want.index];
       row?.updateComplete.then(() => row.focusHandle());
     }
@@ -158,21 +188,25 @@ export class ArcFieldList extends DeclaredPropsMixin(LitElement) {
     // The same text twice in a row would not be read again; clear it first.
     this._announcement = '';
     requestAnimationFrame(() => {
+      if (!this.isConnected) return;
       this._announcement = text;
     });
   }
 
   _add() {
     if (this._atMax) return;
-    this._pendingFocus = { kind: 'add' };
+    this._setPendingFocus({ kind: 'add', announcement: 'Row added' });
     this.dispatchEvent(new CustomEvent('arc-add', { bubbles: true, composed: true }));
-    this._announce('Row added');
   }
 
   /** Called by a row's Remove button. */
   _requestRemove(index) {
     if (this._atMin) return;
-    this._pendingFocus = { kind: 'remove', index };
+    this._setPendingFocus({
+      kind: 'remove',
+      index,
+      announcement: `Row ${index + 1} removed`,
+    });
     this.dispatchEvent(
       new CustomEvent('arc-remove', {
         detail: { value: index, index },
@@ -180,7 +214,6 @@ export class ArcFieldList extends DeclaredPropsMixin(LitElement) {
         composed: true,
       }),
     );
-    this._announce(`Row ${index + 1} removed`);
   }
 
   /** Called by a row's handle, from the keyboard or a drag. */
@@ -188,7 +221,11 @@ export class ArcFieldList extends DeclaredPropsMixin(LitElement) {
     const last = this._rows.length - 1;
     const target = Math.max(0, Math.min(last, to));
     if (target === from) return;
-    this._pendingFocus = { kind: 'move', index: target };
+    this._setPendingFocus({
+      kind: 'move',
+      index: target,
+      announcement: `Moved to position ${target + 1} of ${this._rows.length}`,
+    });
     this.dispatchEvent(
       new CustomEvent('arc-move', {
         detail: { value: target, from, to: target },
@@ -196,7 +233,6 @@ export class ArcFieldList extends DeclaredPropsMixin(LitElement) {
         composed: true,
       }),
     );
-    this._announce(`Moved to position ${target + 1} of ${this._rows.length}`);
   }
 
   /** Where a drag at `clientY` would drop the row at `from`. */

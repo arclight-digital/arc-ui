@@ -8,9 +8,17 @@ on:
     branches: [main, dev, v3]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
 
@@ -62,6 +70,9 @@ jobs:
       - name: SSR tests
         run: pnpm test:ssr-fuzz
 
+      - name: Node runtime & security tests
+        run: pnpm test:node
+
       # The whole auto-discovered suite, not a hardcoded subset — a newly added
       # check file must run here, not just locally. Every check reads source or
       # files the `pnpm generate` step above produced (the ssr check imports the
@@ -75,6 +86,7 @@ jobs:
 
   wrapper-builds:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
 
@@ -118,6 +130,7 @@ jobs:
 
   accessibility:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # The audit is ~730s of this job's ~825s; the docs build and the browser
     # install are noise beside it. Nothing inside the script is the bottleneck
     # either — it is 164 pages × 2 themes of axe on a 4-vCPU runner — so the
@@ -180,6 +193,7 @@ jobs:
   # has no business on the critical path to a green PR.
   mutation:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
 
@@ -237,6 +251,7 @@ jobs:
   # network access that the `verify` job deliberately does not need.
   wrapper-runtime:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 

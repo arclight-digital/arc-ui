@@ -12,7 +12,8 @@ import { DeclaredPropsMixin, list } from '../shared/props.js';
  * @tag arc-menubar
  * @status beta
  * @prop {Array<{label:string,disabled?:boolean,items:Array<{label?:string,shortcut?:string,disabled?:boolean,divider?:boolean,items?:Array<{label:string,shortcut?:string,disabled?:boolean}>}>}>} items - The menu structure. Entries with an `items` array become submenus (one further nesting level supported); `{ divider: true }` renders a separator. Set as a property, or as a JSON attribute for a menu structure that is static.
- * @fires arc-select - Fired when a leaf menu item is activated. `detail.path` is the array of labels from the top-level menu to the selected leaf, e.g. `["File", "Export", "PNG"]`.
+ * @prop {string} label - Accessible name for the menubar.
+ * @fires {CustomEvent<{ value: string, path: string[] }>} arc-select - Fired when a leaf menu item is activated. `detail.path` is the array of labels from the top-level menu to the selected leaf, e.g. `["File", "Export", "PNG"]`.
  * @slot none
  * @csspart base - The root element.
  * @csspart menu
@@ -25,6 +26,7 @@ import { DeclaredPropsMixin, list } from '../shared/props.js';
 export class ArcMenubar extends DeclaredPropsMixin(LitElement) {
   static properties = {
     items: list(),
+    label: { type: String },
     _openTop: { state: true },
     _focusedTop: { state: true },
     _activePath: { state: true },
@@ -215,6 +217,11 @@ export class ArcMenubar extends DeclaredPropsMixin(LitElement) {
         line-height: var(--glyph-lh);
       }
 
+      :host(:dir(rtl)) .item__caret {
+        display: inline-block;
+        transform: scaleX(-1);
+      }
+
       .divider {
         height: 1px;
         margin: var(--space-xs) 0;
@@ -228,6 +235,7 @@ export class ArcMenubar extends DeclaredPropsMixin(LitElement) {
 
   constructor() {
     super();
+    this.label = '';
     this._openTop = -1;
     this._focusedTop = 0;
     this._activePath = [];
@@ -286,6 +294,10 @@ export class ArcMenubar extends DeclaredPropsMixin(LitElement) {
    * no hidden first pass to measure and no extra render to schedule, and
    * submenus flip on the vertical axis as well as the horizontal one.
    */
+  get _isRtl() {
+    return typeof getComputedStyle === 'function' && getComputedStyle(this).direction === 'rtl';
+  }
+
   _positionOpenMenus() {
     const live = new Set();
 
@@ -300,8 +312,8 @@ export class ArcMenubar extends DeclaredPropsMixin(LitElement) {
           floating: () => this.shadowRoot?.querySelector(`.menu[data-menu-key="${key}"]`),
           anchor: () =>
             this.shadowRoot?.querySelector(`.menu[data-menu-key="${key}"]`)?.parentElement,
-          // Submenus fly out sideways; top-level menus drop down.
-          placement: () => (sub ? 'right' : 'bottom'),
+          // Submenus fly out sideways (respecting RTL); top-level menus drop down.
+          placement: () => (sub ? (this._isRtl ? 'left' : 'right') : 'bottom'),
           align: () => 'start',
           // Both carried over from the resting CSS these replace: a submenu sits
           // 5px clear of the parent panel's inner edge (padding + border, less a
@@ -468,11 +480,11 @@ export class ArcMenubar extends DeclaredPropsMixin(LitElement) {
     switch (key) {
       case 'ArrowRight':
         e.preventDefault();
-        this._navHorizontal(1);
+        this._navHorizontal(this._isRtl ? -1 : 1);
         break;
       case 'ArrowLeft':
         e.preventDefault();
-        this._navHorizontal(-1);
+        this._navHorizontal(this._isRtl ? 1 : -1);
         break;
       case 'ArrowDown':
         e.preventDefault();
@@ -701,6 +713,7 @@ export class ArcMenubar extends DeclaredPropsMixin(LitElement) {
     const expanded = hasSub && this._isPrefix(path, this._expandedPath);
     const button = html`
       <button
+        type="button"
         id=${this._itemId(path)}
         class="item ${active ? 'is-active' : ''} ${item.disabled ? 'is-disabled' : ''}"
         part="item"
@@ -732,6 +745,7 @@ export class ArcMenubar extends DeclaredPropsMixin(LitElement) {
       <div
         class="menubar"
         role="menubar"
+        aria-label=${this.label || nothing}
         part="base bar"
         @keydown=${this._onKeydown}
         @focusout=${this._onFocusOut}
@@ -741,6 +755,7 @@ export class ArcMenubar extends DeclaredPropsMixin(LitElement) {
           return html`
             <div class="top" role="none">
               <button
+                type="button"
                 id=${this._triggerId(t)}
                 class="trigger ${open ? 'is-open' : ''}"
                 part="trigger"

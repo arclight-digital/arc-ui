@@ -1,4 +1,5 @@
 import { LitElement, html, css } from 'lit';
+import { requestOwnerUpdate } from '../shared/hydrate-slots.js';
 
 /**
  * Individual event within a Timeline.
@@ -25,12 +26,24 @@ export class ArcTimelineItem extends LitElement {
     this.date = '';
   }
 
-  /** Description from slotted text content */
+  /**
+   * Description from slotted text content.
+   *
+   * @returns {string}
+   */
   get description() {
     return this.textContent.trim();
   }
 
+  updated() {
+    requestOwnerUpdate(this, 'arc-timeline');
+  }
+
+  _onSlotChange() {
+    requestOwnerUpdate(this, 'arc-timeline');
+  }
+
   render() {
-    return html`<slot></slot>`;
+    return html`<slot @slotchange=${this._onSlotChange}></slot>`;
   }
 }

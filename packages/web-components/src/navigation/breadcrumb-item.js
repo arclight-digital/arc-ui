@@ -35,12 +35,22 @@ export class ArcBreadcrumbItem extends LitElement {
     return resolveCarrierHref(this, this.href);
   }
 
-  /** textContent already reaches through an anchor child, so this needs no special case. */
+  /** textContent already reaches through an anchor child, so this needs no special case. @returns {string} */
   get label() {
     return this.textContent.trim();
   }
 
+  updated(changed) {
+    if (changed.has('href') && changed.get('href') !== undefined) {
+      this.closest?.('arc-breadcrumb')?.requestUpdate?.();
+    }
+  }
+
+  _onSlotChange() {
+    if (this.hasUpdated) this.closest?.('arc-breadcrumb')?.requestUpdate?.();
+  }
+
   render() {
-    return html`<slot></slot>`;
+    return html`<slot @slotchange=${this._onSlotChange}></slot>`;
   }
 }

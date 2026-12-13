@@ -3,7 +3,7 @@ import { tokenStyles } from '../shared-styles.js';
 import { FormControlMixin } from '../shared/form-control-mixin.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { isOptionDisabled } from '../shared/option.js';
-import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
+import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
 
 /**
  * Single-select option group with arrow-key navigation and ARIA radiogroup semantics. Ideal for
@@ -138,6 +138,19 @@ export class ArcRadioGroup extends DeclaredPropsMixin(FormControlMixin(LitElemen
       :host([size="lg"]) .radio__dot { width: 10px; height: 10px; }
       :host([size="lg"]) .radio__label { font-size: var(--_text-md); }
 
+      @media (forced-colors: active) {
+        .radio__circle {
+          border-color: CanvasText;
+        }
+        .radio[aria-checked="true"] .radio__circle {
+          border-color: Highlight;
+        }
+        .radio[aria-checked="true"] .radio__dot {
+          background: Highlight;
+          forced-color-adjust: none;
+        }
+      }
+
       .radio-group__slot-host { display: none; }
     `,
   ];
@@ -175,6 +188,7 @@ export class ArcRadioGroup extends DeclaredPropsMixin(FormControlMixin(LitElemen
 
   /** The index that holds the group's single Tab stop. */
   _tabStop() {
+    if (this.disabled) return -1;
     const selected = this._radios.findIndex(
       (opt) => opt.value === this.value && !isOptionDisabled(opt),
     );
@@ -187,6 +201,7 @@ export class ArcRadioGroup extends DeclaredPropsMixin(FormControlMixin(LitElemen
     const option = this._radios.find((opt) => opt.value === val);
     if (option && isOptionDisabled(option)) return;
     this.value = val;
+    this._updateFormValue();
     this.dispatchEvent(
       new CustomEvent('arc-change', {
         detail: { value: this.value },
@@ -197,6 +212,7 @@ export class ArcRadioGroup extends DeclaredPropsMixin(FormControlMixin(LitElemen
   }
 
   _handleKeydown(e, index) {
+    if (this.disabled || this.readonly) return;
     const opts = this._radios;
     let next;
 
@@ -228,14 +244,20 @@ export class ArcRadioGroup extends DeclaredPropsMixin(FormControlMixin(LitElemen
       <div part="base" class="radio-group__slot-host">
         <slot @slotchange=${this._onSlotChange}></slot>
       </div>
-      <div class="radio-group" role="radiogroup" aria-label=${this.name || nothing} part="group">
+      <div
+        class="radio-group"
+        role="radiogroup"
+        aria-label=${this.name || nothing}
+        aria-disabled=${this.disabled ? 'true' : nothing}
+        part="group"
+      >
         ${this._radios.map(
           (opt, i) => html`
           <div
             class="radio"
             role="radio"
             aria-checked=${opt.value === this.value ? 'true' : 'false'}
-            aria-disabled=${isOptionDisabled(opt) ? 'true' : nothing}
+            aria-disabled=${this.disabled || isOptionDisabled(opt) ? 'true' : nothing}
             tabindex=${i === tabStop ? '0' : '-1'}
             @click=${() => this._select(opt.value)}
             @keydown=${(e) => this._handleKeydown(e, i)}

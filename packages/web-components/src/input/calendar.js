@@ -16,7 +16,7 @@ import { DeclaredPropsMixin, oneOf, int } from '../shared/props.js';
  *   current month. Clamped to 0-11: an out-of-range month reached `new Date(year, month)`,
  *   which silently rolls into another year.
  * @prop {number} year - The currently displayed year. Defaults to the current year.
- * @fires arc-change - Fired when a date is selected. `event.detail.value` contains the ISO date string (YYYY-MM-DD).
+ * @fires {CustomEvent<{ value: string }>} arc-change - Fired when a date is selected. `event.detail.value` contains the ISO date string (YYYY-MM-DD).
  * @fires {CustomEvent<{ month: number, year: number }>} arc-month-change - Fired when the visible month or year changes via the navigation buttons.
  * @slot none
  * @csspart base - The root element.
@@ -151,7 +151,7 @@ export class ArcCalendar extends DeclaredPropsMixin(LitElement) {
 
       .calendar__day--selected {
         background: var(--interactive) !important;
-        color: var(--text-primary) !important;
+        color: var(--on-accent) !important;
         font-weight: var(--font-label-weight, 600);
       }
 
@@ -279,35 +279,76 @@ export class ArcCalendar extends DeclaredPropsMixin(LitElement) {
     );
   }
 
+  _parseISO(iso) {
+    if (!iso || typeof iso !== 'string') return null;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+    if (!m) return null;
+    const year = Number(m[1]);
+    const month = Number(m[2]) - 1;
+    const day = Number(m[3]);
+    const d = new Date(year, month, day);
+    if (d.getFullYear() !== year || d.getMonth() !== month || d.getDate() !== day) return null;
+    return { year, month, day };
+  }
+
+  _getTabStopIso(days, today) {
+    const enabled = (iso) =>
+      days.some((d) => this._toISO(d.year, d.month, d.day) === iso && !this._isDisabled(iso));
+    if (this._focusedDay) {
+      const fIso = this._toISO(this._focusedDay.year, this._focusedDay.month, this._focusedDay.day);
+      if (enabled(fIso)) return fIso;
+    }
+    if (this.value && enabled(this.value)) return this.value;
+    if (enabled(today)) return today;
+    const firstCurrent = days.find(
+      (d) => !d.outside && !this._isDisabled(this._toISO(d.year, d.month, d.day)),
+    );
+    if (firstCurrent) return this._toISO(firstCurrent.year, firstCurrent.month, firstCurrent.day);
+    const firstAny = days.find((d) => !this._isDisabled(this._toISO(d.year, d.month, d.day)));
+    return firstAny ? this._toISO(firstAny.year, firstAny.month, firstAny.day) : null;
+  }
+
   _onKeyDown(e) {
+    const targetIso = e.target?.dataset?.iso;
+    if (targetIso) {
+      const parsed = this._parseISO(targetIso);
+      if (parsed) this._focusedDay = parsed;
+    }
     if (!this._focusedDay) {
-      // Initialize focused day from value or today
-      const v = this.value || this._todayISO;
-      const parts = v.split('-');
-      this._focusedDay = { year: +parts[0], month: +parts[1] - 1, day: +parts[2] };
+      this._focusedDay = this._parseISO(this.value) ||
+        this._parseISO(this._todayISO) || { year: this.year, month: this.month, day: 1 };
     }
 
-    let { year, month, day } = this._focusedDay;
+    const { year, month, day } = this._focusedDay;
+    const d = new Date(year, month, day);
     let handled = true;
 
     switch (e.key) {
       case 'ArrowRight':
-        day++;
+        d.setDate(d.getDate() + 1);
         break;
       case 'ArrowLeft':
-        day--;
+        d.setDate(d.getDate() - 1);
         break;
       case 'ArrowDown':
-        day += 7;
+        d.setDate(d.getDate() + 7);
         break;
       case 'ArrowUp':
-        day -= 7;
+        d.setDate(d.getDate() - 7);
+        break;
+      case 'Home':
+        d.setDate(d.getDate() - weekdayOffset(d, this._firstDay));
+        break;
+      case 'End':
+        d.setDate(d.getDate() + (6 - weekdayOffset(d, this._firstDay)));
         break;
       case 'Enter':
-      case ' ':
+      case ' ': {
         e.preventDefault();
-        this._selectDate(this._toISO(year, month, day));
+        const iso = this._toISO(year, month, day);
+        this._selectDate(iso);
         return;
+      }
       default:
         handled = false;
     }
@@ -315,8 +356,9 @@ export class ArcCalendar extends DeclaredPropsMixin(LitElement) {
     if (!handled) return;
     e.preventDefault();
 
-    // Normalize date
-    const d = new Date(year, month, day);
+    const nextIso = this._toISO(d.getFullYear(), d.getMonth(), d.getDate());
+    if (this._isDisabled(nextIso)) return;
+
     this._focusedDay = { year: d.getFullYear(), month: d.getMonth(), day: d.getDate() };
 
     // Navigate months if needed
@@ -327,6 +369,9 @@ export class ArcCalendar extends DeclaredPropsMixin(LitElement) {
     }
 
     this.requestUpdate();
+    this.updateComplete.then(() => {
+      this.shadowRoot?.querySelector(`.calendar__day[data-iso="${nextIso}"]`)?.focus();
+    });
   }
 
   render() {
@@ -336,24 +381,26 @@ export class ArcCalendar extends DeclaredPropsMixin(LitElement) {
       weeks.push(days.slice(i, i + 7));
     }
     const today = this._todayISO;
+    const monthsLong = monthNames('long', this.locale || undefined);
+    const tabStopIso = this._getTabStopIso(days, today);
 
     return html`
-      <div class="calendar" part="base calendar" @keydown=${this._onKeyDown} tabindex="0">
+      <div class="calendar" part="base calendar">
         <div class="calendar__header" part="header">
-          <button class="calendar__nav" @click=${this._prevMonth} aria-label="Previous month" part="nav-prev">
+          <button class="calendar__nav" type="button" @click=${this._prevMonth} aria-label="Previous month" part="nav-prev">
             <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
               <path d="M6.5 1.5L3 5L6.5 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
-          <span class="calendar__title" part="title">${monthNames('long', this.locale || undefined)[this.month]} ${this.year}</span>
-          <button class="calendar__nav" @click=${this._nextMonth} aria-label="Next month" part="nav-next">
+          <span class="calendar__title" part="title">${monthsLong[this.month]} ${this.year}</span>
+          <button class="calendar__nav" type="button" @click=${this._nextMonth} aria-label="Next month" part="nav-next">
             <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
               <path d="M3.5 1.5L7 5L3.5 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
         </div>
 
-        <div class="calendar__grid" role="grid" part="grid">
+        <div class="calendar__grid" role="grid" @keydown=${this._onKeyDown} part="grid">
           <div class="calendar__row" role="row">
             ${weekdayNames('short', this.locale || undefined, this._firstDay).map((d) => html`<div class="calendar__dow" role="columnheader" part="dow">${d}</div>`)}
           </div>
@@ -375,10 +422,13 @@ export class ArcCalendar extends DeclaredPropsMixin(LitElement) {
                 return html`
                   <button
                     class="calendar__day ${outside ? 'calendar__day--outside' : ''} ${isToday ? 'calendar__day--today' : ''} ${isSelected ? 'calendar__day--selected' : ''} ${isFocused ? 'calendar__day--focused' : ''}"
+                    type="button"
                     ?disabled=${isDisabled}
+                    tabindex=${!isDisabled && iso === tabStopIso ? '0' : '-1'}
+                    data-iso=${iso}
                     @click=${() => this._selectDate(iso)}
                     role="gridcell"
-                    aria-label="${monthNames('long', this.locale || undefined)[month]} ${day}, ${year}"
+                    aria-label="${monthsLong[month]} ${day}, ${year}"
                     aria-selected=${isSelected ? 'true' : 'false'}
                     part="day"
                   >${day}</button>

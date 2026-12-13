@@ -1,7 +1,9 @@
 import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { FormControlMixin } from '../shared/form-control-mixin.js';
-import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
+import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
+
+let sliderIdCounter = 0;
 
 /**
  * Range input slider with a label, live numeric value display, accent-primary fill track, and
@@ -197,16 +199,22 @@ export class ArcSlider extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
     this.name = '';
     this.disabled = false;
     this.label = '';
+    this._fieldId = `arc-slider-${++sliderIdCounter}`;
   }
 
   _formValue() {
     return this.value == null ? null : String(this.value);
   }
 
+  get _clampedValue() {
+    const v = Number.isFinite(this.value) ? this.value : this.min;
+    return Math.min(this.max, Math.max(this.min, v));
+  }
+
   get _fillPercent() {
     const range = this.max - this.min;
-    if (range === 0) return 0;
-    return ((this.value - this.min) / range) * 100;
+    if (!Number.isFinite(range) || range <= 0) return 0;
+    return Math.min(100, Math.max(0, ((this._clampedValue - this.min) / range) * 100));
   }
 
   _onInput(e) {
@@ -243,13 +251,15 @@ export class ArcSlider extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
   }
 
   render() {
+    const id = this.name || this._fieldId;
+    const clamped = this._clampedValue;
     return html`
       <div class="slider" part="base slider">
         ${
           this.label
             ? html`
           <div class="slider__header" part="header">
-            <label class="slider__label" part="label">${this.label}</label>
+            <label class="slider__label" for=${id} part="label">${this.label}</label>
             <span class="slider__value" part="value">${this.value}</span>
           </div>
         `
@@ -257,16 +267,17 @@ export class ArcSlider extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
         }
         <div class="slider__track" part="track">
           <input
+            id=${id}
             type="range"
-            .value=${String(this.value)}
             min=${this.min}
             max=${this.max}
             step=${this.step}
+            .value=${String(clamped)}
             ?disabled=${this.disabled}
             aria-label=${this.label || 'Slider'}
             aria-valuemin=${this.min}
             aria-valuemax=${this.max}
-            aria-valuenow=${this.value}
+            aria-valuenow=${clamped}
             aria-readonly=${this.readonly ? 'true' : 'false'}
             style="--fill-percent: ${this._fillPercent}%"
             @input=${this._onInput}

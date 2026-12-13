@@ -27,6 +27,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { SRC_DIR } from '../lib/component-tags.js';
+import { ComponentSource } from '../lib/source-walker.js';
 
 const tiers = readdirSync(SRC_DIR, { withFileTypes: true })
   .filter((e) => e.isDirectory() && e.name !== 'icons' && e.name !== 'generated')
@@ -39,14 +40,18 @@ for (const tier of tiers) {
   for (const file of readdirSync(join(SRC_DIR, tier))) {
     if (!file.endsWith('.js') || file.endsWith('.register.js')) continue;
     const source = readFileSync(resolve(SRC_DIR, tier, file), 'utf-8');
+    const view = new ComponentSource({ tag: `${tier}/${file}`, tier, file }, source);
 
     // A load binding on an element the server can render. `<img>` is the only
     // one here; a media element that grows one belongs in this check too.
-    if (!/@load=/.test(source)) continue;
+    if (!/@load=/.test(view.code)) continue;
 
     checked++;
 
-    if (!/hydrateImages\s*\(\s*this\s*\)/.test(source)) {
+    // Must be called inside connectedCallback() (comment-stripped) before
+    // super.connectedCallback() creates/adopts the shadow root.
+    const connected = view.method('connectedCallback');
+    if (!connected || !/\bhydrateImages\s*\(\s*this\s*\)/.test(connected.body)) {
       console.error(
         `  ${tier}/${file} gates paint on an img load event but never repairs the one ` +
           `declarative shadow DOM already spent — server-rendered, that image loads ` +

@@ -35,11 +35,9 @@ function ssrPreviews() {
         const files = fs
           .readdirSync(src, { recursive: true })
           .filter((f) => f.endsWith('.register.js') && !f.startsWith('generated'));
-        // One import each, settled together: a component whose dependency the
-        // test server can't load (arc-qr-code's CommonJS encoder) is skipped
-        // rather than taking every other definition down with it.
+        // Fail loudly if any component fails to import or register.
         const list = JSON.stringify(files.map((f) => `/${src}/${f}`));
-        return { body: `await Promise.allSettled(${list}.map((m) => import(m)));`, type: 'js' };
+        return { body: `await Promise.all(${list}.map((m) => import(m)));`, type: 'js' };
       }
       if (context.path.startsWith('/__arc/')) {
         const css = get().stylesheets[context.path];

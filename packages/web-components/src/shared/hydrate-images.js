@@ -47,6 +47,7 @@ export function hydrateImages(host) {
   // is Lit's change-in-update warning if it lands during the render that
   // attached them. Same reasoning as hydrate-slots.js, one cycle later.
   host.updateComplete.then(() => {
+    if (!host.isConnected) return;
     const root = host.renderRoot;
     if (!root?.querySelectorAll) return;
 
@@ -54,14 +55,23 @@ export function hydrateImages(host) {
       // Still in flight: the browser's own event is coming, and is the one to
       // wait for. An image with no src was never owed an event at all.
       if (!img.complete) continue;
-      if (!(img.currentSrc || img.getAttribute('src'))) continue;
+      const src = img.currentSrc || img.getAttribute('src');
+      if (!src) continue;
 
       if (img.naturalWidth > 0) {
         img.dispatchEvent(new Event('load'));
       } else if (typeof img.decode === 'function') {
         img.decode().then(
-          () => img.dispatchEvent(new Event('load')),
-          () => img.dispatchEvent(new Event('error')),
+          () => {
+            if (!host.isConnected) return;
+            if ((img.currentSrc || img.getAttribute('src')) !== src) return;
+            img.dispatchEvent(new Event('load'));
+          },
+          () => {
+            if (!host.isConnected) return;
+            if ((img.currentSrc || img.getAttribute('src')) !== src) return;
+            img.dispatchEvent(new Event('error'));
+          },
         );
       } else {
         img.dispatchEvent(new Event('error'));

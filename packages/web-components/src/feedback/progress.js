@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, flag, num, oneOf } from '../shared/props.js';
 
@@ -88,6 +88,11 @@ export class ArcProgress extends DeclaredPropsMixin(LitElement) {
       .progress__spinner svg {
         width: 100%;
         height: 100%;
+        transform: rotate(-90deg);
+      }
+
+      :host([indeterminate]) .progress__spinner svg {
+        transform: none;
         animation: spinner-rotate 1.4s linear infinite;
       }
 
@@ -102,8 +107,13 @@ export class ArcProgress extends DeclaredPropsMixin(LitElement) {
         stroke: var(--accent-primary);
         stroke-width: 3;
         stroke-linecap: round;
+        transition: stroke-dashoffset var(--transition-base);
+      }
+
+      :host([indeterminate]) .progress__spinner-fill {
         stroke-dasharray: 80, 200;
         stroke-dashoffset: 0;
+        transition: none;
         animation: spinner-dash 1.4s ease-in-out infinite;
       }
 
@@ -111,7 +121,12 @@ export class ArcProgress extends DeclaredPropsMixin(LitElement) {
         display: flex;
         justify-content: space-between;
         align-items: baseline;
+        gap: var(--space-sm);
         margin-bottom: var(--space-xs);
+      }
+
+      .progress__header .progress__label {
+        margin-bottom: 0;
       }
 
       .progress__value {
@@ -155,46 +170,56 @@ export class ArcProgress extends DeclaredPropsMixin(LitElement) {
     // its declaration, so this no longer has to defend the render.
     const clampedValue = this.value;
 
+    const hasHeader = this.label || (this.showValue && !this.indeterminate);
+    const header = hasHeader
+      ? html`
+          <div class="progress__header">
+            ${this.label ? html`<span class="progress__label" part="label">${this.label}</span>` : html`<span></span>`}
+            ${this.showValue && !this.indeterminate ? html`<span class="progress__value" part="value">${clampedValue}%</span>` : ''}
+          </div>
+        `
+      : '';
+
     if (this.variant === 'spinner') {
+      const circumference = +(2 * Math.PI * 20).toFixed(2);
+      const offset = +(circumference * (1 - clampedValue / 100)).toFixed(2);
+      const fillStyle = this.indeterminate
+        ? nothing
+        : `stroke-dasharray: ${circumference}; stroke-dashoffset: ${offset}`;
       return html`
         <div part="base progress">
-          ${this.label ? html`<span class="progress__label" part="label">${this.label}</span>` : ''}
+          ${header}
           <div
             class="progress__spinner"
             role="progressbar"
-            aria-valuenow=${this.indeterminate ? undefined : clampedValue}
+            aria-valuenow=${this.indeterminate ? nothing : clampedValue}
             aria-valuemin="0"
             aria-valuemax="100"
             aria-label=${this.label || 'Loading'}
             part="spinner"
           >
-            <svg viewBox="0 0 44 44">
+            <svg viewBox="0 0 44 44" aria-hidden="true">
               <circle class="progress__spinner-track" cx="22" cy="22" r="20"></circle>
-              <circle class="progress__spinner-fill" cx="22" cy="22" r="20"></circle>
+              <circle
+                class="progress__spinner-fill"
+                cx="22"
+                cy="22"
+                r="20"
+                style=${fillStyle}
+              ></circle>
             </svg>
           </div>
         </div>
       `;
     }
 
-    const hasHeader = this.label || (this.showValue && !this.indeterminate);
-
     return html`
       <div part="base progress">
-        ${
-          hasHeader
-            ? html`
-          <div class="progress__header">
-            ${this.label ? html`<span class="progress__label" style="margin-bottom:0" part="label">${this.label}</span>` : html`<span></span>`}
-            ${this.showValue && !this.indeterminate ? html`<span class="progress__value" part="value">${clampedValue}%</span>` : ''}
-          </div>
-        `
-            : ''
-        }
+        ${header}
         <div
           class="progress__track"
           role="progressbar"
-          aria-valuenow=${this.indeterminate ? undefined : clampedValue}
+          aria-valuenow=${this.indeterminate ? nothing : clampedValue}
           aria-valuemin="0"
           aria-valuemax="100"
           aria-label=${this.label || 'Progress'}

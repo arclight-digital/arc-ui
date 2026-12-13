@@ -101,9 +101,18 @@ export class ArcAccordion extends DeclaredPropsMixin(LitElement) {
       .accordion__content {
         display: grid;
         grid-template-rows: 0fr;
-        transition: grid-template-rows var(--transition-slow);
+        visibility: hidden;
+        transition:
+          grid-template-rows var(--transition-slow),
+          visibility 0s linear var(--transition-slow);
       }
-      .accordion__content.is-open { grid-template-rows: 1fr; }
+      .accordion__content.is-open {
+        grid-template-rows: 1fr;
+        visibility: visible;
+        transition:
+          grid-template-rows var(--transition-slow),
+          visibility 0s;
+      }
 
       .accordion__body { overflow: hidden; }
 
@@ -133,15 +142,21 @@ export class ArcAccordion extends DeclaredPropsMixin(LitElement) {
     this._items = e.target
       .assignedElements({ flatten: true })
       .filter((el) => el.tagName === 'ARC-ACCORDION-ITEM');
+    // Prune open references to items that were removed from the slot.
+    if (this._openItems.size > 0) {
+      const live = new Set(this._items);
+      const next = new Set([...this._openItems].filter((item) => live.has(item)));
+      if (next.size !== this._openItems.size) this._openItems = next;
+    }
   }
 
-  _toggle(index) {
+  _toggle(item) {
     const next = new Set(this._openItems);
-    if (next.has(index)) {
-      next.delete(index);
+    if (next.has(item)) {
+      next.delete(item);
     } else {
       if (!this.multiple) next.clear();
-      next.add(index);
+      next.add(item);
     }
     this._openItems = next;
   }
@@ -153,20 +168,21 @@ export class ArcAccordion extends DeclaredPropsMixin(LitElement) {
 
   render() {
     return html`
-      <div part="base" class="accordion__slot-host">
+      <div class="accordion__slot-host">
         <slot @slotchange=${this._onSlotChange}></slot>
       </div>
-      <div class="accordion" part="accordion">
+      <div class="accordion" part="base accordion">
         ${this._items.map((item, i) => {
-          const isOpen = this._openItems.has(i);
+          const isOpen = this._openItems.has(item);
           return html`
             <div class="accordion__item">
               <button
+                type="button"
                 class="accordion__trigger"
                 id="accordion-trigger-${i}"
                 aria-expanded=${isOpen ? 'true' : 'false'}
                 aria-controls="accordion-panel-${i}"
-                @click=${() => this._toggle(i)}
+                @click=${() => this._toggle(item)}
               >
                 <span>${item.question}</span>
                 <svg class="accordion__chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -178,6 +194,8 @@ export class ArcAccordion extends DeclaredPropsMixin(LitElement) {
                 id="accordion-panel-${i}"
                 role="region"
                 aria-labelledby="accordion-trigger-${i}"
+                ?inert=${!isOpen}
+                aria-hidden=${isOpen ? 'false' : 'true'}
               >
                 <div class="accordion__body">
                   <p>${item.answer}</p>

@@ -25,14 +25,15 @@
  * file reads (see prism.config.js), and `scripts/checks/group-gating.js` fails
  * the build if the two ever disagree.
  *
- * Barrels re-export from each component's `.register.js`, not from its class
- * module or its tier barrel:
+ * Barrels re-export from each component's pure class module (`./<name>.js`),
+ * not from `.register.js` or its tier barrel:
  *
- *   - `.register.js` rather than the class module, because that is what the
- *     tier barrels do and what consumers expect from an ARC barrel — importing
- *     the name defines the element. A barrel that handed back an unregistered
- *     class would be a different contract from every other entry point.
- *   - the register file rather than `../content/index.js`, because the tier
+ *   - pure class module rather than `.register.js`, matching the root barrel
+ *     (`@arclux/arc-ui`) and all eight tier barrels (`@arclux/arc-ui/categories/*`):
+ *     class barrels are side-effect-free, tree-shakeable, and compatible with
+ *     scoped custom element registries. Registering imports remain explicit
+ *     (`@arclux/arc-ui/register` or `@arclux/arc-ui/<component>`).
+ *   - the component file rather than `../content/index.js`, because the tier
  *     barrel is exactly where `barrelExclude` has just removed these names
  *     from. Re-exporting through it would resolve to nothing.
  *
@@ -77,7 +78,7 @@ for (const [group, components] of groups) {
 
   for (const comp of components) {
     const stem = comp.file.replace(/\.js$/, '');
-    lines.push(`export { ${comp.className} } from '../${comp.tier}/${stem}.register.js';`);
+    lines.push(`export { ${comp.className} } from '../${comp.tier}/${stem}.js';`);
   }
 
   for (const [g, specifier] of EXTRA_MODULES) {

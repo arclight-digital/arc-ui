@@ -53,7 +53,7 @@ const EXPOSES = {
   preact: /useImperativeHandle\(/,
   vue: /defineExpose\(\s*\{\s*element\b/,
   svelte: /export function element\(/,
-  solid: /local\.ref\b/,
+  solid: /(?:local|props)\.ref\b/,
   angular: /get element\(\)/,
 };
 

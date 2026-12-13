@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, int } from '../shared/props.js';
@@ -12,6 +12,7 @@ import { DeclaredPropsMixin, int } from '../shared/props.js';
  * @requires arc-step
  * @prop {number} active - Zero-indexed active step; steps before this index show as completed.
  *   Clamped to the range of rendered steps.
+ * @prop {string} label - Accessible name for the stepper progress list.
  * @slot - `arc-step` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.
  * @csspart base - The root element.
  * @csspart stepper
@@ -23,6 +24,7 @@ import { DeclaredPropsMixin, int } from '../shared/props.js';
 export class ArcStepper extends DeclaredPropsMixin(LitElement) {
   static properties = {
     active: int({ default: 0, min: 0, max: '_maxStep', clamp: 'toRange', reflect: true }),
+    label: { type: String },
     _steps: { state: true },
   };
 
@@ -115,7 +117,7 @@ export class ArcStepper extends DeclaredPropsMixin(LitElement) {
       /* Completed */
       .step--completed .step__circle {
         background: var(--accent-primary);
-        color: var(--text-primary);
+        color: var(--on-accent);
         border: 2px solid var(--accent-primary);
         box-shadow: 0 0 16px rgba(var(--accent-primary-rgb), 0.3);
       }
@@ -174,14 +176,19 @@ export class ArcStepper extends DeclaredPropsMixin(LitElement) {
 
       .stepper__slot-host { display: none; }
 
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+
       @media (prefers-reduced-motion: reduce) {
-        :host *,
-        :host *::before,
-        :host *::after {
-          animation-duration: 0.01ms !important;
-          animation-iteration-count: 1 !important;
-          transition-duration: 0.01ms !important;
-        }
         .step--active .step__circle {
           animation: none !important;
         }
@@ -194,6 +201,7 @@ export class ArcStepper extends DeclaredPropsMixin(LitElement) {
 
   constructor() {
     super();
+    this.label = 'Progress';
     this._steps = [];
   }
 
@@ -216,13 +224,13 @@ export class ArcStepper extends DeclaredPropsMixin(LitElement) {
 
   render() {
     return html`
-      <div part="base" class="stepper__slot-host">
+      <div class="stepper__slot-host">
         <slot @slotchange=${this._onSlotChange}></slot>
       </div>
-      <div class="stepper" part="stepper" role="list" aria-label="Progress">
+      <div class="stepper" part="base stepper" role="list" aria-label=${this.label}>
         ${this._steps.map((step, i) => {
           const state = this._getStepState(i);
-          const label = step.label || '';
+          const label = step.label || step.textContent?.trim() || '';
           const isFirst = i === 0;
           const isLast = i === this._steps.length - 1;
 
@@ -231,14 +239,14 @@ export class ArcStepper extends DeclaredPropsMixin(LitElement) {
               class="step step--${state}"
               part="step"
               role="listitem"
-              aria-current=${state === 'active' ? 'step' : 'false'}
+              aria-current=${state === 'active' ? 'step' : nothing}
             >
               <div class="step__header">
                 ${!isFirst ? html`<span class="step__line step__line--left" part="line"></span>` : ''}
                 <span class="step__circle" part="circle">
                   ${
                     state === 'completed'
-                      ? html`<span class="step__check" aria-hidden="true">&#10003;</span>`
+                      ? html`<span class="step__check" aria-hidden="true">&#10003;</span><span class="sr-only">Completed</span>`
                       : i + 1
                   }
                 </span>

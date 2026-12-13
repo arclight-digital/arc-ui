@@ -2,7 +2,8 @@ import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { FormControlMixin } from '../shared/form-control-mixin.js';
 import './icon-button.js';
-import { DeclaredPropsMixin, flag, num } from '../shared/props.js';
+import { DeclaredPropsMixin, num } from '../shared/props.js';
+import { sanitizeCssValue } from '../shared/sanitize-markup.js';
 
 /**
  * Canvas signature capture that participates in forms. A bordered drawing surface with a muted
@@ -168,7 +169,10 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
     this._cssW = 0;
     this._cssH = 0;
     this._drawing = false;
-    this._skipDraw = false;
+    this._pointerId = null;
+    this._drawnValue = '';
+    this._drawToken = 0;
+    this._pendingResize = false;
     this._resizeObserver = null;
     this._last = null;
     this._lastMid = null;
@@ -184,6 +188,10 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
         if (!canvas || !this._ctx) return;
         const rect = canvas.getBoundingClientRect();
         if (rect.width === this._cssW && rect.height === this._cssH) return;
+        if (this._drawing) {
+          this._pendingResize = true;
+          return;
+        }
         // Resizing the backing store wipes it; completed strokes live in
         // `value`, so redraw from there.
         this._setupCanvas();
@@ -195,6 +203,10 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this._drawToken++;
+    this._drawing = false;
+    this._pointerId = null;
+    this._pendingResize = false;
     this._resizeObserver?.disconnect();
     this._resizeObserver = null;
   }
@@ -208,18 +220,16 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
     super.willUpdate?.(changed);
     // Pure derived state: no canvas here. Deriving the signed flag in
     // willUpdate lets the placeholder toggle ride the same update instead of
-    // scheduling a second one from updated(). Stroke and clear() set the flag
-    // themselves before touching `value` (that path arms _skipDraw).
-    if (changed.has('value') && !this._skipDraw) this._hasInk = !!this.value;
+    // scheduling a second one from updated().
+    if (changed.has('value') && !this._drawing) this._hasInk = !!this.value;
   }
 
   updated(changed) {
     super.updated(changed);
-    if (changed.has('value')) {
-      // A stroke's own serialization must not bounce back through the
-      // draw-from-value path and repaint the canvas it was read from.
-      if (this._skipDraw) this._skipDraw = false;
-      else this._applyValueToCanvas();
+    if (changed.has('value') && this.value !== this._drawnValue) {
+      // A stroke's own serialization records `_drawnValue`, so it never
+      // bounces back through the draw-from-value path and repaints itself.
+      this._applyValueToCanvas();
     }
   }
 
@@ -244,16 +254,16 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
    * @returns {void}
    */
   clear() {
+    this._drawToken++;
     this._drawing = false;
+    this._pointerId = null;
     this._hasInk = false;
+    this._drawnValue = '';
     if (this.value !== '') {
-      // Only arm the skip when `value` will actually change; an unchanged
-      // value never reaches updated(), and a stuck flag would swallow the
-      // next programmatic draw.
-      this._skipDraw = true;
       this.value = '';
     }
     this._clearCanvas();
+    this._updateFormValue();
     this.dispatchEvent(
       new CustomEvent('arc-clear', {
         bubbles: true,
@@ -306,11 +316,14 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
 
   /** Draw a programmatic `value` onto the canvas, contain-fit and centered. */
   _applyValueToCanvas() {
+    const token = ++this._drawToken;
     if (!this._ctx) return;
     this._clearCanvas();
+    this._drawnValue = this.value || '';
     if (!this.value) return;
     const img = new Image();
     img.onload = () => {
+      if (token !== this._drawToken || !this.isConnected) return;
       const ctx = this._ctx;
       if (!ctx || !img.width || !img.height) return;
       const scale = Math.min(this._cssW / img.width, this._cssH / img.height, 1);
@@ -345,7 +358,7 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
   /* ---- Drawing gestures ---- */
 
   _onPointerDown(e) {
-    if (this.disabled || this.readonly || !this._ctx || !e.isPrimary) return;
+    if (this.disabled || this.readonly || !this._ctx || !e.isPrimary || this._drawing) return;
     e.preventDefault();
     const canvas = e.currentTarget;
     try {
@@ -356,7 +369,9 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
     // preventDefault suppressed the focus a pointerdown normally brings.
     canvas.focus();
 
+    this._drawToken++;
     this._drawing = true;
+    this._pointerId = e.pointerId;
     this._hasInk = true;
     const p = this._pointFrom(e);
     this._last = p;
@@ -373,7 +388,7 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
   }
 
   _onPointerMove(e) {
-    if (!this._drawing) return;
+    if (!this._drawing || e.pointerId !== this._pointerId) return;
     const p = this._pointFrom(e);
     const dx = p.x - this._last.x;
     const dy = p.y - this._last.y;
@@ -404,9 +419,17 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
     this._lastTime = now;
   }
 
-  _onPointerUp() {
-    if (!this._drawing) return;
+  _flushPendingResize() {
+    if (!this._pendingResize) return;
+    this._pendingResize = false;
+    this._setupCanvas();
+    if (this.value) this._applyValueToCanvas();
+  }
+
+  _onPointerUp(e) {
+    if (!this._drawing || e.pointerId !== this._pointerId) return;
     this._drawing = false;
+    this._pointerId = null;
     // Close the final half-segment the midpoint curve left dangling.
     const ctx = this._ctx;
     if (ctx && this._last && this._lastMid) {
@@ -417,6 +440,19 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
       ctx.stroke();
     }
     this._serializeStroke();
+    this._flushPendingResize();
+  }
+
+  _onPointerCancel(e) {
+    if (!this._drawing || e.pointerId !== this._pointerId) return;
+    this._drawing = false;
+    this._pointerId = null;
+    this._hasInk = !!this.value;
+    if (this._pendingResize) {
+      this._flushPendingResize();
+    } else {
+      this._applyValueToCanvas();
+    }
   }
 
   /**
@@ -428,8 +464,8 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
     const canvas = this._canvasEl;
     if (!canvas) return;
     const url = canvas.toDataURL('image/png');
+    this._drawnValue = url;
     if (url !== this.value) {
-      this._skipDraw = true;
       this.value = url;
     }
     this._updateFormValue();
@@ -471,11 +507,11 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
             role="img"
             tabindex=${this.disabled ? '-1' : '0'}
             aria-label=${ariaLabel}
-            style=${this.penColor ? `color: ${this.penColor}` : nothing}
+            style=${sanitizeCssValue(this.penColor) ? `color: ${sanitizeCssValue(this.penColor)}` : nothing}
             @pointerdown=${this._onPointerDown}
             @pointermove=${this._onPointerMove}
             @pointerup=${this._onPointerUp}
-            @pointercancel=${this._onPointerUp}
+            @pointercancel=${this._onPointerCancel}
           ></canvas>
           <div
             class="pad__hint ${signed ? 'pad__hint--hidden' : ''}"

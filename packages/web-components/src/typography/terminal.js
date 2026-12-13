@@ -30,7 +30,7 @@ const LOOP_PAUSE = 2000;
  *
  * @tag arc-terminal
  * @status stable
- * @prop {Array} lines - The transcript, as objects of shape { type: 'command' | 'output' | 'comment', text: string, delay?: number }. Commands get the prompt glyph and type character-by-character; output lines appear whole; comments render muted. `delay` is milliseconds before the line starts (default 500 for commands, 150 otherwise). Set it from script, a framework binding, or a JSON attribute.
+ * @prop {Array<{ type: 'command' | 'output' | 'comment', text: string, delay?: number }>} lines - The transcript, as objects of shape { type: 'command' | 'output' | 'comment', text: string, delay?: number }. Commands get the prompt glyph and type character-by-character; output lines appear whole; comments render muted. `delay` is milliseconds before the line starts (default 500 for commands, 150 otherwise). Set it from script, a framework binding, or a JSON attribute.
  * @prop {string} prompt - Prompt glyph rendered before each command line.
  * @prop {string} title - Text centered in the window chrome bar. Empty hides it, leaving only the orbs.
  * @prop {number} speed - Milliseconds per character when typing command lines.
@@ -208,14 +208,35 @@ export class ArcTerminal extends DeclaredPropsMixin(LitElement) {
     super.connectedCallback();
     this._mqListener = (e) => {
       this._reducedMotion = e.matches;
+      if (this._reducedMotion && this._started && !this._complete) {
+        this._clearTimeout();
+        this._watching = false;
+        this._finish(true);
+      }
     };
-    this._mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    this._reducedMotion = this._mq.matches;
-    this._mq.addEventListener('change', this._mqListener);
+    this._mq =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    this._reducedMotion = Boolean(this._mq?.matches);
+    this._mq?.addEventListener('change', this._mqListener);
 
-    // No reconnect handling here: the observeIntersect controller re-attaches
-    // an armed watch on hostConnected by itself. On the *first* connect
-    // autoplay is armed by firstUpdated() instead: see _armAutoplay().
+    // Resume mid-playback if disconnected and reconnected before completing.
+    if (
+      this.hasUpdated &&
+      this._started &&
+      !this._watching &&
+      !this._complete &&
+      this._timeoutId === null
+    ) {
+      if (this._reducedMotion) {
+        this._finish(true);
+      } else if (this._charIndex > 0) {
+        this._typeChar(this._lineIndex, this._charIndex);
+      } else {
+        this._advance(this._lineIndex);
+      }
+    }
   }
 
   firstUpdated() {
@@ -320,6 +341,7 @@ export class ArcTerminal extends DeclaredPropsMixin(LitElement) {
    */
   reset() {
     this._clearTimeout();
+    this._watching = false;
     this._started = true;
     this._complete = false;
     this._lineIndex = 0;
@@ -350,8 +372,10 @@ export class ArcTerminal extends DeclaredPropsMixin(LitElement) {
     this._lineIndex = index;
     this._charIndex = 0;
     const delay = line.delay ?? (line.type === 'command' ? COMMAND_DELAY : OUTPUT_DELAY);
+    const chars = [...line.text];
     this._timeoutId = setTimeout(() => {
-      if (line.type === 'command' && line.text.length > 0) {
+      this._timeoutId = null;
+      if (line.type === 'command' && chars.length > 0) {
         this._typeChar(index, 1);
       } else {
         this._lineIndex = index + 1;
@@ -361,10 +385,12 @@ export class ArcTerminal extends DeclaredPropsMixin(LitElement) {
   }
 
   _typeChar(index, count) {
+    this._timeoutId = null;
     const line = this._normalizedLines()[index];
     if (!line) return;
+    const chars = [...line.text];
     this._charIndex = count;
-    if (count >= line.text.length) {
+    if (count >= chars.length) {
       this._lineIndex = index + 1;
       this._charIndex = 0;
       this._advance(index + 1);
@@ -386,7 +412,7 @@ export class ArcTerminal extends DeclaredPropsMixin(LitElement) {
     const typing = !done && index === this._lineIndex && line.type === 'command';
     const pending = !revealed && !typing;
     const classes = `terminal__line terminal__line--${line.type}${pending ? ' terminal__line--pending' : ''}`;
-    const text = typing ? line.text.slice(0, this._charIndex) : line.text;
+    const text = typing ? [...line.text].slice(0, this._charIndex).join('') : line.text;
 
     if (line.type === 'command') {
       return html`<div class=${classes} part="line">${this._renderPrompt()}<span class="terminal__text" part="text">${text}${typing ? this._renderCursor() : ''}</span></div>`;

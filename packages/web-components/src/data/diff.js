@@ -65,6 +65,13 @@ export class ArcDiff extends DeclaredPropsMixin(LitElement) {
         color: var(--text-secondary);
       }
 
+      .diff__line--empty {
+        min-height: 1lh;
+        background: var(--surface-raised);
+        opacity: 0.4;
+        user-select: none;
+      }
+
       .diff__line-number {
         color: var(--text-ghost);
         user-select: none;
@@ -91,6 +98,11 @@ export class ArcDiff extends DeclaredPropsMixin(LitElement) {
       :host([mode="side-by-side"]) .diff__body {
         display: grid;
         grid-template-columns: 1fr 1fr;
+      }
+
+      :host([mode="side-by-side"]) .diff__pane {
+        min-width: 0;
+        overflow-x: auto;
       }
 
       :host([mode="side-by-side"]) .diff__pane + .diff__pane {
@@ -137,50 +149,117 @@ export class ArcDiff extends DeclaredPropsMixin(LitElement) {
     const memo = this._diffMemo;
     if (memo && memo.original === original && memo.revised === revised) return memo.ops;
 
-    const ops = this._computeDiff(original.split('\n'), revised.split('\n'));
+    const ops = this._computeDiff(original.split(/\r?\n/), revised.split(/\r?\n/));
     this._diffMemo = { original, revised, ops };
     return ops;
   }
 
-  /** Compute LCS-based diff of two line arrays. */
+  /** Compute LCS-based diff of two line arrays with prefix/suffix trimming and bounded memory. */
   _computeDiff(beforeLines, afterLines) {
-    const m = beforeLines.length;
-    const n = afterLines.length;
+    const mTotal = beforeLines.length;
+    const nTotal = afterLines.length;
 
-    // Build LCS table
-    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-    for (let i = 1; i <= m; i++) {
-      for (let j = 1; j <= n; j++) {
-        dp[i][j] =
-          beforeLines[i - 1] === afterLines[j - 1]
-            ? dp[i - 1][j - 1] + 1
-            : Math.max(dp[i - 1][j], dp[i][j - 1]);
-      }
+    // Trim matching prefix and suffix in O(min(m, n)) to shrink the LCS core.
+    let prefix = 0;
+    const minLen = Math.min(mTotal, nTotal);
+    while (prefix < minLen && beforeLines[prefix] === afterLines[prefix]) prefix++;
+
+    let suffix = 0;
+    while (
+      suffix < minLen - prefix &&
+      beforeLines[mTotal - 1 - suffix] === afterLines[nTotal - 1 - suffix]
+    ) {
+      suffix++;
     }
 
-    // Backtrack to produce diff operations
     const ops = [];
-    let i = m,
-      j = n;
-    while (i > 0 || j > 0) {
-      if (i > 0 && j > 0 && beforeLines[i - 1] === afterLines[j - 1]) {
-        ops.push({ type: 'unchanged', text: beforeLines[i - 1], oldNum: i, newNum: j });
-        i--;
-        j--;
-      } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
-        ops.push({ type: 'added', text: afterLines[j - 1], newNum: j });
-        j--;
-      } else {
-        ops.push({ type: 'removed', text: beforeLines[i - 1], oldNum: i });
-        i--;
-      }
+    for (let k = 0; k < prefix; k++) {
+      ops.push({ type: 'unchanged', text: beforeLines[k], oldNum: k + 1, newNum: k + 1 });
     }
-    return ops.reverse();
+
+    const m = mTotal - prefix - suffix;
+    const n = nTotal - prefix - suffix;
+
+    if (m === 0) {
+      for (let j = 0; j < n; j++) {
+        ops.push({ type: 'added', text: afterLines[prefix + j], newNum: prefix + j + 1 });
+      }
+    } else if (n === 0) {
+      for (let i = 0; i < m; i++) {
+        ops.push({ type: 'removed', text: beforeLines[prefix + i], oldNum: prefix + i + 1 });
+      }
+    } else if ((m + 1) * (n + 1) > 2_000_000) {
+      // Cap table allocation (~8MB) on very large dissimilar inputs to prevent OOM/hangs.
+      for (let i = 0; i < m; i++) {
+        ops.push({ type: 'removed', text: beforeLines[prefix + i], oldNum: prefix + i + 1 });
+      }
+      for (let j = 0; j < n; j++) {
+        ops.push({ type: 'added', text: afterLines[prefix + j], newNum: prefix + j + 1 });
+      }
+    } else {
+      const stride = n + 1;
+      const dp = new Uint32Array((m + 1) * stride);
+      for (let i = 1; i <= m; i++) {
+        const bLine = beforeLines[prefix + i - 1];
+        const row = i * stride;
+        const prevRow = (i - 1) * stride;
+        for (let j = 1; j <= n; j++) {
+          if (bLine === afterLines[prefix + j - 1]) {
+            dp[row + j] = dp[prevRow + j - 1] + 1;
+          } else {
+            const up = dp[prevRow + j];
+            const left = dp[row + j - 1];
+            dp[row + j] = up >= left ? up : left;
+          }
+        }
+      }
+
+      const midOps = [];
+      let i = m;
+      let j = n;
+      while (i > 0 || j > 0) {
+        if (i > 0 && j > 0 && beforeLines[prefix + i - 1] === afterLines[prefix + j - 1]) {
+          midOps.push({
+            type: 'unchanged',
+            text: beforeLines[prefix + i - 1],
+            oldNum: prefix + i,
+            newNum: prefix + j,
+          });
+          i--;
+          j--;
+        } else if (j > 0 && (i === 0 || dp[i * stride + (j - 1)] >= dp[(i - 1) * stride + j])) {
+          midOps.push({ type: 'added', text: afterLines[prefix + j - 1], newNum: prefix + j });
+          j--;
+        } else {
+          midOps.push({ type: 'removed', text: beforeLines[prefix + i - 1], oldNum: prefix + i });
+          i--;
+        }
+      }
+      for (let k = midOps.length - 1; k >= 0; k--) ops.push(midOps[k]);
+    }
+
+    for (let k = 0; k < suffix; k++) {
+      const oi = mTotal - suffix + k;
+      const ni = nTotal - suffix + k;
+      ops.push({ type: 'unchanged', text: beforeLines[oi], oldNum: oi + 1, newNum: ni + 1 });
+    }
+
+    return ops;
   }
 
-  _renderLine(op) {
+  _renderLine(op, side = 'inline') {
+    if (!op) {
+      return html`<div class="diff__line diff__line--empty" aria-hidden="true">&nbsp;</div>`;
+    }
     const prefix = op.type === 'added' ? '+' : op.type === 'removed' ? '-' : ' ';
-    const lineNum = op.type === 'removed' ? op.oldNum : op.newNum;
+    const lineNum =
+      side === 'left'
+        ? op.oldNum
+        : side === 'right'
+          ? op.newNum
+          : op.type === 'removed'
+            ? op.oldNum
+            : op.newNum;
     const cls = `diff__line diff__line--${op.type}`;
 
     return html`
@@ -192,21 +271,47 @@ export class ArcDiff extends DeclaredPropsMixin(LitElement) {
     `;
   }
 
+  _alignSideBySide(ops) {
+    const left = [];
+    const right = [];
+    let i = 0;
+    while (i < ops.length) {
+      if (ops[i].type === 'unchanged') {
+        left.push(ops[i]);
+        right.push(ops[i]);
+        i++;
+      } else {
+        const removed = [];
+        const added = [];
+        while (i < ops.length && ops[i].type !== 'unchanged') {
+          if (ops[i].type === 'removed') removed.push(ops[i]);
+          else added.push(ops[i]);
+          i++;
+        }
+        const rows = Math.max(removed.length, added.length);
+        for (let r = 0; r < rows; r++) {
+          left.push(removed[r] ?? null);
+          right.push(added[r] ?? null);
+        }
+      }
+    }
+    return { left, right };
+  }
+
   render() {
     const ops = this._diffOps();
 
     if (this.mode === 'side-by-side') {
-      const removedOps = ops.filter((o) => o.type !== 'added');
-      const addedOps = ops.filter((o) => o.type !== 'removed');
+      const { left, right } = this._alignSideBySide(ops);
 
       return html`
         <div class="diff" part="base container">
           <div class="diff__body">
             <div class="diff__pane">
-              ${removedOps.map((op) => this._renderLine(op.type === 'unchanged' ? { ...op } : op))}
+              ${left.map((op) => this._renderLine(op, 'left'))}
             </div>
             <div class="diff__pane">
-              ${addedOps.map((op) => this._renderLine(op.type === 'unchanged' ? { ...op } : op))}
+              ${right.map((op) => this._renderLine(op, 'right'))}
             </div>
           </div>
         </div>
@@ -216,7 +321,7 @@ export class ArcDiff extends DeclaredPropsMixin(LitElement) {
     return html`
       <div class="diff" part="base container">
         <div class="diff__body">
-          ${ops.map((op) => this._renderLine(op))}
+          ${ops.map((op) => this._renderLine(op, 'inline'))}
         </div>
       </div>
     `;

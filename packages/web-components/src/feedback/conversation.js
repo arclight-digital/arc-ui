@@ -19,6 +19,7 @@ const NEAR_BOTTOM_PX = 100;
  * @status stable
  * @requires arc-message
  * @prop {boolean} autoScroll - Follow new content: when a message is added or grows while the reader is near the bottom, scroll to keep the latest visible. A reader who has scrolled up is never pulled back down. Defaults to true; set the property to false to leave scrolling entirely to the consumer.
+ * @prop {string} label - Accessible name for the conversation log region. Defaults to `"Conversation"`.
  * @fires {CustomEvent<{value: number}>} arc-scroll-away - Fired once when the reader scrolls up out of the near-bottom zone of the transcript. detail.value is the distance from the bottom in pixels.
  * @fires {CustomEvent<{value: number}>} arc-scroll-return - Fired once when the reader comes back within the near-bottom zone. detail.value is the distance from the bottom in pixels.
  * @slot - Default content: the arc-message children making up the transcript.
@@ -28,6 +29,7 @@ const NEAR_BOTTOM_PX = 100;
 export class ArcConversation extends DeclaredPropsMixin(LitElement) {
   static properties = {
     autoScroll: flag(true, { attribute: 'auto-scroll', negative: 'no-auto-scroll' }),
+    label: { type: String },
   };
 
   static styles = [
@@ -65,15 +67,18 @@ export class ArcConversation extends DeclaredPropsMixin(LitElement) {
     `,
   ];
 
-  /** @internal Slots read on the server and before hydration; see ssr.js. */
-  static slotReaders = { '': '_onSlotChange' };
+  // No slotReaders, on purpose: render() does not read slotted state;
+  // _onSlotChange only manages scroll pinning and requestAnimationFrame.
 
   constructor() {
     super();
+    this.label = '';
     /** Whether the reader was near the live end at the last scroll sample. */
     this._nearEnd = true;
     this._observer = null;
     this._pinScheduled = false;
+    this._pinRaf = null;
+    this._lastScrollTop = 0;
   }
 
   connectedCallback() {
@@ -94,6 +99,11 @@ export class ArcConversation extends DeclaredPropsMixin(LitElement) {
     super.disconnectedCallback();
     this._observer?.disconnect();
     this._observer = null;
+    if (this._pinRaf !== null) {
+      cancelAnimationFrame(this._pinRaf);
+      this._pinRaf = null;
+    }
+    this._pinScheduled = false;
   }
 
   firstUpdated() {
@@ -125,10 +135,16 @@ export class ArcConversation extends DeclaredPropsMixin(LitElement) {
     const c = this._container;
     if (!c) return;
     c.scrollTop = c.scrollHeight;
+    this._lastScrollTop = c.scrollTop;
     this._syncNearState();
   }
 
   _onScroll() {
+    const c = this._container;
+    if (!c) return;
+    const scrolledUp = c.scrollTop < this._lastScrollTop;
+    this._lastScrollTop = c.scrollTop;
+    if (this._pinScheduled && this._nearEnd && !scrolledUp) return;
     this._syncNearState();
   }
 
@@ -161,7 +177,8 @@ export class ArcConversation extends DeclaredPropsMixin(LitElement) {
   _schedulePin() {
     if (this._pinScheduled) return;
     this._pinScheduled = true;
-    requestAnimationFrame(() => {
+    this._pinRaf = requestAnimationFrame(() => {
+      this._pinRaf = null;
       this._pinScheduled = false;
       if (this.autoScroll && this._nearEnd) this.scrollToEnd();
     });
@@ -173,13 +190,23 @@ export class ArcConversation extends DeclaredPropsMixin(LitElement) {
     const near = distance <= NEAR_BOTTOM_PX;
     if (near === this._nearEnd) return;
     this._nearEnd = near;
-    this.dispatchEvent(
-      new CustomEvent(near ? 'arc-scroll-return' : 'arc-scroll-away', {
-        bubbles: true,
-        composed: true,
-        detail: { value: distance },
-      }),
-    );
+    if (near) {
+      this.dispatchEvent(
+        new CustomEvent('arc-scroll-return', {
+          bubbles: true,
+          composed: true,
+          detail: { value: distance },
+        }),
+      );
+    } else {
+      this.dispatchEvent(
+        new CustomEvent('arc-scroll-away', {
+          bubbles: true,
+          composed: true,
+          detail: { value: distance },
+        }),
+      );
+    }
   }
 
   render() {
@@ -188,6 +215,7 @@ export class ArcConversation extends DeclaredPropsMixin(LitElement) {
         class="conversation"
         part="base conversation"
         role="log"
+        aria-label=${this.label || 'Conversation'}
         tabindex="0"
         @scroll=${this._onScroll}
       >

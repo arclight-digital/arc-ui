@@ -1,6 +1,7 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, flag, list, num } from '../shared/props.js';
+import { sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
  * Labelled horizontal bars with their values, ranked: "which of these, and by how
@@ -12,10 +13,10 @@ import { DeclaredPropsMixin, flag, list, num } from '../shared/props.js';
  *
  * @tag arc-bar-list
  * @status stable
- * @prop {Array} items - The rows, as `{ label, value, display?, href?, highlight? }` objects. `highlight: true` emphasises a row: its bar takes `--bar-list-highlight` and its label is set in bold, so the emphasis is not carried by colour alone. Set from script, a framework binding, or a JSON attribute. Rows whose value is not a finite number are dropped. `display` is the text shown for the value (e.g. "1.2k"); without it the number is shown as is, so server and client render the same text in any locale. With `href`, a row's label is a link.
- * @prop {number} max - The value a full bar stands for. Defaults to the largest value, so the top row always fills the track. Set it to compare several lists on one scale.
- * @prop {number} limit - Show at most this many rows, after sorting. Unset shows all. The rows left out are counted in a closing "N more" line, which the `more` slot replaces.
- * @prop {number} reference - A value to mark on every track with a dashed line, such as chance level, a target or a baseline. On the same scale as the bars.
+ * @prop {Array<{ label: string, value: number, display?: string, href?: string, highlight?: boolean }>} items - The rows, as `{ label, value, display?, href?, highlight? }` objects. `highlight: true` emphasises a row: its bar takes `--bar-list-highlight` and its label is set in bold, so the emphasis is not carried by colour alone. Set from script, a framework binding, or a JSON attribute. Rows whose value is not a finite number are dropped. `display` is the text shown for the value (e.g. "1.2k"); without it the number is shown as is, so server and client render the same text in any locale. With `href`, a row's label is a link.
+ * @prop {number | null} max - The value a full bar stands for. Defaults to the largest value, so the top row always fills the track. Set it to compare several lists on one scale.
+ * @prop {number | null} limit - Show at most this many rows, after sorting. Unset shows all. The rows left out are counted in a closing "N more" line, which the `more` slot replaces.
+ * @prop {number | null} reference - A value to mark on every track with a dashed line, such as chance level, a target or a baseline. On the same scale as the bars.
  * @prop {string} referenceLabel - What the reference line is. Shown with its value beneath the list, so the marker reads as text as well as a position.
  * @prop {string} referenceDisplay - The text shown for the reference's value in that caption (e.g. "6%"), as `display` is for a row. Without it the number is shown as is, with `unit`.
  * @prop {boolean} unsorted - Keep the order the items were given in. By default rows are ranked, largest first.
@@ -36,8 +37,8 @@ import { DeclaredPropsMixin, flag, list, num } from '../shared/props.js';
 export class ArcBarList extends DeclaredPropsMixin(LitElement) {
   static properties = {
     items: list(),
-    max: num({ nullable: true, min: 0 }),
-    limit: num({ nullable: true, min: 0, int: true }),
+    max: num({ nullable: true, min: 0, clamp: 'toRange' }),
+    limit: num({ nullable: true, min: 0, int: true, clamp: 'toRange' }),
     unsorted: flag(false),
     unit: { type: String },
     label: { type: String },
@@ -111,10 +112,13 @@ export class ArcBarList extends DeclaredPropsMixin(LitElement) {
       .row--highlight .bar { background: var(--bar-list-highlight, var(--accent-secondary)); }
 
       .more {
+        margin-top: var(--space-sm);
         font-family: var(--font-body);
         font-size: var(--ui-size);
         color: var(--text-muted);
       }
+
+      .more[hidden] { display: none; }
 
       /* One dashed line through every track. The tracks span the full width,
          so a share of the list's width is a share of every track. */
@@ -150,15 +154,26 @@ export class ArcBarList extends DeclaredPropsMixin(LitElement) {
 
   /** Finite rows, ranked unless `unsorted`, cut to `limit`. */
   get _rows() {
-    const rows = (Array.isArray(this.items) ? this.items : [])
-      .filter((r) => r && Number.isFinite(Number(r.value)))
-      .map((r) => ({
+    const rows = [];
+    for (const r of Array.isArray(this.items) ? this.items : []) {
+      if (!r) continue;
+      const raw = r.value;
+      if (raw === null || raw === '' || typeof raw === 'boolean') continue;
+      const n =
+        typeof raw === 'number'
+          ? raw
+          : typeof raw === 'string' && raw.trim() !== ''
+            ? Number(raw)
+            : NaN;
+      if (!Number.isFinite(n)) continue;
+      rows.push({
         label: String(r.label ?? ''),
-        value: Number(r.value),
+        value: n,
         display: r.display == null ? null : String(r.display),
         href: r.href,
         highlight: r.highlight === true,
-      }));
+      });
+    }
     if (!this.unsorted) rows.sort((a, b) => b.value - a.value);
     return rows;
   }
@@ -179,12 +194,13 @@ export class ArcBarList extends DeclaredPropsMixin(LitElement) {
     return html`
       <div class="body">
       <ol class="list" part="base" aria-label=${this.label || nothing}>
-        ${rows.map(
-          (r) => html`
+        ${rows.map((r) => {
+          const safeHref = r.href ? sanitizeUrl(r.href) : '';
+          return html`
             <li class="row ${r.highlight ? 'row--highlight' : ''}" part="item">
               ${
-                r.href
-                  ? html`<a class="label" part="label" href=${r.href}>${r.label}</a>`
+                safeHref
+                  ? html`<a class="label" part="label" href=${safeHref}>${r.label}</a>`
                   : html`<span class="label" part="label">${r.label}</span>`
               }
               <span class="value" part="value">${r.display ?? r.value}${this.unit}</span>
@@ -196,9 +212,8 @@ export class ArcBarList extends DeclaredPropsMixin(LitElement) {
                 }
               </span>
             </li>
-          `,
-        )}
-        <li class="more" part="more" ?hidden=${left === 0}><slot name="more">${left} more</slot></li>
+          `;
+        })}
       </ol>
       ${
         hasRef
@@ -206,6 +221,7 @@ export class ArcBarList extends DeclaredPropsMixin(LitElement) {
           : nothing
       }
       </div>
+      <div class="more" part="more" ?hidden=${left === 0}><slot name="more">${left} more</slot></div>
       ${hasRef ? html`<div class="reference-label" part="reference-label">${ref}</div>` : nothing}
     `;
   }

@@ -1,6 +1,8 @@
 import { LitElement, html, css } from 'lit';
+import { styleMap } from 'lit/directives/style-map.js';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
+import { sanitizeCssValue } from '../shared/sanitize-markup.js';
 
 /**
  * Color sample square with label, useful for token docs.
@@ -71,13 +73,14 @@ export class ArcColorSwatch extends DeclaredPropsMixin(LitElement) {
 
   render() {
     const displayLabel = this.label || this.color;
+    const safeColor = sanitizeCssValue(this.color);
 
     return html`
       <div class="swatch" part="base swatch">
         <div
           class="swatch__color"
           part="color"
-          style="background-color:${this.color}"
+          style=${styleMap(safeColor ? { backgroundColor: safeColor } : {})}
           role="img"
           aria-label=${`Color: ${displayLabel}`}
         ></div>

@@ -11,7 +11,7 @@ import { DeclaredPropsMixin, flag } from '../shared/props.js';
  * @status stable
  * @prop {string} offset - The CSS `top` value for sticky positioning. Set to "64px" to stick below a 64px top bar, or "0px" to stick flush with the viewport/scroll container edge.
  * @prop {boolean} stuck - Read-only attribute set by the IntersectionObserver while the element is stuck at its `offset`, whatever the offset is. Use the `[stuck]` CSS selector to style the stuck state.
- * @fires arc-stuck - Fired when the stuck state changes. Event detail contains `{ stuck: boolean }` indicating whether the element is currently stuck.
+ * @fires {CustomEvent<{ stuck: boolean }>} arc-stuck - Fired when the stuck state changes. Event detail contains `{ stuck: boolean }` indicating whether the element is currently stuck.
  * @slot - Default content.
  * @csspart base - The root element.
  */
@@ -88,6 +88,21 @@ export class ArcSticky extends DeclaredPropsMixin(LitElement) {
    * the offset is read back from the computed `top`, which resolves rem, em
    * and calc() to px.
    */
+  /** Nearest scrollable ancestor container (crossing shadow roots), or null for viewport. */
+  _findScrollRoot() {
+    let node = this.assignedSlot ?? this.parentElement ?? this.getRootNode?.()?.host ?? null;
+    while (node && node !== document.body && node !== document.documentElement) {
+      if (node instanceof Element) {
+        const overflowY = getComputedStyle(node).overflowY;
+        if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') {
+          return node;
+        }
+      }
+      node = node.assignedSlot ?? node.parentElement ?? node.getRootNode?.()?.host ?? null;
+    }
+    return null;
+  }
+
   _observe() {
     this._observer?.disconnect();
     this._observer = null;
@@ -96,9 +111,13 @@ export class ArcSticky extends DeclaredPropsMixin(LitElement) {
     if (!sentinel) return;
     const top = getComputedStyle(this).top;
     const inset = `${-(parseFloat(top) || 0)}${top.endsWith('%') ? '%' : 'px'}`;
+    const root = this._findScrollRoot();
     this._observer = new IntersectionObserver(
       ([entry]) => {
-        const isStuck = !entry.isIntersecting;
+        // Only stuck when the sentinel exits past the *top* edge of the scroll
+        // root — never when it sits below the fold before scrolling into view.
+        const rootTop = entry.rootBounds?.top ?? 0;
+        const isStuck = !entry.isIntersecting && entry.boundingClientRect.top < rootTop;
         if (this.stuck !== isStuck) {
           this.stuck = isStuck;
           this.dispatchEvent(
@@ -110,7 +129,7 @@ export class ArcSticky extends DeclaredPropsMixin(LitElement) {
           );
         }
       },
-      { threshold: [1], rootMargin: `${inset} 0px 0px 0px` },
+      { root, threshold: [1], rootMargin: `${inset} 0px 0px 0px` },
     );
     this._observer.observe(sentinel);
   }

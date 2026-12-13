@@ -11,7 +11,7 @@
    Light DOM only: a class cannot cross a shadow boundary, so these style the
    space around ARC components, never anything inside one.
 
-   272 classes. */
+   273 classes. */
 
 /* ── Padding ── */
 .arc-p-xs { padding: var(--space-xs); }
@@ -204,20 +204,20 @@
 .arc-shrink-0 { flex-shrink: 0; }
 
 /* ── Alignment ── */
-.arc-items-start { align-items: flex-start; }
+.arc-items-start { align-items: start; }
 .arc-items-center { align-items: center; }
-.arc-items-end { align-items: flex-end; }
+.arc-items-end { align-items: end; }
 .arc-items-stretch { align-items: stretch; }
 .arc-items-baseline { align-items: baseline; }
-.arc-justify-start { justify-content: flex-start; }
+.arc-justify-start { justify-content: start; }
 .arc-justify-center { justify-content: center; }
-.arc-justify-end { justify-content: flex-end; }
+.arc-justify-end { justify-content: end; }
 .arc-justify-between { justify-content: space-between; }
 .arc-justify-around { justify-content: space-around; }
 .arc-justify-evenly { justify-content: space-evenly; }
-.arc-self-start { align-self: flex-start; }
+.arc-self-start { align-self: start; }
 .arc-self-center { align-self: center; }
-.arc-self-end { align-self: flex-end; }
+.arc-self-end { align-self: end; }
 .arc-self-stretch { align-self: stretch; }
 .arc-self-auto { align-self: auto; }
 
@@ -268,6 +268,7 @@
 .arc-text-secondary { color: var(--text-secondary); }
 .arc-text-muted { color: var(--text-muted); }
 .arc-text-ghost { color: var(--text-ghost); }
+.arc-text-on-accent { color: var(--on-accent); }
 .arc-text-accent-primary { color: var(--accent-primary); }
 .arc-text-accent-secondary { color: var(--accent-secondary); }
 .arc-text-success { color: var(--color-success); }

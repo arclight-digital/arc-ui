@@ -14,7 +14,7 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @requires arc-icon-button
  * @prop {'info' | 'tip' | 'success' | 'warning' | 'error'} variant - Controls the semantic color palette, the icon, and, through the `ROLES` table, the ARIA role and whether the alert is announced. Use "info" for neutral guidance, "tip" for advice, "success" for confirmations, "warning" for caution states, and "error" for failures or blocking issues.
  * @prop {'auto' | 'off' | 'polite' | 'assertive'} live - Announcement behaviour. `auto` (the default) derives it from `variant`: error and warning are assertive, success is polite, info and tip are not announced at all. Set it explicitly when severity and urgency disagree: an `info` alert injected after a background save wants `polite`, and a `warning` rendered in the initial page probably wants `off`.
- * @prop {boolean} dismissible - When true, renders a close button in the top-right corner. Clicking it removes the alert from the DOM and fires an "arc-close" event that parent components can listen to.
+ * @prop {boolean} dismissible - When true, renders a close button in the top-right corner. Clicking it hides the alert via `hidden` and fires a cancelable "arc-close" event that parent components can listen to.
  * @prop {string} heading - Optional bold heading rendered above the body slot. Use it for a scannable one-line summary so users can quickly gauge the alert's importance before reading the full message.
  * @prop {'default' | 'compact'} density - Visual density. 'compact' reduces padding and font sizes for inline or space-constrained usage.
  * @fires {CustomEvent<void>} arc-close - Fired when a dismissible alert is closed
@@ -76,6 +76,12 @@ export class ArcAlert extends DeclaredPropsMixin(LitElement) {
       :host {
         display: block;
         --lobe-rgb: var(--_status-rgb);
+      }
+
+      /* Absorbed from arc-callout: tip renders on the success color ramp. */
+      :host([variant="tip"]) {
+        --_status-color: var(--color-success);
+        --_status-rgb: var(--color-success-rgb);
       }
 
       .alert {
@@ -154,7 +160,7 @@ export class ArcAlert extends DeclaredPropsMixin(LitElement) {
       )
     )
       return;
-    this.style.display = 'none';
+    this.hidden = true;
   }
 
   /**

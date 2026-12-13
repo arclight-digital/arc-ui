@@ -1,7 +1,7 @@
 import { LitElement, html, css, nothing } from 'lit';
 import qrcode from 'qrcode-generator';
 import { tokenStyles } from '../shared-styles.js';
-import { DeclaredPropsMixin, flag, oneOf, int } from '../shared/props.js';
+import { DeclaredPropsMixin, flag, oneOf, int, num } from '../shared/props.js';
 
 /**
  * Client-side QR code renderer that encodes any string into a crisp inline SVG. Themes
@@ -26,7 +26,7 @@ import { DeclaredPropsMixin, flag, oneOf, int } from '../shared/props.js';
 export class ArcQrCode extends DeclaredPropsMixin(LitElement) {
   static properties = {
     value: { type: String },
-    size: { type: Number },
+    size: num({ default: 160, min: 1, clamp: 'toRange' }),
     level: oneOf(['L', 'M', 'Q', 'H'], { default: 'M' }),
     label: { type: String },
     quietZone: int({ default: 2, min: 0, clamp: 'toRange', attribute: 'quiet-zone' }),
@@ -97,7 +97,23 @@ export class ArcQrCode extends DeclaredPropsMixin(LitElement) {
     const level = ['L', 'M', 'Q', 'H'].includes(this.level) ? this.level : 'M';
     try {
       const qr = qrcode(0, level); // typeNumber 0 = auto-size to content
-      qr.addData(this.value);
+      // qrcode-generator truncates UTF-16 code units with `& 0xff`; encode
+      // non-ASCII strings to UTF-8 bytes explicitly so Unicode/emoji scan cleanly.
+      let isAscii = true;
+      for (let i = 0; i < this.value.length; i++) {
+        if (this.value.charCodeAt(i) > 0x7f) {
+          isAscii = false;
+          break;
+        }
+      }
+      if (isAscii) {
+        qr.addData(this.value);
+      } else {
+        const bytes = new TextEncoder().encode(this.value);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+        qr.addData(binary, 'Byte');
+      }
       qr.make();
 
       const count = qr.getModuleCount();
@@ -132,7 +148,7 @@ export class ArcQrCode extends DeclaredPropsMixin(LitElement) {
     // aria-label never falls back to `value`, since it may be a secret (2FA URI etc.).
     const code = html`
       <svg
-        part="base svg"
+        part=${this.contrast ? 'svg' : 'base svg'}
         role="img"
         aria-label=${this.label || 'QR code'}
         width=${this.size}

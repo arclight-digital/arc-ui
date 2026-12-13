@@ -2,11 +2,13 @@ import { css } from 'lit';
 
 /**
  * Shared status-variant CSS custom properties.
- * Maps variant attributes on :host to --_status-color / --_status-rgb.
+ * Maps the core status variant attributes on :host (`info`, `success`, `warning`, `error`)
+ * to --_status-color / --_status-rgb.
  *
- * Covers the Alert/Toast names (info, success, warning, error) plus
- * Callout's tip, which renders on the success ramp. The v2 note/danger
- * aliases are retired; v3 speaks one name per state.
+ * Kept scoped to the four universal status names so components without `primary`,
+ * `secondary`, or `tip` do not inherit CSS selectors for variants outside their union.
+ * Components that also accept accent variants (`arc-badge`, `arc-tag`) layer in
+ * `accentStatusVars`; `arc-alert` adds its own `tip` selector.
  */
 export const statusVars = css`
   /* Default, for a consumer that sets no variant at all. arc-alert and its
@@ -22,19 +24,12 @@ export const statusVars = css`
      said accent-primary, arc-badge and arc-tag said --color-info, which made
      "info" mean two different blues depending on which component you asked.
      Settled here, since this is the shared mechanism. */
-  :host([variant="info"]),
-  :host([variant="primary"]) {
+  :host([variant="info"]) {
     --_status-color: var(--accent-primary);
     --_status-rgb:   var(--accent-primary-rgb);
   }
 
-  :host([variant="secondary"]) {
-    --_status-color: var(--accent-secondary);
-    --_status-rgb:   var(--accent-secondary-rgb);
-  }
-
-  :host([variant="success"]),
-  :host([variant="tip"]) {
+  :host([variant="success"]) {
     --_status-color: var(--color-success);
     --_status-rgb:   var(--color-success-rgb);
   }
@@ -47,5 +42,21 @@ export const statusVars = css`
   :host([variant="error"]) {
     --_status-color: var(--color-error);
     --_status-rgb:   var(--color-error-rgb);
+  }
+`;
+
+/**
+ * Accent variant status tokens for components (`arc-badge`, `arc-tag`) whose
+ * `variant` union includes `primary` and `secondary`.
+ */
+export const accentStatusVars = css`
+  :host([variant="primary"]) {
+    --_status-color: var(--accent-primary);
+    --_status-rgb:   var(--accent-primary-rgb);
+  }
+
+  :host([variant="secondary"]) {
+    --_status-color: var(--accent-secondary);
+    --_status-rgb:   var(--accent-secondary-rgb);
   }
 `;

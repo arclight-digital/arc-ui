@@ -32,8 +32,23 @@ const root = path.join(__dirname, '..', '..');
 const SRC = path.join(root, 'packages', 'web-components', 'src');
 const SVELTE = path.join(root, 'packages', 'svelte', 'src');
 
-const TIERS = ['content', 'data', 'feedback', 'input', 'layout', 'navigation', 'typography'];
+const TIERS = ['content', 'data', 'feedback', 'input', 'layout', 'navigation', 'typography', 'shared'];
 const pascal = (s) => s.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+
+/** Find a prop's string default from either `this.<prop> = '...'` or `oneOf([...], { default: '...' })`. */
+function defaultStringOf(source, prop) {
+  const propEsc = prop.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const explicitDefault = source.match(
+    new RegExp(`\\b${propEsc}:\\s*oneOf\\(\\s*\\[[^\\]]*\\]\\s*,\\s*\\{[^}]*default:\\s*'([^']*)'`),
+  );
+  if (explicitDefault) return explicitDefault[1];
+  const implicitFirst = source.match(
+    new RegExp(`\\b${propEsc}:\\s*oneOf\\(\\s*\\[\\s*'([^']*)'`),
+  );
+  if (implicitFirst) return implicitFirst[1];
+  const ctorAssign = source.match(new RegExp(`this\\.${propEsc}\\s*=\\s*'([^']*)'`));
+  return ctorAssign ? ctorAssign[1] : null;
+}
 
 const collapsed = [];
 const missingDefault = [];
@@ -80,9 +95,9 @@ for (const tier of TIERS) {
         continue;
       }
 
-      const def = source.match(new RegExp(`this\\.${prop}\\s*=\\s*'([^']*)'`));
-      if (def && members.includes(def[1]) && !generated.includes(`'${def[1]}'`)) {
-        missingDefault.push(`${name}.${prop} — default '${def[1]}' not assignable to ${generated}`);
+      const def = defaultStringOf(source, prop);
+      if (def !== null && !generated.includes(`'${def}'`)) {
+        missingDefault.push(`${name}.${prop} — default '${def}' not assignable to ${generated}`);
       }
     }
 
@@ -91,7 +106,7 @@ for (const tier of TIERS) {
     // it has no :host([prop="value"]) selector to be inferred from. Checking
     // only annotated props would leave exactly the half the fallback gets wrong.
     const propsBlock = source.match(/static properties = \{([\s\S]*?)\n\s{2}\};/);
-    for (const p of propsBlock ? propsBlock[1].matchAll(/^\s*(\w+):/gm) : []) {
+    for (const p of propsBlock ? propsBlock[1].matchAll(/^\s{4}(\w+):/gm) : []) {
       const prop = p[1];
       if (prop.startsWith('_') || documented.has(prop)) continue;
 
@@ -101,10 +116,10 @@ for (const tier of TIERS) {
       if (!generated.includes("'")) continue; // not a union — nothing inferred
       checked++;
 
-      const def = source.match(new RegExp(`this\\.${prop}\\s*=\\s*'([^']+)'`));
-      if (def && !generated.includes(`'${def[1]}'`)) {
+      const def = defaultStringOf(source, prop);
+      if (def !== null && !generated.includes(`'${def}'`)) {
         inferredMissingDefault.push(
-          `${name}.${prop} — default '${def[1]}' not assignable to ${generated} (inferred from CSS; document the union)`,
+          `${name}.${prop} — default '${def}' not assignable to ${generated} (inferred from CSS; document the union)`,
         );
       }
     }

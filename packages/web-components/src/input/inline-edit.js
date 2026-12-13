@@ -35,6 +35,7 @@ import { DeclaredPropsMixin, flag } from '../shared/props.js';
  * @fires {CustomEvent<{ value: string }>} arc-input - Fired on each keystroke while editing, with the draft text in detail.value.
  * @fires {CustomEvent<{ value: string }>} arc-change - Fired once on commit when the value actually changed, with the new value in detail.value.
  * @fires {CustomEvent<{ value: string }>} arc-cancel - Fired when an edit is canceled (Escape or cancel()), with the retained value in detail.value. No arc-change accompanies it.
+ * @slot none
  * @csspart base - The root element.
  * @csspart display - The display-state button wrapping the text and pencil affordance.
  * @csspart field - The input or textarea shown while editing.
@@ -194,6 +195,13 @@ export class ArcInlineEdit extends DeclaredPropsMixin(FormControlMixin(LitElemen
     this._draft = '';
   }
 
+  willUpdate(changed) {
+    super.willUpdate?.(changed);
+    if ((changed.has('disabled') || changed.has('readonly')) && (this.disabled || this.readonly)) {
+      this._editing = false;
+    }
+  }
+
   /**
    * Move focus to whichever element is currently the control: the field while
    * editing, the display row otherwise.
@@ -258,6 +266,7 @@ export class ArcInlineEdit extends DeclaredPropsMixin(FormControlMixin(LitElemen
       // consumer contract is that arc-change means the value is different.
       if (draft !== this.value) {
         this.value = draft;
+        this._updateFormValue();
         this.dispatchEvent(
           new CustomEvent('arc-change', {
             detail: { value: draft },
@@ -308,6 +317,7 @@ export class ArcInlineEdit extends DeclaredPropsMixin(FormControlMixin(LitElemen
   }
 
   _onFieldKeydown(e) {
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Escape') {
       // Contain the Escape: cancelling an inline edit must not also close a
       // surrounding modal or drawer.
@@ -343,6 +353,8 @@ export class ArcInlineEdit extends DeclaredPropsMixin(FormControlMixin(LitElemen
         part="field"
         rows=${rows}
         placeholder=${this.placeholder}
+        ?disabled=${this.disabled}
+        ?readonly=${this.readonly}
         aria-label=${this.label || nothing}
         aria-invalid=${invalid ? 'true' : nothing}
         .value=${this._draft}
@@ -356,6 +368,8 @@ export class ArcInlineEdit extends DeclaredPropsMixin(FormControlMixin(LitElemen
       part="field"
       type="text"
       placeholder=${this.placeholder}
+      ?disabled=${this.disabled}
+      ?readonly=${this.readonly}
       aria-label=${this.label || nothing}
       aria-invalid=${invalid ? 'true' : nothing}
       .value=${this._draft}
@@ -376,11 +390,12 @@ export class ArcInlineEdit extends DeclaredPropsMixin(FormControlMixin(LitElemen
         part="base display"
         ?disabled=${this.disabled}
         aria-label=${this.label ? `Edit ${this.label}` : 'Edit'}
+        aria-describedby="inline-edit-value"
         aria-disabled=${this.readonly ? 'true' : nothing}
         @click=${this._onDisplayClick}
         @keydown=${this._onDisplayKeydown}
       >
-        <span class="inline-edit__text ${empty ? 'inline-edit__text--empty' : ''}">${empty ? this.placeholder : this.value}</span>
+        <span id="inline-edit-value" class="inline-edit__text ${empty ? 'inline-edit__text--empty' : ''}">${empty ? this.placeholder : this.value}</span>
         <arc-icon class="inline-edit__icon" name="pencil" size="xs" part="icon"></arc-icon>
       </button>
     `;

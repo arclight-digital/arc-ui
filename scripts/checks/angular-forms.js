@@ -1,12 +1,12 @@
 /**
  * Every form-associated element has a working Angular accessor.
  *
- * `scripts/generate/angular-cva.js` writes them, and it already fails loudly
- * when it cannot find what it needs to rewrite. That covers the pass not
- * running. It does not cover the pass running and being *wrong* — an accessor
- * bound to a property the element does not have, or registered under a
- * `forwardRef` to a different class, both of which compile and both of which
- * fail at runtime as a form control that never updates.
+ * `@arclux/prism` emits them, and this check verifies the finished Angular
+ * wrappers still wire up every form-associated element. That covers the emitter
+ * silently dropping or misbinding an accessor — an accessor bound to a property
+ * the element does not have, or registered under a `forwardRef` to a different
+ * class, both of which compile and both of which fail at runtime as a form
+ * control that never updates.
  *
  * So this reads the finished Angular sources and checks the three facts that
  * make `formControlName` work, against the element's own declarations rather
@@ -29,7 +29,8 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..', '..');
 const WC_SRC = path.join(ROOT, 'packages', 'web-components', 'src');
-const NG_SRC = path.join(ROOT, 'packages', 'angular', 'src');
+const NG_DIR = path.join(ROOT, 'packages', 'angular');
+const NG_SRC = path.join(NG_DIR, 'src');
 
 /** Components whose class is form-associated, as `tier/name`. */
 function formControls() {
@@ -59,11 +60,14 @@ const failures = [];
 let checked = 0;
 
 for (const { rel, src } of formControls()) {
-  const file = path.join(NG_SRC, path.dirname(rel), `${pascal(path.basename(rel))}.ts`);
+  const name = pascal(path.basename(rel));
+  const primary = path.join(NG_SRC, path.dirname(rel), `${name}.ts`);
+  const secondary = path.join(NG_DIR, name, `${name}.ts`);
+  const file = fs.existsSync(primary) ? primary : secondary;
   const at = (msg) => failures.push({ rel, msg });
 
   if (!fs.existsSync(file)) {
-    at(`no Angular wrapper at ${path.relative(ROOT, file)}`);
+    at(`no Angular wrapper at ${path.relative(ROOT, primary)} or ${path.relative(ROOT, secondary)}`);
     continue;
   }
   const ng = fs.readFileSync(file, 'utf-8');
@@ -80,8 +84,11 @@ for (const { rel, src } of formControls()) {
     );
   }
 
-  // 2. Commits on an event the element emits.
-  const commit = /addEventListener\('([\w-]+)'/.exec(ng)?.[1];
+  // 2. Commits on an event the element emits (either via `host` metadata in
+  //    prism 4+ or constructor `addEventListener`).
+  const hostCommit = /'\((arc-[\w-]+)\)':/.exec(ng)?.[1];
+  const ctorCommit = /addEventListener\('([\w-]+)'/.exec(ng)?.[1];
+  const commit = hostCommit ?? ctorCommit;
   if (!commit) {
     at('never listens for a commit event, so the form is never told the value changed');
   } else if (!src.includes(`'${commit}'`)) {
@@ -90,7 +97,8 @@ for (const { rel, src } of formControls()) {
 
   // 3. Binds properties the element declares. `writeValue` assigns each of
   //    them, which is also what makes the composite controls checkable.
-  const assigned = [...ng.matchAll(/this\._el\.(\w+) = next(?:\.(\w+))?;/g)].map((m) => m[1]);
+  const writeValueBody = /writeValue\([^)]*\)[^{]*\{([\s\S]*?)\n  \}/m.exec(ng)?.[1] ?? '';
+  const assigned = [...writeValueBody.matchAll(/this\._el\.(\w+)\s*=/g)].map((m) => m[1]);
   if (!assigned.length) {
     at('writeValue assigns nothing, so the form cannot push a value into the element');
   }
@@ -110,9 +118,9 @@ if (failures.length > 0) {
   console.error(`\n✗ ${failures.length} Angular form-control problem(s):\n`);
   for (const f of failures) console.error(`  ${f.rel}\n    ${f.msg}\n`);
   console.error(
-    `  These are written by scripts/generate/angular-cva.js, which rewrites prism's\n` +
-      `  output and is therefore coupled to prism's formatting. If prism changed the\n` +
-      `  shape of an Angular wrapper, that pass is where to look. See PRISM-3.md §2.1.\n`,
+    `  These are emitted by @arclux/prism. If a prism upgrade changed the shape\n` +
+      `  of an Angular ControlValueAccessor wrapper, inspect @arclux/prism and\n` +
+      `  regenerate with \`pnpm generate\`.\n`,
   );
   process.exit(1);
 }

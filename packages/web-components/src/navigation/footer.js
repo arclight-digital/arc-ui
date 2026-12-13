@@ -1,7 +1,8 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
-import '../layout/container.register.js';
+import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
+import { sanitizeCssValue } from '../shared/sanitize-markup.js';
 
 /**
  * Page footer with branding, link columns, and legal text. Provides a structured layout with slots
@@ -30,6 +31,9 @@ export class ArcFooter extends DeclaredPropsMixin(LitElement) {
     border: flag(true, { negative: 'no-border' }),
     contained: { type: String, reflect: true },
     align: oneOf(['left', 'center']),
+    _hasLogo: { state: true },
+    _hasSocial: { state: true },
+    _hasLegal: { state: true },
   };
 
   static styles = [
@@ -52,12 +56,18 @@ export class ArcFooter extends DeclaredPropsMixin(LitElement) {
         padding-inline: var(--space-lg);
       }
 
+      :host([density="compact"]) .footer {
+        padding: var(--space-md);
+      }
+
       :host([contained]) .footer {
         padding-inline: 0;
       }
 
-      :host([density="compact"]) .footer {
-        padding: var(--space-md);
+      .footer__brand[hidden],
+      .footer__social[hidden],
+      .footer__legal[hidden] {
+        display: none;
       }
 
       .footer__brand {
@@ -116,9 +126,41 @@ export class ArcFooter extends DeclaredPropsMixin(LitElement) {
     `,
   ];
 
+  /** @internal Slots read on the server and before hydration; see ssr.js. */
+  static slotReaders = {
+    logo: '_onLogoSlotChange',
+    social: '_onSocialSlotChange',
+    legal: '_onLegalSlotChange',
+  };
+
   constructor() {
     super();
     this.contained = null;
+    this._hasLogo = false;
+    this._hasSocial = false;
+    this._hasLegal = false;
+  }
+
+  _hasSlotContent(slot) {
+    return slot
+      .assignedNodes({ flatten: true })
+      .some((n) => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim().length > 0));
+  }
+
+  _onLogoSlotChange(e) {
+    this._hasLogo = this._hasSlotContent(e.target);
+  }
+
+  _onSocialSlotChange(e) {
+    this._hasSocial = this._hasSlotContent(e.target);
+  }
+
+  _onLegalSlotChange(e) {
+    this._hasLegal = this._hasSlotContent(e.target);
+  }
+
+  firstUpdated() {
+    hydrateSlots(this);
   }
 
   get _containerSize() {
@@ -127,30 +169,39 @@ export class ArcFooter extends DeclaredPropsMixin(LitElement) {
     return ['sm', 'md', 'lg', 'xl', 'full'].includes(size) ? size : 'md';
   }
 
+  get _containerCustomWidth() {
+    if (!this.contained || ['sm', 'md', 'lg', 'xl', 'full'].includes(this.contained)) return '';
+    return sanitizeCssValue(this.contained);
+  }
+
   _renderContent() {
     return html`
-      <div class="footer__brand" part="brand">
-        <slot name="logo"></slot>
+      <div class="footer__brand" part="brand" ?hidden=${!this._hasLogo}>
+        <slot name="logo" @slotchange=${this._onLogoSlotChange}></slot>
       </div>
       <div class="footer__columns" part="columns">
         <slot></slot>
       </div>
-      <div class="footer__social" part="social">
-        <slot name="social"></slot>
+      <div class="footer__social" part="social" ?hidden=${!this._hasSocial}>
+        <slot name="social" @slotchange=${this._onSocialSlotChange}></slot>
       </div>
-      <div class="footer__legal" part="legal">
-        <slot name="legal"></slot>
+      <div class="footer__legal" part="legal" ?hidden=${!this._hasLegal}>
+        <slot name="legal" @slotchange=${this._onLegalSlotChange}></slot>
       </div>
     `;
   }
 
   render() {
     const size = this._containerSize;
+    const customWidth = this._containerCustomWidth;
     return html`
       <footer class="footer" part="base">
         ${
           size
-            ? html`<arc-container size=${size}>${this._renderContent()}</arc-container>`
+            ? html`<arc-container
+                size=${size}
+                style=${customWidth ? `--_container-max-width: ${customWidth}` : nothing}
+              >${this._renderContent()}</arc-container>`
             : this._renderContent()
         }
       </footer>

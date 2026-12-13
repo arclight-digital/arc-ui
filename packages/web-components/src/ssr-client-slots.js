@@ -54,28 +54,45 @@ globalThis.litElementHydrateSupport = (arg) => {
   const scheduleUpdate = proto.scheduleUpdate;
   proto.scheduleUpdate = function scheduleUpdate_() {
     const readers = readersFor(this);
-    if (readers && typeof customElements !== 'undefined') {
+    if (readers && !this._$arcSlotsRead && typeof customElements !== 'undefined') {
       const waiting = new Set();
+      const collect = (node) => {
+        if (node.localName?.startsWith('arc-') && !customElements.get(node.localName)) {
+          waiting.add(node.localName);
+        }
+      };
       for (const name of Object.keys(readers)) {
         for (const el of slotOf(this, name)?.assignedElements({ flatten: true }) ?? []) {
-          if (el.localName.startsWith('arc-') && !customElements.get(el.localName)) {
-            waiting.add(el.localName);
+          collect(el);
+          if (el.querySelectorAll) {
+            for (const desc of el.querySelectorAll('*')) collect(desc);
           }
         }
       }
       if (waiting.size) {
+        let timer;
         const defined = Promise.all([...waiting].map((tag) => customElements.whenDefined(tag)));
-        const capped = new Promise((resolve) => setTimeout(resolve, 200));
-        return Promise.race([defined, capped]).then(() => scheduleUpdate.call(this));
+        const capped = new Promise((resolve) => {
+          timer = setTimeout(resolve, 200);
+        });
+        return Promise.race([defined, capped]).then(() => {
+          clearTimeout(timer);
+          return scheduleUpdate.call(this);
+        });
       }
     }
     return scheduleUpdate.call(this);
   };
 
-  const update = proto.update;
-  proto.update = function update_(changed) {
-    const readers = readersFor(this);
+  // Run slotReaders in shouldUpdate (before willUpdate and DeclaredPropsMixin's
+  // hostUpdate), matching the server hook order in LitElementRenderer so
+  // dynamic prop bounds (like arc-tabs._maxIndex) see populated slots before
+  // clamping and render().
+  const shouldUpdate = proto.shouldUpdate;
+  proto.shouldUpdate = function shouldUpdate_(changed) {
+    const readers = !this._$arcSlotsRead ? readersFor(this) : null;
     if (readers) {
+      this._$arcSlotsRead = true;
       for (const [name, reader] of Object.entries(readers)) {
         const slot = slotOf(this, name);
         if (!slot) continue;
@@ -83,6 +100,6 @@ globalThis.litElementHydrateSupport = (arg) => {
         else this[reader]({ target: slot });
       }
     }
-    return update.call(this, changed);
+    return shouldUpdate.call(this, changed);
   };
 };

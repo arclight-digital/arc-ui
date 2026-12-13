@@ -67,10 +67,10 @@ const phases = [
       gen('host-tokens'),
       gen('breakpoints'),
       gen('utilities'),
-      // The AAA preset, solved by the same contrast contract as the four
-      // shipped schemes rather than written by hand and claimed. See the
-      // high-contrast block in shared/tokens.js.
+      // Theme presets, generated from shared/tokens.js so AAA contrast and v3/v4
+      // glow/lobe tokens cannot drift.
       gen('high-contrast'),
+      gen('minimal'),
     ],
   },
   {

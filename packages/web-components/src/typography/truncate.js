@@ -1,6 +1,6 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
-import { DeclaredPropsMixin, flag } from '../shared/props.js';
+import { DeclaredPropsMixin, flag, int } from '../shared/props.js';
 import { observeResize } from '../shared/subscriptions.js';
 
 /**
@@ -18,8 +18,9 @@ import { observeResize } from '../shared/subscriptions.js';
  */
 export class ArcTruncate extends DeclaredPropsMixin(LitElement) {
   static properties = {
-    lines: { type: Number, reflect: true },
+    lines: int({ default: 3, min: 1, clamp: 'toRange', reflect: true }),
     expanded: flag(false),
+    _overflows: { state: true },
   };
 
   static styles = [
@@ -91,12 +92,13 @@ export class ArcTruncate extends DeclaredPropsMixin(LitElement) {
   }
 
   _checkOverflow() {
-    const content = this.shadowRoot.querySelector('.truncate__content');
+    const content = this.shadowRoot?.querySelector('.truncate__content');
     if (!content) return;
 
     if (this.expanded) {
       // When expanded, we need to temporarily clamp to check if it would overflow
       const prev = content.style.webkitLineClamp;
+      const prevLineClamp = content.style.lineClamp;
       const prevDisplay = content.style.display;
       const prevOrient = content.style.webkitBoxOrient;
       const prevOverflow = content.style.overflow;
@@ -105,19 +107,19 @@ export class ArcTruncate extends DeclaredPropsMixin(LitElement) {
       content.style.webkitBoxOrient = 'vertical';
       content.style.overflow = 'hidden';
       content.style.webkitLineClamp = String(this.lines);
+      content.style.lineClamp = String(this.lines);
 
-      this._overflows = content.scrollHeight > content.clientHeight;
+      this._overflows = content.scrollHeight > content.clientHeight + 1;
 
       content.style.webkitLineClamp = prev;
+      content.style.lineClamp = prevLineClamp;
       content.style.display = prevDisplay;
       content.style.webkitBoxOrient = prevOrient;
       content.style.overflow = prevOverflow;
     } else {
       // When clamped, CSS handles the clamp; check if content overflows
-      this._overflows = content.scrollHeight > content.clientHeight;
+      this._overflows = content.scrollHeight > content.clientHeight + 1;
     }
-
-    this.requestUpdate();
   }
 
   _toggle() {
@@ -133,26 +135,32 @@ export class ArcTruncate extends DeclaredPropsMixin(LitElement) {
 
   render() {
     const clamped = !this.expanded;
-    const clampStyle = clamped ? `-webkit-line-clamp: ${this.lines};` : '';
+    const clampStyle = clamped
+      ? `-webkit-line-clamp: ${this.lines}; line-clamp: ${this.lines};`
+      : nothing;
 
     return html`
       <div
+        id="truncate-content"
         class="truncate__content ${clamped ? 'truncate__content--clamped' : ''}"
         style=${clampStyle}
         part="base content"
       >
-        <slot></slot>
+        <slot @slotchange=${this._checkOverflow}></slot>
       </div>
       ${
         this._overflows || this.expanded
           ? html`
         <button
+          type="button"
           class="truncate__toggle"
+          aria-expanded=${this.expanded ? 'true' : 'false'}
+          aria-controls="truncate-content"
           @click=${this._toggle}
           part="toggle"
         >${this.expanded ? 'Show less' : 'Show more'}</button>
       `
-          : ''
+          : nothing
       }
     `;
   }

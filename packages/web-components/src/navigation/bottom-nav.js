@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { DeclaredPropsMixin, list } from '../shared/props.js';
 import { tokenStyles } from '../shared-styles.js';
 
@@ -11,6 +11,7 @@ import { tokenStyles } from '../shared-styles.js';
  * @requires arc-icon
  * @prop {Array<{label: string, icon?: string, value: string}>} items - Array of navigation items, each with a label, icon name, and value identifier.
  * @prop {string} value - The value of the currently active item. Controls which item is highlighted.
+ * @prop {string} label - Accessible name for the bottom navigation landmark.
  * @fires {CustomEvent<{ value: string }>} arc-change - Fired when an item is tapped with detail: { value }.
  * @slot none
  * @csspart base
@@ -22,6 +23,7 @@ export class ArcBottomNav extends DeclaredPropsMixin(LitElement) {
   static properties = {
     items: list(),
     value: { type: String, reflect: true },
+    label: { type: String },
   };
 
   static styles = [
@@ -41,17 +43,19 @@ export class ArcBottomNav extends DeclaredPropsMixin(LitElement) {
         background: var(--surface-overlay);
         backdrop-filter: blur(12px);
         border-top: 1px solid var(--divider);
-        padding: var(--space-xs) 0;
-        padding-bottom: env(safe-area-inset-bottom, 0);
+        padding-top: var(--space-xs);
+        padding-inline: 0;
+        padding-bottom: max(var(--space-xs), env(safe-area-inset-bottom, 0px));
       }
 
       .bottom-nav__item {
+        position: relative;
         flex: 1;
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 2px;
-        padding: var(--space-xs);
+        padding: var(--space-xs) var(--space-xs) calc(var(--space-xs) + 4px);
         cursor: pointer;
         color: var(--text-muted);
         transition: color var(--transition-fast);
@@ -65,18 +69,27 @@ export class ArcBottomNav extends DeclaredPropsMixin(LitElement) {
         color: var(--text-primary);
       }
 
+      .bottom-nav__item:focus-visible {
+        outline: none;
+        box-shadow: var(--interactive-focus);
+        border-radius: var(--radius-sm);
+      }
+
       .bottom-nav__item.is-active {
         color: var(--interactive);
       }
 
       .bottom-nav__item.is-active::after {
         content: '';
+        position: absolute;
+        bottom: 2px;
+        inset-inline: 0;
+        margin-inline: auto;
         width: 20px;
         height: 2px;
         border-radius: var(--radius-full);
         background: var(--interactive);
         box-shadow: var(--glow-sm);
-        margin-top: 2px;
       }
 
       .bottom-nav__icon {
@@ -97,9 +110,11 @@ export class ArcBottomNav extends DeclaredPropsMixin(LitElement) {
     super();
     this.items = [];
     this.value = '';
+    this.label = 'Bottom navigation';
   }
 
   _select(val) {
+    if (val === this.value) return;
     this.value = val;
     this.dispatchEvent(
       new CustomEvent('arc-change', {
@@ -112,14 +127,15 @@ export class ArcBottomNav extends DeclaredPropsMixin(LitElement) {
 
   render() {
     return html`
-      <nav class="bottom-nav" part="base" role="navigation" aria-label="Bottom navigation">
+      <nav class="bottom-nav" part="base" aria-label=${this.label}>
         ${this.items.map(
           (item) => html`
           <button
+            type="button"
             class="bottom-nav__item ${this.value === item.value ? 'is-active' : ''}"
             part="item"
             @click=${() => this._select(item.value)}
-            aria-current=${this.value === item.value ? 'page' : 'false'}
+            aria-current=${this.value === item.value ? 'page' : nothing}
           >
             <span class="bottom-nav__icon" part="icon">${item.icon ? html`<arc-icon name=${item.icon} size="md"></arc-icon>` : ''}</span>
             <span class="bottom-nav__label" part="label">${item.label}</span>

@@ -8,6 +8,7 @@ import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
  * @tag arc-status-bar
  * @status stable
  * @prop {'static' | 'fixed'} position - Controls whether the status bar flows with the document (static) or pins to the bottom of the viewport (fixed). Fixed mode sets bottom: 0, left: 0, right: 0 with z-index: 100.
+ * @prop {string} label - Accessible name for the status bar landmark (`aria-label`). Defaults to `"Status bar"`.
  * @slot prefix - Content pinned to the inline-start edge of the bar.
  * @slot - Default content.
  * @slot suffix - Content pinned to the inline-end edge of the bar.
@@ -19,6 +20,7 @@ import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
 export class ArcStatusBar extends DeclaredPropsMixin(LitElement) {
   static properties = {
     position: oneOf(['static', 'fixed']),
+    label: { type: String },
   };
 
   static styles = [
@@ -76,11 +78,12 @@ export class ArcStatusBar extends DeclaredPropsMixin(LitElement) {
 
   constructor() {
     super();
+    this.label = '';
   }
 
   render() {
     return html`
-      <div class="status-bar" part="base" role="status">
+      <div class="status-bar" part="base" role="region" aria-label=${this.label || 'Status bar'}>
         <div class="status-bar__start" part="prefix">
           <slot name="prefix"></slot>
         </div>

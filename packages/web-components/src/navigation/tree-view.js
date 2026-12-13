@@ -10,6 +10,7 @@ import { hydrateSlots } from '../shared/hydrate-slots.js';
  * @status stable
  * @child arc-tree-item
  * @requires arc-tree-item
+ * @prop {string} label - Accessible name for the tree (`aria-label`). Defaults to `"Tree"`.
  * @fires {CustomEvent<{ item: { label: string, icon: string }, path: string[], expanded: boolean }>} arc-toggle - Fired when a tree node is expanded or collapsed. `path` is the node's label chain from the root and is what identifies it: two nodes may share a label.
  * @fires {CustomEvent<{ value: string, item: { label: string, icon: string }, path: string[] }>} arc-select - Fired when a tree item is selected. `path` is the node's label chain from the root, matching `arc-toggle`.
  * @slot - `arc-tree-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.
@@ -21,6 +22,7 @@ import { hydrateSlots } from '../shared/hydrate-slots.js';
  */
 export class ArcTreeView extends LitElement {
   static properties = {
+    label: { type: String },
     _items: { state: true },
     _selected: { state: true },
     _focusedKey: { state: true },
@@ -133,6 +135,7 @@ export class ArcTreeView extends LitElement {
 
   constructor() {
     super();
+    this.label = '';
     this._items = [];
     this._selected = null;
     this._focusedKey = null;
@@ -145,25 +148,54 @@ export class ArcTreeView extends LitElement {
       .filter((el) => el.tagName === 'ARC-TREE-ITEM');
   }
 
+  /** Called by a child `arc-tree-item` when its `expanded` property flips programmatically. */
+  _syncItemExpanded(targetItem) {
+    const key = this._findKeyForItem(this._items, targetItem);
+    if (key) {
+      if (targetItem.expanded) {
+        this._expandedSet.add(key);
+        this._expandedSet.delete(`collapsed:${key}`);
+      } else {
+        this._expandedSet.delete(key);
+        this._expandedSet.add(`collapsed:${key}`);
+      }
+    }
+    this.requestUpdate();
+  }
+
+  _findKeyForItem(items, target, parentKey = '') {
+    for (let idx = 0; idx < (items?.length ?? 0); idx++) {
+      const item = items[idx];
+      const key = this._nodeKey(parentKey, idx, item);
+      if (item === target) return key;
+      const found = this._findKeyForItem(item.items, target, key);
+      if (found) return found;
+    }
+    return null;
+  }
+
   /**
-   * Expansion and selection are keyed on the node's **path**, not on its label
-   * (findings #21-#23).
-   *
-   * The label is not an identity: `src/index.js` and `test/index.js` are two
-   * nodes called `index.js`, and "General" under two different sections is one
-   * form. Keyed on the label, selecting one marked both, and expanding one
-   * `assets` folder opened every other. The component already computed a path
-   * key for its roving focus (`_pathKey(path)`), so the identity existed and
-   * two of the three state maps were not using it.
+   * Unique identity key for a node, disambiguated by sibling index so even two
+   * sibling nodes with identical labels never collide on selection, expansion,
+   * or roving focus. Event payloads keep the human-readable label `path`.
    */
+  _nodeKey(parentKey, idx, item) {
+    const seg = `${idx}:${item.label}`;
+    return parentKey ? `${parentKey}\u001F${seg}` : seg;
+  }
+
+  /** Stable DOM-safe ID suffix for `aria-owns` / `id`. */
+  _groupId(key) {
+    return `tree-grp-${key.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+  }
+
   _isExpanded(item, key) {
     if (this._expandedSet.has(key)) return true;
     return item.expanded === true && !this._expandedSet.has(`collapsed:${key}`);
   }
 
-  _toggleExpand(item, path, e) {
-    e.stopPropagation();
-    const key = this._pathKey(path);
+  _toggleExpand(item, path, key, e) {
+    e?.stopPropagation?.();
     const wasExpanded = this._isExpanded(item, key);
 
     if (wasExpanded) {
@@ -191,13 +223,13 @@ export class ArcTreeView extends LitElement {
     this.requestUpdate();
   }
 
-  _selectItem(item, path) {
-    this._selected = this._pathKey(path);
+  _selectItem(item, path, key) {
+    this._selected = key;
 
     this.dispatchEvent(
       new CustomEvent('arc-select', {
         detail: {
-          value: item.value ?? item.label,
+          value: item.value || item.label,
           item: { label: item.label, icon: item.icon },
           path,
         },
@@ -207,70 +239,137 @@ export class ArcTreeView extends LitElement {
     );
   }
 
-  _onKeyDown(e, item, path, hasChildren) {
-    const key = this._pathKey(path);
+  _focusByKey(key) {
+    const rows = [...(this.shadowRoot?.querySelectorAll('.tree__row') ?? [])];
+    const target = rows.find((r) => r.dataset.key === key);
+    target?.focus();
+  }
+
+  _onKeyDown(e, item, path, key, parentKey, siblings, hasChildren) {
+    const rows = [...this.shadowRoot.querySelectorAll('.tree__row')];
+    const idx = rows.indexOf(e.target);
     switch (e.key) {
-      case 'ArrowRight':
-        if (hasChildren && !this._isExpanded(item, key)) {
-          this._toggleExpand(item, path, e);
+      case 'ArrowRight': {
+        e.preventDefault();
+        if (hasChildren) {
+          if (!this._isExpanded(item, key)) {
+            this._toggleExpand(item, path, key, e);
+          } else if (idx >= 0 && idx < rows.length - 1) {
+            rows[idx + 1].focus();
+          }
         }
         break;
-      case 'ArrowLeft':
+      }
+      case 'ArrowLeft': {
+        e.preventDefault();
         if (hasChildren && this._isExpanded(item, key)) {
-          this._toggleExpand(item, path, e);
+          this._toggleExpand(item, path, key, e);
+        } else if (parentKey) {
+          this._focusByKey(parentKey);
         }
         break;
+      }
       case 'ArrowDown':
       case 'ArrowUp': {
         e.preventDefault();
-        const rows = [...this.shadowRoot.querySelectorAll('.tree__row')];
-        const idx = rows.indexOf(e.target);
         if (e.key === 'ArrowDown' && idx < rows.length - 1) rows[idx + 1].focus();
         if (e.key === 'ArrowUp' && idx > 0) rows[idx - 1].focus();
+        break;
+      }
+      case 'Home': {
+        e.preventDefault();
+        rows[0]?.focus();
+        break;
+      }
+      case 'End': {
+        e.preventDefault();
+        rows[rows.length - 1]?.focus();
+        break;
+      }
+      case '*': {
+        e.preventDefault();
+        let changed = false;
+        siblings.forEach((sib, sIdx) => {
+          if (sib.items.length > 0) {
+            const sibKey = this._nodeKey(parentKey, sIdx, sib);
+            if (!this._isExpanded(sib, sibKey)) {
+              this._expandedSet.add(sibKey);
+              this._expandedSet.delete(`collapsed:${sibKey}`);
+              changed = true;
+            }
+          }
+        });
+        if (changed) this.requestUpdate();
         break;
       }
       case 'Enter':
       case ' ':
         e.preventDefault();
-        this._selectItem(item, path);
+        this._selectItem(item, path, key);
         break;
-    }
-  }
-
-  _pathKey(path) {
-    return path.join('\u001F');
-  }
-
-  _collectVisibleKeys(items, parentPath = [], keys = []) {
-    for (const item of items || []) {
-      const path = [...parentPath, item.label];
-      const key = this._pathKey(path);
-      keys.push(key);
-      if (item.items.length > 0 && this._isExpanded(item, key)) {
-        this._collectVisibleKeys(item.items, path, keys);
+      default: {
+        if (!e.altKey && !e.ctrlKey && !e.metaKey && e.key.length === 1 && rows.length > 1) {
+          const ch = e.key.toLowerCase();
+          for (let offset = 1; offset <= rows.length; offset++) {
+            const row = rows[(Math.max(0, idx) + offset) % rows.length];
+            const text = (row.querySelector('.tree__label')?.textContent ?? '')
+              .trim()
+              .toLowerCase();
+            if (text.startsWith(ch)) {
+              e.preventDefault();
+              row.focus();
+              break;
+            }
+          }
+        }
+        break;
       }
     }
+  }
+
+  _collectVisibleKeys(items, parentKey = '', keys = []) {
+    (items || []).forEach((item, idx) => {
+      const key = this._nodeKey(parentKey, idx, item);
+      keys.push(key);
+      if (item.items.length > 0 && this._isExpanded(item, key)) {
+        this._collectVisibleKeys(item.items, key, keys);
+      }
+    });
     return keys;
   }
 
-  _renderItems(items, level = 0, parentPath = [], focusKey = null) {
+  _renderItems(items, level = 0, parentPath = [], parentKey = '', focusKey = null, groupId = null) {
+    const list = items || [];
     return html`
-      <ul class="${level === 0 ? 'tree' : 'tree__group'}" role="${level === 0 ? 'tree' : 'group'}" part="${level === 0 ? 'tree' : 'group'}">
-        ${(items || []).map((item, idx) => {
+      <ul
+        id=${groupId || nothing}
+        class="${level === 0 ? 'tree' : 'tree__group'}"
+        role="${level === 0 ? 'tree' : 'group'}"
+        aria-label=${level === 0 ? this.label || 'Tree' : nothing}
+        part="${level === 0 ? 'base tree' : 'group'}"
+      >
+        ${list.map((item, idx) => {
           const children = item.items;
           const hasChildren = children.length > 0;
           const path = [...parentPath, item.label];
-          const key = this._pathKey(path);
+          const key = this._nodeKey(parentKey, idx, item);
           const expanded = this._isExpanded(item, key);
           const isSelected = this._selected === key;
+          const childGroupId = hasChildren && expanded ? this._groupId(key) : null;
 
           return html`
             <li class="tree__item" role="none" part="item">
               ${level > 0 ? html`<div class="tree__line" style="inset-inline-start: ${level * 16 + 3}px"></div>` : ''}
               <button
+                type="button"
                 class="tree__row ${isSelected ? 'tree__row--selected' : ''}"
+                data-key=${key}
                 style="padding-inline-start: calc(var(--nav-row-inset) + ${level * 16}px)"
                 role="treeitem"
+                aria-level=${level + 1}
+                aria-setsize=${list.length}
+                aria-posinset=${idx + 1}
+                aria-owns=${childGroupId || nothing}
                 aria-expanded=${hasChildren ? String(expanded) : nothing}
                 aria-selected=${isSelected ? 'true' : 'false'}
                 tabindex=${focusKey ? (key === focusKey ? '0' : '-1') : level === 0 && idx === 0 ? '0' : '-1'}
@@ -278,10 +377,10 @@ export class ArcTreeView extends LitElement {
                   this._focusedKey = key;
                 }}
                 @click=${(e) => {
-                  this._selectItem(item, path);
-                  if (hasChildren) this._toggleExpand(item, path, e);
+                  this._selectItem(item, path, key);
+                  if (hasChildren) this._toggleExpand(item, path, key, e);
                 }}
-                @keydown=${(e) => this._onKeyDown(e, item, path, hasChildren)}
+                @keydown=${(e) => this._onKeyDown(e, item, path, key, parentKey, list, hasChildren)}
                 part="row"
               >
                 <span class="tree__chevron ${hasChildren ? (expanded ? 'tree__chevron--expanded' : '') : 'tree__chevron--placeholder'}">
@@ -295,10 +394,10 @@ export class ArcTreeView extends LitElement {
                       : ''
                   }
                 </span>
-                ${item.icon ? html`<span class="tree__icon">${item.icon}</span>` : ''}
+                ${item.icon ? html`<span class="tree__icon" aria-hidden="true">${item.icon}</span>` : ''}
                 <span class="tree__label">${item.label}</span>
               </button>
-              ${hasChildren && expanded ? this._renderItems(children, level + 1, path, focusKey) : ''}
+              ${hasChildren && expanded ? this._renderItems(children, level + 1, path, key, focusKey, childGroupId) : ''}
             </li>
           `;
         })}
@@ -315,10 +414,10 @@ export class ArcTreeView extends LitElement {
     const visibleKeys = this._collectVisibleKeys(this._items);
     const focusKey = visibleKeys.includes(this._focusedKey) ? this._focusedKey : null;
     return html`
-      <div part="base" class="tree__slot-host">
+      <div class="tree__slot-host">
         <slot @slotchange=${this._onSlotChange}></slot>
       </div>
-      ${this._renderItems(this._items, 0, [], focusKey)}
+      ${this._renderItems(this._items, 0, [], '', focusKey, null)}
     `;
   }
 }

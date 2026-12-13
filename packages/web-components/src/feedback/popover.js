@@ -15,8 +15,9 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @status stable
  * @prop {boolean} open - Whether the popover panel is currently visible. Reflected as an attribute.
  * @prop {'top' | 'bottom' | 'left' | 'right'} position - Placement of the panel relative to the trigger element.
+ * @prop {string} label - Accessible name for the popover dialog region. Defaults to "Popover".
  * @prop {string} trigger - Deprecated, and has no effect: it was reserved for trigger modes that were never built, and v5 removes it. For a panel that opens on hover, use `arc-hover-card`.
- * @fires arc-open - Fired when the popover opens.
+ * @fires {CustomEvent<void>} arc-open - Fired when the popover opens.
  * @fires {CustomEvent<void>} arc-close - Fired when the popover closes.
  * @slot trigger
  * @slot - Default content.
@@ -28,6 +29,7 @@ export class ArcPopover extends DeclaredPropsMixin(LitElement) {
   static properties = {
     open: flag(false),
     position: oneOf(['top', 'bottom', 'left', 'right'], { default: 'bottom' }),
+    label: { type: String },
     trigger: { type: String },
   };
 
@@ -46,7 +48,7 @@ export class ArcPopover extends DeclaredPropsMixin(LitElement) {
 
       .popover__panel {
         position: absolute;
-        z-index: 100;
+        z-index: var(--z-dropdown);
         min-width: 200px;
         background: var(--surface-raised);
         border: 1px solid var(--border-default);
@@ -63,20 +65,18 @@ export class ArcPopover extends DeclaredPropsMixin(LitElement) {
            interpolate from is per-branch (see shared/position-styles.js). */
         display: none;
         opacity: 0;
-        visibility: hidden;
         transform: scale(0.95);
         transition:
           opacity var(--transition-base),
-          visibility var(--transition-base),
           transform var(--transition-base),
-          display var(--transition-base) allow-discrete;
+          display var(--transition-base);
+        transition-behavior: allow-discrete;
         pointer-events: none;
       }
 
       :host([open]) .popover__panel {
         display: block;
         opacity: 1;
-        visibility: visible;
         transform: scale(1);
         pointer-events: auto;
       }
@@ -89,6 +89,7 @@ export class ArcPopover extends DeclaredPropsMixin(LitElement) {
 
   constructor() {
     super();
+    this.label = '';
     this.trigger = '';
     this._openedFrom = null;
     this._onKeyDown = this._onKeyDown.bind(this);
@@ -104,6 +105,13 @@ export class ArcPopover extends DeclaredPropsMixin(LitElement) {
     });
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    if (this.open) {
+      document.addEventListener('keydown', this._onKeyDown);
+    }
+  }
+
   updated(changed) {
     if (changed.has('open') || changed.has('position')) {
       this.open ? this._position.show() : this._position.hide();
@@ -114,6 +122,14 @@ export class ArcPopover extends DeclaredPropsMixin(LitElement) {
         this._openedFrom = deepActiveElement();
         this._dismiss.activate();
         document.addEventListener('keydown', this._onKeyDown);
+        if (changed.get('open') === false) {
+          this.dispatchEvent(
+            new CustomEvent('arc-open', {
+              bubbles: true,
+              composed: true,
+            }),
+          );
+        }
       } else {
         this._dismiss.deactivate();
         document.removeEventListener('keydown', this._onKeyDown);
@@ -134,7 +150,10 @@ export class ArcPopover extends DeclaredPropsMixin(LitElement) {
   }
 
   _onKeyDown(e) {
-    if (e.key === 'Escape') {
+    if (e.defaultPrevented) return;
+    if (e.key === 'Escape' && this.open) {
+      e.preventDefault();
+      e.stopPropagation();
       this._close();
     }
   }
@@ -145,12 +164,6 @@ export class ArcPopover extends DeclaredPropsMixin(LitElement) {
       return;
     }
     this.open = true;
-    this.dispatchEvent(
-      new CustomEvent('arc-open', {
-        bubbles: true,
-        composed: true,
-      }),
-    );
   }
 
   _close(restoreFocus = true) {
@@ -189,6 +202,7 @@ export class ArcPopover extends DeclaredPropsMixin(LitElement) {
       <div
         class="popover__panel"
         role="dialog"
+        aria-label=${this.label || 'Popover'}
         aria-hidden=${this.open ? 'false' : 'true'}
         part="panel"
       >

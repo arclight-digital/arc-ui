@@ -42,7 +42,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { baseComponentSource } from '../lib/source-walker.js';
+import { baseComponentSource, balanced, withoutComments } from '../lib/source-walker.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..', '..');
@@ -67,20 +67,54 @@ function mixinProps() {
 
 const MIXINS = mixinProps();
 
-/** Everything a shared module exports as `part="…"`, for helper-rendered parts. */
+/** Everything a shared helper module exports as `part="…"`, excluding standalone components in `shared/`. */
 function sharedParts() {
   const out = new Set();
   for (const dir of [path.join(SRC, 'shared'), SRC]) {
     if (!fs.existsSync(dir)) continue;
     for (const file of fs.readdirSync(dir)) {
-      if (!file.endsWith('.js')) continue;
+      if (!file.endsWith('.js') || file.endsWith('.register.js')) continue;
       const src = fs.readFileSync(path.join(dir, file), 'utf-8');
-      for (const m of src.matchAll(/part="([^"$]+)"/g)) {
+      // Skip standalone components under shared/ (menu-item.js, option.js, etc.)
+      // so their parts do not become implicitly valid on every other component.
+      if (/@tag\s+arc-/.test(src)) continue;
+      for (const m of withoutComments(src).matchAll(/part="([^"$]+)"/g)) {
         for (const p of m[1].split(/\s+/)) out.add(p);
       }
     }
   }
   return out;
+}
+
+/** Extract top-level property names from `static properties = { ... }` by brace depth. */
+function declaredPropertyNames(code) {
+  const names = new Set();
+  const at = code.indexOf('static properties');
+  if (at === -1) return names;
+  const block = balanced(code, at);
+  if (!block) return names;
+  const entry = /([\w$]+)\s*:\s*/g;
+  let m;
+  while ((m = entry.exec(block.body))) {
+    const afterStart = m.index + m[0].length;
+    const after = block.body.slice(afterStart);
+    let consumed = afterStart;
+    if (after.startsWith('{')) {
+      const inner = balanced(block.body, afterStart);
+      if (!inner) break;
+      consumed = inner.end;
+    } else {
+      const call = balanced(block.body, afterStart, '(', ')');
+      if (!call) {
+        entry.lastIndex = afterStart;
+        continue;
+      }
+      consumed = call.end;
+    }
+    names.add(m[1]);
+    entry.lastIndex = consumed;
+  }
+  return names;
 }
 
 const SHARED_PARTS = sharedParts();
@@ -111,27 +145,23 @@ for (const tier of fs.readdirSync(SRC, { withFileTypes: true })) {
     // nor its base has is still a false claim, which is what this check is for.
     const base = baseComponentSource(own);
     const src = base ? `${own}\n${base}` : own;
-    const code = base ? `${own.slice(classAt)}\n${base}` : own.slice(classAt);
+    const code = withoutComments(base ? `${own.slice(classAt)}\n${base}` : own.slice(classAt));
+    const srcCode = withoutComments(src);
 
     // ── @csspart ────────────────────────────────────────────
     const rendered = new Set(SHARED_PARTS);
-    for (const m of src.matchAll(/part="([^"$]+)"/g)) {
+    for (const m of srcCode.matchAll(/part="([^"$]+)"/g)) {
       for (const p of m[1].split(/\s+/)) rendered.add(p);
     }
-    // A part whose name is chosen at render time — `part="${level === 0 ? 'tree'
-    // : 'group'}"` — is invisible to the literal pattern above, because that
-    // pattern excludes `$` deliberately. Harvest the string literals out of the
-    // expression instead of skipping: the set of names a ternary can produce is
-    // exactly its quoted literals, so this stays a check rather than becoming a
-    // guess. arc-tree-view renders both of its list parts this way, and they
-    // read as undocumented without it.
-    for (const m of src.matchAll(/part="?\$\{([^}]*)\}"?/g)) {
-      for (const [, literal] of m[1].matchAll(/'([\w-]+)'/g)) rendered.add(literal);
+    for (const m of srcCode.matchAll(/part="?\$\{([^}]*)\}"?/g)) {
+      for (const [, literal] of m[1].matchAll(/'([\w-\s]+)'/g)) {
+        for (const p of literal.trim().split(/\s+/)) if (p) rendered.add(p);
+      }
     }
 
     // An unquoted, fully dynamic `part=${…}` that yielded no literals — a
     // computed name, not a choice between known ones — still can't be known.
-    const dynamicParts = /part=\$\{/.test(src) && !/part=\$\{[^}]*'[\w-]+'/.test(src);
+    const dynamicParts = /part=\$\{/.test(srcCode) && !/part=\$\{[^}]*'[\w-\s]+'/.test(srcCode);
     if (!dynamicParts) {
       for (const [, name] of doc.matchAll(/@csspart\s+([\w-]+)/g)) {
         if (!rendered.has(name)) {
@@ -149,10 +179,7 @@ for (const tier of fs.readdirSync(SRC, { withFileTypes: true })) {
     }
 
     // ── @prop ───────────────────────────────────────────────
-    const propsBlock = code.match(/static properties = \{([\s\S]*?)\n\s*\};/);
-    const declared = new Set(
-      propsBlock ? [...propsBlock[1].matchAll(/^\s*([\w]+):/gm)].map((m) => m[1]) : []
-    );
+    const declared = declaredPropertyNames(code);
     for (const m of code.matchAll(/^\s*(?:get|set)\s+([\w]+)\s*\(/gm)) declared.add(m[1]);
     // Mixins in the extends clause contribute their own properties.
     const extendsClause = code.match(/^export class \w+ extends ([^{]+)\{/m)?.[1] ?? '';

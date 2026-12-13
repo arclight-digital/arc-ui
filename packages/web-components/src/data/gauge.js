@@ -12,14 +12,14 @@ import { DeclaredPropsMixin, flag, oneOf, num } from '../shared/props.js';
  * @prop {number} value - Current gauge value. Clamped between `min` and `max`. Reflected as an attribute.
  * @prop {number} min - Minimum value representing the empty end of the arc.
  * @prop {number} max - Maximum value representing the full end of the arc.
- * @prop {number} low - Threshold below which the value is considered low. Used for color zone calculation.
- * @prop {number} high - Threshold above which the value is considered high. Used for color zone calculation.
- * @prop {number} optimum - The optimal value. Determines which end of the range is "good" for color zone logic.
+ * @prop {number | null} low - Threshold below which the value is considered low. Used for color zone calculation.
+ * @prop {number | null} high - Threshold above which the value is considered high. Used for color zone calculation.
+ * @prop {number | null} optimum - The optimal value. Determines which end of the range is "good" for color zone logic.
  * @prop {string} label - Label text displayed beneath the value and used as the accessible name.
  * @prop {string} unit - Unit suffix rendered after the value (e.g. "%", "ms", "GB").
  * @prop {'full' | 'half'} variant - Arc shape: `full` is a 270-degree horseshoe, `half` a 180-degree semicircle.
  * @prop {'zones' | 'plain' | 'diverging'} mode - How the arc is coloured. `zones` (the default) colours by the low/high/optimum thresholds in status colours. `plain` is one colour, `--gauge-fill` (default the accent), for a quantity that is not good or bad. `diverging` draws from `center` toward the value, `--gauge-below` on one side and `--gauge-above` on the other (default chart series 1 and 2), for a lean either way, such as −1 to +1. A custom colour's glow reads the matching `-rgb` property (`--gauge-fill-rgb` and so on).
- * @prop {number} center - The midpoint of a diverging gauge. Defaults to halfway between `min` and `max`. Ignored by the other modes.
+ * @prop {number | null} center - The midpoint of a diverging gauge. Defaults to halfway between `min` and `max`. Ignored by the other modes.
  * @prop {boolean} showValue - Whether to render the numeric value in the center of the arc. Defaults to true; disable via the `showValue` property.
  * @slot none
  * @csspart base - The root element.
@@ -198,9 +198,13 @@ export class ArcGauge extends DeclaredPropsMixin(LitElement) {
    * - Fallback when thresholds are not set: use simple thirds.
    */
   get _zone() {
-    const { value, min, max } = this;
-    const low = this.low ?? min + (max - min) * 0.33;
-    const high = this.high ?? min + (max - min) * 0.67;
+    const min = Math.min(this.min, this.max);
+    const max = Math.max(this.min, this.max);
+    const value = Math.max(min, Math.min(max, this.value));
+    const rawLow = this.low ?? min + (max - min) * 0.33;
+    const rawHigh = this.high ?? min + (max - min) * 0.67;
+    const low = Math.max(min, Math.min(max, Math.min(rawLow, rawHigh)));
+    const high = Math.max(min, Math.min(max, Math.max(rawLow, rawHigh)));
     const optimum = this.optimum ?? (low + high) / 2;
 
     // Determine which segment the optimum lives in
@@ -223,7 +227,6 @@ export class ArcGauge extends DeclaredPropsMixin(LitElement) {
 
     // Optimum is in the middle segment
     if (value >= low && value <= high) return 'success';
-    if (value < low) return 'warning';
     return 'warning';
   }
 
@@ -273,7 +276,8 @@ export class ArcGauge extends DeclaredPropsMixin(LitElement) {
     const clamped = this._clamped;
     if (this.mode !== 'diverging') return String(clamped);
     const n = Math.round(clamped * 100) / 100;
-    return `${clamped > this._center ? '+' : ''}${String(n).replace('-', '−')}`;
+    const normalized = Object.is(n, -0) ? 0 : n;
+    return `${normalized > 0 ? '+' : ''}${String(normalized).replace('-', '−')}`;
   }
 
   /**

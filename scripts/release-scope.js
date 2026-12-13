@@ -84,7 +84,7 @@ function previousTag() {
   }
 
   try {
-    return git('describe', '--tags', '--abbrev=0', `${ref}^`) || null;
+    return git('describe', '--tags', '--abbrev=0', '--match', 'v*', `${ref}^`) || null;
   } catch {
     return null; // nothing before it — the first release
   }
@@ -120,7 +120,10 @@ const major = (t) => t.replace(/^v/, '').split('.')[0];
 let refTag = ref;
 if (ref === 'HEAD') {
   try {
-    refTag = git('describe', '--tags', '--abbrev=0');
+    const corePkg = JSON.parse(
+      fs.readFileSync(path.join(root, 'packages/web-components/package.json'), 'utf-8'),
+    );
+    refTag = corePkg.version ? `v${corePkg.version}` : git('describe', '--tags', '--abbrev=0', '--match', 'v*');
   } catch {
     refTag = 'HEAD';
   }

@@ -52,6 +52,8 @@ export declare const LIST_BUDGETS: {
  * @param {boolean} [options.inlineIcons=true] Embed the icons the page uses, so
  *   the client's first render matches the server's instead of falling back to
  *   an empty slot while a dynamic import resolves.
+ * @param {Map<string, string>} [options.stylesheets] Shared `css -> filename`
+ *   map reused across renders to deduplicate lifted stylesheets across pages.
  * @returns {Promise<{html: string, stylesheets: Map<string, string>,
  *   roots: number, deferred: number}>}
  */
@@ -61,6 +63,7 @@ export declare function renderDeclarativeShadowDOM(source: string, options?: {
     closedOverlays?: string[];
     listBudgets?: Record<string, number>;
     inlineIcons?: boolean;
+    stylesheets?: Map<string, string>;
 }): Promise<{
     html: string;
     stylesheets: Map<string, string>;

@@ -3,15 +3,9 @@
 /**
  * ARC UI — High Contrast Theme Preset
  *
- * Import AFTER base.css. Every foreground below clears 7:1 against its own
- * ground, and that is checked rather than claimed: the palettes are solved by
- * the same contrast contract as the four shipped schemes, and `pnpm generate`
- * fails if a target cannot be reached without leaving the color's hue.
- *
- * The hand-written file this replaces carried the same claim in its header and
- * missed it in ten of thirty pairings — text-ghost, error and accent-secondary
- * in both schemes, and success and warning in light mode at 4.87 and 4.86,
- * which is AA and nothing more.
+ * Import AFTER base.css. Every foreground below clears 7:1 (WCAG AAA) across
+ * every surface step (`--bg-deep` through `--bg-elevated`), including pinned
+ * `.theme-fixed-*` regions, verified by `pnpm check`.
  *
  * Usage:
  *   @import '@arclux/arc-ui/base.css';
@@ -26,26 +20,32 @@
   --bg-elevated: rgb(18, 18, 24);
   --text-primary: rgb(254, 254, 255);
   --text-secondary: rgb(166, 168, 178);
-  --text-muted: rgb(157, 157, 170);
-  --text-ghost: rgb(148, 148, 169);
-  --accent-primary: rgb(95, 146, 255);
-  --accent-secondary: rgb(169, 125, 255);
+  --text-muted: rgb(158, 158, 171);
+  --text-ghost: rgb(157, 157, 178);
+  --accent-primary: rgb(112, 156, 255);
+  --accent-secondary: rgb(169, 141, 255);
   --color-success: rgb(52, 211, 153);
-  --color-error: rgb(255, 94, 90);
+  --color-error: rgb(255, 115, 109);
   --color-warning: rgb(245, 158, 11);
-  --color-info: rgb(77, 149, 255);
+  --color-info: rgb(100, 159, 255);
   --border-subtle: rgb(51, 51, 58);
   --border-default: rgb(71, 71, 79);
   --border-bright: rgb(101, 101, 116);
-  --accent-primary-rgb: 95, 146, 255;
-  --accent-secondary-rgb: 169, 125, 255;
+  --chart-1: #4d7ef7;
+  --chart-2: #ea580c;
+  --chart-3: #0d9488;
+  --chart-4: #8b5cf6;
+  --chart-5: #db2777;
+  --chart-6: #65a30d;
+  --accent-primary-rgb: 112, 156, 255;
+  --accent-secondary-rgb: 169, 141, 255;
   --text-primary-rgb: 254, 254, 255;
-  --text-muted-rgb: 157, 157, 170;
+  --text-muted-rgb: 158, 158, 171;
   --border-default-rgb: 71, 71, 79;
   --color-success-rgb: 52, 211, 153;
-  --color-error-rgb: 255, 94, 90;
+  --color-error-rgb: 255, 115, 109;
   --color-warning-rgb: 245, 158, 11;
-  --color-info-rgb: 77, 149, 255;
+  --color-info-rgb: 100, 159, 255;
   --chart-1-rgb: 77, 126, 247;
   --chart-2-rgb: 234, 88, 12;
   --chart-3-rgb: 13, 148, 136;
@@ -53,6 +53,7 @@
   --chart-5-rgb: 219, 39, 119;
   --chart-6-rgb: 101, 163, 13;
   --bg-hover: rgba(255, 255, 255, 0.08);
+  --on-accent: var(--surface-base);
 
   --focus-ring: 0 0 0 3px var(--accent-primary);
   --focus-glow: 0 0 0 3px var(--accent-primary), 0 0 0 5px rgba(var(--accent-primary-rgb), 0.4);
@@ -66,6 +67,12 @@
   --touch-pad: 6px;
 }
 
+@media (pointer: coarse) {
+  :root {
+    --touch-pad: 8px;
+  }
+}
+
 [data-theme='light'] {
   --bg-deep: rgb(255, 255, 255);
   --bg-surface: rgb(250, 250, 252);
@@ -74,26 +81,32 @@
   --bg-elevated: rgb(240, 240, 245);
   --text-primary: rgb(2, 1, 13);
   --text-secondary: rgb(71, 73, 93);
-  --text-muted: rgb(78, 80, 100);
-  --text-ghost: rgb(84, 87, 109);
-  --accent-primary: rgb(31, 76, 205);
-  --accent-secondary: rgb(105, 50, 211);
-  --color-success: rgb(0, 102, 72);
-  --color-error: rgb(176, 24, 29);
-  --color-warning: rgb(124, 79, 0);
-  --color-info: rgb(22, 83, 185);
+  --text-muted: rgb(77, 79, 99);
+  --text-ghost: rgb(76, 79, 101);
+  --accent-primary: rgb(24, 67, 196);
+  --accent-secondary: rgb(98, 38, 201);
+  --color-success: rgb(0, 92, 67);
+  --color-error: rgb(165, 2, 18);
+  --color-warning: rgb(108, 74, 0);
+  --color-info: rgb(11, 74, 175);
   --border-subtle: rgb(198, 200, 206);
   --border-default: rgb(168, 172, 180);
   --border-bright: rgb(130, 134, 144);
-  --accent-primary-rgb: 31, 76, 205;
-  --accent-secondary-rgb: 105, 50, 211;
+  --chart-1: #3769eb;
+  --chart-2: #ea580c;
+  --chart-3: #0d9488;
+  --chart-4: #7846e6;
+  --chart-5: #db2777;
+  --chart-6: #4d7c0f;
+  --accent-primary-rgb: 24, 67, 196;
+  --accent-secondary-rgb: 98, 38, 201;
   --text-primary-rgb: 2, 1, 13;
-  --text-muted-rgb: 78, 80, 100;
+  --text-muted-rgb: 77, 79, 99;
   --border-default-rgb: 168, 172, 180;
-  --color-success-rgb: 0, 102, 72;
-  --color-error-rgb: 176, 24, 29;
-  --color-warning-rgb: 124, 79, 0;
-  --color-info-rgb: 22, 83, 185;
+  --color-success-rgb: 0, 92, 67;
+  --color-error-rgb: 165, 2, 18;
+  --color-warning-rgb: 108, 74, 0;
+  --color-info-rgb: 11, 74, 175;
   --chart-1-rgb: 55, 105, 235;
   --chart-2-rgb: 234, 88, 12;
   --chart-3-rgb: 13, 148, 136;
@@ -101,6 +114,7 @@
   --chart-5-rgb: 219, 39, 119;
   --chart-6-rgb: 77, 124, 15;
   --bg-hover: rgba(0, 0, 0, 0.06);
+  --on-accent: rgb(var(--white-rgb));
 }
 
 @media (prefers-color-scheme: light) {
@@ -112,26 +126,32 @@
     --bg-elevated: rgb(240, 240, 245);
     --text-primary: rgb(2, 1, 13);
     --text-secondary: rgb(71, 73, 93);
-    --text-muted: rgb(78, 80, 100);
-    --text-ghost: rgb(84, 87, 109);
-    --accent-primary: rgb(31, 76, 205);
-    --accent-secondary: rgb(105, 50, 211);
-    --color-success: rgb(0, 102, 72);
-    --color-error: rgb(176, 24, 29);
-    --color-warning: rgb(124, 79, 0);
-    --color-info: rgb(22, 83, 185);
+    --text-muted: rgb(77, 79, 99);
+    --text-ghost: rgb(76, 79, 101);
+    --accent-primary: rgb(24, 67, 196);
+    --accent-secondary: rgb(98, 38, 201);
+    --color-success: rgb(0, 92, 67);
+    --color-error: rgb(165, 2, 18);
+    --color-warning: rgb(108, 74, 0);
+    --color-info: rgb(11, 74, 175);
     --border-subtle: rgb(198, 200, 206);
     --border-default: rgb(168, 172, 180);
     --border-bright: rgb(130, 134, 144);
-    --accent-primary-rgb: 31, 76, 205;
-    --accent-secondary-rgb: 105, 50, 211;
+    --chart-1: #3769eb;
+    --chart-2: #ea580c;
+    --chart-3: #0d9488;
+    --chart-4: #7846e6;
+    --chart-5: #db2777;
+    --chart-6: #4d7c0f;
+    --accent-primary-rgb: 24, 67, 196;
+    --accent-secondary-rgb: 98, 38, 201;
     --text-primary-rgb: 2, 1, 13;
-    --text-muted-rgb: 78, 80, 100;
+    --text-muted-rgb: 77, 79, 99;
     --border-default-rgb: 168, 172, 180;
-    --color-success-rgb: 0, 102, 72;
-    --color-error-rgb: 176, 24, 29;
-    --color-warning-rgb: 124, 79, 0;
-    --color-info-rgb: 22, 83, 185;
+    --color-success-rgb: 0, 92, 67;
+    --color-error-rgb: 165, 2, 18;
+    --color-warning-rgb: 108, 74, 0;
+    --color-info-rgb: 11, 74, 175;
     --chart-1-rgb: 55, 105, 235;
     --chart-2-rgb: 234, 88, 12;
     --chart-3-rgb: 13, 148, 136;
@@ -139,5 +159,205 @@
     --chart-5-rgb: 219, 39, 119;
     --chart-6-rgb: 77, 124, 15;
     --bg-hover: rgba(0, 0, 0, 0.06);
+    --on-accent: rgb(var(--white-rgb));
+  }
+}
+
+.theme-fixed-dark,
+[data-theme='light'] .theme-fixed-dark {
+  --bg-deep: rgb(0, 0, 0);
+  --bg-surface: rgb(5, 5, 8);
+  --bg-base: rgb(5, 5, 8);
+  --bg-card: rgb(10, 10, 14);
+  --bg-elevated: rgb(18, 18, 24);
+  --text-primary: rgb(254, 254, 255);
+  --text-secondary: rgb(166, 168, 178);
+  --text-muted: rgb(158, 158, 171);
+  --text-ghost: rgb(157, 157, 178);
+  --accent-primary: rgb(112, 156, 255);
+  --accent-secondary: rgb(169, 141, 255);
+  --color-success: rgb(52, 211, 153);
+  --color-error: rgb(255, 115, 109);
+  --color-warning: rgb(245, 158, 11);
+  --color-info: rgb(100, 159, 255);
+  --border-subtle: rgb(51, 51, 58);
+  --border-default: rgb(71, 71, 79);
+  --border-bright: rgb(101, 101, 116);
+  --chart-1: #4d7ef7;
+  --chart-2: #ea580c;
+  --chart-3: #0d9488;
+  --chart-4: #8b5cf6;
+  --chart-5: #db2777;
+  --chart-6: #65a30d;
+  --accent-primary-rgb: 112, 156, 255;
+  --accent-secondary-rgb: 169, 141, 255;
+  --text-primary-rgb: 254, 254, 255;
+  --text-muted-rgb: 158, 158, 171;
+  --border-default-rgb: 71, 71, 79;
+  --color-success-rgb: 52, 211, 153;
+  --color-error-rgb: 255, 115, 109;
+  --color-warning-rgb: 245, 158, 11;
+  --color-info-rgb: 100, 159, 255;
+  --chart-1-rgb: 77, 126, 247;
+  --chart-2-rgb: 234, 88, 12;
+  --chart-3-rgb: 13, 148, 136;
+  --chart-4-rgb: 139, 92, 246;
+  --chart-5-rgb: 219, 39, 119;
+  --chart-6-rgb: 101, 163, 13;
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --on-accent: var(--surface-base);
+  --focus-ring: 0 0 0 3px var(--accent-primary);
+  --focus-glow: 0 0 0 3px var(--accent-primary), 0 0 0 5px rgba(var(--accent-primary-rgb), 0.4);
+  --interactive-focus: 0 0 0 3px var(--interactive), 0 0 0 5px rgba(var(--interactive-rgb), 0.4);
+  --interactive-focus-ring: 0 0 0 3px var(--interactive);
+  --feedback-error-glow: 0 0 16px rgba(var(--color-error-rgb), 0.25);
+  --feedback-success-glow: 0 0 16px rgba(var(--color-success-rgb), 0.25);
+  --feedback-warning-glow: 0 0 16px rgba(var(--color-warning-rgb), 0.25);
+  --feedback-info-glow: 0 0 16px rgba(var(--color-info-rgb), 0.25);
+}
+
+@media (prefers-color-scheme: light) {
+  [data-theme='auto'] .theme-fixed-dark {
+    --bg-deep: rgb(0, 0, 0);
+    --bg-surface: rgb(5, 5, 8);
+    --bg-base: rgb(5, 5, 8);
+    --bg-card: rgb(10, 10, 14);
+    --bg-elevated: rgb(18, 18, 24);
+    --text-primary: rgb(254, 254, 255);
+    --text-secondary: rgb(166, 168, 178);
+    --text-muted: rgb(158, 158, 171);
+    --text-ghost: rgb(157, 157, 178);
+    --accent-primary: rgb(112, 156, 255);
+    --accent-secondary: rgb(169, 141, 255);
+    --color-success: rgb(52, 211, 153);
+    --color-error: rgb(255, 115, 109);
+    --color-warning: rgb(245, 158, 11);
+    --color-info: rgb(100, 159, 255);
+    --border-subtle: rgb(51, 51, 58);
+    --border-default: rgb(71, 71, 79);
+    --border-bright: rgb(101, 101, 116);
+    --chart-1: #4d7ef7;
+    --chart-2: #ea580c;
+    --chart-3: #0d9488;
+    --chart-4: #8b5cf6;
+    --chart-5: #db2777;
+    --chart-6: #65a30d;
+    --accent-primary-rgb: 112, 156, 255;
+    --accent-secondary-rgb: 169, 141, 255;
+    --text-primary-rgb: 254, 254, 255;
+    --text-muted-rgb: 158, 158, 171;
+    --border-default-rgb: 71, 71, 79;
+    --color-success-rgb: 52, 211, 153;
+    --color-error-rgb: 255, 115, 109;
+    --color-warning-rgb: 245, 158, 11;
+    --color-info-rgb: 100, 159, 255;
+    --chart-1-rgb: 77, 126, 247;
+    --chart-2-rgb: 234, 88, 12;
+    --chart-3-rgb: 13, 148, 136;
+    --chart-4-rgb: 139, 92, 246;
+    --chart-5-rgb: 219, 39, 119;
+    --chart-6-rgb: 101, 163, 13;
+    --bg-hover: rgba(255, 255, 255, 0.08);
+    --on-accent: var(--surface-base);
+  }
+}
+
+.theme-fixed-light,
+[data-theme='dark'] .theme-fixed-light,
+:root:not([data-theme]) .theme-fixed-light {
+  --bg-deep: rgb(255, 255, 255);
+  --bg-surface: rgb(250, 250, 252);
+  --bg-base: rgb(250, 250, 252);
+  --bg-card: rgb(255, 255, 255);
+  --bg-elevated: rgb(240, 240, 245);
+  --text-primary: rgb(2, 1, 13);
+  --text-secondary: rgb(71, 73, 93);
+  --text-muted: rgb(77, 79, 99);
+  --text-ghost: rgb(76, 79, 101);
+  --accent-primary: rgb(24, 67, 196);
+  --accent-secondary: rgb(98, 38, 201);
+  --color-success: rgb(0, 92, 67);
+  --color-error: rgb(165, 2, 18);
+  --color-warning: rgb(108, 74, 0);
+  --color-info: rgb(11, 74, 175);
+  --border-subtle: rgb(198, 200, 206);
+  --border-default: rgb(168, 172, 180);
+  --border-bright: rgb(130, 134, 144);
+  --chart-1: #3769eb;
+  --chart-2: #ea580c;
+  --chart-3: #0d9488;
+  --chart-4: #7846e6;
+  --chart-5: #db2777;
+  --chart-6: #4d7c0f;
+  --accent-primary-rgb: 24, 67, 196;
+  --accent-secondary-rgb: 98, 38, 201;
+  --text-primary-rgb: 2, 1, 13;
+  --text-muted-rgb: 77, 79, 99;
+  --border-default-rgb: 168, 172, 180;
+  --color-success-rgb: 0, 92, 67;
+  --color-error-rgb: 165, 2, 18;
+  --color-warning-rgb: 108, 74, 0;
+  --color-info-rgb: 11, 74, 175;
+  --chart-1-rgb: 55, 105, 235;
+  --chart-2-rgb: 234, 88, 12;
+  --chart-3-rgb: 13, 148, 136;
+  --chart-4-rgb: 120, 70, 230;
+  --chart-5-rgb: 219, 39, 119;
+  --chart-6-rgb: 77, 124, 15;
+  --bg-hover: rgba(0, 0, 0, 0.06);
+  --on-accent: rgb(var(--white-rgb));
+  --focus-ring: 0 0 0 3px var(--accent-primary);
+  --focus-glow: 0 0 0 3px var(--accent-primary), 0 0 0 5px rgba(var(--accent-primary-rgb), 0.4);
+  --interactive-focus: 0 0 0 3px var(--interactive), 0 0 0 5px rgba(var(--interactive-rgb), 0.4);
+  --interactive-focus-ring: 0 0 0 3px var(--interactive);
+  --feedback-error-glow: 0 0 16px rgba(var(--color-error-rgb), 0.25);
+  --feedback-success-glow: 0 0 16px rgba(var(--color-success-rgb), 0.25);
+  --feedback-warning-glow: 0 0 16px rgba(var(--color-warning-rgb), 0.25);
+  --feedback-info-glow: 0 0 16px rgba(var(--color-info-rgb), 0.25);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='auto'] .theme-fixed-light {
+    --bg-deep: rgb(255, 255, 255);
+    --bg-surface: rgb(250, 250, 252);
+    --bg-base: rgb(250, 250, 252);
+    --bg-card: rgb(255, 255, 255);
+    --bg-elevated: rgb(240, 240, 245);
+    --text-primary: rgb(2, 1, 13);
+    --text-secondary: rgb(71, 73, 93);
+    --text-muted: rgb(77, 79, 99);
+    --text-ghost: rgb(76, 79, 101);
+    --accent-primary: rgb(24, 67, 196);
+    --accent-secondary: rgb(98, 38, 201);
+    --color-success: rgb(0, 92, 67);
+    --color-error: rgb(165, 2, 18);
+    --color-warning: rgb(108, 74, 0);
+    --color-info: rgb(11, 74, 175);
+    --border-subtle: rgb(198, 200, 206);
+    --border-default: rgb(168, 172, 180);
+    --border-bright: rgb(130, 134, 144);
+    --chart-1: #3769eb;
+    --chart-2: #ea580c;
+    --chart-3: #0d9488;
+    --chart-4: #7846e6;
+    --chart-5: #db2777;
+    --chart-6: #4d7c0f;
+    --accent-primary-rgb: 24, 67, 196;
+    --accent-secondary-rgb: 98, 38, 201;
+    --text-primary-rgb: 2, 1, 13;
+    --text-muted-rgb: 77, 79, 99;
+    --border-default-rgb: 168, 172, 180;
+    --color-success-rgb: 0, 92, 67;
+    --color-error-rgb: 165, 2, 18;
+    --color-warning-rgb: 108, 74, 0;
+    --color-info-rgb: 11, 74, 175;
+    --chart-1-rgb: 55, 105, 235;
+    --chart-2-rgb: 234, 88, 12;
+    --chart-3-rgb: 13, 148, 136;
+    --chart-4-rgb: 120, 70, 230;
+    --chart-5-rgb: 219, 39, 119;
+    --chart-6-rgb: 77, 124, 15;
+    --bg-hover: rgba(0, 0, 0, 0.06);
+    --on-accent: rgb(var(--white-rgb));
   }
 }

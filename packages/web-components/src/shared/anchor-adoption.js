@@ -17,14 +17,19 @@
  * and a component that rewrote them would fight the reconciler.
  */
 
+import { sanitizeUrl } from './sanitize-markup.js';
+
 // Node's constants by value: the server renders these carriers too, and has
 // no Node global. See ssr.js, which hands a server render its children.
 export const ELEMENT_NODE = 1;
 export const TEXT_NODE = 3;
+export const COMMENT_NODE = 8;
 
-/** Nodes that carry meaning: everything but whitespace-only text. */
+/** Nodes that carry meaning: everything except comments and whitespace-only text. */
 function meaningfulNodes(nodes) {
-  return nodes.filter((n) => n.nodeType !== TEXT_NODE || n.textContent.trim() !== '');
+  return nodes.filter(
+    (n) => n.nodeType !== COMMENT_NODE && (n.nodeType !== TEXT_NODE || n.textContent.trim() !== ''),
+  );
 }
 
 /**
@@ -75,6 +80,6 @@ export function loneAnchorChild(host) {
  * @returns {string}
  */
 export function resolveCarrierHref(host, explicitHref) {
-  if (explicitHref) return explicitHref;
-  return loneAnchorChild(host)?.getAttribute('href') ?? '';
+  const raw = explicitHref || (loneAnchorChild(host)?.getAttribute('href') ?? '');
+  return sanitizeUrl(raw);
 }

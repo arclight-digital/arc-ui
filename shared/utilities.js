@@ -226,13 +226,11 @@ export function generateUtilitiesCSS() {
   groups.push(
     section('Alignment', [
       ...['start', 'center', 'end', 'stretch', 'baseline'].map((v) =>
-        rule(`items-${v}`, `align-items: ${v === 'start' || v === 'end' ? `flex-${v}` : v};`),
+        rule(`items-${v}`, `align-items: ${v};`),
       ),
       ...['start', 'center', 'end', 'between', 'around', 'evenly'].map((v) => {
         const value =
           {
-            start: 'flex-start',
-            end: 'flex-end',
             between: 'space-between',
             around: 'space-around',
             evenly: 'space-evenly',
@@ -240,7 +238,7 @@ export function generateUtilitiesCSS() {
         return rule(`justify-${v}`, `justify-content: ${value};`);
       }),
       ...['start', 'center', 'end', 'stretch', 'auto'].map((v) =>
-        rule(`self-${v}`, `align-self: ${v === 'start' || v === 'end' ? `flex-${v}` : v};`),
+        rule(`self-${v}`, `align-self: ${v};`),
       ),
     ]),
   );
@@ -281,6 +279,7 @@ export function generateUtilitiesCSS() {
     section('Color', [
       ...TEXT_SIZE_KEYS.map((k) => rule(`text-${k}`, `font-size: var(--text-${k});`)),
       ...TEXT_COLORS.map((k) => rule(`text-${k}`, `color: var(--text-${k});`)),
+      rule('text-on-accent', 'color: var(--on-accent);'),
       ...ACCENT_COLORS.map((k) => rule(`text-${k}`, `color: var(${accentVar(k)});`)),
       ...BG_COLORS.map((k) => rule(`bg-${k}`, `background-color: var(--bg-${k});`)),
       ...ACCENT_COLORS.map((k) => rule(`bg-${k}`, `background-color: var(${accentVar(k)});`)),

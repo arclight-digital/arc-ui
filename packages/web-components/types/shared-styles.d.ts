@@ -1,17 +1,4 @@
 /**
- * Shared CSS custom properties injected into every ARC UI component's shadow DOM.
- *
- * Theme-sensitive tokens (colors, gradients, glows, shadows) are NOT set here.
- * They inherit from base.css on the document root, which handles
- * dark/light/auto themes and .theme-fixed overrides.
- *
- * Only static tokens (typography, spacing, radii, transitions, layout) live here
- * as fallback defaults, and they are GENERATED from shared/tokens.js rather than
- * written here; see generated/host-tokens.js. A hand-maintained copy here
- * drifted from the token tree (nineteen of eighty-one values, two of them
- * visibly). Edit the tree.
- */
-/**
  * Just the box-sizing reset, for components an application writes itself.
  *
  * A shadow root does not see the document's global
@@ -22,4 +9,11 @@
  * reset for that reason (test-findings #127). This is the part they asked for.
  */
 export declare const resetStyles: import("lit").CSSResult;
+/**
+ * Shared CSS adopted into every ARC UI component's shadow root.
+ *
+ * Only shadow-local compositions (`--font-*`, `--_text-*`, `--lobe-*`,
+ * `--glow-status`) live on `:host` — all public tokens inherit natively from
+ * `:root` / themes / `[data-density]` across arbitrary Shadow DOM depth.
+ */
 export declare const tokenStyles: import("lit").CSSResult;

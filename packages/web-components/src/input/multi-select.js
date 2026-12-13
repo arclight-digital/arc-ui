@@ -6,9 +6,8 @@ import { isOptionDisabled } from '../shared/option.js';
 import { managedPanelStyles } from '../shared/position-styles.js';
 import { FormControlMixin } from '../shared/form-control-mixin.js';
 import { DismissController } from '../shared/dismiss-controller.js';
-import '../shared/option.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
-import { DeclaredPropsMixin, flag, oneOf, list } from '../shared/props.js';
+import { DeclaredPropsMixin, oneOf, list } from '../shared/props.js';
 
 /**
  * Multi-value select with tag chips, inline search filtering, and keyboard navigation.
@@ -16,6 +15,7 @@ import { DeclaredPropsMixin, flag, oneOf, list } from '../shared/props.js';
  * @tag arc-multi-select
  * @status stable
  * @child arc-option
+ * @requires arc-option
  * @prop {string[]} value - Array of selected option values. Updated when items are toggled and emitted via `arc-change`.
  * @prop {string} label - Visible label rendered above the control in a small uppercase style.
  * @prop {string} placeholder - Hint text shown inside the control when no items are selected and the input is empty.
@@ -270,6 +270,7 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
     this._query = '';
     this._open = false;
     this._focused = false;
+    this._suppressOpenOnFocus = false;
     this._options = [];
     this._msId = `multi-select-${++ArcMultiSelect._idCounter}`;
     this._dismiss = new DismissController(this, {
@@ -327,10 +328,13 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
 
   willUpdate(changed) {
     super.willUpdate(changed);
+    if (changed.has('_open') && !this._open) {
+      this._listbox.reset();
+    }
     // Virtual focus is render-time state, so it is settled here, before the
     // pass, rather than in updated(): moved afterwards, it paints one frame
     // stale and schedules a second update to correct it (Lit's change-in-update).
-    if (changed.has('_query') || changed.has('_options') || changed.has('suggestions')) {
+    if (changed.has('_query') || changed.has('_options')) {
       this._listbox.clampToCount();
     }
   }
@@ -339,7 +343,9 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
     super.updated(changed);
     if (changed.has('_open')) {
       this._open ? this._position.show() : this._position.hide();
-      if (this._open) this._dismiss.activate();
+    }
+    if (changed.has('_open') || changed.has('_focused')) {
+      if (this._open || this._focused) this._dismiss.activate();
       else this._dismiss.deactivate();
     }
   }
@@ -365,7 +371,7 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
   }
 
   _toggleItem(item) {
-    if (this.readonly || item?.disabled) return;
+    if (this.disabled || this.readonly || item?.disabled) return;
     const current = [...(this.value || [])];
     const idx = current.indexOf(item.value);
 
@@ -378,6 +384,7 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
     this.value = current;
     this._query = '';
     this._listbox.reset();
+    this._updateFormValue();
 
     this.dispatchEvent(
       new CustomEvent('arc-change', {
@@ -388,10 +395,16 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
     );
   }
 
-  _removeItem(val, e) {
+  _removeItem(val, e, index = -1) {
     e.stopPropagation();
-    if (this.readonly) return;
-    this.value = (this.value || []).filter((v) => v !== val);
+    if (this.disabled || this.readonly) return;
+    const removedButtonFocused =
+      e.currentTarget && this.shadowRoot?.activeElement === e.currentTarget;
+    const wasOpen = this._open;
+    const prevList = this.value || [];
+    const removeIdx = index >= 0 ? index : prevList.indexOf(val);
+    this.value = prevList.filter((v) => v !== val);
+    this._updateFormValue();
 
     this.dispatchEvent(
       new CustomEvent('arc-change', {
@@ -400,6 +413,19 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
         composed: true,
       }),
     );
+
+    if (removedButtonFocused) {
+      this.updateComplete.then(() => {
+        const remaining = this.shadowRoot?.querySelectorAll('.ms__tag-remove');
+        if (remaining?.length > 0) {
+          remaining[Math.min(Math.max(removeIdx, 0), remaining.length - 1)].focus();
+        } else {
+          if (!wasOpen) this._suppressOpenOnFocus = true;
+          this.shadowRoot?.querySelector('.ms__input')?.focus();
+          this._suppressOpenOnFocus = false;
+        }
+      });
+    }
   }
 
   _onInput(e) {
@@ -417,7 +443,7 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
 
   _onFocusIn() {
     this._focused = true;
-    this._open = true;
+    if (!this._suppressOpenOnFocus) this._open = true;
   }
 
   _onKeyDown(e) {
@@ -501,15 +527,16 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
     const showPlaceholder = selected.length === 0 && !this._query;
     const listboxId = `${this._msId}-listbox`;
     const activeId =
-      this._listbox.activeIndex >= 0
+      this._open && this._listbox.activeIndex >= 0
         ? `${this._msId}-option-${this._listbox.activeIndex}`
         : undefined;
+    const inputId = `${this._msId}-input`;
 
     return html`
       <div part="base" class="ms__slot-host">
         <slot @slotchange=${this._onSlotChange}></slot>
       </div>
-      ${this.label ? html`<label class="ms__label" part="label">${this.label}</label>` : ''}
+      ${this.label ? html`<label class="ms__label" for=${inputId} part="label">${this.label}</label>` : ''}
       <div
         class="ms__control ${this._focused ? 'ms__control--focused' : ''}"
         @click=${() => this.shadowRoot.querySelector('.ms__input')?.focus()}
@@ -521,7 +548,8 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
             ${this._getLabel(val)}
             <button
               class="ms__tag-remove"
-              @click=${(e) => this._removeItem(val, e)}
+              type="button"
+              @click=${(e) => this._removeItem(val, e, i)}
               @keydown=${(e) => this._onTagKeyDown(e, i)}
               aria-label="Remove ${this._getLabel(val)}"
               tabindex="-1"
@@ -530,6 +558,7 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
         `,
         )}
         <input
+          id=${inputId}
           class="ms__input"
           type="text"
           role="combobox"
@@ -538,9 +567,10 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
           placeholder=${showPlaceholder ? this.placeholder : ''}
           ?disabled=${this.disabled}
           ?readonly=${this.readonly}
+          aria-label=${this.label ? nothing : this.placeholder || 'Select options'}
           aria-expanded=${String(this._open)}
           aria-controls=${listboxId}
-          aria-activedescendant=${activeId || ''}
+          aria-activedescendant=${activeId || nothing}
           aria-autocomplete="list"
           @input=${this._onInput}
           @focus=${this._onFocusIn}
@@ -566,6 +596,7 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
                   role="option"
                   aria-selected=${String(checked)}
                   aria-disabled=${item.disabled ? 'true' : nothing}
+                  @mousedown=${(e) => e.preventDefault()}
                   @click=${() => this._toggleItem(item)}
                   part="option"
                 >

@@ -10,7 +10,7 @@ Solid component wrappers for [ARC UI](https://arcui.dev) Web Components with typ
 npm install @arclux/arc-ui-solid @arclux/arc-ui lit
 ```
 
-Requires `solid-js` ^1.8.0.
+Requires `solid-js` ^2.0.0 and `@solidjs/web` ^2.0.0.
 
 ## Usage
 

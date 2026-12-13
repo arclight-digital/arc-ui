@@ -15,7 +15,17 @@
 // have to be.
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  Component, ElementRef, HostListener, Input, TemplateRef, inject, signal,
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostListener,
+  Input,
+  Output,
+  TemplateRef,
+  computed,
+  inject,
+  numberAttribute,
+  signal,
 } from '@angular/core';
 // The bare import is what registers the element. `ArcVirtualList` below is only
 // ever a type, so on its own that import is erased by TypeScript along with the
@@ -71,7 +81,7 @@ export class VirtualList {
   }
 
   /** Row height in pixels. Must match what actually renders. */
-  @Input() set itemHeight(value: number) {
+  @Input({ transform: numberAttribute }) set itemHeight(value: number) {
     this._el.itemHeight = value;
   }
   get itemHeight(): number {
@@ -79,19 +89,24 @@ export class VirtualList {
   }
 
   /** Rows rendered above and below the viewport, to cover fast scrolling. */
-  @Input() set overscan(value: number) {
+  @Input({ transform: numberAttribute }) set overscan(value: number) {
     this._el.overscan = value;
   }
   get overscan(): number {
     return this._el.overscan;
   }
 
+  /** Emits whenever the visible range changes. `end` is exclusive. */
+  @Output() readonly rangeChange = new EventEmitter<{ start: number; end: number }>();
+
   @HostListener('arc-range-change', ['$event'])
   protected _onRangeChange(e: CustomEvent<{ start: number; end: number }>) {
-    this._range.set({ start: e.detail.start, end: e.detail.end });
+    const next = { start: e.detail.start, end: e.detail.end };
+    this._range.set(next);
+    this.rangeChange.emit(next);
   }
 
-  protected readonly visible = () => {
+  protected readonly visible = computed(() => {
     const items = this._items();
     const { start, end } = this._range();
     const out: { item: unknown; index: number }[] = [];
@@ -99,5 +114,5 @@ export class VirtualList {
       out.push({ item: items[i], index: i });
     }
     return out;
-  };
+  });
 }

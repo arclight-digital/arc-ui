@@ -4,7 +4,7 @@ import { tokenStyles } from '../shared-styles.js';
 import { sanitizeMarkup, normalizeUrl } from '../shared/sanitize-markup.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 
-/** Tags dropped with their contents: active content, and document-level markup. */
+/** Tags dropped with their contents: active content, rawtext, and document-level markup. */
 const BANNED_ELEMENTS = new Set([
   'script',
   'style',
@@ -15,7 +15,48 @@ const BANNED_ELEMENTS = new Set([
   'meta',
   'base',
   'form',
+  'textarea',
+  'title',
+  'xmp',
+  'noembed',
+  'noframes',
+  'noscript',
 ]);
+
+/** Only elements that parseMarkdown() emits. */
+const ALLOWED_ELEMENTS = new Set([
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'p',
+  'br',
+  'hr',
+  'blockquote',
+  'ul',
+  'ol',
+  'li',
+  'pre',
+  'code',
+  'strong',
+  'em',
+  'a',
+  'img',
+]);
+
+/** Per-element attribute allowlist for parseMarkdown() output. */
+const ALLOWED_ATTRS_BY_TAG = {
+  a: new Set(['href', 'rel']),
+  img: new Set(['src', 'alt']),
+  code: new Set(['class']),
+  pre: new Set(['tabindex']),
+};
+
+function isAllowedHtmlAttr(tagName, lowerAttr) {
+  return ALLOWED_ATTRS_BY_TAG[tagName]?.has(lowerAttr) ?? false;
+}
 
 /** Attributes carrying a URL, where a `javascript:` value would execute. */
 const URL_ATTRIBUTES = new Set(['href', 'src', 'xlink:href']);
@@ -25,7 +66,7 @@ const URL_ATTRIBUTES = new Set(['href', 'src', 'xlink:href']);
  * allowlisted scheme (http, https, mailto, tel).
  */
 function isSafeUrl(value) {
-  // Strip control chars/whitespace the browser ignores when parsing the scheme
+  // Decode entities and strip control chars/whitespace the browser ignores when parsing the scheme
   const url = normalizeUrl(value);
   if (!/^[a-z][a-z0-9+.-]*:/.test(url)) return true;
   return /^(?:https?|mailto|tel):/.test(url);
@@ -41,19 +82,15 @@ function hardenLinks(tag) {
 }
 
 /**
- * Sanitize an HTML string: strip active-content tags, on* event attributes,
- * and href/src values with non-allowlisted URL schemes (javascript:, data:, …).
- *
- * This was DOMParser-based, which is why arc-markdown was the one component
- * that could not be server-rendered. Note what it is actually defending: the
- * parser below escapes `<`, `>` and `&` in its source before emitting a single
- * tag, so the markup reaching here is the parser's own output, and the only
- * attacker-influenced part of it is the URL inside a link or an image.
+ * Sanitize an HTML string: enforce element/attribute allowlists, strip
+ * active-content tags, on* event attributes, and non-allowlisted URL schemes.
  */
 function sanitizeHtml(raw) {
   return (
     sanitizeMarkup(raw, {
       banned: BANNED_ELEMENTS,
+      allowedElements: ALLOWED_ELEMENTS,
+      allowedAttributes: isAllowedHtmlAttr,
       urlAttributes: URL_ATTRIBUTES,
       isSafeUrl,
       onTag: hardenLinks,
@@ -61,12 +98,33 @@ function sanitizeHtml(raw) {
   );
 }
 
+const MAX_QUOTE_DEPTH = 16;
+
+function escapeHtml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /**
- * Lightweight regex-based Markdown-to-HTML parser.
- * Handles headings, bold, italic, inline code, code blocks, lists,
- * blockquotes, links, images, horizontal rules, and paragraphs.
+ * Create a collision-free placeholder token that does not appear in `text`.
  */
-function parseMarkdown(src) {
+function makeSentinel(text, label) {
+  let token = `\u0000ARC_${label}_`;
+  while (text.includes(token)) token += '_';
+  return token;
+}
+
+/**
+ * Lightweight Markdown-to-HTML parser.
+ * Handles headings, bold, italic, inline code, code blocks, lists,
+ * blockquotes (with bounded nesting depth), links, images, horizontal rules,
+ * and paragraphs.
+ */
+function parseMarkdown(src, depth = 0) {
   if (!src) return '';
 
   let out = '';
@@ -75,13 +133,21 @@ function parseMarkdown(src) {
 
   // Extract fenced code blocks first to protect them from further parsing
   const codeBlocks = [];
-  const withPlaceholders = text.replace(/^```(\w*)\n([\s\S]*?)^```/gm, (_match, lang, code) => {
-    const idx = codeBlocks.length;
-    const escaped = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const langAttr = lang ? ` class="language-${lang}"` : '';
-    codeBlocks.push(`<pre tabindex="0"><code${langAttr}>${escaped}</code></pre>`);
-    return `\x00CODEBLOCK_${idx}\x00`;
-  });
+  const cbToken = makeSentinel(text, 'CB');
+  const withPlaceholders = text.replace(
+    /^```([^\n]*)\n([\s\S]*?)^```[ \t]*$/gm,
+    (_match, rawLang, code) => {
+      const idx = codeBlocks.length;
+      const escaped = escapeHtml(code);
+      const lang = rawLang
+        .trim()
+        .split(/\s+/)[0]
+        .replace(/[^a-zA-Z0-9_+-]/g, '');
+      const langAttr = lang ? ` class="language-${lang}"` : '';
+      codeBlocks.push(`<pre tabindex="0"><code${langAttr}>${escaped}</code></pre>`);
+      return `\n\n${cbToken}${idx}\u0000\n\n`;
+    },
+  );
 
   // Split into blocks by double newline
   const blocks = withPlaceholders.split(/\n{2,}/);
@@ -91,17 +157,37 @@ function parseMarkdown(src) {
     if (!trimmed) continue;
 
     // Code block placeholder
-    const cbMatch = trimmed.match(/^\x00CODEBLOCK_(\d+)\x00$/);
-    if (cbMatch) {
-      out += codeBlocks[parseInt(cbMatch[1])];
-      continue;
+    if (trimmed.startsWith(cbToken) && trimmed.endsWith('\u0000')) {
+      const idxStr = trimmed.slice(cbToken.length, -1);
+      if (/^\d+$/.test(idxStr)) {
+        const idx = Number(idxStr);
+        if (idx < codeBlocks.length) {
+          out += codeBlocks[idx];
+          continue;
+        }
+      }
     }
 
-    // Heading
-    const headingMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
-    if (headingMatch) {
+    // Heading (supports standalone `# H1`, consecutive `# H1\n## H2`, and `# H1\nParagraph`
+    // iteratively so thousands of consecutive headings never overflow the call stack)
+    const lines = trimmed.split('\n');
+    let headingIdx = 0;
+    while (headingIdx < lines.length) {
+      const headingMatch = lines[headingIdx].match(/^(#{1,6})\s+(.+)$/);
+      if (!headingMatch) break;
       const level = headingMatch[1].length;
       out += `<h${level}>${inlineMarkdown(headingMatch[2])}</h${level}>`;
+      headingIdx++;
+    }
+    if (headingIdx > 0) {
+      if (headingIdx < lines.length) {
+        const rest = lines.slice(headingIdx).join('\n');
+        if (depth >= MAX_QUOTE_DEPTH) {
+          out += `<p>${inlineMarkdown(rest.replace(/\n/g, '<br>'))}</p>`;
+        } else {
+          out += parseMarkdown(rest, depth + 1);
+        }
+      }
       continue;
     }
 
@@ -111,33 +197,44 @@ function parseMarkdown(src) {
       continue;
     }
 
-    // Blockquote
+    // Blockquote (bounded recursion depth to prevent stack-overflow DoS)
     if (/^>\s?/.test(trimmed)) {
-      const content = trimmed
-        .split('\n')
-        .map((l) => l.replace(/^>\s?/, ''))
-        .join('\n');
-      out += `<blockquote>${parseMarkdown(content)}</blockquote>`;
+      const content = lines.map((l) => l.replace(/^>\s?/, '')).join('\n');
+      if (depth >= MAX_QUOTE_DEPTH) {
+        out += `<blockquote><p>${inlineMarkdown(content.replace(/\n/g, ' '))}</p></blockquote>`;
+      } else {
+        out += `<blockquote>${parseMarkdown(content, depth + 1)}</blockquote>`;
+      }
       continue;
     }
 
-    // Unordered list
-    if (/^[\-*]\s/.test(trimmed)) {
-      const items = trimmed.split('\n').filter((l) => /^[\-*]\s/.test(l.trim()));
-      out +=
-        '<ul>' +
-        items.map((l) => `<li>${inlineMarkdown(l.trim().replace(/^[\-*]\s+/, ''))}</li>`).join('') +
-        '</ul>';
+    // Unordered list (preserves wrapped continuation lines)
+    if (/^[-*]\s/.test(trimmed)) {
+      const items = [];
+      for (const line of lines) {
+        const t = line.trim();
+        if (/^[-*]\s+/.test(t)) {
+          items.push(t.replace(/^[-*]\s+/, ''));
+        } else if (items.length > 0 && t) {
+          items[items.length - 1] += ` ${t}`;
+        }
+      }
+      out += `<ul>${items.map((item) => `<li>${inlineMarkdown(item)}</li>`).join('')}</ul>`;
       continue;
     }
 
-    // Ordered list
+    // Ordered list (preserves wrapped continuation lines)
     if (/^\d+\.\s/.test(trimmed)) {
-      const items = trimmed.split('\n').filter((l) => /^\d+\.\s/.test(l.trim()));
-      out +=
-        '<ol>' +
-        items.map((l) => `<li>${inlineMarkdown(l.trim().replace(/^\d+\.\s+/, ''))}</li>`).join('') +
-        '</ol>';
+      const items = [];
+      for (const line of lines) {
+        const t = line.trim();
+        if (/^\d+\.\s+/.test(t)) {
+          items.push(t.replace(/^\d+\.\s+/, ''));
+        } else if (items.length > 0 && t) {
+          items[items.length - 1] += ` ${t}`;
+        }
+      }
+      out += `<ol>${items.map((item) => `<li>${inlineMarkdown(item)}</li>`).join('')}</ol>`;
       continue;
     }
 
@@ -149,22 +246,45 @@ function parseMarkdown(src) {
 }
 
 /**
- * Parse inline markdown: images, links, bold, italic, inline code.
+ * Parse inline markdown: inline code, images, links, bold, italic.
+ * Protects inline code and generated tags with per-call tokens so emphasis
+ * never mutates code spans or URLs, and escapes quotes to prevent attribute breakout.
  */
 function inlineMarkdown(text) {
-  let s = text;
-  // Escape HTML entities in source (but not our generated tags)
-  s = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  // Inline code (before bold/italic so backticks are handled first)
-  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
-  // Images
-  s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">');
-  // Links
-  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
-  // Bold
-  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  // Italic
-  s = s.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  let s = escapeHtml(text);
+  const saved = [];
+  const token = makeSentinel(s, 'INL');
+  const stash = (htmlStr) => {
+    const id = saved.length;
+    saved.push(htmlStr);
+    return `${token}${id}\u0000`;
+  };
+
+  // 1. Inline code first so backtick contents are never parsed as links/emphasis
+  s = s.replace(/`([^`]+)`/g, (_m, code) => stash(`<code>${code}</code>`));
+
+  // 2. Images (linear negated-opener classes prevent quadratic ReDoS)
+  s = s.replace(/!\[([^\[\]]*)\]\(([^()\s]+)\)/g, (_m, alt, src) =>
+    stash(`<img src="${src}" alt="${alt}">`),
+  );
+
+  // 3. Links (allow inline emphasis/code inside link label while protecting href)
+  s = s.replace(/\[([^\[\]]+)\]\(([^()\s]+)\)/g, (_m, label, href) => {
+    const formatted = label
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    return stash(`<a href="${href}">${formatted}</a>`);
+  });
+
+  // 4. Bold & italic on remaining plain text
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+  // 5. Restore stashed inline fragments (twice in case a link contained inline code)
+  const restoreRe = new RegExp(`${token}(\\d+)\u0000`, 'g');
+  for (let pass = 0; pass < 2 && s.includes(token); pass++) {
+    s = s.replace(restoreRe, (_m, idx) => saved[Number(idx)] ?? '');
+  }
   return s;
 }
 
@@ -315,17 +435,6 @@ export class ArcMarkdown extends LitElement {
     this.content = '';
   }
 
-  _getSource() {
-    if (this.content) return this.content;
-    // Fall back to slotted text content
-    const slot = this.shadowRoot?.querySelector('slot');
-    if (slot) {
-      const nodes = slot.assignedNodes({ flatten: true });
-      return nodes.map((n) => n.textContent).join('');
-    }
-    return this.textContent || '';
-  }
-
   /** The slotchange DSD swallows: see shared/hydrate-slots.js. */
   firstUpdated() {
     hydrateSlots(this);
@@ -337,14 +446,15 @@ export class ArcMarkdown extends LitElement {
     // light-DOM text into the `content` attribute (TEXT_CONTENT_PROPS) so the
     // server parses the real source and the client's hydrating first render,
     // seeing the same attribute, produces the identical template.
+    //
+    // unsafeHTML rather than .innerHTML: a property binding is set by the
+    // client after the element upgrades, so the server has nothing to
+    // serialize and this component rendered as an empty div. The directive
+    // puts the markup in the template itself, which server-renders and
+    // hydrates. The value is sanitizeHtml's output either way.
     const source = this.content || this.textContent || '';
     const parsed = sanitizeHtml(parseMarkdown(source));
     return html`
-      <!-- unsafeHTML rather than .innerHTML: a property binding is set by the
-           client after the element upgrades, so the server has nothing to
-           serialize and this component rendered as an empty div. The directive
-           puts the markup in the template itself, which server-renders and
-           hydrates. The value is sanitizeHtml's output either way. -->
       <div class="markdown" part="base markdown">${unsafeHTML(parsed)}</div>
       <slot style="display:none" @slotchange=${this._onSlotChange}></slot>
     `;

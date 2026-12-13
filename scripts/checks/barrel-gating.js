@@ -45,7 +45,7 @@
  * Run via: pnpm check barrel-gating (and as part of pnpm generate)
  */
 import { readFileSync, existsSync } from 'node:fs';
-import { resolve, dirname, join } from 'node:path';
+import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { excludedFrom, findComponents, findGroups, GROUPS, SRC_DIR, TIERS } from '../lib/component-tags.js';
 
@@ -122,6 +122,26 @@ for (const tag of excluded) {
   }
 }
 
+// ── 1a. And absent from the default registering entry (`src/register.js`) ──
+// `src/register.js` must honor the exact same exclusion rule as the default
+// class barrel so `@arclux/arc-ui/register` does not pull in opt-in domain
+// groups (`marketing`, `media`), experimental components, or heavy deps.
+const registerEntryPath = resolve(SRC_DIR, 'register.js');
+if (existsSync(registerEntryPath)) {
+  const registerEntry = readFileSync(registerEntryPath, 'utf-8');
+  for (const tag of excluded) {
+    const comp = components.get(tag);
+    if (!comp) continue;
+    const stem = comp.file.replace(/\.js$/, '');
+    const spec = `./${comp.tier}/${stem}.register.js`;
+    if (registerEntry.includes(`'${spec}'`) || registerEntry.includes(`"${spec}"`)) {
+      problems.push(
+        `${tag} is ${reasonFor(tag)} but still registered by packages/web-components/src/register.js`,
+      );
+    }
+  }
+}
+
 // ── 1b. And every component that is *not* excluded is present in the root ───
 //
 // The direction nothing else covers. Every check above is satisfied by a barrel
@@ -180,6 +200,36 @@ for (const group of GROUPS) {
         (target ? ` (found "${target}")` : '') +
         ' — the group barrel is unreachable from outside the package',
     );
+  }
+}
+
+// ── 3b. Class barrels stay side-effect-free (no direct or transitive .register.js) ──
+// All web-component class barrels (root, tier, and domain-group) export pure
+// component classes without calling customElements.define(), matching
+// README.md and package.json#sideEffects. Registering imports stay explicit
+// (`@arclux/arc-ui/register` and `@arclux/arc-ui/<component>`).
+const LOCAL_IMPORT = /(?:from|import)\s+['"](\.[^'"]+)['"]/g;
+for (const rel of ['index.js', ...TIERS.map((t) => join(t, 'index.js')), ...GROUPS.map((g) => join(g, 'index.js'))]) {
+  const entry = resolve(SRC_DIR, rel);
+  if (!existsSync(entry)) continue;
+  const visited = new Set([entry]);
+  const queue = [[entry, rel]];
+  while (queue.length) {
+    const [cur, chain] = queue.shift();
+    const text = readFileSync(cur, 'utf-8');
+    for (const m of text.matchAll(LOCAL_IMPORT)) {
+      const target = resolve(dirname(cur), m[1]);
+      if (m[1].endsWith('.register.js')) {
+        problems.push(
+          `packages/web-components/src/${rel} reaches ${relative(SRC_DIR, target)} (via ${chain}) — class barrels must never pull in .register.js modules`,
+        );
+        continue;
+      }
+      if (!visited.has(target) && existsSync(target) && target.endsWith('.js')) {
+        visited.add(target);
+        queue.push([target, `${chain} → ${relative(SRC_DIR, target)}`]);
+      }
+    }
   }
 }
 

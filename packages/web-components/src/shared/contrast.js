@@ -26,11 +26,70 @@ const AA_NORMAL = 4.5;
  *  a table of fifty tags in one color is one mistake, not fifty. */
 const seen = new Set();
 
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const toGamma = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+
+/** Parse `rgb()`, `rgba()`, `color(srgb ...)`, and `oklch(...)` computed strings. */
 const parse = (value) => {
-  const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.]+))?/.exec(value || '');
-  return m
-    ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])]
-    : null;
+  if (!value) return null;
+  const rgb = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.]+))?/.exec(value);
+  if (rgb) {
+    return [
+      Number(rgb[1]),
+      Number(rgb[2]),
+      Number(rgb[3]),
+      rgb[4] === undefined ? 1 : Number(rgb[4]),
+    ];
+  }
+  // Modern browsers serialize `color-mix(in srgb, ...)` as `color(srgb r g b [/ a])`.
+  const srgb =
+    /color\(\s*srgb\s+([\d.+-]+)\s+([\d.+-]+)\s+([\d.+-]+)(?:\s*\/\s*([\d.]+%?))?\s*\)/i.exec(
+      value,
+    );
+  if (srgb) {
+    const aRaw = srgb[4];
+    const alpha =
+      aRaw === undefined ? 1 : aRaw.endsWith('%') ? parseFloat(aRaw) / 100 : Number(aRaw);
+    return [
+      clamp01(Number(srgb[1])) * 255,
+      clamp01(Number(srgb[2])) * 255,
+      clamp01(Number(srgb[3])) * 255,
+      clamp01(alpha),
+    ];
+  }
+  const ok =
+    /oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.+-]+(?:deg|rad|grad|turn)?|none)(?:\s*\/\s*([\d.]+%?))?\s*\)/i.exec(
+      value,
+    );
+  if (ok) {
+    const L = ok[1].endsWith('%') ? parseFloat(ok[1]) / 100 : Number(ok[1]);
+    const C = Number(ok[2]);
+    let H = 0;
+    if (ok[3] !== 'none') {
+      const num = parseFloat(ok[3]);
+      if (ok[3].endsWith('rad')) H = (num * 180) / Math.PI;
+      else if (ok[3].endsWith('grad')) H = num * 0.9;
+      else if (ok[3].endsWith('turn')) H = num * 360;
+      else H = num;
+    }
+    const hr = (H * Math.PI) / 180;
+    const a = C * Math.cos(hr);
+    const b = C * Math.sin(hr);
+    const l_ = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m_ = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s_ = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    const r =
+      clamp01(toGamma(clamp01(+4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_))) * 255;
+    const g =
+      clamp01(toGamma(clamp01(-1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_))) * 255;
+    const bl =
+      clamp01(toGamma(clamp01(-0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_))) * 255;
+    const aRaw = ok[4];
+    const alpha =
+      aRaw === undefined ? 1 : aRaw.endsWith('%') ? parseFloat(aRaw) / 100 : Number(aRaw);
+    return [r, g, bl, clamp01(alpha)];
+  }
+  return null;
 };
 
 const luminance = ([r, g, b]) => {
@@ -54,7 +113,14 @@ const ratio = (a, b) => {
  */
 function effectiveBackground(el) {
   let node = el;
-  let result = [255, 255, 255];
+  const rootStyle =
+    typeof document !== 'undefined' && document.documentElement
+      ? getComputedStyle(document.documentElement)
+      : null;
+  const surfaceBase = parse(rootStyle?.getPropertyValue('--surface-base').trim());
+  const isDark =
+    rootStyle?.colorScheme?.includes('dark') && !rootStyle?.colorScheme?.includes('light');
+  let result = surfaceBase ? surfaceBase.slice(0, 3) : isDark ? [8, 8, 12] : [255, 255, 255];
   const stack = [];
 
   while (node) {
@@ -85,7 +151,9 @@ export function warnLowContrast(host, el, note) {
   const fg = parse(getComputedStyle(el).color);
   if (!fg) return;
   const bg = effectiveBackground(el);
-  const r = ratio(fg, bg);
+  // Composite translucent foreground text over its effective background.
+  const effectiveFg = fg[3] < 1 ? [0, 1, 2].map((i) => fg[i] * fg[3] + bg[i] * (1 - fg[3])) : fg;
+  const r = ratio(effectiveFg, bg);
   if (r >= AA_NORMAL) return;
 
   const key = `${host.localName}:${fg.join()}:${bg.map(Math.round).join()}`;

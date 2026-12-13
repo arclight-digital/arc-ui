@@ -21,7 +21,8 @@ export default {
  "arc-avatar-group": {
   "attrs": [
    "max",
-   "overlap"
+   "overlap",
+   "label"
   ],
   "enums": {
    "overlap": [
@@ -90,11 +91,15 @@ export default {
  },
  "arc-carousel": {
   "attrs": [
-   "autoPlay",
+   "auto-play",
    "interval",
    "loop",
-   "showDots",
-   "showArrows"
+   "show-dots",
+   "show-arrows",
+   "label",
+   "no-loop",
+   "no-dots",
+   "no-arrows"
   ],
   "slug": "carousel"
  },
@@ -200,18 +205,6 @@ export default {
    "size",
    "label"
   ],
-  "enums": {
-   "size": [
-    "xs",
-    "sm",
-    "md",
-    "lg",
-    "xl"
-   ]
-  },
-  "fallbacks": {
-   "size": "sm"
-  },
   "slug": "icon"
  },
  "arc-image-compare": {
@@ -298,8 +291,9 @@ export default {
   "attrs": [
    "speed",
    "direction",
-   "pauseOnHover",
-   "gap"
+   "pause-on-hover",
+   "gap",
+   "no-pause-on-hover"
   ],
   "enums": {
    "direction": [
@@ -318,7 +312,7 @@ export default {
    "size",
    "level",
    "label",
-   "quietZone",
+   "quiet-zone",
    "contrast"
   ],
   "enums": {
@@ -337,7 +331,8 @@ export default {
  "arc-scroll-area": {
   "attrs": [
    "max-height",
-   "orientation"
+   "orientation",
+   "label"
   ],
   "enums": {
    "orientation": [
@@ -385,7 +380,8 @@ export default {
    "variant",
    "width",
    "height",
-   "count"
+   "count",
+   "announce"
   ],
   "enums": {
    "variant": [
@@ -474,7 +470,9 @@ export default {
    "loop",
    "muted",
    "controls",
-   "preload"
+   "preload",
+   "tracks",
+   "no-controls"
   ],
   "enums": {
    "preload": [
@@ -491,7 +489,7 @@ export default {
  "arc-virtual-list": {
   "attrs": [
    "items",
-   "itemHeight",
+   "item-height",
    "overscan"
   ],
   "slug": "virtual-list"
@@ -501,18 +499,19 @@ export default {
    "data",
    "end-date",
    "weeks",
-   "weekStart",
+   "week-start",
    "max",
-   "legend"
+   "legend",
+   "no-legend"
   ],
   "enums": {
-   "weekStart": [
+   "week-start": [
     "sunday",
     "monday"
    ]
   },
   "fallbacks": {
-   "weekStart": "sunday"
+   "week-start": "sunday"
   },
   "slug": "activity-heatmap"
  },
@@ -586,10 +585,10 @@ export default {
    "series",
    "labels",
    "stacked",
-   "hideLegend",
-   "hideAxis",
+   "hide-legend",
+   "hide-axis",
    "height",
-   "valueFormat",
+   "value-format",
    "currency"
   ],
   "enums": {
@@ -599,7 +598,7 @@ export default {
     "bar",
     "donut"
    ],
-   "valueFormat": [
+   "value-format": [
     "number",
     "percent",
     "currency"
@@ -607,7 +606,7 @@ export default {
   },
   "fallbacks": {
    "type": "line",
-   "valueFormat": "number"
+   "value-format": "number"
   },
   "slug": "chart"
  },
@@ -616,9 +615,9 @@ export default {
    "variant",
    "timezone",
    "label",
-   "showSeconds",
+   "show-seconds",
    "hour12",
-   "showTimezone"
+   "show-timezone"
   ],
   "enums": {
    "variant": [
@@ -641,7 +640,8 @@ export default {
  },
  "arc-comparison": {
   "attrs": [
-   "features"
+   "features",
+   "label"
   ],
   "slug": "comparison"
  },
@@ -650,7 +650,7 @@ export default {
    "target",
    "label",
    "expired",
-   "hideZeroSegments"
+   "hide-zero-segments"
   ],
   "slug": "countdown-timer"
  },
@@ -659,13 +659,15 @@ export default {
    "columns",
    "rows",
    "sort",
-   "manualSort",
+   "manual-sort",
    "selectable",
    "virtual",
-   "rowHeight",
+   "row-height",
    "overscan",
    "density",
-   "striped"
+   "striped",
+   "label",
+   "no-striped"
   ],
   "enums": {
    "density": [
@@ -688,7 +690,8 @@ export default {
   "attrs": [
    "columns",
    "layout",
-   "dividers"
+   "dividers",
+   "no-dividers"
   ],
   "enums": {
    "layout": [
@@ -729,9 +732,10 @@ export default {
    "label",
    "unit",
    "variant",
-   "showValue",
+   "show-value",
    "mode",
-   "center"
+   "center",
+   "no-value"
   ],
   "enums": {
    "variant": [
@@ -754,7 +758,8 @@ export default {
   "attrs": [
    "json",
    "expanded",
-   "keysQuoted"
+   "keys-quoted",
+   "label"
   ],
   "slug": "json-tree"
  },
@@ -855,7 +860,8 @@ export default {
    "color",
    "width",
    "height",
-   "fill"
+   "fill",
+   "label"
   ],
   "enums": {
    "type": [
@@ -904,7 +910,8 @@ export default {
  },
  "arc-stepper": {
   "attrs": [
-   "active"
+   "active",
+   "label"
   ],
   "slug": "stepper"
  },
@@ -947,7 +954,8 @@ export default {
  },
  "arc-timeline": {
   "attrs": [
-   "headingLevel"
+   "heading-level",
+   "label"
   ],
   "slug": "timeline"
  },
@@ -956,7 +964,8 @@ export default {
    "data",
    "start-label",
    "end-label",
-   "summary"
+   "summary",
+   "no-summary"
   ],
   "slug": "uptime"
  },
@@ -964,7 +973,8 @@ export default {
   "attrs": [
    "icon",
    "heading",
-   "description"
+   "description",
+   "heading-level"
   ],
   "slug": "value-card"
  },
@@ -1043,6 +1053,7 @@ export default {
  "arc-banner": {
   "attrs": [
    "variant",
+   "live",
    "dismissible",
    "sticky"
   ],
@@ -1052,10 +1063,17 @@ export default {
     "success",
     "warning",
     "error"
+   ],
+   "live": [
+    "auto",
+    "off",
+    "polite",
+    "assertive"
    ]
   },
   "fallbacks": {
-   "variant": "info"
+   "variant": "info",
+   "live": "auto"
   },
   "slug": "banner"
  },
@@ -1067,6 +1085,7 @@ export default {
  },
  "arc-command-item": {
   "attrs": [
+   "label",
    "shortcut",
    "icon",
    "keywords",
@@ -1104,9 +1123,7 @@ export default {
   "slug": "confirm"
  },
  "arc-connection-status": {
-  "attrs": [
-   "online"
-  ],
+  "attrs": [],
   "slug": "connection-status"
  },
  "arc-context-menu": {
@@ -1117,7 +1134,9 @@ export default {
  },
  "arc-conversation": {
   "attrs": [
-   "autoScroll"
+   "auto-scroll",
+   "label",
+   "no-auto-scroll"
   ],
   "slug": "conversation"
  },
@@ -1127,7 +1146,8 @@ export default {
    "heading",
    "size",
    "fullscreen",
-   "dismissible"
+   "dismissible",
+   "no-dismissible"
   ],
   "enums": {
    "size": [
@@ -1150,6 +1170,7 @@ export default {
  "arc-hover-card": {
   "attrs": [
    "position",
+   "label",
    "open-delay",
    "close-delay"
   ],
@@ -1198,7 +1219,8 @@ export default {
   "attrs": [
    "open",
    "position",
-   "max-height"
+   "max-height",
+   "label"
   ],
   "enums": {
    "position": [
@@ -1215,6 +1237,7 @@ export default {
   "attrs": [
    "open",
    "position",
+   "label",
    "trigger"
   ],
   "enums": {
@@ -1236,7 +1259,7 @@ export default {
    "variant",
    "size",
    "indeterminate",
-   "showValue",
+   "show-value",
    "label"
   ],
   "enums": {
@@ -1264,7 +1287,8 @@ export default {
    "modal",
    "snap-points",
    "snap",
-   "persistent"
+   "persistent",
+   "no-modal"
   ],
   "enums": {
    "side": [
@@ -1283,7 +1307,8 @@ export default {
    "duration",
    "max-visible",
    "dedupe",
-   "queueLimit"
+   "queue-limit",
+   "no-dedupe"
   ],
   "enums": {
    "position": [
@@ -1378,7 +1403,7 @@ export default {
  "arc-calendar": {
   "attrs": [
    "locale",
-   "firstDayOfWeek",
+   "first-day-of-week",
    "value",
    "min",
    "max",
@@ -1469,7 +1494,7 @@ export default {
   "attrs": [
    "value",
    "disabled",
-   "iconOnly",
+   "icon-only",
    "label"
   ],
   "slug": "copy-button"
@@ -1509,6 +1534,7 @@ export default {
    "first-day-of-week",
    "start",
    "end",
+   "value",
    "name",
    "min",
    "max",
@@ -1570,10 +1596,14 @@ export default {
  },
  "arc-file-upload": {
   "attrs": [
+   "name",
    "accept",
    "multiple",
-   "maxSize",
-   "disabled"
+   "max-size",
+   "disabled",
+   "files",
+   "required",
+   "readonly"
   ],
   "slug": "file-upload"
  },
@@ -1584,7 +1614,8 @@ export default {
    "novalidate",
    "loading",
    "disabled",
-   "errorSummary"
+   "error-summary",
+   "no-error-summary"
   ],
   "slug": "form"
  },
@@ -1618,17 +1649,24 @@ export default {
     "sm",
     "md",
     "lg"
+   ],
+   "type": [
+    "button",
+    "submit",
+    "reset"
    ]
   },
   "fallbacks": {
    "variant": "ghost",
-   "size": "md"
+   "size": "md",
+   "type": "button"
   },
   "slug": "icon-button"
  },
  "arc-image-cropper": {
   "attrs": [
    "src",
+   "crossorigin",
    "height",
    "aspect",
    "zoom"
@@ -1829,7 +1867,7 @@ export default {
    "error",
    "size",
    "autocomplete",
-   "showStrength",
+   "show-strength",
    "readonly"
   ],
   "enums": {
@@ -1921,9 +1959,10 @@ export default {
    "name",
    "disabled",
    "label",
-   "showValues",
+   "show-values",
    "required",
-   "readonly"
+   "readonly",
+   "no-values"
   ],
   "enums": {
    "size": [
@@ -2013,7 +2052,7 @@ export default {
    "label",
    "disabled",
    "pen-color",
-   "penWidth",
+   "pen-width",
    "required",
    "readonly"
   ],
@@ -2086,15 +2125,16 @@ export default {
    "value",
    "suggestions",
    "delimiter",
-   "maxTags",
-   "allowCustom",
+   "max-tags",
+   "allow-custom",
    "label",
    "placeholder",
    "name",
    "disabled",
    "error",
    "required",
-   "readonly"
+   "readonly",
+   "no-custom"
   ],
   "enums": {
    "size": [
@@ -2120,7 +2160,7 @@ export default {
    "readonly",
    "resize",
    "size",
-   "autoResize",
+   "auto-resize",
    "error",
    "required"
   ],
@@ -2147,7 +2187,7 @@ export default {
   "attrs": [
    "theme",
    "disabled",
-   "iconOnly",
+   "icon-only",
    "size"
   ],
   "enums": {
@@ -2253,7 +2293,7 @@ export default {
   "attrs": [
    "items",
    "value",
-   "expandedValues",
+   "expanded-values",
    "placeholder",
    "label",
    "name",
@@ -2278,7 +2318,7 @@ export default {
  },
  "arc-app-shell": {
   "attrs": [
-   "sidebarOpen",
+   "sidebar-open",
    "embedded",
    "breakpoint"
   ],
@@ -2450,9 +2490,10 @@ export default {
   "attrs": [
    "direction",
    "handle",
-   "minSize",
-   "maxSize",
-   "size"
+   "min-size",
+   "max-size",
+   "size",
+   "label"
   ],
   "enums": {
    "direction": [
@@ -2497,17 +2538,17 @@ export default {
  },
  "arc-settings-layout": {
   "attrs": [
-   "navPosition",
+   "nav-position",
    "sections"
   ],
   "enums": {
-   "navPosition": [
+   "nav-position": [
     "left",
     "top"
    ]
   },
   "fallbacks": {
-   "navPosition": "left"
+   "nav-position": "left"
   },
   "slug": "settings-layout"
  },
@@ -2522,8 +2563,8 @@ export default {
   "attrs": [
    "orientation",
    "ratio",
-   "minRatio",
-   "maxRatio",
+   "min-ratio",
+   "max-ratio",
    "label"
   ],
   "enums": {
@@ -2539,7 +2580,8 @@ export default {
  },
  "arc-status-bar": {
   "attrs": [
-   "position"
+   "position",
+   "label"
   ],
   "enums": {
    "position": [
@@ -2564,7 +2606,9 @@ export default {
    "sticky",
    "size",
    "border",
-   "overflow"
+   "overflow",
+   "label",
+   "no-border"
   ],
   "enums": {
    "size": [
@@ -2598,7 +2642,8 @@ export default {
  "arc-bottom-nav": {
   "attrs": [
    "items",
-   "value"
+   "value",
+   "label"
   ],
   "slug": "bottom-nav"
  },
@@ -2636,7 +2681,8 @@ export default {
    "open",
    "position",
    "heading",
-   "modal"
+   "modal",
+   "no-modal"
   ],
   "enums": {
    "position": [
@@ -2654,7 +2700,8 @@ export default {
    "density",
    "border",
    "contained",
-   "align"
+   "align",
+   "no-border"
   ],
   "enums": {
    "density": [
@@ -2700,7 +2747,8 @@ export default {
  },
  "arc-menubar": {
   "attrs": [
-   "items"
+   "items",
+   "label"
   ],
   "slug": "menubar"
  },
@@ -2733,7 +2781,8 @@ export default {
   "attrs": [
    "count",
    "value",
-   "clickable"
+   "clickable",
+   "label"
   ],
   "slug": "page-indicator"
  },
@@ -2742,7 +2791,8 @@ export default {
    "total",
    "current",
    "siblings",
-   "compact"
+   "compact",
+   "label"
   ],
   "slug": "pagination"
  },
@@ -2750,7 +2800,8 @@ export default {
   "attrs": [
    "items",
    "value",
-   "expanded"
+   "expanded",
+   "label"
   ],
   "slug": "rail"
  },
@@ -2758,7 +2809,9 @@ export default {
   "attrs": [
    "active",
    "offset",
-   "progress"
+   "progress",
+   "heading",
+   "label"
   ],
   "enums": {
    "progress": [
@@ -2778,7 +2831,9 @@ export default {
    "threshold",
    "smooth",
    "position",
-   "offset"
+   "offset",
+   "label",
+   "no-smooth"
   ],
   "enums": {
    "position": [
@@ -2806,7 +2861,8 @@ export default {
    "heading",
    "collapsible",
    "open",
-   "icon"
+   "icon",
+   "no-open"
   ],
   "slug": "sidebar"
  },
@@ -2863,7 +2919,8 @@ export default {
    "selected",
    "align",
    "variant",
-   "orientation"
+   "orientation",
+   "label"
   ],
   "enums": {
    "align": [
@@ -2895,11 +2952,11 @@ export default {
    "immersive",
    "fixed",
    "contained",
-   "menuOpen",
+   "menu-open",
    "mobile-menu",
    "menu-position",
-   "mobileCenter",
-   "navAlign"
+   "mobile-center",
+   "nav-align"
   ],
   "enums": {
    "mobile-menu": [
@@ -2907,12 +2964,12 @@ export default {
     "nav",
     "none"
    ],
-   "mobileCenter": [
+   "mobile-center": [
     "center",
     "end",
     "hidden"
    ],
-   "navAlign": [
+   "nav-align": [
     "left",
     "center",
     "right"
@@ -2920,21 +2977,24 @@ export default {
   },
   "fallbacks": {
    "mobile-menu": "sidebar",
-   "mobileCenter": "center",
-   "navAlign": "center"
+   "mobile-center": "center",
+   "nav-align": "center"
   },
   "slug": "top-bar"
  },
  "arc-tree-item": {
   "attrs": [
    "label",
+   "value",
    "icon",
    "expanded"
   ],
   "slug": "tree-view"
  },
  "arc-tree-view": {
-  "attrs": [],
+  "attrs": [
+   "label"
+  ],
   "slug": "tree-view"
  },
  "arc-menu-divider": {
@@ -2960,8 +3020,8 @@ export default {
  "arc-option": {
   "attrs": [
    "value",
-   "disabled",
-   "selected"
+   "label",
+   "disabled"
   ],
   "slug": "segmented-control"
  },
@@ -2989,11 +3049,11 @@ export default {
    "code",
    "variant",
    "prompt",
-   "lineNumbers",
+   "line-numbers",
    "highlight",
    "diff",
    "wrap",
-   "maxLines"
+   "max-lines"
   ],
   "enums": {
    "variant": [
@@ -3039,7 +3099,7 @@ export default {
   "attrs": [
    "text",
    "query",
-   "caseSensitive"
+   "case-sensitive"
   ],
   "slug": "highlight"
  },
@@ -3053,7 +3113,8 @@ export default {
    "highlight",
    "labels",
    "platform",
-   "caption"
+   "caption",
+   "no-labels"
   ],
   "enums": {
    "layout": [
@@ -3128,7 +3189,8 @@ export default {
    "title",
    "speed",
    "autoplay",
-   "loop"
+   "loop",
+   "no-autoplay"
   ],
   "slug": "terminal"
  },
@@ -3170,7 +3232,8 @@ export default {
   "attrs": [
    "datetime",
    "live",
-   "locale"
+   "locale",
+   "no-live"
   ],
   "slug": "time-ago"
  },
@@ -3189,7 +3252,8 @@ export default {
    "cursor",
    "loop",
    "nowrap",
-   "pause-end"
+   "pause-end",
+   "no-cursor"
   ],
   "slug": "typewriter"
  }

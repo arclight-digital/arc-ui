@@ -101,6 +101,16 @@ const declaresBase = {
   },
 };
 
+function hasBasePart(src) {
+  if (/part="[^"]*\bbase\b[^"]*"/.test(src)) return true;
+  for (const m of src.matchAll(/part="?\$\{([^}]*)\}"?/g)) {
+    for (const [, literal] of m[1].matchAll(/'([^']+)'/g)) {
+      if (/\bbase\b/.test(literal)) return true;
+    }
+  }
+  return false;
+}
+
 const rendersBase = {
   name: 'part-base-rendered',
   describe: 'the documented `base` part is on an element that renders',
@@ -111,13 +121,13 @@ const rendersBase = {
   component({ tag, code, source, docTag, report }) {
     if (EXEMPT[tag]) return;
     if (!docTag('csspart').some((t) => /^base\b/.test(t.text))) return; // the rule above owns this
-    if (/part="[^"]*\bbase\b[^"]*"/.test(code)) return;
+    if (hasBasePart(code)) return;
     // A component defined as an empty subclass renders its base's template.
     // `arc-modal` is the first — V4-SCOPE §2.4's rename alias — and it
     // documents every part the element has while implementing none of them,
     // which is the point of an alias with no body.
     const base = baseComponentSource(source);
-    if (base && /part="[^"]*\bbase\b[^"]*"/.test(base)) return;
+    if (base && hasBasePart(base)) return;
     report(1, 'documents a `base` part that no element in the template carries.');
   },
 };

@@ -43,6 +43,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { SRC_DIR } from '../lib/component-tags.js';
+import { ComponentSource } from '../lib/source-walker.js';
 
 const tiers = readdirSync(SRC_DIR, { withFileTypes: true })
   .filter((e) => e.isDirectory() && e.name !== 'icons' && e.name !== 'generated')
@@ -55,15 +56,62 @@ for (const tier of tiers) {
   for (const file of readdirSync(join(SRC_DIR, tier))) {
     if (!file.endsWith('.js') || file.endsWith('.register.js')) continue;
     const source = readFileSync(resolve(SRC_DIR, tier, file), 'utf-8');
+    const view = new ComponentSource({ tag: `${tier}/${file}`, tier, file }, source);
 
-    if (!/@slotchange=/.test(source)) continue;
+    if (!/@slotchange=/.test(view.code)) continue;
+
+    // Extract handler names wired to `@slotchange=${this.<handler>}`.
+    const handlers = [...view.code.matchAll(/@slotchange=\$\{\s*this\.([\w$]+)\s*\}/g)].map(
+      (m) => m[1],
+    );
+
+    // Pure data-child notifiers (e.g. `arc-option`, `arc-nav-item`, `arc-command-item`)
+    // only ping an ancestor on post-hydration light-DOM mutations; they hold no local
+    // slot-derived state (their owner already hydrates children via `slotReaders` / `hydrateSlots`).
+    const isOwnerNotifierBody = (body, depth = 0) => {
+      if (/\bassigned(?:Nodes|Elements)\b/.test(body) || /\bthis\.[\w$]+\s*=(?!=)/.test(body)) {
+        return false;
+      }
+      if (
+        /\brequestOwnerUpdate\s*\(/.test(body) ||
+        /\.closest(?:\?\.)?\([^)]+\)\??\.(?:requestUpdate|_invalidate\w*)/.test(body)
+      ) {
+        return true;
+      }
+      if (depth < 1) {
+        const helper = body.match(/\bthis\.(_notify\w*)\s*\(\s*\)/);
+        if (helper) {
+          const target = view.method(helper[1]);
+          if (target) return isOwnerNotifierBody(target.body, depth + 1);
+        }
+      }
+      return false;
+    };
+    const isOwnerNotifierOnly =
+      handlers.length > 0 &&
+      handlers.every((name) => {
+        const fn = view.method(name);
+        return Boolean(fn) && isOwnerNotifierBody(fn.body);
+      });
+    if (isOwnerNotifierOnly) continue;
 
     checked++;
 
-    // A firstUpdated that mentions a slot — either querying one directly or
-    // handing off to a helper that does.
-    const firstUpdated = /firstUpdated\s*\([^)]*\)\s*\{([\s\S]*?)\n {2}\}/.exec(source);
-    const readsOnFirstRender = firstUpdated && /slot/i.test(firstUpdated[1]);
+    // `firstUpdated()` read from the comment-blanked code via brace-balanced method scan:
+    // must call `hydrateSlots(...)`, read slots, or invoke one of the component's own
+    // `@slotchange` handlers in executable code (not comments).
+    const firstUpdated = view.method('firstUpdated');
+    const callsOwnHandler =
+      Boolean(firstUpdated) &&
+      handlers.some((name) => new RegExp(`\\bthis\\.${name}\\s*\\(`).test(firstUpdated.body));
+    const readsOnFirstRender =
+      Boolean(firstUpdated) &&
+      (callsOwnHandler ||
+        /\bhydrateSlots\s*\(/.test(firstUpdated.body) ||
+        /\bslot\b/i.test(firstUpdated.body) ||
+        /\b_on[A-Za-z]*Slot|\b_handle[A-Za-z]*Slot|\b_sync[A-Za-z]*Slot|\b_collect[A-Za-z]*|\b_update[A-Za-z]*Slot/i.test(
+          firstUpdated.body,
+        ));
 
     if (!readsOnFirstRender) {
       console.error(

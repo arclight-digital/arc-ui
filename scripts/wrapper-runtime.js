@@ -43,7 +43,7 @@ import {
   mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync, cpSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve, dirname, extname } from 'node:path';
+import { join, resolve, relative, isAbsolute, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
@@ -145,11 +145,11 @@ const FRAMEWORKS = {
   },
   solid: {
     pkg: 'solid',
-    dependencies: { 'solid-js': '^1.9.0' },
-    devDependencies: { vite: '^7.0.0', 'vite-plugin-solid': '^2.11.0' },
+    dependencies: { 'solid-js': '^2.0.0', '@solidjs/web': '^2.0.0' },
+    devDependencies: { vite: '^8.0.0', '@solidjs/vite-plugin': '^3.0.0' },
     entry: 'main.jsx',
     viteConfig:
-      "import solid from 'vite-plugin-solid';\nexport default { plugins: [solid()] };\n",
+      "import solid from '@solidjs/vite-plugin';\nexport default { plugins: [solid()] };\n",
   },
   vue: {
     pkg: 'vue',
@@ -237,10 +237,11 @@ function serve(dir) {
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const rel = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname);
-    const file = join(dir, rel);
+    const file = resolve(dir, `.${rel}`);
+    const relFromRoot = relative(dir, file);
     // The bundle is built output under our own temp dir, but a served path is
-    // a served path: refuse anything that escapes the root.
-    if (!file.startsWith(dir) || !existsSync(file)) {
+    // a served path: refuse anything that escapes the root (including prefix collisions).
+    if (relFromRoot.startsWith('..') || isAbsolute(relFromRoot) || !existsSync(file)) {
       res.writeHead(404).end('not found');
       return;
     }

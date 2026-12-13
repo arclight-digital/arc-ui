@@ -2,6 +2,7 @@ import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { DeclaredPropsMixin, int } from '../shared/props.js';
+import { sanitizeCssValue } from '../shared/sanitize-markup.js';
 
 /**
  * Responsive grid for dashboard metric cards.
@@ -34,9 +35,9 @@ export class ArcDashboardGrid extends DeclaredPropsMixin(LitElement) {
         display: grid;
         grid-template-columns: repeat(
           auto-fill,
-          minmax(min(var(--min-col, 280px), 100%), 1fr)
+          minmax(min(var(--_min-col, var(--min-col, 280px)), 100%), 1fr)
         );
-        gap: var(--gap, var(--space-lg));
+        gap: var(--_gap, var(--gap, var(--space-lg)));
         padding: var(--space-lg);
       }
     `,
@@ -48,30 +49,37 @@ export class ArcDashboardGrid extends DeclaredPropsMixin(LitElement) {
     this.minColumnWidth = '280px';
   }
 
-  /**
-   * The column minimum. With explicit columns, the max() of the absolute
-   * minimum and the column-derived one: on wide viewports the column fraction
-   * is larger, capping at N columns; on narrow ones the absolute minimum wins
-   * and items wrap.
-   */
-  get _minCol() {
-    return this.columns > 0
-      ? `max(${this.minColumnWidth}, (100% - ${this.columns - 1} * ${this.gap}) / ${this.columns})`
-      : this.minColumnWidth;
+  /** Normalize bare "0" to "0px" so calc() subtraction against % stays valid. */
+  get _safeGap() {
+    const clean = sanitizeCssValue(this.gap) || 'var(--space-lg)';
+    return clean === '0' ? '0px' : clean;
   }
 
-  // On the host, where it has always been and where a page can read it.
-  updated() {
-    this.style.setProperty('--min-col', this._minCol);
-    this.style.setProperty('--gap', this.gap);
+  /**
+   * The column minimum. With explicit columns, the max() of the absolute
+   * minimum and the column-derived one (minus a 1px epsilon so subpixel
+   * rounding never drops from N to N-1 columns): on wide viewports the column
+   * fraction is larger, capping at N columns; on narrow ones the absolute
+   * minimum wins and items wrap.
+   */
+  get _minCol() {
+    const safeMin = sanitizeCssValue(this.minColumnWidth) || '280px';
+    const min = safeMin === '0' ? '0px' : safeMin;
+    return this.columns > 0
+      ? `max(${min}, (100% - ${this.columns - 1} * ${this._safeGap} - 1px) / ${this.columns})`
+      : min;
   }
 
   render() {
-    // In the template too: the server renders it and never runs updated(), so
-    // a grid with columns or a gap of its own drew with the defaults and
-    // reflowed when its script arrived.
+    const vars = {};
+    if (this.columns > 0 || (this.minColumnWidth && this.minColumnWidth !== '280px')) {
+      vars['--_min-col'] = this._minCol;
+    }
+    if (this.gap && this.gap !== 'var(--space-lg)') {
+      vars['--_gap'] = this._safeGap;
+    }
     return html`
-      <div class="dashboard-grid" part="base grid" style=${styleMap({ '--min-col': this._minCol, '--gap': this.gap })}>
+      <div class="dashboard-grid" part="base grid" style=${styleMap(vars)}>
         <slot></slot>
       </div>
     `;

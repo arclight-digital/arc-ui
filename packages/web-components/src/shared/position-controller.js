@@ -158,7 +158,11 @@ export class PositionController {
     this.host = host;
     this.opts = opts;
     this._shown = false;
+    this._reshow = false;
     this._adoptedEl = null;
+    this._observedAnchor = null;
+    this._scrollRoots = [];
+    this._constrainedMaxHeight = false;
     this._update = this._update.bind(this);
     host.addController(this);
   }
@@ -179,11 +183,16 @@ export class PositionController {
     const floating = this.opts.floating();
     if (!floating) return;
 
+    this._reshow = false;
+
     // Unconditionally, not just on the first show: the panel element can change
     // identity while the controller stays shown, as it does when breadcrumb-menu
     // moves from one open crumb to the next.
     const isNewPanel = this._adoptedEl !== floating;
     const wasHidden = !this._shown;
+    const anchor = this.opts.anchor();
+    const anchorEl = anchor instanceof Element ? anchor : null;
+    const isNewAnchor = this._observedAnchor !== anchorEl;
     this._adopt(floating);
 
     if (wasHidden) {
@@ -194,16 +203,25 @@ export class PositionController {
       window.addEventListener('resize', this._update, RESIZE_LISTENER);
     }
 
-    // wasHidden as well as isNewPanel, because hide() disconnects the observer:
-    // reopening the same panel needs it wired up again.
-    if ((isNewPanel || wasHidden) && typeof ResizeObserver !== 'undefined') {
+    // Scroll events on elements inside an enclosing ShadowRoot (arc-dialog,
+    // arc-drawer, arc-sheet, arc-scroll-area, arc-app-shell) are non-composed
+    // and never reach window capture listeners, so subscribe to every ShadowRoot
+    // along the anchor's composed ancestor chain too.
+    if (wasHidden || isNewAnchor) {
+      this._bindScrollRoots(anchor);
+    }
+
+    // wasHidden and isNewAnchor as well as isNewPanel: hide() disconnects the
+    // observer, and hover-driven panels (uptime, activity-heatmap) move between
+    // anchors while keeping the same floating element.
+    if ((isNewPanel || wasHidden || isNewAnchor) && typeof ResizeObserver !== 'undefined') {
       this._resizeObserver ??= new ResizeObserver(this._update);
       this._resizeObserver.disconnect();
       this._resizeObserver.observe(floating);
-      const anchor = this.opts.anchor();
       // Only a real element can be observed; a pointer-coordinate anchor has no
       // box to watch.
-      if (anchor instanceof Element) this._resizeObserver.observe(anchor);
+      if (anchorEl) this._resizeObserver.observe(anchorEl);
+      this._observedAnchor = anchorEl;
     }
 
     this._update();
@@ -211,21 +229,74 @@ export class PositionController {
 
   /** Demote the panel out of the top layer and stop tracking. */
   hide() {
+    this._reshow = false;
     if (!this._shown) return;
     this._shown = false;
     this._placement = undefined;
+    this._observedAnchor = null;
     window.removeEventListener('scroll', this._update, SCROLL_LISTENER);
     window.removeEventListener('resize', this._update, RESIZE_LISTENER);
+    this._unbindScrollRoots();
     this._resizeObserver?.disconnect();
 
     const floating = this.opts.floating();
+    if (floating && this._constrainedMaxHeight) {
+      floating.style.maxHeight = '';
+      this._constrainedMaxHeight = false;
+    }
     if (floating?.isConnected && this._isOpenPopover(floating)) {
-      floating.hidePopover();
+      try {
+        floating.hidePopover();
+      } catch {
+        /* Popover may already have been dismissed or detached during teardown. */
+      }
+    }
+    if (this._adoptedEl && !this._adoptedEl.isConnected) {
+      this._adoptedEl = null;
     }
   }
 
+  hostConnected() {
+    if (!this._reshow) return;
+    this.host.updateComplete?.then(() => {
+      if (this.host.isConnected && this._reshow) {
+        this._reshow = false;
+        this.show();
+      }
+    });
+  }
+
   hostDisconnected() {
+    const wasShown = this._shown;
     this.hide();
+    this._reshow = wasShown;
+  }
+
+  _bindScrollRoots(anchor) {
+    this._unbindScrollRoots();
+    const roots = [];
+    let node = anchor instanceof Node ? anchor : this.host;
+    while (node) {
+      if (
+        typeof ShadowRoot !== 'undefined' &&
+        node instanceof ShadowRoot &&
+        !roots.includes(node)
+      ) {
+        roots.push(node);
+      }
+      node = node.assignedSlot ?? node.parentNode ?? node.host;
+    }
+    for (const root of roots) {
+      root.addEventListener('scroll', this._update, SCROLL_LISTENER);
+    }
+    this._scrollRoots = roots;
+  }
+
+  _unbindScrollRoots() {
+    for (const root of this._scrollRoots) {
+      root.removeEventListener('scroll', this._update, SCROLL_LISTENER);
+    }
+    this._scrollRoots = [];
   }
 
   /**
@@ -280,8 +351,10 @@ export class PositionController {
 
     const a = anchorRect(anchor);
     const { padding = 8, offset = 8, crossOffset = 0 } = this.opts;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    // clientWidth/clientHeight exclude classic OS scrollbars (~15px) so clamped
+    // panels do not paint underneath a viewport scrollbar.
+    const vw = document.documentElement?.clientWidth || window.innerWidth;
+    const vh = document.documentElement?.clientHeight || window.innerHeight;
 
     if (this.opts.matchWidth || this.opts.matchMinWidth) {
       // border-box, or the anchor's width would be applied to the panel's
@@ -290,6 +363,13 @@ export class PositionController {
       floating.style.boxSizing = 'border-box';
       const prop = this.opts.matchWidth ? 'width' : 'minWidth';
       floating.style[prop] = `${a.width}px`;
+    }
+
+    // Clear any maxHeight we previously imposed so offsetHeight reflects the
+    // panel's natural size before deciding which side to flip to.
+    if (this.opts.constrainSize && this._constrainedMaxHeight) {
+      floating.style.maxHeight = '';
+      this._constrainedMaxHeight = false;
     }
 
     // offsetWidth/offsetHeight rather than a rect: panels animate `transform`
@@ -310,40 +390,70 @@ export class PositionController {
     }
 
     const vertical = placement === 'top' || placement === 'bottom';
+
+    // Constrain height BEFORE computing/clamping `top`, so a capped panel placed
+    // above its anchor sits flush against `a.top - offset` rather than using its
+    // unconstrained height.
+    let effectiveH = h;
+    if (this.opts.constrainSize) {
+      const room = vertical
+        ? (placement === 'bottom' ? vh - (a.bottom + offset) : a.top - offset) - padding
+        : vh - 2 * padding;
+      const maxH = Math.max(room, 0);
+      floating.style.maxHeight = `${maxH}px`;
+      this._constrainedMaxHeight = true;
+      effectiveH = Math.min(h, maxH);
+    }
+
+    let isRtl = false;
+    if (vertical && (align === 'start' || align === 'end')) {
+      try {
+        isRtl = getComputedStyle(this.host).direction === 'rtl';
+      } catch {
+        isRtl = false;
+      }
+    }
+    const physicalAlign = isRtl
+      ? align === 'start'
+        ? 'end'
+        : align === 'end'
+          ? 'start'
+          : align
+      : align;
+
     let left;
     let top;
 
     if (vertical) {
-      top = placement === 'bottom' ? a.bottom + offset : a.top - h - offset;
+      top = placement === 'bottom' ? a.bottom + offset : a.top - effectiveH - offset;
       left =
-        (align === 'start' ? a.left : align === 'end' ? a.right - w : a.left + (a.width - w) / 2) +
-        crossOffset;
+        (physicalAlign === 'start'
+          ? a.left
+          : physicalAlign === 'end'
+            ? a.right - w
+            : a.left + (a.width - w) / 2) + crossOffset;
     } else {
       left = placement === 'right' ? a.right + offset : a.left - w - offset;
       top =
-        (align === 'start' ? a.top : align === 'end' ? a.bottom - h : a.top + (a.height - h) / 2) +
-        crossOffset;
+        (align === 'start'
+          ? a.top
+          : align === 'end'
+            ? a.bottom - effectiveH
+            : a.top + (a.height - effectiveH) / 2) + crossOffset;
     }
 
     if (this.opts.shift !== false) {
       // Only the cross axis shifts. Sliding the main axis would detach the
       // panel from its anchor, which reads as a bug rather than a fit.
       if (vertical) left = clamp(left, padding, vw - w - padding);
-      else top = clamp(top, padding, vh - h - padding);
+      else top = clamp(top, padding, vh - effectiveH - padding);
     }
 
     // Main-axis clamp regardless of `shift`: a panel taller than the space on
     // both sides has already failed to flip, and leaving it to overflow the
     // viewport means its far end is unreachable.
-    if (vertical) top = clamp(top, padding, vh - h - padding);
+    if (vertical) top = clamp(top, padding, vh - effectiveH - padding);
     else left = clamp(left, padding, vw - w - padding);
-
-    if (this.opts.constrainSize) {
-      const room = vertical
-        ? (placement === 'bottom' ? vh - (a.bottom + offset) : a.top - offset) - padding
-        : vh - 2 * padding;
-      floating.style.maxHeight = `${Math.max(room, 0)}px`;
-    }
 
     Object.assign(floating.style, {
       position: 'fixed',
@@ -366,16 +476,22 @@ export class PositionController {
 
   /**
    * Swap to the opposite side when the preferred one doesn't fit and the
-   * opposite one does. Never swaps into an equally bad fit: a panel too tall
-   * for either side stays on the side the author asked for and gets clamped.
+   * opposite one does. When `constrainSize` is enabled and neither side fits
+   * unconstrained, pick whichever side offers more room so the panel is not
+   * crushed into a tiny sliver.
    */
   _flip(placement, a, w, h, vw, vh, offset, padding) {
-    const fits = {
-      bottom: vh - a.bottom - offset - padding >= h,
-      top: a.top - offset - padding >= h,
-      right: vw - a.right - offset - padding >= w,
-      left: a.left - offset - padding >= w,
+    const room = {
+      bottom: vh - a.bottom - offset - padding,
+      top: a.top - offset - padding,
+      right: vw - a.right - offset - padding,
+      left: a.left - offset - padding,
     };
-    return fits[placement] || !fits[OPPOSITE[placement]] ? placement : OPPOSITE[placement];
+    const need = placement === 'top' || placement === 'bottom' ? h : w;
+    const opp = OPPOSITE[placement];
+    if (room[placement] >= need) return placement;
+    if (room[opp] >= need) return opp;
+    if (this.opts.constrainSize && room[opp] > room[placement]) return opp;
+    return placement;
   }
 }

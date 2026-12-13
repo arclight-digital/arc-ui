@@ -3,15 +3,15 @@
 // The `marketing` domain group — reachable as `@arclux/arc-ui/marketing`,
 // deliberately absent from the default `@arclux/arc-ui` barrel.
 
-export { ArcCarousel } from '../content/carousel.register.js';
-export { ArcComparison } from '../data/comparison.register.js';
-export { ArcComparisonColumn } from '../data/comparison-column.register.js';
-export { ArcCountdownTimer } from '../data/countdown-timer.register.js';
-export { ArcCtaBanner } from '../content/cta-banner.register.js';
-export { ArcFeatureCard } from '../content/feature-card.register.js';
-export { ArcGradientText } from '../typography/gradient-text.register.js';
-export { ArcHotspot } from '../content/hotspot.register.js';
-export { ArcImageCompare } from '../content/image-compare.register.js';
-export { ArcImageHotspots } from '../content/image-hotspots.register.js';
-export { ArcMarquee } from '../content/marquee.register.js';
-export { ArcTypewriter } from '../typography/typewriter.register.js';
+export { ArcCarousel } from '../content/carousel.js';
+export { ArcComparison } from '../data/comparison.js';
+export { ArcComparisonColumn } from '../data/comparison-column.js';
+export { ArcCountdownTimer } from '../data/countdown-timer.js';
+export { ArcCtaBanner } from '../content/cta-banner.js';
+export { ArcFeatureCard } from '../content/feature-card.js';
+export { ArcGradientText } from '../typography/gradient-text.js';
+export { ArcHotspot } from '../content/hotspot.js';
+export { ArcImageCompare } from '../content/image-compare.js';
+export { ArcImageHotspots } from '../content/image-hotspots.js';
+export { ArcMarquee } from '../content/marquee.js';
+export { ArcTypewriter } from '../typography/typewriter.js';

@@ -106,6 +106,7 @@ export class DismissController {
   }
 
   activate() {
+    this._reactivate = false;
     if (this._active) return;
     this._active = true;
     if (this._pointer) document.addEventListener('pointerdown', this._onPointerDown, true);
@@ -116,6 +117,7 @@ export class DismissController {
   }
 
   deactivate() {
+    this._reactivate = false;
     if (!this._active) return;
     this._active = false;
     document.removeEventListener('pointerdown', this._onPointerDown, true);
@@ -136,12 +138,15 @@ export class DismissController {
    * a move, or every reparent re-arms every dismissable component on the page.
    */
   hostConnected() {
-    if (this._reactivate) this.activate();
+    if (!this._reactivate) return;
+    this._reactivate = false;
+    this.activate();
   }
 
   hostDisconnected() {
-    this._reactivate = this._active;
+    const wasActive = this._active;
     this.deactivate();
+    this._reactivate = wasActive;
   }
 
   /** The element that counts as "inside", or null when there is none. */

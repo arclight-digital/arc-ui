@@ -2,6 +2,14 @@ import { LitElement, css, nothing } from 'lit';
 import { isEditingTarget } from '../shared/editing-target.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
 
+const BARE_MODIFIERS = new Set(['control', 'shift', 'alt', 'meta']);
+const KEY_ALIASES = {
+  space: ' ',
+  spacebar: ' ',
+  plus: '+',
+  esc: 'escape',
+};
+
 /**
  * Invisible keyboard shortcut listener. Supports modifier combos ("ctrl+k", "meta+shift+p") and
  * chord sequences ("g i" = press g, then i), and fires an event when the key pattern is matched.
@@ -66,25 +74,44 @@ export class ArcHotkey extends DeclaredPropsMixin(LitElement) {
    * Chords are space-separated: "g i" means press g, release, press i.
    */
   _parseKeys() {
-    if (!this.keys) {
+    const raw = (this.keys || '').trim();
+    if (!raw) {
       this._parsedChords = [];
       return;
     }
 
-    this._parsedChords = this.keys.split(/\s+/).map((combo) => {
-      const parts = combo.toLowerCase().split('+');
-      const key = parts.pop();
-      return {
-        key,
-        ctrl: parts.includes('ctrl') || parts.includes('control'),
-        meta: parts.includes('meta') || parts.includes('cmd') || parts.includes('command'),
-        shift: parts.includes('shift'),
-        alt: parts.includes('alt') || parts.includes('option'),
-      };
-    });
+    this._parsedChords = raw
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((combo) => {
+        const lower = combo.toLowerCase();
+        // Support literal '+' key such as "+" or "ctrl++".
+        let key = '';
+        let mods = [];
+        if (lower === '+') {
+          key = '+';
+        } else if (lower.endsWith('++')) {
+          key = '+';
+          mods = lower.slice(0, -2).split('+').filter(Boolean);
+        } else {
+          const parts = lower.split('+').filter(Boolean);
+          const tail = parts.pop() || '';
+          key = KEY_ALIASES[tail] ?? tail;
+          mods = parts;
+        }
+        return {
+          key,
+          ctrl: mods.includes('ctrl') || mods.includes('control'),
+          meta: mods.includes('meta') || mods.includes('cmd') || mods.includes('command'),
+          shift: mods.includes('shift'),
+          alt: mods.includes('alt') || mods.includes('option'),
+        };
+      })
+      .filter((c) => c.key !== '');
   }
 
   _matchesCombo(e, combo) {
+    if (!e.key) return false;
     const key = e.key.toLowerCase();
     if (key !== combo.key) return false;
     if (combo.ctrl !== (e.ctrlKey || false)) return false;
@@ -95,7 +122,7 @@ export class ArcHotkey extends DeclaredPropsMixin(LitElement) {
   }
 
   _onKeydown(e) {
-    if (this.disabled || !this._parsedChords.length) return;
+    if (this.disabled || !this._parsedChords.length || !e.key) return;
 
     // Skip if focus is in a text-entry element (unless global).
     //
@@ -104,6 +131,10 @@ export class ArcHotkey extends DeclaredPropsMixin(LitElement) {
     // ARC-TEXTAREA, matched nothing, and the hotkey fired while the user was
     // typing. isEditingTarget reads composedPath()[0] instead.
     if (!this.global && isEditingTarget(e)) return;
+
+    // Bare modifier presses (Ctrl, Shift, Alt, Meta) while awaiting the next
+    // step in a chord should not abort the active chord sequence.
+    if (this._chordIndex > 0 && BARE_MODIFIERS.has(e.key.toLowerCase())) return;
 
     const expected = this._parsedChords[this._chordIndex];
     if (!expected) return;

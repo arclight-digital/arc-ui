@@ -4,6 +4,7 @@ import { buttonVariantStyles } from '../button-styles.js';
 import { isLoneSlottedAnchor } from '../shared/anchor-adoption.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
+import { sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
  * Primary call-to-action element with three visual variants that map to action hierarchy. Supports
@@ -81,13 +82,12 @@ export class ArcButton extends DeclaredPropsMixin(LitElement) {
         text-transform: uppercase;
         letter-spacing: var(--label-spacing);
         border: 1px solid transparent;
-        /* Pill. Circles are the house shape (the library is called ARC) and
-           the round icon-only controls, the tags, the badges and the toggles
-           already read that way; a rounded rectangle here was the odd one out
-           on a row that contains all of them. Breaking, and deliberately so:
-           there is no opt-out prop, because one shape being the shape is the
-           point. Groups follow via --_group-radius in button-group.js. */
-        border-radius: var(--radius-full);
+        /* Pill by default; arc-button-group overrides individual logical corners
+           via --_btn-radius-{ss,se,es,ee} so joined buttons share seamless edges. */
+        border-start-start-radius: var(--_btn-radius-ss, var(--radius-full));
+        border-start-end-radius: var(--_btn-radius-se, var(--radius-full));
+        border-end-start-radius: var(--_btn-radius-es, var(--radius-full));
+        border-end-end-radius: var(--_btn-radius-ee, var(--radius-full));
         cursor: pointer;
         transition:
           background var(--transition-base),
@@ -167,6 +167,44 @@ export class ArcButton extends DeclaredPropsMixin(LitElement) {
     this._hasPrefix = false;
     this._hasSuffix = false;
     this._slottedAnchor = false;
+    this._onHostClickCapture = this._onHostClickCapture.bind(this);
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.addEventListener('click', this._onHostClickCapture, true);
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.removeEventListener('click', this._onHostClickCapture, true);
+  }
+
+  _onHostClickCapture(e) {
+    if (this.disabled || this.loading) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }
+
+  /**
+   * Forward focus to the internal button, link, or adopted slotted anchor.
+   *
+   * @param {FocusOptions} [options]
+   * @returns {void}
+   */
+  focus(options) {
+    if (this._slottedAnchor) {
+      const slot = this.shadowRoot?.querySelector('slot.btn-slot');
+      const anchor = slot?.assignedElements({ flatten: true })[0];
+      if (anchor && typeof anchor.focus === 'function') {
+        anchor.focus(options);
+        return;
+      }
+    }
+    const target = this.shadowRoot?.querySelector('.btn');
+    if (target) target.focus(options);
+    else super.focus(options);
   }
 
   /**
@@ -175,7 +213,8 @@ export class ArcButton extends DeclaredPropsMixin(LitElement) {
    * silently do nothing. Bridge the gap by finding the nearest arc-form or
    * native <form> and submitting/resetting it explicitly.
    */
-  _handleClick() {
+  _handleClick(e) {
+    if (e.defaultPrevented || this.disabled || this.loading) return;
     if (this.type !== 'submit' && this.type !== 'reset') return;
     const form = this.closest('arc-form, form');
     if (!form) return;
@@ -240,7 +279,8 @@ export class ArcButton extends DeclaredPropsMixin(LitElement) {
       // how the platform removes a link from the tab order; aria-disabled keeps
       // it announced, and role="link" keeps it a link once href is gone.
       const off = this.disabled || this.loading;
-      return html`<a class="btn" href=${off ? nothing : this.href} role=${off ? 'link' : nothing} aria-disabled=${off ? 'true' : nothing} part="base button">${this._renderContent()}</a>`;
+      const safeHref = sanitizeUrl(this.href);
+      return html`<a class="btn" href=${off || !safeHref ? nothing : safeHref} role=${off || !safeHref ? 'link' : nothing} aria-disabled=${off ? 'true' : nothing} part="base button">${this._renderContent()}</a>`;
     }
     if (this._slottedAnchor) {
       return html`<slot class="btn-slot" @slotchange=${this._onDefaultSlotChange}></slot>`;

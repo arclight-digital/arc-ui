@@ -1,8 +1,11 @@
 {
   "name": "@arclux/arc-ui-angular",
-  "version": "4.9.2",
+  "version": "5.0.0",
   "description": "Angular standalone component wrappers for ARC UI Web Components.",
-  "sideEffects": false,
+  "sideEffects": [
+    "./fesm2022/**/*.mjs",
+    "./esm2022/**/*.mjs"
+  ],
   "type": "module",
   "scripts": {
     "build": "ng-packagr -p ng-package.json -c tsconfig.json",

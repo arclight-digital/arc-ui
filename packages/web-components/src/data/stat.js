@@ -117,6 +117,27 @@ export class ArcStat extends DeclaredPropsMixin(LitElement) {
         filter: none;
       }
       :host([plain]) .stat__rule { display: none; }
+
+      @media (forced-colors: active) {
+        .stat__value {
+          background: none;
+          -webkit-text-fill-color: CanvasText;
+          color: CanvasText;
+          filter: none;
+        }
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
     `,
   ];
 
@@ -129,20 +150,23 @@ export class ArcStat extends DeclaredPropsMixin(LitElement) {
   }
 
   render() {
-    const arrowUp = html`<svg class="stat__trend-arrow" viewBox="0 0 16 16" fill="currentColor"><path d="M8 3.5l4.5 5H3.5z"/></svg>`;
-    const arrowDown = html`<svg class="stat__trend-arrow" viewBox="0 0 16 16" fill="currentColor"><path d="M8 12.5l4.5-5H3.5z"/></svg>`;
-    const dash = html`<svg class="stat__trend-arrow" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="7" width="10" height="2" rx="1"/></svg>`;
+    const arrowUp = html`<svg class="stat__trend-arrow" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 3.5l4.5 5H3.5z"/></svg>`;
+    const arrowDown = html`<svg class="stat__trend-arrow" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 12.5l4.5-5H3.5z"/></svg>`;
+    const dash = html`<svg class="stat__trend-arrow" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="7" width="10" height="2" rx="1"/></svg>`;
+    const trendLabel =
+      this.trend === 'up' ? 'Trending up' : this.trend === 'down' ? 'Trending down' : 'Unchanged';
 
     return html`
       <div class="stat" part="base stat">
         <span class="stat__value" part="value">${this.value}</span>
-        <span class="stat__rule"></span>
+        <span class="stat__rule" aria-hidden="true"></span>
         <span class="stat__label" part="label">${this.label}</span>
         ${
           this.trend
             ? html`
           <span class="stat__trend" part="trend">
             ${this.trend === 'up' ? arrowUp : this.trend === 'down' ? arrowDown : dash}
+            <span class="sr-only">${trendLabel}${this.change ? ' ' : ''}</span>
             ${this.change || ''}
           </span>
         `

@@ -285,6 +285,62 @@ const PROPERTY_SAMPLES = {
       ]}
     ></arc-activity-heatmap>`,
   }),
+  'arc-data-grid': () => ({
+    template: html`<arc-data-grid
+      selectable
+      sortable
+      .columns=${[
+        { key: 'name', label: 'Name', sortable: true },
+        { key: 'score', label: 'Score', sortable: true, align: 'right', width: '120px' },
+      ]}
+      .rows=${[
+        { name: 'Ada', score: 98 },
+        { name: 'Grace', score: 100 },
+      ]}
+    ></arc-data-grid>`,
+  }),
+  'arc-chart': () => ({
+    template: html`<arc-chart
+      type="line"
+      label="Weekly throughput"
+      .data=${[
+        { label: 'Mon', value: 12 },
+        { label: 'Tue', value: 19 },
+        { label: 'Wed', value: 15 },
+      ]}
+    ></arc-chart>`,
+  }),
+  'arc-kanban': () => ({
+    template: html`<arc-kanban
+      .columns=${[
+        { id: 'todo', title: 'To Do' },
+        { id: 'done', title: 'Done' },
+      ]}
+      .cards=${[
+        { id: 'c1', column: 'todo', title: 'Audit components', tags: ['ui'] },
+        { id: 'c2', column: 'done', title: 'Ship fixes', tags: ['release'] },
+      ]}
+    ></arc-kanban>`,
+  }),
+  'arc-bar-list': () => ({
+    template: html`<arc-bar-list
+      .items=${[
+        { label: 'Chromium', value: 64, href: '/browsers/chromium' },
+        { label: 'Firefox', value: 22 },
+        { label: 'WebKit', value: 14 },
+      ]}
+    ></arc-bar-list>`,
+  }),
+  'arc-transfer-list': () => ({
+    template: html`<arc-transfer-list
+      .items=${[
+        { key: 'read', label: 'Read' },
+        { key: 'write', label: 'Write' },
+        { key: 'admin', label: 'Admin', disabled: true },
+      ]}
+      .targetKeys=${['read']}
+    ></arc-transfer-list>`,
+  }),
 };
 
 const all = components().filter(({ tag }) => !CLIENT_ONLY[tag]);

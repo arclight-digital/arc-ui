@@ -2,7 +2,6 @@ import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, int } from '../shared/props.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
-import '../input/copy-button.js';
 
 /** Every connected group, for keeping groups that share a `sync-key` together. */
 const groups = new Set();
@@ -160,6 +159,7 @@ export class ArcCodeGroup extends DeclaredPropsMixin(LitElement) {
     this._tabs = [];
     this._blocks = [];
     this._adopted = false;
+    this._capturePrime = { handleEvent: (e) => this._primeCopy(e), capture: true };
   }
 
   connectedCallback() {
@@ -181,10 +181,19 @@ export class ArcCodeGroup extends DeclaredPropsMixin(LitElement) {
     return (
       block.label ||
       block.getAttribute('label') ||
+      block.filename ||
       block.getAttribute('filename') ||
+      block.language ||
       block.getAttribute('language') ||
       `Tab ${i + 1}`
     );
+  }
+
+  _adoptSyncChoice() {
+    if (!this.syncKey || !this._tabs.length) return;
+    const stored = readChoice(this.syncKey);
+    const at = stored === null ? -1 : this._tabs.indexOf(stored);
+    if (at >= 0) this.selected = at;
   }
 
   /**
@@ -194,16 +203,23 @@ export class ArcCodeGroup extends DeclaredPropsMixin(LitElement) {
    * arrive one update later.
    */
   _onSlotChange(e) {
+    const prevBlocks = this._blocks;
     this._blocks = e.target
       .assignedElements({ flatten: true })
       .filter((el) => el.localName === 'arc-code-block');
+    for (const old of prevBlocks) {
+      if (!this._blocks.includes(old)) {
+        old.removeAttribute('data-grouped');
+        old.hidden = false;
+      }
+    }
     this._blocks.forEach((block) => block.setAttribute('data-grouped', ''));
     this._tabs = this._blocks.map((block, i) => this._nameOf(block, i));
-    if (!this._adopted && this.syncKey) {
+    // Only read browser-only localStorage after first update so pre-hydration
+    // slotReaders match the server's selected index (avoiding noCommit desync).
+    if (this.hasUpdated && !this._adopted && this.syncKey) {
       this._adopted = true;
-      const stored = readChoice(this.syncKey);
-      const at = stored === null ? -1 : this._tabs.indexOf(stored);
-      if (at >= 0) this.selected = at;
+      this._adoptSyncChoice();
     }
     this._showSelected();
   }
@@ -223,6 +239,10 @@ export class ArcCodeGroup extends DeclaredPropsMixin(LitElement) {
 
   updated(changed) {
     super.updated?.(changed);
+    if (changed.has('syncKey') && changed.get('syncKey') !== undefined) {
+      this._adopted = Boolean(this.syncKey);
+      if (this.syncKey) this._adoptSyncChoice();
+    }
     if (changed.has('selected')) this._showSelected();
   }
 
@@ -295,6 +315,7 @@ export class ArcCodeGroup extends DeclaredPropsMixin(LitElement) {
                 type="button"
                 role="tab"
                 aria-selected=${i === index ? 'true' : 'false'}
+                aria-controls="panel"
                 tabindex=${i === index ? '0' : '-1'}
                 part=${['tab', i === index ? 'tab-selected' : ''].join(' ').trim()}
                 @click=${() => this._select(i, { user: true })}
@@ -305,16 +326,19 @@ export class ArcCodeGroup extends DeclaredPropsMixin(LitElement) {
           </div>
           <div class="code-group__copy">
             <arc-copy-button
+              .value=${this._blocks[index]?.code ?? ''}
               icon-only
               label="Copy code"
               part="copy"
               @pointerdown=${this._primeCopy}
               @keydown=${this._primeCopy}
               @focusin=${this._primeCopy}
+              @click=${this._capturePrime}
             ></arc-copy-button>
           </div>
         </div>
         <div
+          id="panel"
           class="code-group__panel"
           role="tabpanel"
           aria-labelledby=${this._tabs.length ? `tab-${index}` : nothing}

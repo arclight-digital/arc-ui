@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
 
@@ -13,6 +13,7 @@ import { DeclaredPropsMixin, flag } from '../shared/props.js';
  * @prop {number} delay - Initial delay in milliseconds before typing starts
  * @prop {boolean} cursor - Show a blinking cursor during and after typing
  * @prop {boolean} loop - Loop the animation indefinitely
+ * @prop {boolean} nowrap - Prevent line wrapping inside the typed text
  * @prop {number} pauseEnd - Milliseconds to pause at the end before looping
  * @fires {CustomEvent<void>} arc-complete - Fired when the typing animation finishes revealing all characters
  * @slot none
@@ -29,6 +30,7 @@ export class ArcTypewriter extends DeclaredPropsMixin(LitElement) {
     nowrap: flag(false),
     pauseEnd: { type: Number, reflect: true, attribute: 'pause-end' },
     _displayText: { state: true },
+    _started: { state: true },
     _complete: { state: true },
   };
 
@@ -62,6 +64,15 @@ export class ArcTypewriter extends DeclaredPropsMixin(LitElement) {
         animation: blink 1s step-end infinite;
       }
 
+      .typewriter__sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
       @keyframes blink {
         50% { opacity: 0; }
       }
@@ -89,7 +100,10 @@ export class ArcTypewriter extends DeclaredPropsMixin(LitElement) {
     this.delay = 0;
     this.pauseEnd = 2000;
     this._displayText = '';
+    this._started = false;
     this._complete = false;
+    this._charIndex = 0;
+    this._chars = [];
     this._timeoutId = null;
     this._reducedMotion = false;
   }
@@ -98,14 +112,37 @@ export class ArcTypewriter extends DeclaredPropsMixin(LitElement) {
     super.connectedCallback();
     this._mqListener = (e) => {
       this._reducedMotion = e.matches;
+      if (this._reducedMotion && this._started && !this._complete) {
+        this._clearTimeout();
+        this._displayText = this.text || '';
+        this._charIndex = this._chars.length;
+        this._complete = true;
+        this.dispatchEvent(new CustomEvent('arc-complete', { bubbles: true, composed: true }));
+      }
     };
-    this._mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    this._reducedMotion = this._mq.matches;
-    this._mq.addEventListener('change', this._mqListener);
+    this._mq =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    this._reducedMotion = Boolean(this._mq?.matches);
+    this._mq?.addEventListener('change', this._mqListener);
+
+    if (this.hasUpdated && !this._complete && this._timeoutId === null && this.text) {
+      if (this._reducedMotion) {
+        this._displayText = this.text;
+        this._complete = true;
+        this.dispatchEvent(new CustomEvent('arc-complete', { bubbles: true, composed: true }));
+      } else {
+        this._chars = [...this.text];
+        this._timeoutId = setTimeout(() => this._typeNextChar(this._charIndex), this.speed);
+      }
+    }
   }
 
   firstUpdated() {
-    this._startAnimation();
+    queueMicrotask(() => {
+      if (this.isConnected) this._startAnimation();
+    });
   }
 
   updated(changed) {
@@ -131,10 +168,14 @@ export class ArcTypewriter extends DeclaredPropsMixin(LitElement) {
 
   _startAnimation() {
     this._clearTimeout();
+    this._started = true;
     this._complete = false;
+    this._chars = [...(this.text || '')];
+    this._charIndex = 0;
 
     if (this._reducedMotion || !this.text) {
       this._displayText = this.text || '';
+      this._charIndex = this._chars.length;
       this._complete = true;
       this.dispatchEvent(new CustomEvent('arc-complete', { bubbles: true, composed: true }));
       return;
@@ -145,7 +186,9 @@ export class ArcTypewriter extends DeclaredPropsMixin(LitElement) {
   }
 
   _typeNextChar(index) {
-    if (index >= this.text.length) {
+    this._timeoutId = null;
+    const chars = this._chars;
+    if (index >= chars.length) {
       this._complete = true;
       this.dispatchEvent(new CustomEvent('arc-complete', { bubbles: true, composed: true }));
 
@@ -155,7 +198,8 @@ export class ArcTypewriter extends DeclaredPropsMixin(LitElement) {
       return;
     }
 
-    this._displayText = this.text.slice(0, index + 1);
+    this._charIndex = index + 1;
+    this._displayText = chars.slice(0, index + 1).join('');
     this._timeoutId = setTimeout(() => this._typeNextChar(index + 1), this.speed);
   }
 
@@ -170,7 +214,10 @@ export class ArcTypewriter extends DeclaredPropsMixin(LitElement) {
 
   render() {
     const classes = `typewriter${this._complete ? ' typewriter--done' : ''}`;
+    const visible = this._started ? this._displayText : this.text || '';
 
-    return html`<span class=${classes} part="base text">${this._displayText}</span>`;
+    return html`${
+      this.text ? html`<span class="typewriter__sr">${this.text}</span>` : nothing
+    }<span class=${classes} part="base text" aria-hidden="true">${visible}</span>`;
   }
 }

@@ -37,46 +37,67 @@ export class ArcButtonGroup extends DeclaredPropsMixin(LitElement) {
 
       .button-group {
         display: inline-flex;
-        border-radius: var(--radius-md);
-        overflow: hidden;
       }
 
       :host([orientation="vertical"]) .button-group {
         flex-direction: column;
       }
 
-      /* Remove inner radii: connected borders */
+      /* Remove inner radii via inheritable corner custom properties (piercing
+         arc-button's shadow root) as well as logical corners for plain slotted
+         <button> elements. */
       ::slotted(*) {
-        --radius-md: 0;
-        --radius-sm: 0;
-        --radius-lg: 0;
-        border-radius: 0 !important;
+        --_btn-radius-ss: 0;
+        --_btn-radius-se: 0;
+        --_btn-radius-es: 0;
+        --_btn-radius-ee: 0;
+        border-radius: 0;
       }
 
-      /* Horizontal: first/last get outer radii */
+      /* Horizontal: first/last get logical inline start/end outer radii */
       :host(:not([orientation="vertical"])) ::slotted(:first-child) {
-        border-radius: var(--_group-radius) 0 0 var(--_group-radius) !important;
+        --_btn-radius-ss: var(--_group-radius);
+        --_btn-radius-es: var(--_group-radius);
+        border-start-start-radius: var(--_group-radius);
+        border-end-start-radius: var(--_group-radius);
       }
 
       :host(:not([orientation="vertical"])) ::slotted(:last-child) {
-        border-radius: 0 var(--_group-radius) var(--_group-radius) 0 !important;
+        --_btn-radius-se: var(--_group-radius);
+        --_btn-radius-ee: var(--_group-radius);
+        border-start-end-radius: var(--_group-radius);
+        border-end-end-radius: var(--_group-radius);
       }
 
       :host(:not([orientation="vertical"])) ::slotted(:only-child) {
-        border-radius: var(--_group-radius) !important;
+        --_btn-radius-ss: var(--_group-radius);
+        --_btn-radius-se: var(--_group-radius);
+        --_btn-radius-es: var(--_group-radius);
+        --_btn-radius-ee: var(--_group-radius);
+        border-radius: var(--_group-radius);
       }
 
-      /* Vertical: first/last get outer radii */
+      /* Vertical: first/last get top/bottom outer radii */
       :host([orientation="vertical"]) ::slotted(:first-child) {
-        border-radius: var(--_group-radius) var(--_group-radius) 0 0 !important;
+        --_btn-radius-ss: var(--_group-radius);
+        --_btn-radius-se: var(--_group-radius);
+        border-start-start-radius: var(--_group-radius);
+        border-start-end-radius: var(--_group-radius);
       }
 
       :host([orientation="vertical"]) ::slotted(:last-child) {
-        border-radius: 0 0 var(--_group-radius) var(--_group-radius) !important;
+        --_btn-radius-es: var(--_group-radius);
+        --_btn-radius-ee: var(--_group-radius);
+        border-end-start-radius: var(--_group-radius);
+        border-end-end-radius: var(--_group-radius);
       }
 
       :host([orientation="vertical"]) ::slotted(:only-child) {
-        border-radius: var(--_group-radius) !important;
+        --_btn-radius-ss: var(--_group-radius);
+        --_btn-radius-se: var(--_group-radius);
+        --_btn-radius-es: var(--_group-radius);
+        --_btn-radius-ee: var(--_group-radius);
+        border-radius: var(--_group-radius);
       }
 
       /* Collapse borders between items */

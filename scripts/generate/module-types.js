@@ -94,19 +94,32 @@ try {
     if (!fs.existsSync(from)) {
       throw new Error(`generate-module-types: tsc emitted no declaration for ${rel}`);
     }
+    let text = fs.readFileSync(from, 'utf-8');
+    // Strip bare relative side-effect imports (e.g. `import './ssr-client-slots.js';`
+    // in hydrate.d.ts) whose targets are internal non-exported modules with no types.
+    const stripped = text.replace(/^import\s+'(\.[^']+)';\s*\n?/gm, (line, spec) => {
+      const target = path.join(path.dirname(rel), spec).replace(/\.js$/, '.d.ts');
+      const targetEntry = path.join(srcDir, path.dirname(rel), spec);
+      return entries.includes(targetEntry) || fs.existsSync(path.join(typesDir, target))
+        ? line
+        : '';
+    });
+    if (stripped !== text) {
+      text = stripped.trimEnd();
+      if (!/\bexport\b/.test(text)) text += '\nexport {};\n';
+      else text += '\n';
+    }
     const to = path.join(typesDir, rel);
     fs.mkdirSync(path.dirname(to), { recursive: true });
-    fs.copyFileSync(from, to);
+    fs.writeFileSync(to, text);
     copied.push(rel);
   }
 
-  // These declarations currently reference nothing inside the package, so
-  // copying them in isolation is complete. If that ever changes, the sibling
-  // would resolve to a file that was never copied — fail rather than ship a
-  // declaration with a dangling import.
+  // Verify no emitted declaration carries a dangling relative import — either
+  // `from './...'` OR bare side-effect `import './...'`.
   for (const rel of copied) {
     const text = fs.readFileSync(path.join(typesDir, rel), 'utf-8');
-    for (const m of text.matchAll(/from\s+'(\.[^']+)'/g)) {
+    for (const m of text.matchAll(/(?:from|\bimport)\s+'(\.[^']+)'/g)) {
       const target = path
         .join(path.dirname(rel), m[1])
         .replace(/\.js$/, '.d.ts');

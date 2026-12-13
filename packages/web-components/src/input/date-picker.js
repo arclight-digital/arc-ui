@@ -50,7 +50,10 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
     label: { type: String },
     open: flag(false, { blockedBy: 'disabled' }),
     locale: { type: String },
-    firstDayOfWeek: { type: Number, attribute: 'first-day-of-week' },
+    firstDayOfWeek: oneOf([0, 1, 2, 3, 4, 5, 6, 7], {
+      default: 0,
+      attribute: 'first-day-of-week',
+    }),
     _viewMonth: { state: true },
     _viewYear: { state: true },
     _mode: { state: true },
@@ -286,7 +289,7 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
 
       .day.selected {
         background: var(--interactive);
-        color: var(--text-primary);
+        color: var(--on-accent);
         font-weight: var(--font-label-weight, 600);
       }
 
@@ -327,7 +330,6 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
     this.disabled = false;
     this.label = '';
     this.locale = '';
-    this.firstDayOfWeek = 0;
     this._mode = 'days'; // 'days' | 'months' | 'years'
     this._focusedIso = null;
 
@@ -369,8 +371,18 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
 
   _handleEscape(e) {
     if (this.open && e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
       this.open = false;
       this.shadowRoot.querySelector('input')?.focus();
+    }
+  }
+
+  _onInputKeydown(e) {
+    if (this.disabled || this.readonly) return;
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!this.open) this.open = true;
     }
   }
 
@@ -392,6 +404,9 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
    */
   willUpdate(changed) {
     super.willUpdate(changed);
+    if (changed.has('readonly') && this.readonly && this.open) {
+      this.open = false;
+    }
     if (!changed.has('open')) return;
 
     if (!this.open) {
@@ -412,16 +427,29 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
     if (this._mode === 'days') this._mode = 'months';
     else if (this._mode === 'months') this._mode = 'years';
     else this._mode = 'days';
+    this.updateComplete.then(() => {
+      const target =
+        this._mode === 'days'
+          ? this.shadowRoot?.querySelector('.day[tabindex="0"]')
+          : this.shadowRoot?.querySelector('.picker-cell.current, .picker-cell');
+      target?.focus();
+    });
   }
 
   _selectMonth(month) {
     this._viewMonth = month;
     this._mode = 'days';
+    this.updateComplete.then(() => {
+      this.shadowRoot?.querySelector('.day[tabindex="0"]')?.focus();
+    });
   }
 
   _selectYear(year) {
     this._viewYear = year;
     this._mode = 'months';
+    this.updateComplete.then(() => {
+      this.shadowRoot?.querySelector('.picker-cell.current, .picker-cell')?.focus();
+    });
   }
 
   _prevMonth() {
@@ -455,8 +483,11 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
   }
 
   _selectDate(dateStr) {
+    if (this.disabled || this.readonly || this._isDisabledDate(dateStr)) return;
     this.value = dateStr;
     this.open = false;
+    this._updateFormValue();
+    this.shadowRoot?.querySelector('input')?.focus();
 
     this.dispatchEvent(
       new CustomEvent('arc-change', {
@@ -490,7 +521,15 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
     if (!isoDate) return '';
     const d = new Date(isoDate + 'T00:00:00');
     if (isNaN(d)) return isoDate;
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    try {
+      return d.toLocaleDateString(this.locale || 'en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      });
+    } catch {
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
   }
 
   _buildCalendarDays() {
@@ -554,9 +593,9 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
   }
 
   /** Human-readable label for a day button, e.g. "July 13, 2026" */
-  _dayAriaLabel(iso) {
+  _dayAriaLabel(iso, monthsLong = monthNames('long', this.locale || undefined)) {
     const [y, m, d] = iso.split('-').map(Number);
-    return `${this._getMonthName(m - 1)} ${d}, ${y}`;
+    return `${monthsLong[m - 1]} ${d}, ${y}`;
   }
 
   _onDaysKeydown(e) {
@@ -626,7 +665,9 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
   }
 
   render() {
-    const weekdays = weekdayNames('short', this.locale || undefined, this._firstDay);
+    const locale = this.locale || undefined;
+    const monthsLong = monthNames('long', locale);
+    const weekdays = weekdayNames('short', locale, this._firstDay);
     const days = this._buildCalendarDays();
     const tabStopIso = this._getTabStopIso(days);
 
@@ -647,6 +688,7 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
             aria-expanded=${this.open ? 'true' : 'false'}
             aria-label=${this.label || 'Choose date'}
             @click=${this._toggleDropdown}
+            @keydown=${this._onInputKeydown}
           />
           <span class="calendar-icon" aria-hidden="true">\u{1F4C5}</span>
         </div>
@@ -656,17 +698,17 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
             ? html`
           <div class="dropdown" part="dropdown" role="dialog" aria-label="Date picker">
             <div class="calendar-header">
-              <button class="nav-btn" @click=${this._prev} aria-label=${this._mode === 'days' ? 'Previous month' : this._mode === 'months' ? 'Previous year' : 'Previous years'}>\u2039</button>
-              <button class="calendar-title" @click=${this._cycleMode}>
+              <button class="nav-btn" type="button" @click=${this._prev} aria-label=${this._mode === 'days' ? 'Previous month' : this._mode === 'months' ? 'Previous year' : 'Previous years'}>\u2039</button>
+              <button class="calendar-title" type="button" @click=${this._cycleMode}>
                 ${
                   this._mode === 'days'
-                    ? `${this._getMonthName(this._viewMonth)} ${this._viewYear}`
+                    ? `${monthsLong[this._viewMonth]} ${this._viewYear}`
                     : this._mode === 'months'
                       ? `${this._viewYear}`
                       : `${this._viewYear - 5} – ${this._viewYear + 6}`
                 }
               </button>
-              <button class="nav-btn" @click=${this._next} aria-label=${this._mode === 'days' ? 'Next month' : this._mode === 'months' ? 'Next year' : 'Next years'}>\u203A</button>
+              <button class="nav-btn" type="button" @click=${this._next} aria-label=${this._mode === 'days' ? 'Next month' : this._mode === 'months' ? 'Next year' : 'Next years'}>\u203A</button>
             </div>
 
             ${
@@ -680,11 +722,12 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
                   (d) => html`
                   <button
                     class="day ${d.outside ? 'outside' : ''} ${d.today ? 'today' : ''} ${d.selected ? 'selected' : ''} ${d.disabled ? 'disabled' : ''}"
+                    type="button"
                     ?disabled=${d.disabled}
                     tabindex=${d.iso === tabStopIso ? '0' : '-1'}
                     data-iso=${d.iso}
                     @click=${() => !d.disabled && this._selectDate(d.iso)}
-                    aria-label="${this._dayAriaLabel(d.iso)}"
+                    aria-label="${this._dayAriaLabel(d.iso, monthsLong)}"
                     aria-pressed=${d.selected ? 'true' : 'false'}
                   >${d.day}</button>
                 `,
@@ -694,10 +737,11 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
                 : this._mode === 'months'
                   ? html`
               <div class="picker-grid">
-                ${monthNames('short', this.locale || undefined).map(
+                ${monthNames('short', locale).map(
                   (name, i) => html`
                   <button
                     class="picker-cell ${i === this._viewMonth ? 'current' : ''}"
+                    type="button"
                     @click=${() => this._selectMonth(i)}
                   >${name}</button>
                 `,
@@ -710,6 +754,7 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
                   (y) => html`
                   <button
                     class="picker-cell ${y === this._viewYear ? 'current' : ''}"
+                    type="button"
                     @click=${() => this._selectYear(y)}
                   >${y}</button>
                 `,

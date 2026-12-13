@@ -2,30 +2,22 @@
 // (it only replaces files carrying its header). See the React wrapper for the
 // reasoning: virtualization is the one case where the wrapper has to own the
 // rows, because only Solid can create a Solid row.
-import { createSignal, For, onCleanup, onMount, splitProps, type Component, type JSX } from 'solid-js';
+import { createSignal, For, onCleanup, omit } from 'solid-js';
+import { dynamic, isServer, type JSX } from '@solidjs/web';
 import '@arclux/arc-ui/virtual-list';
 
-// `solid-js/jsx-runtime`, not `solid-js`. Under the standard Solid setup —
-// `jsx: "preserve"`, `jsxImportSource: "solid-js"` — TypeScript resolves
-// JSX.IntrinsicElements through the jsx-runtime entry, and augmenting the main
-// entry declares a second, unrelated JSX namespace that nothing consults. There
-// is no diagnostic for it, because merging into an unused namespace is not an
-// error. prism 3.0 fixed this in the 200 wrappers it generates; this file is
-// hand-authored and prism does not touch it, so it carried the dead form until
-// the generated ones changed around it.
-declare module 'solid-js/jsx-runtime' {
-  namespace JSX {
-    interface IntrinsicElements {
-      'arc-virtual-list': Record<string, unknown>;
-    }
-  }
-}
+export type VirtualListElement = HTMLElement & {
+  items?: unknown[];
+  visibleRange?: { start: number; end: number };
+  scrollToIndex(index: number): void;
+};
 
-export interface VirtualListProps {
+export interface VirtualListProps<T = unknown>
+  extends Omit<JSX.HTMLAttributes<VirtualListElement>, 'children' | 'ref'> {
   /** The full data array. Only the visible slice is rendered. */
-  items: unknown[];
+  items: T[];
   /** Renders one row. Called only for rows currently on screen. */
-  renderItem: (item: never, index: number) => JSX.Element;
+  renderItem: (item: T, index: number) => JSX.Element;
   /** Row height in pixels. Must match what actually renders. */
   itemHeight?: number;
   /** Rows rendered above and below the viewport, to cover fast scrolling. */
@@ -33,60 +25,67 @@ export interface VirtualListProps {
   /** Called when the visible range changes. `end` is exclusive. */
   onRangeChange?: (range: { start: number; end: number }) => void;
   /** The element, for scrollToIndex(), as on every generated wrapper. */
-  ref?: HTMLElement | ((el: HTMLElement) => void);
-  class?: string;
-  style?: string | JSX.CSSProperties;
-  id?: string;
+  ref?: JSX.Ref<VirtualListElement>;
 }
 
-type ListElement = HTMLElement & {
-  items?: unknown[];
-  visibleRange?: { start: number; end: number };
-};
+const __el = dynamic(() => 'arc-virtual-list' as string, { static: true });
 
-export const VirtualList: Component<VirtualListProps> = (props) => {
-  const [local, rest] = splitProps(props, [
-    'items', 'renderItem', 'itemHeight', 'overscan', 'onRangeChange', 'ref',
-  ]);
+export function VirtualList<T = unknown>(props: VirtualListProps<T>): JSX.Element {
+  const rest = omit(props, 'items', 'renderItem', 'itemHeight', 'overscan', 'onRangeChange', 'ref');
   const [range, setRange] = createSignal({ start: 0, end: 0 });
-  let el!: ListElement;
 
-  onMount(() => {
-    const onRangeChange = (e: Event) => {
-      const { start, end } = (e as CustomEvent).detail;
-      setRange({ start, end });
-      local.onRangeChange?.({ start, end });
-    };
-    el.addEventListener('arc-range-change', onRangeChange);
+  if (isServer) {
+    return (
+      <__el
+        {...rest}
+        item-height={props.itemHeight ?? 40}
+        overscan={props.overscan ?? 5}
+      />
+    );
+  }
+
+  let host: VirtualListElement | undefined;
+  const onRangeChange = (e: Event) => {
+    const { start, end } = (e as CustomEvent<{ start: number; end: number }>).detail;
+    setRange({ start, end });
+    props.onRangeChange?.({ start, end });
+  };
+  onCleanup(() => {
+    host?.removeEventListener('arc-range-change', onRangeChange);
+  });
+
+  const forwardRef = (r: unknown, node: VirtualListElement) => {
+    if (typeof r === 'function') (r as (el: VirtualListElement) => void)(node);
+    else if (Array.isArray(r)) for (const item of r) forwardRef(item, node);
+  };
+
+  const attachRef = (node: VirtualListElement) => {
+    host = node;
+    node.addEventListener('arc-range-change', onRangeChange);
     // The element may have measured before this ran, in which case its first
     // range event is already spent.
-    if (el.visibleRange) setRange({ ...el.visibleRange });
-    onCleanup(() => el.removeEventListener('arc-range-change', onRangeChange));
-  });
+    if (node.visibleRange) setRange({ ...node.visibleRange });
+    forwardRef(props.ref, node);
+  };
 
   const indices = () => {
     const { start, end } = range();
     const out: number[] = [];
-    for (let i = start; i < Math.min(end, local.items.length); i++) out.push(i);
+    for (let i = start; i < Math.min(end, props.items.length); i++) out.push(i);
     return out;
   };
 
   return (
-    // `items` and `itemHeight` go through prop: — an array would stringify as
-    // an attribute, and `itemHeight` lowercases to a name Lit ignores.
-    <arc-virtual-list
-      ref={(node: ListElement) => {
-        el = node;
-        if (typeof local.ref === 'function') local.ref(node);
-      }}
-      prop:items={local.items}
-      prop:itemHeight={local.itemHeight ?? 40}
-      overscan={local.overscan ?? 5}
+    <__el
       {...rest}
+      ref={attachRef}
+      prop:items={props.items}
+      prop:itemHeight={props.itemHeight ?? 40}
+      prop:overscan={props.overscan ?? 5}
     >
       <For each={indices()}>
-        {(i) => <div slot={`item-${i}`}>{local.renderItem(local.items[i] as never, i)}</div>}
+        {(i) => <div slot={`item-${i}`}>{props.renderItem(props.items[i], i)}</div>}
       </For>
-    </arc-virtual-list>
+    </__el>
   );
-};
+}

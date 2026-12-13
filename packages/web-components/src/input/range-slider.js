@@ -154,9 +154,13 @@ export class ArcRangeSlider extends DeclaredPropsMixin(FormControlMixin(LitEleme
         box-shadow: var(--interactive-focus);
       }
 
+      .range-slider__thumb--top {
+        z-index: 2;
+      }
+
       .range-slider__thumb--active {
         box-shadow: var(--interactive-focus-thumb);
-        z-index: 2;
+        z-index: 3;
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -176,6 +180,11 @@ export class ArcRangeSlider extends DeclaredPropsMixin(FormControlMixin(LitEleme
     this._dragging = null; // 'low' | 'high' | null
     this._onPointerMoveBound = this._onPointerMove.bind(this);
     this._onPointerUpBound = this._onPointerUp.bind(this);
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._dragging = null;
   }
 
   updated(changed) {
@@ -226,6 +235,7 @@ export class ArcRangeSlider extends DeclaredPropsMixin(FormControlMixin(LitEleme
   }
 
   _snap(value) {
+    if (!Number.isFinite(this.step) || this.step <= 0) return value;
     const snapped = Math.round((value - this.min) / this.step) * this.step + this.min;
     // Fix floating point precision issues
     const decimals = (String(this.step).split('.')[1] || '').length;
@@ -235,9 +245,10 @@ export class ArcRangeSlider extends DeclaredPropsMixin(FormControlMixin(LitEleme
   _valueFromPointer(e) {
     const track = this.renderRoot.querySelector('.range-slider__track');
     const rect = track.getBoundingClientRect();
+    if (rect.width <= 0) return this._dragging === 'high' ? this.high : this.low;
     const percent = this._clamp((e.clientX - rect.left) / rect.width, 0, 1);
     const raw = this.min + percent * (this.max - this.min);
-    return this._snap(this._clamp(raw, this.min, this.max));
+    return this._clamp(this._snap(this._clamp(raw, this.min, this.max)), this.min, this.max);
   }
 
   _fireInput() {
@@ -266,7 +277,11 @@ export class ArcRangeSlider extends DeclaredPropsMixin(FormControlMixin(LitEleme
     if (this.disabled || this.readonly) return;
     e.preventDefault();
     this._dragging = thumb;
-    e.target.setPointerCapture(e.pointerId);
+    try {
+      e.target.setPointerCapture(e.pointerId);
+    } catch {
+      // Synthetic pointer events in tests carry an unregistered pointerId.
+    }
   }
 
   _onPointerMove(e) {
@@ -300,6 +315,11 @@ export class ArcRangeSlider extends DeclaredPropsMixin(FormControlMixin(LitEleme
       this.high = this._clamp(value, this.low, this.max);
     }
     this._dragging = thumb;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Synthetic pointer events in tests carry an unregistered pointerId.
+    }
     this._fireInput();
     // Focus the moved thumb
     const thumbEl = this.renderRoot.querySelector(`.range-slider__thumb--${thumb}`);
@@ -308,15 +328,16 @@ export class ArcRangeSlider extends DeclaredPropsMixin(FormControlMixin(LitEleme
 
   _onKeyDown(thumb, e) {
     if (this.disabled || this.readonly) return;
+    const step = Number.isFinite(this.step) && this.step > 0 ? this.step : 1;
     let delta = 0;
     switch (e.key) {
       case 'ArrowRight':
       case 'ArrowUp':
-        delta = this.step;
+        delta = step;
         break;
       case 'ArrowLeft':
       case 'ArrowDown':
-        delta = -this.step;
+        delta = -step;
         break;
       case 'Home':
         delta = thumb === 'low' ? this.min - this.low : this.low - this.high;
@@ -341,8 +362,16 @@ export class ArcRangeSlider extends DeclaredPropsMixin(FormControlMixin(LitEleme
     const before = thumb === 'low' ? this.low : this.high;
     const after =
       thumb === 'low'
-        ? this._snap(this._clamp(this.low + delta, this.min, this.high))
-        : this._snap(this._clamp(this.high + delta, this.low, this.max));
+        ? this._clamp(
+            this._snap(this._clamp(this.low + delta, this.min, this.high)),
+            this.min,
+            this.high,
+          )
+        : this._clamp(
+            this._snap(this._clamp(this.high + delta, this.low, this.max)),
+            this.low,
+            this.max,
+          );
     if (after === before) return;
 
     if (thumb === 'low') this.low = after;
@@ -354,6 +383,7 @@ export class ArcRangeSlider extends DeclaredPropsMixin(FormControlMixin(LitEleme
   render() {
     const lowPct = this._lowPercent;
     const highPct = this._highPercent;
+    const lowOnTop = this.low >= this.max || (this.low === this.high && lowPct >= 50);
 
     return html`
       <div class="range-slider" part="base range-slider">
@@ -373,6 +403,8 @@ export class ArcRangeSlider extends DeclaredPropsMixin(FormControlMixin(LitEleme
           @pointerdown=${this._onTrackPointerDown}
           @pointermove=${this._onPointerMoveBound}
           @pointerup=${this._onPointerUpBound}
+          @pointercancel=${this._onPointerUpBound}
+          @lostpointercapture=${this._onPointerUpBound}
         >
           <div class="range-slider__rail" part="rail"></div>
           <div
@@ -381,7 +413,7 @@ export class ArcRangeSlider extends DeclaredPropsMixin(FormControlMixin(LitEleme
             style="left: ${lowPct}%; width: ${highPct - lowPct}%"
           ></div>
           <div
-            class="range-slider__thumb range-slider__thumb--low ${this._dragging === 'low' ? 'range-slider__thumb--active' : ''}"
+            class="range-slider__thumb range-slider__thumb--low ${lowOnTop ? 'range-slider__thumb--top' : ''} ${this._dragging === 'low' ? 'range-slider__thumb--active' : ''}"
             part="thumb-low"
             tabindex=${this.disabled ? '-1' : '0'}
             role="slider"

@@ -25,11 +25,27 @@ export class ArcSpyLink extends DeclaredPropsMixin(LitElement) {
     this.target = '';
   }
 
+  /** @returns {string} */
   get label() {
     return this.textContent.trim();
   }
 
+  updated(changed) {
+    if (
+      (changed.has('target') && changed.get('target') !== undefined) ||
+      (changed.has('level') && changed.get('level') !== undefined)
+    ) {
+      const spy = this.closest?.('arc-scroll-spy');
+      spy?._measure?.();
+      spy?.requestUpdate?.();
+    }
+  }
+
+  _onSlotChange() {
+    if (this.hasUpdated) this.closest?.('arc-scroll-spy')?.requestUpdate?.();
+  }
+
   render() {
-    return html`<slot></slot>`;
+    return html`<slot @slotchange=${this._onSlotChange}></slot>`;
   }
 }

@@ -60,13 +60,10 @@ const ROOT = resolve(SRC_DIR, '..', '..', '..');
 const TOKENS = join('shared', 'tokens.js');
 
 /**
- * The one place transparent black is the right answer.
- *
- * An HSV square is a black overlay whose alpha ramps to nothing over the hue
- * beneath it. The stop *is* black at zero alpha; naming the adjacent color
- * would be the mistake here.
+ * Files explicitly exempt from the transparent-stop rule. Currently empty:
+ * every component gradient uses explicit zero-alpha color stops.
  */
-const EXEMPT = new Set(['input/color-picker.js']);
+const EXEMPT = new Set();
 
 /**
  * Every gradient in a module whose stop list names `transparent`.

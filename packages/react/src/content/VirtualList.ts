@@ -47,7 +47,7 @@ export type VirtualListElement = HTMLElement & {
 type ListElement = VirtualListElement;
 
 function VirtualListImpl<T>(
-  { items, renderItem, itemHeight = 40, overscan = 5, onRangeChange, ...rest }: VirtualListProps<T>,
+  { items, renderItem, itemHeight = 40, overscan = 5, onRangeChange, className, ...rest }: VirtualListProps<T>,
   forwarded: Ref<VirtualListElement>,
 ) {
   const ref = useRef<ListElement>(null);
@@ -85,7 +85,13 @@ function VirtualListImpl<T>(
     rows.push(createElement('div', { key: i, slot: `item-${i}` }, renderItem(items[i], i)));
   }
 
-  return createElement('arc-virtual-list', { ref, 'item-height': itemHeight, overscan, ...rest }, rows);
+  // Pass `class` rather than `className` so React 18 does not write a literal
+  // `classname="..."` attribute onto the custom element (React 19 handles both).
+  return createElement(
+    'arc-virtual-list',
+    { ref, 'item-height': itemHeight, overscan, ...(className ? { class: className } : {}), ...rest },
+    rows,
+  );
 }
 
 /** Generic over the row type; a ref holds the element, for scrollToIndex(). */

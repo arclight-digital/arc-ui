@@ -45,18 +45,32 @@ const TSC_RUNS = [
 ];
 
 let output = '';
+let runnerFailures = 0;
+
 for (const args of TSC_RUNS) {
   try {
     output += execFileSync(resolve(root, 'node_modules/.bin/tsc'), args, {
-      cwd: root, encoding: 'utf-8',
+      cwd: root,
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'pipe'],
     });
   } catch (err) {
-    output += `${err.stdout ?? ''}${err.stderr ?? ''}`;
+    const runOut = `${err.stdout ?? ''}${err.stderr ?? ''}`;
+    output += runOut;
+    // Catch crashes, missing binary (ENOENT), invalid tsconfig, or unprefixed
+    // global diagnostics (`error TS5058: ...`) that have no `file(l,c):` prefix.
+    const hasFileDiag = /^.+?\(\d+,\d+\): error TS\d+:/m.test(runOut);
+    const hasGlobalDiag = /^error TS\d+:/m.test(runOut);
+    if (err.code || err.signal || hasGlobalDiag || !hasFileDiag) {
+      console.error(`  tsc invocation failed (${args.join(' ')}):`);
+      console.error(`    ${(runOut.trim() || err.message).replace(/\n/g, '\n    ')}`);
+      runnerFailures++;
+    }
   }
 }
 
 const seen = new Set();
-let unexpected = 0;
+let unexpected = runnerFailures;
 
 for (const line of output.split('\n')) {
   const m = line.match(/^(.+?)\(\d+,\d+\): error (TS\d+):/);

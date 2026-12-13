@@ -7,6 +7,7 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     environment: release
     permissions:
       contents: write
@@ -46,10 +47,13 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Formatting
+        run: pnpm format:check
+
       # A tag on a red commit must not publish. Same gates as ci.yml's verify
-      # and wrapper-builds jobs: browser tests, the full check suite, and the
-      # packed-tarball smoke test — all against the tree `pnpm generate`
-      # produced above (the checks and the smoke test need its outputs).
+      # and wrapper-builds jobs: browser tests, SSR tests, the full check suite,
+      # declaration typechecks, all six wrapper builds (including Angular), the
+      # packed-tarball smoke test, and built export-map validation.
       - name: Cache Playwright browsers
         uses: actions/cache@v6
         with:
@@ -62,11 +66,26 @@ jobs:
       - name: Component tests
         run: pnpm test
 
+      - name: SSR tests
+        run: pnpm test:ssr-fuzz
+
+      - name: Node runtime & security tests
+        run: pnpm test:node
+
       - name: Check suite
         run: pnpm check
 
+      - name: Typecheck generated declarations
+        run: pnpm typecheck
+
+      - name: Build wrapper packages
+        run: pnpm run build:wrappers
+
       - name: Smoke-test packed tarballs
         run: pnpm smoke:wrappers
+
+      - name: Export maps resolve against built output
+        run: node scripts/checks/export-map.js
 
       # The per-icon modules are generated and gitignored, so a fresh CI
       # checkout only has them because `pnpm generate` ran above. Pack the
@@ -121,10 +140,25 @@ jobs:
       # automatically. NPM_CONFIG_PROVENANCE stays as a guard so a silent
       # fallback to tokenless-unsigned publishing can never happen.
       # --no-git-checks is required on a detached tag checkout.
+      # Passed via env and validated token-by-token (never interpolated into
+      # the shell command line).
       - name: Publish
-        run: pnpm ${{ steps.scope.outputs.filter }} publish --access public --no-git-checks
         env:
+          FILTER: ${{ steps.scope.outputs.filter }}
           NPM_CONFIG_PROVENANCE: "true"
+        run: |
+          read -r -a FILTER_ARGS <<< "$FILTER"
+          if [ "${#FILTER_ARGS[@]}" -eq 0 ]; then
+            echo "::error::empty publish filter"
+            exit 1
+          fi
+          for tok in "${FILTER_ARGS[@]}"; do
+            if [[ ! "$tok" =~ ^(-r|--filter|@arclux/arc-ui(-[a-z]+)?)$ ]]; then
+              echo "::error::unexpected publish filter token: $tok"
+              exit 1
+            fi
+          done
+          pnpm "${FILTER_ARGS[@]}" publish --access public --no-git-checks
 
       - name: Create GitHub Release
         run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag

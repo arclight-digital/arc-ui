@@ -22,8 +22,15 @@
 // parse5 comes in with @lit-labs/ssr, not with this package, so ssr.js
 // resolves it from there and passes its parseFragment in.
 
+import { sanitizeCssValue } from './shared/sanitize-markup.js';
+import { normalizeServerProps } from './shared/props.js';
+
 const ELEMENT_NODE = 1;
 const TEXT_NODE = 3;
+const SAFE_STYLE_PROP = /^(?:--[a-zA-Z0-9_-]+|[a-z][a-z0-9-]*)$/;
+
+/** Symbol attaching all direct child nodes in document order to a slot map. */
+export const ALL_NODES = Symbol('arc-all-nodes');
 
 class ServerText {
   constructor(value, parent) {
@@ -35,7 +42,7 @@ class ServerText {
 }
 
 /** The DOM surface a reader walks, on any server node. */
-const TREE = {
+export const TREE = {
   get childNodes() {
     return this.__arcChildNodes;
   },
@@ -88,19 +95,50 @@ const TREE = {
 };
 
 /**
+ * Split an inline `style` string into `[property, value]` entries without
+ * breaking on semicolons inside quotes (`url('data:image/png;base64,...')`) or
+ * parentheses.
+ */
+function parseStyleDecls(raw) {
+  const entries = new Map();
+  if (!raw) return entries;
+  let start = 0;
+  let quote = null;
+  let parenDepth = 0;
+  const pushDecl = (segment) => {
+    const colon = segment.indexOf(':');
+    if (colon === -1) return;
+    const k = segment.slice(0, colon).trim();
+    const v = segment.slice(colon + 1).trim();
+    if (k && v) entries.set(k, v);
+  };
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (quote) {
+      if (ch === '\\') i++;
+      else if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === '(') {
+      parenDepth++;
+    } else if (ch === ')' && parenDepth > 0) {
+      parenDepth--;
+    } else if (ch === ';' && parenDepth === 0) {
+      pushDecl(raw.slice(start, i));
+      start = i + 1;
+    }
+  }
+  pushDecl(raw.slice(start));
+  return entries;
+}
+
+/**
  * Enough of CSSStyleDeclaration for a reader that sets properties on a
  * child: camelCase or dashed names, '' to remove, setProperty and
  * getPropertyValue. It writes through to the `style` attribute.
  */
 function inlineStyle(el) {
-  const read = () =>
-    new Map(
-      (el.getAttribute('style') ?? '')
-        .split(';')
-        .map((d) => d.split(':'))
-        .filter(([k, ...v]) => k.trim() && v.length)
-        .map(([k, ...v]) => [k.trim(), v.join(':').trim()]),
-    );
+  const read = () => parseStyleDecls(el.getAttribute('style') ?? '');
   const write = (map) => {
     const text = [...map].map(([k, v]) => `${k}: ${v}`).join('; ');
     if (text) el.setAttribute('style', text);
@@ -109,9 +147,16 @@ function inlineStyle(el) {
   const dashed = (name) =>
     name.startsWith('--') ? name : name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
   const set = (name, value) => {
+    const prop = dashed(String(name));
+    if (!SAFE_STYLE_PROP.test(prop)) return;
     const map = read();
-    if (value === '' || value == null) map.delete(dashed(name));
-    else map.set(dashed(name), String(value));
+    if (value === '' || value == null) {
+      map.delete(prop);
+    } else {
+      const safe = sanitizeCssValue(value);
+      if (!safe) return;
+      map.set(prop, safe);
+    }
     write(map);
   };
   const api = {
@@ -153,6 +198,13 @@ class ServerElement {
   removeAttribute(name) {
     this.__arcAttrs.delete(name);
   }
+  toggleAttribute(name, force) {
+    const present = this.hasAttribute(name);
+    const next = force === undefined ? !present : Boolean(force);
+    if (next) this.setAttribute(name, '');
+    else this.removeAttribute(name);
+    return next;
+  }
   get attributes() {
     return [...this.__arcAttrs].map(([name, value]) => ({ name, value }));
   }
@@ -183,6 +235,7 @@ function build(p5, parent) {
       el.setAttribute(attr, value);
       el.attributeChangedCallback?.(attr, null, value);
     }
+    normalizeServerProps(el);
     for (const [key, desc] of Object.entries(Object.getOwnPropertyDescriptors(TREE))) {
       Object.defineProperty(el, key, { ...desc, configurable: true });
     }
@@ -213,13 +266,16 @@ function build(p5, parent) {
 export function slottedNodes(innerHtml, parseFragment) {
   const fragment = parseFragment(innerHtml, { sourceCodeLocationInfo: true });
   const bySlot = new Map();
+  const all = [];
   for (const p5 of fragment.childNodes) {
     const node = build(p5, null);
     if (!node) continue;
+    all.push(node);
     const slot = node.nodeType === ELEMENT_NODE ? (node.getAttribute('slot') ?? '') : '';
     if (!bySlot.has(slot)) bySlot.set(slot, []);
     bySlot.get(slot).push(node);
   }
+  bySlot[ALL_NODES] = all;
   return bySlot;
 }
 
@@ -295,18 +351,93 @@ export function serverSlot(name, nodes) {
 
 /* ---- the selector subset ---- */
 
+/** Split a selector list on top-level commas, respecting `[...]` and quotes. */
+function splitSelectorList(selector) {
+  const parts = [];
+  let start = 0;
+  let bracket = 0;
+  let quote = null;
+  for (let i = 0; i < selector.length; i++) {
+    const ch = selector[i];
+    if (quote) {
+      if (ch === '\\') i++;
+      else if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === '[') {
+      bracket++;
+    } else if (ch === ']' && bracket > 0) {
+      bracket--;
+    } else if (ch === ',' && bracket === 0) {
+      const part = selector.slice(start, i).trim();
+      if (part) parts.push(part);
+      start = i + 1;
+    }
+  }
+  const tail = selector.slice(start).trim();
+  if (tail) parts.push(tail);
+  return parts;
+}
+
+/**
+ * Tokenize a complex selector (`a > b[title="x > y"] c`) into compounds and
+ * `>` combinators without splitting inside `[...]` or quoted attribute values.
+ */
+function tokenizeChain(selector) {
+  const tokens = [];
+  let current = '';
+  let bracket = 0;
+  let quote = null;
+  const flush = () => {
+    if (current) {
+      tokens.push(current);
+      current = '';
+    }
+  };
+  for (let i = 0; i < selector.length; i++) {
+    const ch = selector[i];
+    if (quote) {
+      current += ch;
+      if (ch === '\\' && i + 1 < selector.length) current += selector[++i];
+      else if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+    } else if (ch === '[') {
+      bracket++;
+      current += ch;
+    } else if (ch === ']' && bracket > 0) {
+      bracket--;
+      current += ch;
+    } else if (bracket === 0 && ch === '>') {
+      flush();
+      tokens.push('>');
+    } else if (bracket === 0 && /\s/.test(ch)) {
+      flush();
+    } else {
+      current += ch;
+    }
+  }
+  flush();
+  return tokens;
+}
+
 function queryAll(root, selector) {
   const out = [];
-  for (const part of selector.split(',')) {
-    const s = part.trim();
-    const direct = s.startsWith(':scope >');
-    const chain = (direct ? s.slice(':scope >'.length) : s)
-      .trim()
-      .split(/\s*(>)\s*|\s+/)
-      .filter(Boolean);
-    walk(root, (el, depth) => {
-      if (direct && depth !== 1) return;
-      if (matchesChain(el, chain) && !out.includes(el)) out.push(el);
+  for (const part of splitSelectorList(selector)) {
+    let tokens = tokenizeChain(part);
+    if (!tokens.length) continue;
+    let directFromScope = false;
+    if (tokens[0] === ':scope') {
+      tokens = tokens.slice(1);
+      if (tokens[0] === '>') {
+        directFromScope = true;
+        tokens = tokens.slice(1);
+      }
+    }
+    if (!tokens.length) continue;
+    walk(root, (el) => {
+      if (matchesChain(el, tokens, root, directFromScope) && !out.includes(el)) out.push(el);
     });
   }
   return out;
@@ -321,7 +452,7 @@ function walk(root, visit, depth = 0) {
 }
 
 /** `a b > c`, right to left, against the element and its ancestors. */
-function matchesChain(el, chain) {
+function matchesChain(el, chain, scopeRoot, directFromScope) {
   let i = chain.length - 1;
   if (!matchesCompound(el, chain[i])) return false;
   let node = el;
@@ -332,34 +463,83 @@ function matchesChain(el, chain) {
     const want = chain[i];
     if (child) {
       node = node.__arcParent;
-      if (!node || !matchesCompound(node, want)) return false;
+      if (!node || node === scopeRoot || !matchesCompound(node, want)) return false;
     } else {
       node = node.__arcParent;
-      while (node && !matchesCompound(node, want)) node = node.__arcParent;
-      if (!node) return false;
+      while (node && node !== scopeRoot && !matchesCompound(node, want)) node = node.__arcParent;
+      if (!node || node === scopeRoot) return false;
     }
     i--;
   }
+  if (directFromScope && node.__arcParent !== scopeRoot) return false;
   return true;
 }
 
-const COMPOUND = /([a-z][a-z0-9-]*|\*)?((?:[.#][\w-]+|\[[^\]]+\])*)$/i;
+function parseCompound(compound) {
+  let i = 0;
+  let tag = '';
+  if (compound[0] === '*') {
+    tag = '*';
+    i = 1;
+  } else {
+    const tm = /^[a-z][a-z0-9-]*/i.exec(compound);
+    if (tm) {
+      tag = tm[0];
+      i = tag.length;
+    }
+  }
+  const pieces = [];
+  while (i < compound.length) {
+    const ch = compound[i];
+    if (ch === '.' || ch === '#') {
+      const m = /^[\w-]+/.exec(compound.slice(i + 1));
+      if (!m) return null;
+      pieces.push({ kind: ch, name: m[0] });
+      i += 1 + m[0].length;
+    } else if (ch === '[') {
+      let j = i + 1;
+      let quote = null;
+      while (j < compound.length) {
+        const c = compound[j];
+        if (quote) {
+          if (c === '\\') j++;
+          else if (c === quote) quote = null;
+        } else if (c === '"' || c === "'") {
+          quote = c;
+        } else if (c === ']') {
+          break;
+        }
+        j++;
+      }
+      if (j >= compound.length || compound[j] !== ']') return null;
+      const inner = compound.slice(i + 1, j).trim();
+      const am =
+        /^([\w-]+)(?:\s*=\s*(?:"((?:\\.|[^"])*)"|'((?:\\.|[^'])*)'|([^\s"'=<>`]+)))?$/.exec(inner);
+      if (!am) return null;
+      const rawVal = am[2] ?? am[3] ?? am[4];
+      const value = rawVal !== undefined ? rawVal.replace(/\\(.)/g, '$1') : undefined;
+      pieces.push({ kind: 'attr', name: am[1], value });
+      i = j + 1;
+    } else {
+      return null;
+    }
+  }
+  if (!tag && !pieces.length) return null;
+  return { tag, pieces };
+}
 
 function matchesCompound(el, compound) {
-  const m = COMPOUND.exec(compound);
-  if (!m || m.index !== 0) return false;
-  const [, tag, rest] = m;
-  if (tag && tag !== '*' && el.localName !== tag.toLowerCase()) return false;
-  for (const piece of rest.match(/[.#][\w-]+|\[[^\]]+\]/g) ?? []) {
-    if (piece[0] === '.') {
-      if (!(el.getAttribute('class') ?? '').split(/\s+/).includes(piece.slice(1))) return false;
-    } else if (piece[0] === '#') {
-      if (el.getAttribute('id') !== piece.slice(1)) return false;
+  const parsed = parseCompound(compound);
+  if (!parsed) return false;
+  if (parsed.tag && parsed.tag !== '*' && el.localName !== parsed.tag.toLowerCase()) return false;
+  for (const piece of parsed.pieces) {
+    if (piece.kind === '.') {
+      if (!(el.getAttribute('class') ?? '').split(/\s+/).includes(piece.name)) return false;
+    } else if (piece.kind === '#') {
+      if (el.getAttribute('id') !== piece.name) return false;
     } else {
-      const [, name, value] =
-        /^\[\s*([\w-]+)\s*(?:=\s*["']?([^"'\]]*)["']?)?\s*\]$/.exec(piece) ?? [];
-      if (!name || !el.hasAttribute(name)) return false;
-      if (value !== undefined && el.getAttribute(name) !== value) return false;
+      if (!el.hasAttribute(piece.name)) return false;
+      if (piece.value !== undefined && el.getAttribute(piece.name) !== piece.value) return false;
     }
   }
   return true;

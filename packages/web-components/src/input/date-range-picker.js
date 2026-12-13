@@ -52,9 +52,13 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
     size: oneOf(['sm', 'md', 'lg'], { default: 'md' }),
 
     locale: { type: String },
-    firstDayOfWeek: { type: Number, attribute: 'first-day-of-week' },
+    firstDayOfWeek: oneOf([0, 1, 2, 3, 4, 5, 6, 7], {
+      default: 0,
+      attribute: 'first-day-of-week',
+    }),
     start: { type: String },
     end: { type: String },
+    value: { type: String, noAccessor: true },
     name: { type: String, reflect: true },
     min: { type: String },
     max: { type: String },
@@ -321,13 +325,19 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
         border-radius: 0;
       }
 
-      .day.range-start { border-radius: var(--radius-full) 0 0 var(--radius-full); }
-      .day.range-end { border-radius: 0 var(--radius-full) var(--radius-full) 0; }
+      .day.range-start {
+        border-start-start-radius: var(--radius-full);
+        border-end-start-radius: var(--radius-full);
+      }
+      .day.range-end {
+        border-start-end-radius: var(--radius-full);
+        border-end-end-radius: var(--radius-full);
+      }
       .day.range-start.range-end { border-radius: var(--radius-full); }
 
       .day.selected {
         background: var(--interactive);
-        color: var(--text-primary);
+        color: var(--on-accent);
         font-weight: var(--font-label-weight, 600);
       }
 
@@ -368,7 +378,6 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
   constructor() {
     super();
     this.locale = '';
-    this.firstDayOfWeek = 0;
     this.start = '';
     this.end = '';
     this.name = '';
@@ -382,6 +391,7 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
     this._focusedIso = null;
     this._previewIso = null;
     this._announcement = '';
+    this._savedRange = null;
 
     this._dismiss = new DismissController(this, {
       onDismiss: () => {
@@ -440,8 +450,18 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
 
   _handleEscape(e) {
     if (this.open && e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
       this.open = false;
       this.shadowRoot.querySelector('input')?.focus();
+    }
+  }
+
+  _onInputKeydown(e) {
+    if (this.disabled || this.readonly) return;
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!this.open) this.open = true;
     }
   }
 
@@ -468,7 +488,22 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
    */
   willUpdate(changed) {
     super.willUpdate(changed);
-    if (!changed.has('open') || !this.open) return;
+    if (changed.has('readonly') && this.readonly && this.open) {
+      this.open = false;
+    }
+    if (!changed.has('open')) return;
+
+    if (!this.open) {
+      // Closing before the second click completes restores the previously
+      // committed range so an abandoned click never wipes it out.
+      if (this._savedRange && !this.end) {
+        this.start = this._savedRange.start;
+        this.end = this._savedRange.end;
+      }
+      this._savedRange = null;
+      this._previewIso = null;
+      return;
+    }
 
     this._focusedIso = null;
     this._previewIso = null;
@@ -501,11 +536,13 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
   }
 
   _selectDay(iso) {
-    if (this._isDisabledDate(iso)) return;
+    if (this.disabled || this.readonly || this._isDisabledDate(iso)) return;
     this._focusedIso = iso;
 
     if (!this.start || (this.start && this.end)) {
-      // First click, or third click starting a new range
+      // First click, or third click starting a new range. Snapshot any existing
+      // committed range so dismissing before the second click restores it.
+      this._savedRange = this.start && this.end ? { start: this.start, end: this.end } : null;
       this.start = iso;
       this.end = '';
       this._previewIso = null;
@@ -514,6 +551,7 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
     }
 
     // Second click: commit the range (auto-swap if before start)
+    this._savedRange = null;
     if (iso < this.start) {
       this.end = this.start;
       this.start = iso;
@@ -523,6 +561,8 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
     this._previewIso = null;
     this._announcement = `Range: ${this._dayAriaLabel(this.start)} to ${this._dayAriaLabel(this.end)}.`;
     this.open = false;
+    this._updateFormValue();
+    this._syncValidity();
     this.shadowRoot.querySelector('input')?.focus();
 
     this.dispatchEvent(
@@ -541,14 +581,25 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
   }
 
   _applyPreset(preset) {
+    if (this.disabled || this.readonly) return;
+    const days = Number(preset?.days);
+    if (!Number.isFinite(days) || days < 1) return;
     const today = new Date();
     const startDate = new Date(today);
-    startDate.setDate(startDate.getDate() - (Math.max(1, preset.days) - 1));
-    this.start = this._toISO(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
-    this.end = this._toISO(today.getFullYear(), today.getMonth(), today.getDate());
+    startDate.setDate(startDate.getDate() - (Math.floor(days) - 1));
+    let startIso = this._toISO(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+    let endIso = this._toISO(today.getFullYear(), today.getMonth(), today.getDate());
+    if (this.min && startIso < this.min) startIso = this.min;
+    if (this.max && endIso > this.max) endIso = this.max;
+    if (startIso > endIso) return;
+    this._savedRange = null;
+    this.start = startIso;
+    this.end = endIso;
     this._previewIso = null;
     this._announcement = `Range: ${this._dayAriaLabel(this.start)} to ${this._dayAriaLabel(this.end)}.`;
     this.open = false;
+    this._updateFormValue();
+    this._syncValidity();
     this.shadowRoot.querySelector('input')?.focus();
 
     this.dispatchEvent(
@@ -578,9 +629,15 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
 
   _formatDisplay() {
     if (!this.start && !this.end) return '';
+    const locale = this.locale || 'en-US';
     const fmt = (iso, opts) => {
       const d = new Date(iso + 'T00:00:00');
-      return isNaN(d) ? iso : new Intl.DateTimeFormat('en-US', opts).format(d);
+      if (isNaN(d)) return iso;
+      try {
+        return new Intl.DateTimeFormat(locale, opts).format(d);
+      } catch {
+        return new Intl.DateTimeFormat('en-US', opts).format(d);
+      }
     };
     const full = { month: 'short', day: 'numeric', year: 'numeric' };
     if (this.start && !this.end) return `${fmt(this.start, full)} – `;
@@ -628,7 +685,11 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
 
   /** The displayed range [lo, hi]: committed, or a hover/focus preview. */
   _displayRange() {
-    if (this.start && this.end) return { lo: this.start, hi: this.end };
+    if (this.start && this.end) {
+      return this.start <= this.end
+        ? { lo: this.start, hi: this.end }
+        : { lo: this.end, hi: this.start };
+    }
     if (this.start && this._previewIso && this._previewIso !== this.start) {
       return this._previewIso < this.start
         ? { lo: this._previewIso, hi: this.start }
@@ -651,9 +712,9 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
   }
 
   /** Human-readable label, e.g. "July 13, 2026, range start" */
-  _dayAriaLabel(iso, suffix = '') {
+  _dayAriaLabel(iso, suffix = '', monthsLong = monthNames('long', this.locale || undefined)) {
     const [y, m, d] = iso.split('-').map(Number);
-    return `${monthNames('long', this.locale || undefined)[m - 1]} ${d}, ${y}${suffix}`;
+    return `${monthsLong[m - 1]} ${d}, ${y}${suffix}`;
   }
 
   /** Page the view so the given date is visible, keeping it in the
@@ -781,8 +842,7 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
     }
   }
 
-  _renderPanel(panel, tabStopIso, range) {
-    const weekdays = weekdayNames('short', this.locale || undefined, this._firstDay);
+  _renderPanel(panel, tabStopIso, range, monthsLong, weekdays) {
     const days = this._buildPanelDays(panel.year, panel.month);
     const committed = Boolean(this.start && this.end);
 
@@ -791,10 +851,10 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
         class="panel"
         part="calendar"
         role="group"
-        aria-label="${monthNames('long', this.locale || undefined)[panel.month]} ${panel.year}"
+        aria-label="${monthsLong[panel.month]} ${panel.year}"
       >
         <div class="panel-title" part="panel-title">
-          ${monthNames('long', this.locale || undefined)[panel.month]} ${panel.year}
+          ${monthsLong[panel.month]} ${panel.year}
         </div>
         <div class="weekdays">
           ${weekdays.map((d) => html`<span class="weekday">${d}</span>`)}
@@ -827,12 +887,13 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
                 class="day ${d.today ? 'today' : ''} ${selected ? 'selected' : ''}
                   ${inRange ? 'in-range' : ''} ${isLo && range.lo !== range.hi ? 'range-start' : ''}
                   ${isHi && range.lo !== range.hi ? 'range-end' : ''} ${d.disabled ? 'disabled' : ''}"
+                type="button"
                 part="day"
                 ?disabled=${d.disabled}
                 tabindex=${d.iso === tabStopIso ? '0' : '-1'}
                 data-iso=${d.iso}
                 @click=${() => this._selectDay(d.iso)}
-                aria-label="${this._dayAriaLabel(d.iso, suffix)}"
+                aria-label="${this._dayAriaLabel(d.iso, suffix, monthsLong)}"
                 aria-pressed=${selected ? 'true' : 'false'}
               >${d.day}</button>
             `;
@@ -843,6 +904,9 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
   }
 
   render() {
+    const locale = this.locale || undefined;
+    const monthsLong = monthNames('long', locale);
+    const weekdays = weekdayNames('short', locale, this._firstDay);
     const panels = this._visibleMonths();
     const allDays = panels
       .flatMap((p) => this._buildPanelDays(p.year, p.month))
@@ -869,6 +933,7 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
             aria-required=${this.required ? 'true' : 'false'}
             aria-label=${this.label || 'Choose date range'}
             @click=${this._toggleDropdown}
+            @keydown=${this._onInputKeydown}
           />
           <span class="calendar-icon" aria-hidden="true">\u{1F4C5}</span>
         </div>
@@ -886,7 +951,7 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
                 <div class="presets" part="presets" role="group" aria-label="Quick ranges">
                   ${this.presets.map(
                     (p) => html`
-                    <button class="preset" part="preset" @click=${() => this._applyPreset(p)}>
+                    <button class="preset" type="button" part="preset" @click=${() => this._applyPreset(p)}>
                       ${p.label}
                     </button>
                   `,
@@ -898,11 +963,11 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
 
               <div class="calendars">
                 <div class="calendar-header" part="header">
-                  <button class="nav-btn" @click=${this._prevMonth} aria-label="Previous month">‹</button>
-                  <button class="nav-btn" @click=${this._nextMonth} aria-label="Next month">›</button>
+                  <button class="nav-btn" type="button" @click=${this._prevMonth} aria-label="Previous month">‹</button>
+                  <button class="nav-btn" type="button" @click=${this._nextMonth} aria-label="Next month">›</button>
                 </div>
                 <div class="panels">
-                  ${panels.map((p) => this._renderPanel(p, tabStopIso, range))}
+                  ${panels.map((p) => this._renderPanel(p, tabStopIso, range, monthsLong, weekdays))}
                 </div>
               </div>
             </div>

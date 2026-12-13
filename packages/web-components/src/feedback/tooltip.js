@@ -55,7 +55,6 @@ export class ArcTooltip extends DeclaredPropsMixin(LitElement) {
         opacity: 0;
         transition: opacity var(--transition-fast);
         box-shadow: var(--shadow-overlay);
-        overflow: hidden;
       }
 
       .tooltip__popup::before {
@@ -65,11 +64,13 @@ export class ArcTooltip extends DeclaredPropsMixin(LitElement) {
         inset-inline-start: 0;
         inset-inline-end: 0;
         height: 1px;
+        border-radius: var(--radius-sm) var(--radius-sm) 0 0;
         background: var(--divider-glow);
       }
 
       :host .tooltip__popup.is-visible {
         opacity: 1;
+        pointer-events: auto;
       }
 
       /* No-JS fallback for the static HTML export: reveal on hover/focus.
@@ -152,7 +153,8 @@ export class ArcTooltip extends DeclaredPropsMixin(LitElement) {
 
       /* Arrow for a managed popup. Keyed on data-placement (the side the
          popup actually landed on), so the arrow follows a flip instead of
-         pointing at nothing. */
+         pointing at nothing. Physical left/right edges match physical
+         data-placement values in both LTR and RTL. */
       .tooltip__popup[data-managed][data-placement="top"] .tooltip__arrow {
         bottom: -5px;
         left: 50%;
@@ -167,19 +169,26 @@ export class ArcTooltip extends DeclaredPropsMixin(LitElement) {
         border-bottom: none;
         border-inline-end: none;
       }
+      .tooltip__popup[data-managed][data-placement="top"] .tooltip__arrow:dir(rtl),
+      .tooltip__popup[data-managed][data-placement="bottom"] .tooltip__arrow:dir(rtl),
+      :host(:not([position="bottom"]):not([position="left"]):not([position="right"])) .tooltip__popup:not([data-managed]) .tooltip__arrow:dir(rtl),
+      :host([position="top"]) .tooltip__popup:not([data-managed]) .tooltip__arrow:dir(rtl),
+      :host([position="bottom"]) .tooltip__popup:not([data-managed]) .tooltip__arrow:dir(rtl) {
+        transform: translateX(-50%) rotate(-45deg);
+      }
       .tooltip__popup[data-managed][data-placement="left"] .tooltip__arrow {
-        inset-inline-end: -5px;
+        right: -5px;
         top: 50%;
         transform: translateY(-50%) rotate(45deg);
         border-bottom: none;
-        border-inline-start: none;
+        border-left: none;
       }
       .tooltip__popup[data-managed][data-placement="right"] .tooltip__arrow {
-        inset-inline-start: -5px;
+        left: -5px;
         top: 50%;
         transform: translateY(-50%) rotate(45deg);
         border-top: none;
-        border-inline-end: none;
+        border-right: none;
       }
     `,
     // scale: 1; a tooltip cross-fades rather than scaling, but it still needs
@@ -192,8 +201,6 @@ export class ArcTooltip extends DeclaredPropsMixin(LitElement) {
     }),
   ];
 
-  static _idCounter = 0;
-
   /** @internal Slots read on the server and before hydration; see ssr.js. */
   static slotReaders = { '': '_syncTriggerAria' };
 
@@ -203,7 +210,7 @@ export class ArcTooltip extends DeclaredPropsMixin(LitElement) {
     this.delay = 200;
     this._visible = false;
     this._showTimeout = null;
-    this._tooltipId = `tooltip-${++ArcTooltip._idCounter}`;
+    this._hideTimeout = null;
     this._onKeyDown = this._onKeyDown.bind(this);
     this._position = new PositionController(this, {
       anchor: () => this.shadowRoot?.querySelector('.tooltip__trigger'),
@@ -215,17 +222,23 @@ export class ArcTooltip extends DeclaredPropsMixin(LitElement) {
 
   connectedCallback() {
     super.connectedCallback();
-    this.addEventListener('keydown', this._onKeyDown);
+    if (this._visible) document.addEventListener('keydown', this._onKeyDown);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    this.removeEventListener('keydown', this._onKeyDown);
+    document.removeEventListener('keydown', this._onKeyDown);
     clearTimeout(this._showTimeout);
+    clearTimeout(this._hideTimeout);
+    this._showTimeout = null;
+    this._hideTimeout = null;
   }
 
   _onKeyDown(e) {
+    if (e.defaultPrevented) return;
     if (e.key === 'Escape' && this._visible) {
+      e.preventDefault();
+      e.stopPropagation();
       this._hide();
     }
   }
@@ -233,13 +246,20 @@ export class ArcTooltip extends DeclaredPropsMixin(LitElement) {
   updated(changed) {
     if (changed.has('content')) {
       this._syncTriggerAria();
+      if (!this.content && this._visible) this._hide();
     }
     // Re-added after every render: the popup's class attribute binding
     // rewrites the whole attribute and would otherwise drop the marker.
     this.shadowRoot.querySelector('.tooltip__popup')?.classList.add('is-managed');
 
     if (changed.has('_visible')) {
-      this._visible ? this._position.show() : this._position.hide();
+      if (this._visible) {
+        this._position.show();
+        document.addEventListener('keydown', this._onKeyDown);
+      } else {
+        this._position.hide();
+        document.removeEventListener('keydown', this._onKeyDown);
+      }
     }
     // Content changes resize the popup, which can change which side it fits on.
     if ((changed.has('content') || changed.has('position')) && this._visible) {
@@ -260,13 +280,37 @@ export class ArcTooltip extends DeclaredPropsMixin(LitElement) {
   }
 
   _show() {
+    clearTimeout(this._hideTimeout);
+    this._hideTimeout = null;
+    if (!this.content || this._visible) return;
+    clearTimeout(this._showTimeout);
     this._showTimeout = setTimeout(() => {
-      this._visible = true;
+      this._showTimeout = null;
+      if (this.content && this.isConnected) this._visible = true;
     }, this.delay);
+  }
+
+  _scheduleHide() {
+    clearTimeout(this._showTimeout);
+    this._showTimeout = null;
+    if (!this._visible) return;
+    clearTimeout(this._hideTimeout);
+    this._hideTimeout = setTimeout(() => {
+      this._hideTimeout = null;
+      this._visible = false;
+    }, 100);
+  }
+
+  _cancelHide() {
+    clearTimeout(this._hideTimeout);
+    this._hideTimeout = null;
   }
 
   _hide() {
     clearTimeout(this._showTimeout);
+    clearTimeout(this._hideTimeout);
+    this._showTimeout = null;
+    this._hideTimeout = null;
     this._visible = false;
   }
 
@@ -280,7 +324,7 @@ export class ArcTooltip extends DeclaredPropsMixin(LitElement) {
       <div
         class="tooltip__trigger"
         @mouseenter=${this._show}
-        @mouseleave=${this._hide}
+        @mouseleave=${this._scheduleHide}
         @focusin=${this._show}
         @focusout=${this._hide}
         part="base trigger"
@@ -290,8 +334,9 @@ export class ArcTooltip extends DeclaredPropsMixin(LitElement) {
       <div
         class="tooltip__popup ${this._visible ? 'is-visible' : ''}"
         role="tooltip"
-        id=${this._tooltipId}
         aria-hidden=${this._visible ? 'false' : 'true'}
+        @mouseenter=${this._cancelHide}
+        @mouseleave=${this._scheduleHide}
         part="popup"
       >
         ${this.content}

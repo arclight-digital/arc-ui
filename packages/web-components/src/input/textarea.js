@@ -3,6 +3,8 @@ import { tokenStyles } from '../shared-styles.js';
 import { FormControlMixin } from '../shared/form-control-mixin.js';
 import { DeclaredPropsMixin, flag, oneOf, int } from '../shared/props.js';
 
+let textareaIdCounter = 0;
+
 /**
  * Multi-line text input with integrated label, placeholder, resize control, and live character
  * count that turns red at the limit.
@@ -91,6 +93,7 @@ export class ArcTextarea extends DeclaredPropsMixin(FormControlMixin(LitElement)
         width: 100%;
         box-sizing: border-box;
         box-shadow: var(--shadow-inset);
+        resize: vertical;
       }
 
       /* Sizes */
@@ -98,13 +101,12 @@ export class ArcTextarea extends DeclaredPropsMixin(FormControlMixin(LitElement)
       :host([size="sm"]) label { font-size: calc(var(--label-inline-size) - 1px); }
       :host([size="lg"]) textarea { font-size: var(--_text-md); padding: var(--space-md) var(--space-lg); }
 
-      :host([auto-resize]) textarea { resize: none; overflow: hidden; }
-
       :host([resize="none"]) textarea { resize: none; }
       :host([resize="vertical"]) textarea { resize: vertical; }
       :host([resize="horizontal"]) textarea { resize: horizontal; }
       :host([resize="both"]) textarea { resize: both; }
-      :host(:not([resize="both"]):not([resize="horizontal"]):not([resize="none"])) textarea { resize: vertical; }
+
+      :host([auto-resize]) textarea { resize: none; overflow: hidden; }
 
       textarea::placeholder {
         color: var(--text-muted);
@@ -169,6 +171,7 @@ export class ArcTextarea extends DeclaredPropsMixin(FormControlMixin(LitElement)
     this.rows = 4;
     this.disabled = false;
     this.error = '';
+    this._fieldId = `arc-textarea-${++textareaIdCounter}`;
   }
 
   _onInput(e) {
@@ -186,14 +189,19 @@ export class ArcTextarea extends DeclaredPropsMixin(FormControlMixin(LitElement)
 
   _autoGrow(el) {
     el.style.height = 'auto';
-    el.style.height = el.scrollHeight + 'px';
+    if (el.scrollHeight > 0) {
+      el.style.height = `${el.scrollHeight}px`;
+    }
   }
 
   updated(changed) {
     super.updated(changed);
+    const ta = this.shadowRoot?.querySelector('textarea');
+    if (!ta) return;
     if (this.autoResize && (changed.has('value') || changed.has('autoResize'))) {
-      const ta = this.shadowRoot?.querySelector('textarea');
-      if (ta) this._autoGrow(ta);
+      this._autoGrow(ta);
+    } else if (changed.has('autoResize') && !this.autoResize) {
+      ta.style.height = '';
     }
   }
 
@@ -210,27 +218,32 @@ export class ArcTextarea extends DeclaredPropsMixin(FormControlMixin(LitElement)
   }
 
   render() {
+    const id = this.name || this._fieldId;
+    const valueStr = this.value ?? '';
     const hasError = !!this.error;
     const showCounter = this.maxlength > 0;
-    const atLimit = showCounter && this.value.length >= this.maxlength;
+    const atLimit = showCounter && valueStr.length >= this.maxlength;
 
     return html`
       <div class="textarea-wrapper ${hasError ? 'error' : ''}" part="base wrapper">
         ${
           this.label
             ? html`
-          <label part="label" id="textarea-label">${this.label}</label>
+          <label part="label" id="textarea-label" for=${id}>${this.label}</label>
         `
             : ''
         }
         <textarea
           part="textarea"
-          .value=${this.value}
+          id=${id}
+          .value=${valueStr}
           placeholder=${this.placeholder}
           rows=${this.rows}
+          ?required=${this.required}
           ?disabled=${this.disabled}
           ?readonly=${this.readonly}
           maxlength=${this.maxlength > 0 ? this.maxlength : nothing}
+          aria-required=${this.required ? 'true' : nothing}
           aria-labelledby=${this.label ? 'textarea-label' : nothing}
           aria-invalid=${hasError ? 'true' : 'false'}
           aria-describedby=${hasError ? 'error-msg' : nothing}
@@ -249,7 +262,7 @@ export class ArcTextarea extends DeclaredPropsMixin(FormControlMixin(LitElement)
             showCounter
               ? html`
             <span class="char-count ${atLimit ? 'at-limit' : ''}" part="counter" aria-live="polite">
-              ${this.value.length}/${this.maxlength}
+              ${valueStr.length}/${this.maxlength}
             </span>
           `
               : ''

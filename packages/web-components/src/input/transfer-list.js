@@ -213,7 +213,7 @@ export class ArcTransferList extends DeclaredPropsMixin(FormControlMixin(LitElem
         width: 10px;
         height: 10px;
         fill: none;
-        stroke: var(--surface-base);
+        stroke: var(--on-accent);
         stroke-width: 2.5;
         stroke-linecap: round;
         stroke-linejoin: round;
@@ -223,6 +223,20 @@ export class ArcTransferList extends DeclaredPropsMixin(FormControlMixin(LitElem
 
       .tl__option--checked .tl__check {
         opacity: 1;
+      }
+
+      @media (forced-colors: active) {
+        .tl__box {
+          border-color: CanvasText;
+        }
+        .tl__option--checked .tl__box {
+          background: Highlight;
+          border-color: Highlight;
+          forced-color-adjust: none;
+        }
+        .tl__check {
+          stroke: HighlightText;
+        }
       }
 
       .tl__option-label {
@@ -331,6 +345,21 @@ export class ArcTransferList extends DeclaredPropsMixin(FormControlMixin(LitElem
     this.value = [...(state.value || [])];
   }
 
+  _restoreFormState(state) {
+    if (typeof FormData !== 'undefined' && state instanceof FormData) {
+      const entries = this.name ? state.getAll(this.name) : [...state.values()];
+      this.value = entries.map(String);
+      return;
+    }
+    if (Array.isArray(state)) {
+      this.value = state.map((entry) => (Array.isArray(entry) ? String(entry[1]) : String(entry)));
+      return;
+    }
+    if (typeof state === 'string') {
+      this.value = state ? state.split(',').filter(Boolean) : [];
+    }
+  }
+
   get _valueSet() {
     return new Set(this.value || []);
   }
@@ -405,6 +434,7 @@ export class ArcTransferList extends DeclaredPropsMixin(FormControlMixin(LitElem
     const known = (this.options || []).filter((o) => selected.has(o.value)).map((o) => o.value);
     const unknown = [...selected].filter((v) => !(this.options || []).some((o) => o.value === v));
     this.value = [...known, ...unknown];
+    this._updateFormValue();
 
     const checked = new Set(this._checked);
     for (const v of movable) checked.delete(v);
@@ -627,6 +657,7 @@ export class ArcTransferList extends DeclaredPropsMixin(FormControlMixin(LitElem
 
   render() {
     const disabled = this.disabled;
+    const locked = disabled || this.readonly;
     return html`
       <div part="base" class="tl">
         ${this._renderPane('source')}
@@ -637,7 +668,7 @@ export class ArcTransferList extends DeclaredPropsMixin(FormControlMixin(LitElem
               size="sm"
               variant="secondary"
               label="Move checked to ${this.targetLabel}"
-              ?disabled=${disabled || this._checkedIn('source').length === 0}
+              ?disabled=${locked || this._checkedIn('source').length === 0}
               @click=${(e) => this._moveChecked('source', e)}
             ></arc-icon-button>
             <arc-icon-button
@@ -645,7 +676,7 @@ export class ArcTransferList extends DeclaredPropsMixin(FormControlMixin(LitElem
               size="sm"
               variant="secondary"
               label="Move checked to ${this.sourceLabel}"
-              ?disabled=${disabled || this._checkedIn('target').length === 0}
+              ?disabled=${locked || this._checkedIn('target').length === 0}
               @click=${(e) => this._moveChecked('target', e)}
             ></arc-icon-button>
           </div>
@@ -655,7 +686,7 @@ export class ArcTransferList extends DeclaredPropsMixin(FormControlMixin(LitElem
               size="sm"
               variant="ghost"
               label="Move all to ${this.targetLabel}"
-              ?disabled=${disabled || this._movableIn('source').length === 0}
+              ?disabled=${locked || this._movableIn('source').length === 0}
               @click=${(e) => this._moveAll('source', e)}
             ></arc-icon-button>
             <arc-icon-button
@@ -663,7 +694,7 @@ export class ArcTransferList extends DeclaredPropsMixin(FormControlMixin(LitElem
               size="sm"
               variant="ghost"
               label="Move all to ${this.sourceLabel}"
-              ?disabled=${disabled || this._movableIn('target').length === 0}
+              ?disabled=${locked || this._movableIn('target').length === 0}
               @click=${(e) => this._moveAll('target', e)}
             ></arc-icon-button>
           </div>

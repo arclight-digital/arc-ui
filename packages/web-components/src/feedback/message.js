@@ -176,34 +176,69 @@ export class ArcMessage extends DeclaredPropsMixin(LitElement) {
     this._source = '';
     this._author = '';
     this._timestamp = '';
+    this._hydrating = false;
+    this._observer = null;
+  }
+
+  connectedCallback() {
+    if (!this.hasUpdated && this.shadowRoot !== null) this._hydrating = true;
+    super.connectedCallback();
+    this._syncObserver();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._observer?.disconnect();
+    this._observer = null;
+  }
+
+  _syncObserver() {
+    if (typeof MutationObserver === 'undefined') return;
+    if (this.markdown && this.isConnected) {
+      if (!this._observer) {
+        this._observer = new MutationObserver(() => this._readSlottedSource());
+        this._observer.observe(this, {
+          characterData: true,
+          childList: true,
+          subtree: true,
+        });
+      }
+      if (this.shadowRoot) this._readSlottedSource();
+    } else if (this._observer) {
+      this._observer.disconnect();
+      this._observer = null;
+    }
   }
 
   /**
-   * The meta line renders from `_author` and `_timestamp`, seeded here from the
-   * attributes rather than from the properties.
+   * The meta line renders from `_author` and `_timestamp`.
    *
-   * The server renders from markup alone, so an author or timestamp assigned as
-   * a *property* (how a transcript assembled at runtime carries them, and how
-   * the docs page stamps its messages) is a value the server never had. Lit
-   * re-applies a property set before upgrade during the first update, which is
-   * before this, so rendering it here would open the meta line, or the
-   * arc-time-ago inside it, in the client's first render where the server
-   * opened neither. That is a part changing shape under hydration, which is the
-   * one thing it cannot adopt. updated() takes the properties one render later,
-   * after the server DOM has been adopted. Same shape as _source.
+   * During declarative shadow DOM hydration (`!this.hasUpdated && this._hydrating`),
+   * they seed from the attributes rather than the properties so a property
+   * stamped before upgrade cannot open the meta line (or `<arc-time-ago>`) in
+   * the first render where the server opened neither. On normal client mounts
+   * and all post-hydration updates, they sync directly in `willUpdate()` so
+   * there is no `change-in-update` double render.
    */
   willUpdate(changed) {
     super.willUpdate?.(changed);
-    if (!this.hasUpdated) {
+    if (!this.hasUpdated && this._hydrating) {
       this._author = this.getAttribute('author') ?? '';
       this._timestamp = this.getAttribute('timestamp') ?? '';
+    } else {
+      if (changed.has('author')) this._author = this.author;
+      if (changed.has('timestamp')) this._timestamp = this.timestamp;
     }
   }
 
   updated(changed) {
     super.updated?.(changed);
-    if (changed.has('author')) this._author = this.author;
-    if (changed.has('timestamp')) this._timestamp = this.timestamp;
+    if (this._hydrating) {
+      this._hydrating = false;
+      if (this._author !== this.author) this._author = this.author;
+      if (this._timestamp !== this.timestamp) this._timestamp = this.timestamp;
+    }
+    if (changed.has('markdown')) this._syncObserver();
   }
 
   /**

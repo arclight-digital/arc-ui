@@ -58,6 +58,10 @@ function cleanSvg(svg) {
     .trim();
 }
 
+function jsString(value) {
+  return JSON.stringify(value).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}
+
 function writeIconModule(name, label, entries) {
   entries.sort(([a], [b]) => a.localeCompare(b));
 
@@ -94,8 +98,7 @@ function writeIconModule(name, label, entries) {
   mkdirSync(perIconDir, { recursive: true });
 
   for (const [iconName, svg] of entries) {
-    const escaped = svg.replace(/'/g, "\\'");
-    const perIconSource = `// Auto-generated — do not edit manually.\nexport default '${escaped}';\n`;
+    const perIconSource = `// Auto-generated — do not edit manually.\nexport default ${jsString(svg)};\n`;
     writeFileSync(resolve(perIconDir, `${iconName}.js`), perIconSource);
   }
 
@@ -132,7 +135,7 @@ function writeIconModule(name, label, entries) {
   // --- Monolithic JS module (full library opt-in) ---
   const namedExports = entries.map(([n, svg]) => {
     const pascal = toPascal(n);
-    return `export const ${pascal} = '${svg.replace(/'/g, "\\'")}';`;
+    return `export const ${pascal} = ${jsString(svg)};`;
   });
   const defaultEntries = entries.map(([n]) => {
     const pascal = toPascal(n);

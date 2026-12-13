@@ -20,7 +20,7 @@ import { DeclaredPropsMixin, oneOf, num, int } from '../shared/props.js';
  * @prop {number} value - Current level. Interpreted against `min` and `max`, so with the defaults (0 and 1) it is a linear fraction, and with `min="-60" max="0"` it is a dB reading. Values outside the range are clamped.
  * @prop {number} min - Value at the empty end of the meter. Defaults to 0.
  * @prop {number} max - Value at the full end of the meter. Defaults to 1. Use -60..0 (or your headroom of choice) for dB scales.
- * @prop {number} peak - Externally supplied peak-hold level, in the same units as `value`. When set, the component renders the hold line exactly there and does no tracking of its own. When absent, the meter tracks its own peak from incoming values, holds it briefly, then decays it toward the current level.
+ * @prop {number | null} peak - Externally supplied peak-hold level, in the same units as `value`. When set, the component renders the hold line exactly there and does no tracking of its own. When absent, the meter tracks its own peak from incoming values, holds it briefly, then decays it toward the current level.
  * @prop {'vertical' | 'horizontal'} orientation - Meter direction. Vertical (the default) fills bottom-up like a channel strip; horizontal fills from the inline start. Unknown values fall back to vertical.
  * @prop {number} segments - Number of discrete segments. Defaults to 20. Set 0 for a continuous, unsegmented bar.
  * @prop {number} warn - Fraction of the range (0..1) where the warning zone begins, regardless of units. Defaults to 0.75.
@@ -163,6 +163,8 @@ export class ArcLevelMeter extends DeclaredPropsMixin(LitElement) {
     /** @private */
     this._rafId = null;
     /** @private */
+    this._holdTimer = null;
+    /** @private */
     this._lastTick = null;
     /** @private MediaQueryList for prefers-reduced-motion, set on connect. */
     this._reduceMotion = null;
@@ -174,23 +176,16 @@ export class ArcLevelMeter extends DeclaredPropsMixin(LitElement) {
 
   connectedCallback() {
     super.connectedCallback();
-    // The decay loop is the only browser-global consumer, and it starts here,
-    // never at module scope or in the constructor, so the module stays
-    // importable and renderable in Node for SSR.
-    if (typeof requestAnimationFrame === 'function') {
-      this._reduceMotion =
-        typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-      this._lastTick = null;
-      this._rafId = requestAnimationFrame(this._decayTick);
-    }
+    // On-demand decay scheduling starts here, never at module scope or in the
+    // constructor, so the module stays importable and renderable in Node for SSR.
+    this._reduceMotion =
+      typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+    this._scheduleDecay();
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    if (this._rafId != null) {
-      cancelAnimationFrame(this._rafId);
-      this._rafId = null;
-    }
+    this._stopDecay();
   }
 
   willUpdate(changed) {
@@ -201,15 +196,23 @@ export class ArcLevelMeter extends DeclaredPropsMixin(LitElement) {
       if (f >= this._peakF) {
         this._peakF = f;
         this._peakAt = Date.now();
+        this._stopDecay();
       }
+    }
+  }
+
+  updated(changed) {
+    if (changed.has('value') || changed.has('min') || changed.has('max') || changed.has('peak')) {
+      this._scheduleDecay();
     }
   }
 
   /** @private Map a value in min..max to a clamped 0..1 fraction. */
   _toFraction(v) {
+    const n = Number(v);
     const range = this.max - this.min;
-    if (!(range > 0) || !Number.isFinite(v)) return 0;
-    return Math.min(1, Math.max(0, (v - this.min) / range));
+    if (!(range > 0) || !Number.isFinite(n)) return 0;
+    return Math.min(1, Math.max(0, (n - this.min) / range));
   }
 
   /** @private Zone for a position given as a fraction of the range. */
@@ -221,28 +224,91 @@ export class ArcLevelMeter extends DeclaredPropsMixin(LitElement) {
     return 'success';
   }
 
-  /**
-   * @private
-   * One frame of peak-hold decay. Holds the peak for a beat, then lets it fall
-   * toward the current level. Under prefers-reduced-motion the fall becomes a
-   * jump: the hold still communicates the peak, the animation does not run.
-   */
-  _decayTick = (now) => {
-    this._rafId = requestAnimationFrame(this._decayTick);
-    const dt = this._lastTick == null ? 0 : (now - this._lastTick) / 1000;
-    this._lastTick = now;
+  /** @private Cancel any pending hold timer or decay animation frame. */
+  _stopDecay() {
+    if (this._holdTimer != null) {
+      clearTimeout(this._holdTimer);
+      this._holdTimer = null;
+    }
+    if (this._rafId != null) {
+      cancelAnimationFrame(this._rafId);
+      this._rafId = null;
+    }
+    this._lastTick = null;
+  }
 
-    // A consumer-supplied peak means the consumer owns the hold line.
+  /** @private Start a hold timer or rAF decay only when the self-tracked peak is above value. */
+  _scheduleDecay() {
+    if (!this.isConnected || typeof requestAnimationFrame !== 'function') return;
+    if (this.peak != null && Number.isFinite(this.peak)) {
+      this._stopDecay();
+      return;
+    }
+    const f = this._toFraction(this.value);
+    if (this._peakF <= f) {
+      this._stopDecay();
+      return;
+    }
+    if (this._rafId != null || this._holdTimer != null) return;
+
+    const remaining = this._holdMs - (Date.now() - this._peakAt);
+    if (remaining > 0) {
+      this._holdTimer = setTimeout(() => {
+        this._holdTimer = null;
+        this._beginDecay();
+      }, remaining);
+    } else {
+      this._beginDecay();
+    }
+  }
+
+  /** @private Begin decaying the peak after the hold window elapses. */
+  _beginDecay() {
+    if (!this.isConnected) return;
     if (this.peak != null && Number.isFinite(this.peak)) return;
-
     const f = this._toFraction(this.value);
     if (this._peakF <= f) return;
-    if (Date.now() - this._peakAt < this._holdMs) return;
+    if (this._reduceMotion?.matches) {
+      this._peakF = f;
+      this.requestUpdate();
+      return;
+    }
+    this._lastTick = null;
+    this._rafId = requestAnimationFrame(this._decayTick);
+  }
+
+  /**
+   * @private
+   * One frame of peak-hold decay. Runs only while decaying and stops itself as
+   * soon as the peak reaches the current level.
+   */
+  _decayTick = (now) => {
+    this._rafId = null;
+    if (!this.isConnected) return;
+    if (this.peak != null && Number.isFinite(this.peak)) return;
+
+    const dt = this._lastTick == null ? 0 : Math.max(0, (now - this._lastTick) / 1000);
+    this._lastTick = now;
+
+    const f = this._toFraction(this.value);
+    if (this._peakF <= f) {
+      this._lastTick = null;
+      return;
+    }
+    if (Date.now() - this._peakAt < this._holdMs) {
+      this._scheduleDecay();
+      return;
+    }
 
     const next = this._reduceMotion?.matches ? f : Math.max(f, this._peakF - this._decayPerS * dt);
     if (next !== this._peakF) {
       this._peakF = next;
       this.requestUpdate();
+    }
+    if (this._peakF > f) {
+      this._rafId = requestAnimationFrame(this._decayTick);
+    } else {
+      this._lastTick = null;
     }
   };
 

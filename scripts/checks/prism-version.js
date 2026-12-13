@@ -61,18 +61,12 @@ import { fileURLToPath } from 'node:url';
  * failure from the other side. This one still fails first, at the top of the
  * pipeline, with a message about *this repo's* dependency on the emitter.
  */
-// 3.2.0 (arc-ui 4.7): wrapper defaults from constructed instances, and no
-// fallback inside $bindable(). An older prism strips the Svelte/Vue defaults and
-// puts the fallbacks back, which throws props_invalid_value on an undefined
-// two-way binding (the wrapper harness's bindable-unset probe).
-const FLOOR = '3.2.0';
+// 4.0.0 (arc-ui 5.0+): Prism 4.0.0 wrapper/JSX/CSS/form-control/Solid 2 updates.
+const FLOOR = '4.0.0';
 const REASON =
-  "3.0.0's emitted output, which the committed wrappers are: the Angular " +
-  'ControlValueAccessor on 27 form controls (an older prism regenerates them ' +
-  'without one and formControlName silently stops working), the Solid JSX ' +
-  'augmentation aimed at solid-js/jsx-runtime rather than the entry nothing ' +
-  'consults, and the version stamp in every header — plus everything 2.13.x ' +
-  'fixed before it';
+  "4.0.0's emitted output, which the committed wrappers rely on: Solid 2 JSX, " +
+  'fixed @fires/runtime-props/form-control/css-transform generation, Angular ' +
+  'ControlValueAccessor on form controls, barrel pruning, and version stamps';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..', '..');

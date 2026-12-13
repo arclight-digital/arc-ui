@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { MenuKeyboardController } from '../shared/menu-keyboard.js';
 import { PositionController } from '../shared/position-controller.js';
@@ -9,6 +9,7 @@ import '../shared/menu-item.js';
 import '../shared/menu-divider.js';
 import { MENU_CHILD_TAGS, menuSections } from '../shared/menu-label.js';
 import '../content/divider.js';
+import '../content/icon.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
 
@@ -21,9 +22,13 @@ import { DeclaredPropsMixin, flag } from '../shared/props.js';
  * @child arc-menu-divider
  * @child arc-menu-label
  * @requires arc-divider
+ * @requires arc-icon
+ * @requires arc-menu-item
+ * @requires arc-menu-divider
+ * @requires arc-menu-label
  * @prop {boolean} open - Controls whether the menu panel is visible. Toggled by clicking the trigger. Set to false when the user selects an item, clicks outside, or presses Escape.
  * @fires {CustomEvent<void>} arc-close - Fired when the dropdown closes
- * @fires arc-select - Fired when a menu item is selected
+ * @fires {CustomEvent<{ value: string, item: { label: string, shortcut: string, value: string, icon: string } }>} arc-select - Fired when a menu item is selected
  * @slot - `arc-menu-item`, `arc-menu-divider` and `arc-menu-label` elements. A label heads the items after it as one named group. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.
  * @slot trigger - The element that opens the menu. It is shrink-to-fit by default; give the host a width, or `display: block`, and the trigger fills it.
  * @csspart base - The root element.
@@ -65,7 +70,7 @@ export class ArcDropdownMenu extends DeclaredPropsMixin(LitElement) {
          trigger when there's no room below. */
       .dropdown__panel {
         position: absolute;
-        z-index: 100;
+        z-index: var(--z-dropdown);
         top: calc(100% + var(--space-xs));
         inset-inline-start: 0;
         /* max-content rather than shrink-to-fit: an abspos panel otherwise sizes
@@ -95,19 +100,18 @@ export class ArcDropdownMenu extends DeclaredPropsMixin(LitElement) {
            interpolate from. */
         display: none;
         opacity: 0;
-        visibility: hidden;
+        overflow-y: auto;
         transform: translateY(-4px);
         transition:
           opacity var(--transition-base),
-          visibility var(--transition-base),
           transform var(--transition-base),
-          display var(--transition-base) allow-discrete;
+          display var(--transition-base);
+        transition-behavior: allow-discrete;
       }
 
       :host([open]) .dropdown__panel {
         display: block;
         opacity: 1;
-        visibility: visible;
         transform: translateY(0);
       }
 
@@ -200,12 +204,15 @@ export class ArcDropdownMenu extends DeclaredPropsMixin(LitElement) {
     this._children = [];
     this._openedFrom = null;
     this._lastFocusedIndex = -1;
+    this._attachRaf = 0;
+    this._pendingFocus = null;
     this._dismiss = new DismissController(this, {
       // _close(false): the pointer chose a new target, so don't yank focus back.
       onDismiss: () => this._close(false),
     });
     this._menuKb = new MenuKeyboardController(this, {
       getItemCount: () => this._menuItems.length,
+      getItemLabel: (i) => this._menuItems[i]?.displayLabel ?? '',
       // The child's position, as the click path and arc-context-menu report
       // it. This path used to pass the keyboard index, so the same item carried
       // two different `index` values depending on how it was chosen.
@@ -219,7 +226,16 @@ export class ArcDropdownMenu extends DeclaredPropsMixin(LitElement) {
       // Left-aligned with the trigger, matching the resting CSS (left: 0).
       align: () => 'start',
       offset: 4,
+      constrainSize: true,
     });
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    if (this._attachRaf) {
+      cancelAnimationFrame(this._attachRaf);
+      this._attachRaf = 0;
+    }
   }
 
   _onSlotChange(e) {
@@ -242,15 +258,28 @@ export class ArcDropdownMenu extends DeclaredPropsMixin(LitElement) {
     if (changed.has('_children') && this.open) this._position.show();
     if (changed.has('open')) {
       this._syncTriggerAria();
+      if (this._attachRaf) {
+        cancelAnimationFrame(this._attachRaf);
+        this._attachRaf = 0;
+      }
       if (this.open) {
         this._openedFrom = deepActiveElement();
         this._menuKb.reset();
+        if (this._pendingFocus && this._menuItems.length > 0) {
+          this._menuKb.focusedIndex =
+            this._pendingFocus === 'last' ? this._menuItems.length - 1 : 0;
+        }
+        this._pendingFocus = null;
         this._dismiss.activate();
         // The keyboard controller still waits a frame: it attaches a keydown
         // listener, and the Enter or Space that opened the menu would otherwise
         // arrive at the freshly opened menu as an item activation.
-        requestAnimationFrame(() => this._menuKb.attach());
+        this._attachRaf = requestAnimationFrame(() => {
+          this._attachRaf = 0;
+          if (this.open && this.isConnected) this._menuKb.attach();
+        });
       } else {
+        this._pendingFocus = null;
         this._dismiss.deactivate();
         this._menuKb.detach();
       }
@@ -260,7 +289,9 @@ export class ArcDropdownMenu extends DeclaredPropsMixin(LitElement) {
     // keyboard controller's index changes.
     const idx = this.open ? this._menuKb.focusedIndex : -1;
     if (idx >= 0 && idx !== this._lastFocusedIndex) {
-      this.shadowRoot.querySelector(`#dropdown-item-${idx}`)?.focus();
+      const target = this.shadowRoot.querySelector(`#dropdown-item-${idx}`);
+      target?.focus();
+      target?.scrollIntoView?.({ block: 'nearest' });
     }
     this._lastFocusedIndex = idx;
   }
@@ -273,7 +304,20 @@ export class ArcDropdownMenu extends DeclaredPropsMixin(LitElement) {
   }
 
   _toggle() {
-    this.open = !this.open;
+    if (this.open) {
+      this._close();
+      return;
+    }
+    this.open = true;
+  }
+
+  _onTriggerKeydown(e) {
+    if (this.open) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      this._pendingFocus = e.key === 'ArrowUp' ? 'last' : 'first';
+      this.open = true;
+    }
   }
 
   _close(restoreFocus = true) {
@@ -301,7 +345,12 @@ export class ArcDropdownMenu extends DeclaredPropsMixin(LitElement) {
       new CustomEvent('arc-select', {
         detail: {
           value: item.selectionValue,
-          item: { label: item.displayLabel, shortcut: item.shortcut, value: item.selectionValue },
+          item: {
+            label: item.displayLabel,
+            shortcut: item.shortcut,
+            value: item.selectionValue,
+            icon: item.icon || '',
+          },
           index,
         },
         bubbles: true,
@@ -316,9 +365,14 @@ export class ArcDropdownMenu extends DeclaredPropsMixin(LitElement) {
       return html`<arc-divider variant="line" part="divider"></arc-divider>`;
     }
 
+    const icon = child.icon
+      ? html`<arc-icon name=${child.icon} size="sm" aria-hidden="true"></arc-icon>`
+      : nothing;
+
     if (child.disabled) {
       return html`
-        <button class="dropdown__item" role="menuitem" disabled aria-disabled="true" tabindex="-1" part="item">
+        <button class="dropdown__item" type="button" role="menuitem" disabled aria-disabled="true" tabindex="-1" part="item">
+          ${icon}
           <span class="dropdown__item-label">${child.displayLabel || ''}</span>
           ${child.shortcut ? html`<span class="dropdown__item-shortcut" part="shortcut">${child.shortcut}</span>` : ''}
         </button>
@@ -331,6 +385,7 @@ export class ArcDropdownMenu extends DeclaredPropsMixin(LitElement) {
       <button
         id="dropdown-item-${selectableIndex}"
         class="dropdown__item ${selectableIndex === this._menuKb.focusedIndex ? 'is-focused' : ''}"
+        type="button"
         role="menuitem"
         tabindex=${selectableIndex === this._menuKb.focusedIndex ? '0' : '-1'}
         @click=${() => this._selectItem(child, globalIndex)}
@@ -340,6 +395,7 @@ export class ArcDropdownMenu extends DeclaredPropsMixin(LitElement) {
         }}
         part="item"
       >
+        ${icon}
         <span class="dropdown__item-label">${child.displayLabel || ''}</span>
         ${child.shortcut ? html`<span class="dropdown__item-shortcut" part="shortcut">${child.shortcut}</span>` : ''}
       </button>
@@ -359,6 +415,7 @@ export class ArcDropdownMenu extends DeclaredPropsMixin(LitElement) {
       <div
         class="dropdown__trigger"
         @click=${this._toggle}
+        @keydown=${this._onTriggerKeydown}
         part="trigger"
       >
         <slot name="trigger" @slotchange=${this._syncTriggerAria}></slot>

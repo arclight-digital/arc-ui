@@ -134,7 +134,7 @@ A release tag on a failing commit doesn't publish.
 
 ## Design tokens
 
-Colors, spacing, type, shadows and glows are all CSS custom properties. To rebrand, set the two accent colors, each with its `-rgb` channel:
+Colors, spacing, type, shadows and glows are all CSS custom properties. To rebrand, set the two accent colors (each with its `-rgb` channel) per scheme so light mode keeps AA contrast rather than inheriting dark-tuned accents:
 
 ```css
 :root {
@@ -142,6 +142,13 @@ Colors, spacing, type, shadows and glows are all CSS custom properties. To rebra
   --accent-primary-rgb:   16, 185, 129;
   --accent-secondary:     rgb(6, 182, 212);
   --accent-secondary-rgb: 6, 182, 212;
+}
+
+[data-theme="light"] {
+  --accent-primary:       rgb(4, 120, 87);
+  --accent-primary-rgb:   4, 120, 87;
+  --accent-secondary:     rgb(14, 116, 144);
+  --accent-secondary-rgb: 14, 116, 144;
 }
 ```
 

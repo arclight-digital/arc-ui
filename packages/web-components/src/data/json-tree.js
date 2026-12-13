@@ -14,6 +14,9 @@ const PAGE_SIZE = 100;
 /** Strings longer than this truncate in the row; the full value moves to title. */
 const STRING_MAX = 100;
 
+/** Total rendered row cap to guard against exponential shared-reference DAGs. */
+const MAX_RENDERED_NODES = 10000;
+
 /** Path-segment separator for expansion bookkeeping keys. */
 const SEP = '\u001F';
 
@@ -25,11 +28,12 @@ const SEP = '\u001F';
  *
  * @tag arc-json-tree
  * @status stable
- * @prop {object} data - The value to render. Set as a property for objects and arrays; takes precedence over the json attribute when both are set.
+ * @prop {Record<string, unknown> | unknown[] | string | number | boolean | null | undefined} data - The value to render. Set as a property for objects, arrays, and primitives; takes precedence over the json attribute when both are set.
  * @prop {string} json - JSON string alternative to the data property, for attribute-only use. Parsed with try/catch; invalid input renders a small inline error state instead of throwing.
  * @prop {number | boolean} expanded - How many levels open initially (default 1). As a bare boolean attribute, every level opens.
  * @prop {boolean} keysQuoted - Render object keys with quotes. Off by default, matching devtools.
- * @fires arc-toggle - Fired when a node is expanded or collapsed, with the node path and new expanded state
+ * @prop {string} label - Accessible name for the tree widget.
+ * @fires {CustomEvent<{ path: string[], expanded: boolean }>} arc-toggle - Fired when a node is expanded or collapsed, with the node path and new expanded state
  * @slot none
  * @csspart base - The root element.
  * @csspart container
@@ -48,6 +52,7 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
       converter: {
         fromAttribute: (v) => {
           if (v === null) return 1;
+          if (v === 'false') return 0;
           if (v === '' || v === 'true') return true;
           const n = Number(v);
           return Number.isFinite(n) ? n : true;
@@ -55,6 +60,7 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
       },
     },
     keysQuoted: flag(false, { attribute: 'keys-quoted', reflect: false }),
+    label: { type: String },
     _focusedKey: { state: true },
   };
 
@@ -234,6 +240,7 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
     this.data = undefined;
     this.json = '';
     this.expanded = 1;
+    this.label = 'JSON tree';
     this._focusedKey = null;
     this._overrides = new Map();
     this._shown = new Map();
@@ -276,8 +283,59 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
     return path.join(SEP);
   }
 
-  _entriesOf(value) {
-    return Array.isArray(value) ? value.map((v, i) => [i, v]) : Object.entries(value);
+  _isLeafObject(value) {
+    return value instanceof Date || value instanceof RegExp || value instanceof Error;
+  }
+
+  _entryCount(value) {
+    if (Array.isArray(value)) return value.length;
+    if (value instanceof Map || value instanceof Set) return value.size;
+    return Object.keys(value).length;
+  }
+
+  _sliceEntries(value, limit) {
+    if (Array.isArray(value)) {
+      const end = Math.min(value.length, limit);
+      const out = new Array(end);
+      for (let i = 0; i < end; i++) out[i] = [i, value[i]];
+      return out;
+    }
+    if (value instanceof Map) {
+      const out = [];
+      let i = 0;
+      for (const [k, v] of value.entries()) {
+        if (i++ >= limit) break;
+        out.push([String(k), v]);
+      }
+      return out;
+    }
+    if (value instanceof Set) {
+      const out = [];
+      let i = 0;
+      for (const v of value.values()) {
+        if (i >= limit) break;
+        out.push([i, v]);
+        i++;
+      }
+      return out;
+    }
+    const keys = Object.keys(value);
+    const end = Math.min(keys.length, limit);
+    const out = new Array(end);
+    for (let i = 0; i < end; i++) out[i] = [keys[i], value[keys[i]]];
+    return out;
+  }
+
+  _nextEntryKey(value, index) {
+    if (Array.isArray(value) || value instanceof Set) return index;
+    if (value instanceof Map) {
+      let i = 0;
+      for (const k of value.keys()) {
+        if (i++ === index) return String(k);
+      }
+      return index;
+    }
+    return Object.keys(value)[index];
   }
 
   _isExpanded(pathKey, level) {
@@ -323,24 +381,49 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
     else if (node.branch) this._toggle(node);
   }
 
-  /* Keyboard mirrors the arc-tree-view keymap: Down/Up walk visible rows,
-     Right opens a closed branch, Left closes an open one, Enter and Space
-     activate, which for json-tree means toggle. */
+  /* Full WAI-ARIA tree keymap: Down/Up walk visible rows, Right opens a closed
+     branch or enters the first child of an open one, Left closes an open branch
+     or moves to the parent row, Home/End jump to first/last visible row. */
   _onKeyDown(e, node) {
+    const rows = () => [...this.shadowRoot.querySelectorAll('.json-tree__row')];
     switch (e.key) {
       case 'ArrowRight':
-        if (node.branch && !node.open) this._toggle(node);
+        e.preventDefault();
+        if (node.branch && !node.open) {
+          this._toggle(node);
+        } else if (node.branch && node.open) {
+          const all = rows();
+          const idx = all.indexOf(e.target);
+          if (idx >= 0 && idx < all.length - 1) all[idx + 1].focus();
+        }
         break;
       case 'ArrowLeft':
-        if (node.branch && node.open) this._toggle(node);
+        e.preventDefault();
+        if (node.branch && node.open) {
+          this._toggle(node);
+        } else if (node.parentKey !== null && node.parentKey !== undefined) {
+          const parentRow = rows().find((r) => r.dataset.key === node.parentKey);
+          parentRow?.focus();
+        }
         break;
       case 'ArrowDown':
       case 'ArrowUp': {
         e.preventDefault();
-        const rows = [...this.shadowRoot.querySelectorAll('.json-tree__row')];
-        const idx = rows.indexOf(e.target);
-        if (e.key === 'ArrowDown' && idx < rows.length - 1) rows[idx + 1].focus();
-        if (e.key === 'ArrowUp' && idx > 0) rows[idx - 1].focus();
+        const all = rows();
+        const idx = all.indexOf(e.target);
+        if (e.key === 'ArrowDown' && idx < all.length - 1) all[idx + 1].focus();
+        if (e.key === 'ArrowUp' && idx > 0) all[idx - 1].focus();
+        break;
+      }
+      case 'Home': {
+        e.preventDefault();
+        rows()[0]?.focus();
+        break;
+      }
+      case 'End': {
+        e.preventDefault();
+        const all = rows();
+        all[all.length - 1]?.focus();
         break;
       }
       case 'Enter':
@@ -356,25 +439,37 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
    *
    * `ancestors` carries the objects on the path from the root to here, so a
    * value that contains itself stops instead of recursing forever. It has to
-   * agree with `_renderNode`'s guard exactly: this list decides which rows can
-   * hold the tabindex, and a rendered row it does not know about cannot be
-   * focused.
+   * agree with `_renderNode`'s guard and node budget exactly: this list decides
+   * which rows can hold the tabindex, and a rendered row it does not know about
+   * cannot be focused.
    */
-  _collectVisibleKeys(value, path = [], keys = [], ancestors = new WeakSet()) {
+  _collectVisibleKeys(
+    value,
+    path = [],
+    keys = [],
+    ancestors = new WeakSet(),
+    budget = { count: 0 },
+  ) {
+    if (budget.count >= MAX_RENDERED_NODES) return keys;
+    budget.count++;
     const pathKey = this._pathKey(path);
     keys.push(pathKey);
-    if (value === null || typeof value !== 'object') return keys;
+    if (value === null || typeof value !== 'object' || this._isLeafObject(value)) return keys;
     // The cycle's own row is counted above and then not descended into.
     if (ancestors.has(value)) return keys;
-    const entries = this._entriesOf(value);
-    if (entries.length > 0 && this._isExpanded(pathKey, path.length)) {
+    const total = this._entryCount(value);
+    if (total > 0 && this._isExpanded(pathKey, path.length)) {
       ancestors.add(value);
       const shown = this._shown.get(pathKey) ?? PAGE_SIZE;
-      for (const [k, v] of entries.slice(0, shown)) {
-        this._collectVisibleKeys(v, [...path, String(k)], keys, ancestors);
+      for (const [k, v] of this._sliceEntries(value, shown)) {
+        if (budget.count >= MAX_RENDERED_NODES) break;
+        this._collectVisibleKeys(v, [...path, String(k)], keys, ancestors, budget);
       }
       ancestors.delete(value);
-      if (entries.length > shown) keys.push(pathKey + SEP + SEP + 'more');
+      if (total > shown && budget.count < MAX_RENDERED_NODES) {
+        budget.count++;
+        keys.push(pathKey + SEP + SEP + 'more');
+      }
     }
     return keys;
   }
@@ -395,7 +490,17 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
     if (typeof value === 'boolean') {
       return html`<span class="json-tree__value json-tree__value--boolean" part="value">${String(value)}</span>`;
     }
-    // null, plus anything non-JSON that arrives via the property (undefined).
+    if (value instanceof Date) {
+      const iso = Number.isFinite(value.getTime()) ? value.toISOString() : 'Invalid Date';
+      return html`<span class="json-tree__value json-tree__value--string" part="value">${iso}</span>`;
+    }
+    if (value instanceof RegExp) {
+      return html`<span class="json-tree__value json-tree__value--string" part="value">${String(value)}</span>`;
+    }
+    if (value instanceof Error) {
+      return html`<span class="json-tree__value json-tree__value--null" part="value">${value.name}: ${value.message}</span>`;
+    }
+    // null, plus anything non-JSON that arrives via the property (undefined, symbol, function).
     return html`<span class="json-tree__value json-tree__value--null" part="value">${String(value)}</span>`;
   }
 
@@ -419,8 +524,8 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
     `;
   }
 
-  _renderMore(entries, shown, level, parentPath, parentKey, focusKey) {
-    const remaining = entries.length - shown;
+  _renderMore(value, total, shown, level, parentPath, parentKey, focusKey) {
+    const remaining = total - shown;
     const moreKey = parentKey + SEP + SEP + 'more';
     const node = {
       pathKey: moreKey,
@@ -428,7 +533,7 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
       path: parentPath,
       level,
       more: true,
-      nextChildKey: entries[shown][0],
+      nextChildKey: this._nextEntryKey(value, shown),
     };
     const tab = focusKey !== null ? (moreKey === focusKey ? '0' : '-1') : '-1';
 
@@ -436,6 +541,7 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
       <li class="json-tree__item" role="none" part="item">
         <div class="json-tree__line" style="inset-inline-start: calc(var(--space-xs) + ${(level - 1) * 16 + 8}px)"></div>
         <button
+          type="button"
           class="json-tree__row json-tree__row--more"
           style="padding-inline-start: calc(var(--space-xs) + ${level * 16}px)"
           role="treeitem"
@@ -468,15 +574,27 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
    *   is an ordinary shape, and marking the second of them circular would hide
    *   real data.
    */
-  _renderNode(value, key, level, path, focusKey, isFirst, ancestors = new WeakSet()) {
+  _renderNode(
+    value,
+    key,
+    level,
+    path,
+    focusKey,
+    isFirst,
+    ancestors = new WeakSet(),
+    budget = { count: 0 },
+  ) {
+    if (budget.count >= MAX_RENDERED_NODES) return nothing;
+    budget.count++;
     const pathKey = this._pathKey(path);
-    const container = value !== null && typeof value === 'object';
+    const parentKey = path.length > 0 ? this._pathKey(path.slice(0, -1)) : null;
+    const container = value !== null && typeof value === 'object' && !this._isLeafObject(value);
     const circular = container && ancestors.has(value);
-    const isArray = Array.isArray(value);
-    const entries = container && !circular ? this._entriesOf(value) : null;
-    const branch = container && !circular && entries.length > 0;
+    const isArray = Array.isArray(value) || value instanceof Set;
+    const total = container && !circular ? this._entryCount(value) : 0;
+    const branch = container && !circular && total > 0;
     const open = branch && this._isExpanded(pathKey, level);
-    const node = { pathKey, path, level, branch, open };
+    const node = { pathKey, parentKey, path, level, branch, open };
     // The root row's path key is the empty string, so compare against null
     // rather than truthiness or the focused root would fall through.
     const tab = focusKey !== null ? (pathKey === focusKey ? '0' : '-1') : isFirst ? '0' : '-1';
@@ -491,32 +609,47 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
     } else if (open) {
       valuePart = html`<span class="json-tree__punct">${isArray ? '[' : '{'}</span>`;
     } else {
-      const n = entries.length;
-      const unit = isArray ? (n === 1 ? 'item' : 'items') : n === 1 ? 'key' : 'keys';
-      valuePart = html`<span class="json-tree__preview" part="preview">${isArray ? '[…]' : '{…}'} ${n} ${unit}</span>`;
+      const unit = isArray ? (total === 1 ? 'item' : 'items') : total === 1 ? 'key' : 'keys';
+      valuePart = html`<span class="json-tree__preview" part="preview">${isArray ? '[…]' : '{…}'} ${total} ${unit}</span>`;
     }
 
     let children = nothing;
     let closer = nothing;
+    const groupId = open ? `jt-grp-${budget.count}` : nothing;
     if (open) {
       const shown = this._shown.get(pathKey) ?? PAGE_SIZE;
-      const visible = entries.slice(0, shown);
+      const visible = this._sliceEntries(value, shown);
       // Added and removed around the children only, so `ancestors` really is
-      // the path to this node and not everything the render has touched. The
-      // `.map` below runs while the template's expressions are evaluated, so
-      // the delete lands after every descendant has been built.
+      // the path to this node and not everything the render has touched.
       ancestors.add(value);
+      const renderedChildren = [];
+      for (const [k, v] of visible) {
+        if (budget.count >= MAX_RENDERED_NODES) break;
+        renderedChildren.push(
+          this._renderNode(
+            v,
+            k,
+            level + 1,
+            [...path, String(k)],
+            focusKey,
+            false,
+            ancestors,
+            budget,
+          ),
+        );
+      }
+      ancestors.delete(value);
+      let moreNode = nothing;
+      if (total > shown && budget.count < MAX_RENDERED_NODES) {
+        budget.count++;
+        moreNode = this._renderMore(value, total, shown, level + 1, path, pathKey, focusKey);
+      }
       children = html`
-        <ul class="json-tree__group" role="group">
-          ${visible.map(([k, v]) => this._renderNode(v, k, level + 1, [...path, String(k)], focusKey, false, ancestors))}
-          ${
-            entries.length > shown
-              ? this._renderMore(entries, shown, level + 1, path, pathKey, focusKey)
-              : nothing
-          }
+        <ul id=${groupId} class="json-tree__group" role="group">
+          ${renderedChildren}
+          ${moreNode}
         </ul>
       `;
-      ancestors.delete(value);
       closer = html`<div class="json-tree__closer" style="padding-inline-start: calc(var(--space-xs) * 2 + ${level * 16 + 16}px)">${isArray ? ']' : '}'}</div>`;
     }
 
@@ -528,11 +661,13 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
             : nothing
         }
         <button
+          type="button"
           class="json-tree__row ${branch ? 'json-tree__row--branch' : ''}"
           style="padding-inline-start: calc(var(--space-xs) + ${level * 16}px)"
           role="treeitem"
           aria-level=${level + 1}
           aria-expanded=${branch ? String(open) : nothing}
+          aria-owns=${open ? groupId : nothing}
           data-key=${pathKey}
           tabindex=${tab}
           part="row"
@@ -554,7 +689,7 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
   render() {
     if (this._parseError && this.data === undefined) {
       return html`
-        <div part="base" class="json-tree" part="container">
+        <div class="json-tree" part="base container">
           <div class="json-tree__error" part="error" role="status">
             <span class="json-tree__error-label">Invalid JSON</span>
             <span class="json-tree__error-detail">${this._parseError}</span>
@@ -570,8 +705,8 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
     const focusKey = visibleKeys.includes(this._focusedKey) ? this._focusedKey : null;
 
     return html`
-      <div class="json-tree" part="container">
-        <ul class="json-tree__list" role="tree">
+      <div class="json-tree" part="base container">
+        <ul class="json-tree__list" role="tree" aria-label=${this.label}>
           ${this._renderNode(value, null, 0, [], focusKey, true)}
         </ul>
       </div>

@@ -143,7 +143,9 @@ for (const { selector, decls } of blocks) {
     for (const brand of brandLiterals) {
       const [r, g, b] = brand.split(', ');
       const hex = `#${[r, g, b].map((c) => Number(c).toString(16).padStart(2, '0')).join('')}`;
-      if (!value.includes(brand) && !value.toLowerCase().includes(hex)) continue;
+      // Match comma-separated (with or without spaces), CSS Color 4 space-separated, and hex.
+      const rgbRe = new RegExp(`\\b${r}(?:\\s*,\\s*|\\s+)${g}(?:\\s*,\\s*|\\s+)${b}\\b`);
+      if (!rgbRe.test(value) && !value.toLowerCase().includes(hex)) continue;
       failures.push({
         selector,
         name,

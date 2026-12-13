@@ -17,7 +17,7 @@ import { tokenStyles } from '../shared-styles.js';
  */
 export class ArcConnectionStatus extends LitElement {
   static properties = {
-    online: { state: true },
+    _online: { state: true },
     _visible: { state: true },
   };
 
@@ -30,29 +30,38 @@ export class ArcConnectionStatus extends LitElement {
         display: flex;
         align-items: center;
         gap: var(--space-sm);
-        padding: var(--space-sm);
+        padding: 0 var(--space-sm);
+        border-bottom: 0 solid transparent;
         font-family: var(--font-body);
         font-size: var(--_text-sm);
-        transition: all var(--transition-base);
+        transition:
+          max-height var(--transition-base),
+          padding-block var(--transition-base),
+          opacity var(--transition-base),
+          visibility var(--transition-base);
         overflow: hidden;
         max-height: 0;
         opacity: 0;
+        visibility: hidden;
       }
 
       .connection-status.is-visible {
+        padding-block: var(--space-sm);
+        border-bottom-width: 1px;
         max-height: 48px;
         opacity: 1;
+        visibility: visible;
       }
 
       .connection-status.is-offline {
         background: rgba(var(--color-warning-rgb), 0.08);
-        border-bottom: 1px solid rgba(var(--color-warning-rgb), 0.2);
+        border-bottom-color: rgba(var(--color-warning-rgb), 0.2);
         color: var(--color-warning);
       }
 
       .connection-status.is-online {
         background: rgba(var(--color-success-rgb), 0.08);
-        border-bottom: 1px solid rgba(var(--color-success-rgb), 0.2);
+        border-bottom-color: rgba(var(--color-success-rgb), 0.2);
         color: var(--color-success);
       }
 
@@ -91,11 +100,20 @@ export class ArcConnectionStatus extends LitElement {
     // was the one place in the library that threw under SSR. connectedCallback
     // reads the real value, and does so on the first client render, which is
     // the earliest moment the answer exists.
-    this.online = true;
+    this._online = true;
     this._visible = false;
     this._onOnline = this._onOnline.bind(this);
     this._onOffline = this._onOffline.bind(this);
     this._hideTimer = null;
+  }
+
+  /**
+   * Whether the browser currently reports network connectivity.
+   *
+   * @returns {boolean}
+   */
+  get online() {
+    return this._online;
   }
 
   connectedCallback() {
@@ -103,9 +121,12 @@ export class ArcConnectionStatus extends LitElement {
     window.addEventListener('online', this._onOnline);
     window.addEventListener('offline', this._onOffline);
 
-    if (!navigator.onLine) {
-      this.online = false;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      this._online = false;
       this._visible = true;
+    } else {
+      this._online = true;
+      this._visible = false;
     }
   }
 
@@ -113,35 +134,43 @@ export class ArcConnectionStatus extends LitElement {
     super.disconnectedCallback();
     window.removeEventListener('online', this._onOnline);
     window.removeEventListener('offline', this._onOffline);
-    if (this._hideTimer) clearTimeout(this._hideTimer);
+    if (this._hideTimer) {
+      clearTimeout(this._hideTimer);
+      this._hideTimer = null;
+    }
+    if (this._online) this._visible = false;
   }
 
   _onOnline() {
-    this.online = true;
+    this._online = true;
     this._visible = true;
     this.dispatchEvent(new CustomEvent('arc-online', { bubbles: true, composed: true }));
 
     if (this._hideTimer) clearTimeout(this._hideTimer);
     this._hideTimer = setTimeout(() => {
+      this._hideTimer = null;
       this._visible = false;
     }, 3000);
   }
 
   _onOffline() {
-    this.online = false;
+    this._online = false;
     this._visible = true;
-    if (this._hideTimer) clearTimeout(this._hideTimer);
+    if (this._hideTimer) {
+      clearTimeout(this._hideTimer);
+      this._hideTimer = null;
+    }
     this.dispatchEvent(new CustomEvent('arc-offline', { bubbles: true, composed: true }));
   }
 
   render() {
-    const stateClass = this.online ? 'is-online' : 'is-offline';
+    const stateClass = this._online ? 'is-online' : 'is-offline';
     const visibleClass = this._visible ? 'is-visible' : '';
-    const label = this.online ? 'Connection restored' : 'You are offline';
+    const label = this._visible ? (this._online ? 'Connection restored' : 'You are offline') : '';
 
     return html`
       <div class="connection-status ${stateClass} ${visibleClass}" role="status" aria-live="polite" part="base status">
-        <span class="connection-status__dot" part="dot"></span>
+        <span class="connection-status__dot" aria-hidden="true" part="dot"></span>
         <span part="label">${label}</span>
       </div>
     `;

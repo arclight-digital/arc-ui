@@ -72,6 +72,7 @@ class ConnectedSubscription {
   }
 
   _sync() {
+    if (!this.host.isConnected) return;
     const next = this._resolve();
     if (next === this._target && !(next && this._stale?.())) return;
     this._release();
@@ -93,6 +94,20 @@ function targetResolver(host, target) {
   return () => host.shadowRoot?.querySelector(target) ?? null;
 }
 
+/** Compare IntersectionObserver option objects including DOM `root` identity. */
+function intersectOptsEqual(a, b) {
+  if (a === b) return true;
+  if ((a?.root ?? null) !== (b?.root ?? null)) return false;
+  if ((a?.rootMargin ?? '') !== (b?.rootMargin ?? '')) return false;
+  const at = a?.threshold;
+  const bt = b?.threshold;
+  if (at === bt) return true;
+  if (Array.isArray(at) && Array.isArray(bt)) {
+    return at.length === bt.length && at.every((v, i) => v === bt[i]);
+  }
+  return false;
+}
+
 /**
  * Observe a rendered element's size for as long as the host is connected.
  *
@@ -108,14 +123,21 @@ export function observeResize(host, target, callback) {
   if (typeof ResizeObserver === 'undefined') return null;
   const resolve = targetResolver(host, target);
   let observer = null;
+  let current = null;
   return new ConnectedSubscription(
     host,
     resolve,
     (el) => {
-      observer ??= new ResizeObserver(() => callback(el));
+      current = el;
+      observer ??= new ResizeObserver(() => {
+        if (current) callback(current);
+      });
       observer.observe(el);
     },
-    (el) => observer?.unobserve(el),
+    (el) => {
+      observer?.unobserve(el);
+      if (current === el) current = null;
+    },
   );
 }
 
@@ -145,25 +167,37 @@ export function observeIntersect(host, target, callback, options) {
   const dynamic = typeof options === 'function';
   const read = dynamic ? () => options(host) : () => options;
   let observer = null;
-  let key = null;
+  let current = null;
+  let lastOpts = undefined;
   return new ConnectedSubscription(
     host,
     resolve,
     (el) => {
       const opts = read();
       if (dynamic) {
-        const next = JSON.stringify(opts ?? {});
-        if (observer && next !== key) {
+        if (observer && !intersectOptsEqual(opts, lastOpts)) {
           observer.disconnect();
           observer = null;
         }
-        key = next;
+        lastOpts = opts
+          ? {
+              root: opts.root ?? null,
+              rootMargin: opts.rootMargin ?? '',
+              threshold: Array.isArray(opts.threshold) ? [...opts.threshold] : opts.threshold,
+            }
+          : null;
       }
-      observer ??= new IntersectionObserver((entries) => callback(entries, el), opts);
+      current = el;
+      observer ??= new IntersectionObserver((entries) => {
+        if (current) callback(entries, current);
+      }, opts);
       observer.observe(el);
     },
-    (el) => observer?.unobserve(el),
-    dynamic ? () => JSON.stringify(read() ?? {}) !== key : undefined,
+    (el) => {
+      observer?.unobserve(el);
+      if (current === el) current = null;
+    },
+    dynamic ? () => !intersectOptsEqual(read(), lastOpts) : undefined,
   );
 }
 
@@ -208,13 +242,20 @@ export function observeAttributes(host, target, names, callback) {
   if (typeof MutationObserver === 'undefined') return null;
   const resolve = targetResolver(host, target);
   let observer = null;
+  let current = null;
   return new ConnectedSubscription(
     host,
     resolve,
     (el) => {
-      observer ??= new MutationObserver(() => callback(el));
+      current = el;
+      observer ??= new MutationObserver(() => {
+        if (current) callback(current);
+      });
       observer.observe(el, { attributes: true, attributeFilter: names });
     },
-    () => observer?.disconnect(),
+    (el) => {
+      observer?.disconnect();
+      if (current === el) current = null;
+    },
   );
 }

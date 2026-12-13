@@ -13,6 +13,7 @@ import { hydrateSlots } from '../shared/hydrate-slots.js';
  * @child arc-comparison-column
  * @requires arc-comparison-column
  * @prop {string[]} features - Feature label strings, one row each. Settable as a property, or as a JSON array in markup: `features='["Storage","Bandwidth"]'`. A malformed value falls back to an empty list rather than throwing.
+ * @prop {string} label - Accessible name for the comparison table.
  * @slot - `arc-comparison-column` elements.
  * @csspart base - The root element.
  * @csspart table
@@ -23,6 +24,7 @@ import { hydrateSlots } from '../shared/hydrate-slots.js';
 export class ArcComparison extends DeclaredPropsMixin(LitElement) {
   static properties = {
     features: list(),
+    label: { type: String },
     _columns: { state: true },
   };
 
@@ -132,6 +134,7 @@ export class ArcComparison extends DeclaredPropsMixin(LitElement) {
 
   constructor() {
     super();
+    this.label = 'Comparison';
     this._columns = [];
   }
 
@@ -171,11 +174,11 @@ export class ArcComparison extends DeclaredPropsMixin(LitElement) {
   render() {
     const features = this.features;
     const cols = this._columns;
-    const colCount = cols.length + 1;
+    const gridCols = cols.length > 0 ? `minmax(140px, 1fr) repeat(${cols.length}, 1fr)` : '1fr';
 
     return html`
       <div class="comparison" part="base table">
-        <div class="grid" style="grid-template-columns: minmax(140px, 1fr) repeat(${cols.length}, 1fr);" role="table">
+        <div class="grid" style="grid-template-columns: ${gridCols};" role="table" aria-label=${this.label}>
           <!-- Header row -->
           <div class="row" role="row">
             <div class="header-cell header-cell--feature" part="header" role="columnheader"><span class="sr-only">Feature</span></div>
@@ -194,7 +197,7 @@ export class ArcComparison extends DeclaredPropsMixin(LitElement) {
             <div class="row" role="row">
               <div class="cell cell--feature" part="feature" role="rowheader">${feature}</div>
               ${cols.map((col) => {
-                const values = col.values;
+                const values = Array.isArray(col.values) ? col.values : [];
                 const val = values[i] ?? '';
                 return html`
                   <div class="cell ${col.highlight ? 'cell--highlight' : ''}" part="cell" role="cell">

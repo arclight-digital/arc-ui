@@ -185,8 +185,17 @@ export function gridLines(from, to, step) {
   if (!Number.isFinite(step) || step <= 0) {
     throw new RangeError(`time-scale: step must be a finite number greater than 0, got ${step}`);
   }
+  if (!Number.isFinite(from) || !Number.isFinite(to)) {
+    throw new RangeError(`time-scale: from and to must be finite numbers, got [${from}, ${to}]`);
+  }
   if (to < from) return [];
-  const count = Math.floor(to / step) - Math.ceil(from / step) + 1;
+  // Small epsilon avoids floating-point representation noise (e.g. 6 * 0.1 ===
+  // 0.6000000000000001 > 0.6) dropping an exact decimal boundary while keeping
+  // integer domains untouched.
+  const eps = Number.isInteger(step) ? 0 : step * 1e-9;
+  const first = Math.ceil((from - eps) / step);
+  const last = Math.floor((to + eps) / step);
+  const count = last - first + 1;
   if (count > MAX_GRID_LINES) {
     throw new RangeError(
       `time-scale: gridLines would produce ${count} entries (limit ${MAX_GRID_LINES}). ` +
@@ -194,7 +203,12 @@ export function gridLines(from, to, step) {
     );
   }
   const out = [];
-  for (let i = Math.ceil(from / step); i * step <= to; i++) out.push(i * step);
+  for (let i = first; i <= last; i++) {
+    const val = i * step;
+    if (eps > 0 && Math.abs(val - from) <= eps) out.push(from);
+    else if (eps > 0 && Math.abs(val - to) <= eps) out.push(to);
+    else out.push(val);
+  }
   return out;
 }
 

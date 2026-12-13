@@ -75,7 +75,16 @@ export class ArcBlockquote extends DeclaredPropsMixin(LitElement) {
       :host([variant='accent']) .quote {
         background: var(--gradient-accent-text);
         -webkit-background-clip: text;
+        background-clip: text;
         -webkit-text-fill-color: transparent;
+      }
+
+      @media (forced-colors: active) {
+        :host([variant='accent']) .quote {
+          background: none;
+          -webkit-text-fill-color: CanvasText;
+          color: CanvasText;
+        }
       }
 
       .cite {

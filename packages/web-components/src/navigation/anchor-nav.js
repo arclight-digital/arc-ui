@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, oneOf, list } from '../shared/props.js';
@@ -12,7 +12,7 @@ import { DeclaredPropsMixin, oneOf, list } from '../shared/props.js';
  * @prop {'vertical' | 'horizontal'} orientation - Layout direction. Vertical renders a column of links; horizontal renders a row.
  * @prop {string} value - The value of the currently active link. Controls which item is highlighted.
  * @prop {Array<{label: string, value: string}>} items - Declarative list of items to render. Each object needs a label (display text) and value (identifier). Alternative to slotting children.
- * @fires arc-change - Fired when a link is selected with detail: { value }.
+ * @fires {CustomEvent<{ value: string }>} arc-change - Fired when a link is selected with detail: { value }.
  * @slot - Default content.
  * @csspart base
  * @csspart link
@@ -99,8 +99,8 @@ export class ArcAnchorNav extends DeclaredPropsMixin(LitElement) {
     `,
   ];
 
-  /** @internal Slots read on the server and before hydration; see ssr.js. */
-  static slotReaders = { '': '_onSlotChange' };
+  // No slotReaders, on purpose: render() does not depend on slotted state;
+  // _onSlotChange only wires browser IntersectionObserver and active attributes.
 
   constructor() {
     super();
@@ -150,19 +150,33 @@ export class ArcAnchorNav extends DeclaredPropsMixin(LitElement) {
     }
   }
 
+  /** Direct assigned slot elements carrying a `value` attribute. */
+  _slottedItems() {
+    const slot = this.shadowRoot?.querySelector('slot:not([name])');
+    if (slot) {
+      return slot.assignedElements({ flatten: true }).filter((el) => el.hasAttribute('value'));
+    }
+    return [...this.children].filter((el) => el.hasAttribute('value'));
+  }
+
   /** Item values, from the `items` property or from slotted children. */
   _sectionValues() {
     if (this.items?.length) return this.items.map((item) => item.value).filter(Boolean);
-    return [...this.querySelectorAll('[value]')].map((el) => el.getAttribute('value'));
+    return this._slottedItems()
+      .map((el) => el.getAttribute('value'))
+      .filter(Boolean);
   }
 
   _updateSlottedActive() {
-    const children = this.querySelectorAll('[value]');
+    const children = this._slottedItems();
     for (const child of children) {
-      if (child.getAttribute('value') === this.value) {
+      const isActive = Boolean(this.value && child.getAttribute('value') === this.value);
+      if (isActive) {
         child.setAttribute('active', '');
+        child.setAttribute('aria-current', 'location');
       } else {
         child.removeAttribute('active');
+        child.removeAttribute('aria-current');
       }
     }
   }
@@ -172,7 +186,7 @@ export class ArcAnchorNav extends DeclaredPropsMixin(LitElement) {
     this._observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
+          if (entry.isIntersecting && entry.target.id && entry.target.id !== this.value) {
             this.value = entry.target.id;
             this.dispatchEvent(
               new CustomEvent('arc-change', {
@@ -198,21 +212,31 @@ export class ArcAnchorNav extends DeclaredPropsMixin(LitElement) {
       }),
     );
     const el = document.getElementById(val);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (el) {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    }
   }
 
-  _onSlotChange(e) {
-    const nodes = e.target.assignedElements({ flatten: true });
+  _onSlotChange() {
     // Slotted items arrive after connectedCallback, so the sections they name
     // are only knowable here.
     this._observeSections();
-    for (const node of nodes) {
-      const val = node.getAttribute('value');
-      if (val) {
-        node.addEventListener('click', () => this._onClick(val));
+    this._updateSlottedActive();
+  }
+
+  _onNavClick(e) {
+    // Delegated handler for slotted `[value]` items (replaces per-node listeners
+    // that used to stack on every slotchange / hydrateSlots dispatch).
+    const path = e.composedPath?.() ?? [];
+    for (const node of path) {
+      if (node === this) break;
+      if (node.nodeType === 1 && node.hasAttribute?.('value') && this.contains(node)) {
+        const val = node.getAttribute('value');
+        if (val) this._onClick(val);
+        return;
       }
     }
-    this._updateSlottedActive();
   }
 
   /** The slotchange DSD swallows: see shared/hydrate-slots.js. */
@@ -223,16 +247,17 @@ export class ArcAnchorNav extends DeclaredPropsMixin(LitElement) {
   render() {
     const hasItems = this.items && this.items.length > 0;
     return html`
-      <nav class="anchor-nav" part="base" role="navigation" aria-label="Page sections">
+      <nav class="anchor-nav" part="base" role="navigation" aria-label="Page sections" @click=${this._onNavClick}>
         ${
           hasItems
             ? this.items.map(
                 (item) => html`
           <button
+            type="button"
             class="anchor-nav__link ${this.value === item.value ? 'is-active' : ''}"
             part="link"
             @click=${() => this._onClick(item.value)}
-            aria-current=${this.value === item.value ? 'true' : 'false'}
+            aria-current=${this.value === item.value ? 'location' : nothing}
           >
             ${item.label}
           </button>

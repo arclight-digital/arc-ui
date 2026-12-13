@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
-import { notifyOwner } from './hydrate-slots.js';
+import { notifyOwner, requestOwnerUpdate } from './hydrate-slots.js';
 
 /**
  * A single action entry inside the context menu.
@@ -44,6 +44,8 @@ export class ArcMenuItem extends DeclaredPropsMixin(LitElement) {
    * silently, and the six generated wrappers exposed a writable `label` that
    * did nothing (finding #32). It is a real property now; the text-content form
    * stays the fallback, so every existing consumer is unaffected.
+   *
+   * @returns {string}
    */
   get displayLabel() {
     return this.label || this.textContent.trim();
@@ -52,6 +54,8 @@ export class ArcMenuItem extends DeclaredPropsMixin(LitElement) {
   /**
    * What arc-select reports. Falls back to the label so an item that never sets
    * `value` behaves as it always did.
+   *
+   * @returns {string}
    */
   get selectionValue() {
     return this.value || this.displayLabel;
@@ -62,7 +66,11 @@ export class ArcMenuItem extends DeclaredPropsMixin(LitElement) {
     notifyOwner(this, changed, ['label', 'shortcut', 'icon', 'disabled', 'value']);
   }
 
+  _onSlotChange() {
+    if (this.hasUpdated) requestOwnerUpdate(this);
+  }
+
   render() {
-    return html`<slot></slot>`;
+    return html`<slot @slotchange=${this._onSlotChange}></slot>`;
   }
 }

@@ -92,9 +92,11 @@ export function matchTerm(term, text, { prose = false } = {}) {
   if (at > 0) {
     // Earlier is better; a boundary hit is a different tier from a hit that
     // lands mid-word, because "pal" in "Command Palette" is a word the user
-    // could have been reaching for and "ale" in "Palette" is not.
+    // could have been reaching for and "ale" in "Palette" is not. Cap the
+    // offset penalty so long text never drags a substring match below a
+    // subsequence match or into negative scores.
     const tier = isBoundary(text, at) ? SCORE.boundary : SCORE.substring;
-    return { score: tier + brevity - at, indices: span(at, t.length) };
+    return { score: tier + brevity - Math.min(at, 500), indices: span(at, t.length) };
   }
 
   // In prose, a contiguous run is the only kind of match worth having.

@@ -27,7 +27,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { withoutComments } from '../lib/source-walker.js';
+import { ComponentSource, withoutComments } from '../lib/source-walker.js';
 import { findComponents, SRC_DIR } from '../lib/component-tags.js';
 
 /** `file ::slotted(tag) property` → why the override is needed. */
@@ -49,16 +49,22 @@ const OVERRIDES = {
 const components = findComponents();
 const sourceOf = (tag) => {
   const meta = components.get(tag);
-  return meta ? fs.readFileSync(path.join(SRC_DIR, meta.tier, meta.file), 'utf8') : null;
+  return meta ? { meta, src: fs.readFileSync(path.join(SRC_DIR, meta.tier, meta.file), 'utf8') } : null;
 };
 
-/** Properties a component declares in any :host rule. */
+/** Properties a component declares directly on its `:host` (never descendant rules like `:host([open]) .panel`). */
 function hostProperties(tag) {
-  const src = sourceOf(tag);
-  if (!src) return null;
+  const entry = sourceOf(tag);
+  if (!entry) return null;
+  const view = new ComponentSource(entry.meta, entry.src);
   const props = new Set();
-  for (const m of withoutComments(src).matchAll(/:host(?:\([^{}]*\))?[^{}]*\{([^{}]*)\}/g)) {
-    for (const p of m[1].matchAll(/(^|[;{\s])([a-z-]+)\s*:/g)) props.add(p[2]);
+  for (const rule of view.cssRules) {
+    const selectors = withoutComments(rule.selector)
+      .split(',')
+      .map((s) => s.replace(/\s+/g, ' ').trim());
+    const targetsHost = selectors.some((sel) => /^:host(?:\([^)]*\))?(?:::?[a-z-]+(?:\([^)]*\))?)*$/.test(sel));
+    if (!targetsHost) continue;
+    for (const p of withoutComments(rule.body).matchAll(/(^|[;{\s])([a-z-]+)\s*:/g)) props.add(p[2]);
   }
   return props;
 }
@@ -68,11 +74,14 @@ const seen = new Set();
 
 for (const meta of components.values()) {
   const rel = `${meta.tier}/${meta.file}`;
-  const code = withoutComments(fs.readFileSync(path.join(SRC_DIR, meta.tier, meta.file), 'utf8'));
-  for (const rule of code.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
-    const tags = [...rule[1].matchAll(/::slotted\(\s*(arc-[a-z-]+)/g)].map((m) => m[1]);
+  const raw = fs.readFileSync(path.join(SRC_DIR, meta.tier, meta.file), 'utf8');
+  const view = new ComponentSource(meta, raw);
+  for (const rule of view.cssRules) {
+    const tags = [...withoutComments(rule.selector).matchAll(/::slotted\(\s*(arc-[a-z-]+)/g)].map(
+      (m) => m[1],
+    );
     if (!tags.length) continue;
-    for (const [, prop] of rule[2].matchAll(/([a-z-]+)\s*:[^;]*!important/g)) {
+    for (const [, prop] of withoutComments(rule.body).matchAll(/([a-z-]+)\s*:[^;]*!important/g)) {
       for (const tag of new Set(tags)) {
         const key = `${rel} ::slotted(${tag}) ${prop}`;
         seen.add(key);

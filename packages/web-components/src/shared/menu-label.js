@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { notifyOwner } from './hydrate-slots.js';
+import { notifyOwner, requestOwnerUpdate } from './hydrate-slots.js';
 
 /**
  * A heading over a group of menu items.
@@ -29,6 +29,11 @@ export class ArcMenuLabel extends LitElement {
     this.label = '';
   }
 
+  /**
+   * Resolved group heading text, preferring `label` over text content.
+   *
+   * @returns {string}
+   */
   get displayLabel() {
     return this.label || this.textContent.trim();
   }
@@ -38,8 +43,12 @@ export class ArcMenuLabel extends LitElement {
     notifyOwner(this, changed, ['label']);
   }
 
+  _onSlotChange() {
+    if (this.hasUpdated) requestOwnerUpdate(this);
+  }
+
   render() {
-    return html`<slot></slot>`;
+    return html`<slot @slotchange=${this._onSlotChange}></slot>`;
   }
 }
 

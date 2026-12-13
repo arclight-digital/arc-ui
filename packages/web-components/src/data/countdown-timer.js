@@ -86,6 +86,15 @@ export class ArcCountdownTimer extends DeclaredPropsMixin(LitElement) {
         background-clip: text;
       }
 
+      @media (forced-colors: active) {
+        .top-label,
+        .number {
+          background: none;
+          -webkit-text-fill-color: CanvasText;
+          color: CanvasText;
+        }
+      }
+
       .segment-label {
         font-family: var(--font-label);
         font-weight: var(--font-label-weight, 600);
@@ -129,22 +138,45 @@ export class ArcCountdownTimer extends DeclaredPropsMixin(LitElement) {
 
   connectedCallback() {
     super.connectedCallback();
-    this._tick();
-    this._intervalId = setInterval(() => this._tick(), 1000);
+    // Defer first client tick past SSR hydration so initial server markup matches.
+    queueMicrotask(() => {
+      if (this.isConnected) this._start();
+    });
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    if (this._intervalId) {
-      clearInterval(this._intervalId);
-      this._intervalId = null;
-    }
+    this._stop();
   }
 
   updated(changed) {
     if (changed.has('target')) {
       this._expired = false;
-      this._tick();
+      if (this.isConnected) this._start();
+    }
+  }
+
+  _start() {
+    this._stop();
+    if (!this.target) return;
+    const end = new Date(this.target).getTime();
+    if (!Number.isFinite(end)) {
+      this._days = 0;
+      this._hours = 0;
+      this._minutes = 0;
+      this._seconds = 0;
+      return;
+    }
+    this._tick();
+    if (!this._expired) {
+      this._intervalId = setInterval(() => this._tick(), 1000);
+    }
+  }
+
+  _stop() {
+    if (this._intervalId) {
+      clearInterval(this._intervalId);
+      this._intervalId = null;
     }
   }
 
@@ -153,6 +185,10 @@ export class ArcCountdownTimer extends DeclaredPropsMixin(LitElement) {
 
     const now = Date.now();
     const end = new Date(this.target).getTime();
+    if (!Number.isFinite(end)) {
+      this._stop();
+      return;
+    }
     const diff = end - now;
 
     if (diff <= 0) {
@@ -160,6 +196,7 @@ export class ArcCountdownTimer extends DeclaredPropsMixin(LitElement) {
       this._hours = 0;
       this._minutes = 0;
       this._seconds = 0;
+      this._stop();
       if (!this._expired) {
         this._expired = true;
         this.dispatchEvent(new CustomEvent('arc-expired', { bubbles: true, composed: true }));
@@ -178,10 +215,8 @@ export class ArcCountdownTimer extends DeclaredPropsMixin(LitElement) {
   }
 
   _renderSegment(value, label, showSeparator) {
-    if (this.hideZeroSegments && value === 0) return '';
-
     return html`
-      ${showSeparator ? html`<span class="separator" part="separator">:</span>` : ''}
+      ${showSeparator ? html`<span class="separator" part="separator" aria-hidden="true">:</span>` : ''}
       <div class="segment" part="segment">
         <div class="number" part="number">${this._pad(value)}</div>
         <div class="segment-label" part="label">${label}</div>
@@ -196,12 +231,12 @@ export class ArcCountdownTimer extends DeclaredPropsMixin(LitElement) {
       return html`
         ${topLabel}
         <div class="container" part="base container">
-          <span class="expired-text">${this.expired}</span>
+          <span class="expired-text" role="status" aria-live="polite">${this.expired}</span>
         </div>
       `;
     }
 
-    // Build segments, tracking whether we need a separator before each
+    // Build segments, hiding only leading zero segments and always keeping Sec visible
     const segments = [
       { value: this._days, label: 'Days' },
       { value: this._hours, label: 'Hours' },
@@ -214,8 +249,15 @@ export class ArcCountdownTimer extends DeclaredPropsMixin(LitElement) {
     return html`
       ${topLabel}
       <div class="container" part="base container">
-        ${segments.map((seg) => {
-          if (this.hideZeroSegments && seg.value === 0 && visibleCount === 0) return '';
+        ${segments.map((seg, idx) => {
+          if (
+            this.hideZeroSegments &&
+            idx < segments.length - 1 &&
+            seg.value === 0 &&
+            visibleCount === 0
+          ) {
+            return '';
+          }
           const needsSep = visibleCount > 0;
           visibleCount++;
           return this._renderSegment(seg.value, seg.label, needsSep);

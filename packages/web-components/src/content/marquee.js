@@ -3,6 +3,7 @@ import { tokenStyles } from '../shared-styles.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { observeResize } from '../shared/subscriptions.js';
 import { DeclaredPropsMixin, flag, oneOf, num } from '../shared/props.js';
+import { sanitizeCssValue } from '../shared/sanitize-markup.js';
 
 /**
  * Continuously scrolling content strip with configurable speed, direction, gap, and pause-on-hover
@@ -52,7 +53,9 @@ export class ArcMarquee extends DeclaredPropsMixin(LitElement) {
         animation: marquee-scroll-right var(--marquee-duration, 10s) linear infinite;
       }
 
-      :host([pause-on-hover]) .marquee:hover {
+      :host([pause-on-hover]) .marquee:hover,
+      :host([pause-on-hover]) .marquee:focus-within,
+      .marquee--paused {
         animation-play-state: paused;
       }
 
@@ -84,17 +87,26 @@ export class ArcMarquee extends DeclaredPropsMixin(LitElement) {
     `,
   ];
 
-  /** @internal Slots read on the server and before hydration; see ssr.js. */
-  static slotReaders = { '': '_onSlotChange' };
+  // No slotReaders, on purpose: _onSlotChange clones slotted DOM into the
+  // duplicate track and measures scrollWidth in rAF (browser-only side effects).
 
   constructor() {
     super();
     this.gap = 'var(--space-xl)';
     this._animDuration = '10s';
+    this._rafId = null;
     // Was set up in firstUpdated and torn down in disconnectedCallback, which do
     // not pair: the first reparenting left the marquee no longer recalculating
     // its duration when its content resized (finding #64).
     observeResize(this, '.marquee__group--primary', () => this._recalcDuration());
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    if (this._rafId != null) {
+      cancelAnimationFrame(this._rafId);
+      this._rafId = null;
+    }
   }
 
   firstUpdated() {
@@ -108,8 +120,11 @@ export class ArcMarquee extends DeclaredPropsMixin(LitElement) {
   }
 
   _recalcDuration() {
-    requestAnimationFrame(() => {
-      const group = this.shadowRoot.querySelector('.marquee__group--primary');
+    if (typeof requestAnimationFrame !== 'function') return;
+    if (this._rafId != null) cancelAnimationFrame(this._rafId);
+    this._rafId = requestAnimationFrame(() => {
+      this._rafId = null;
+      const group = this.shadowRoot?.querySelector('.marquee__group--primary');
       if (!group) return;
       const width = group.scrollWidth;
       if (width > 0 && this.speed > 0) {
@@ -140,30 +155,45 @@ export class ArcMarquee extends DeclaredPropsMixin(LitElement) {
     if (!slot) return;
     const nodes = slot.assignedNodes({ flatten: true });
     for (const node of nodes) {
-      dupGroup.appendChild(node.cloneNode(true));
+      const clone = node.cloneNode(true);
+      if (clone.nodeType === 1) {
+        clone.removeAttribute('id');
+        if (clone.hasAttribute('tabindex')) clone.setAttribute('tabindex', '-1');
+        for (const el of clone.querySelectorAll('[id]')) el.removeAttribute('id');
+        for (const el of clone.querySelectorAll(
+          'a[href], button, input, select, textarea, [tabindex]',
+        )) {
+          el.setAttribute('tabindex', '-1');
+        }
+      }
+      dupGroup.appendChild(clone);
     }
   }
 
   render() {
     const dirClass = this.direction === 'right' ? 'marquee--right' : 'marquee--left';
+    const pausedClass = this.speed <= 0 ? 'marquee--paused' : '';
+
+    const safeGap = sanitizeCssValue(this.gap) || 'var(--space-xl)';
 
     return html`
       <div
-        class="marquee ${dirClass}"
-        style="--marquee-duration: ${this._animDuration}; gap: ${this.gap}"
+        class="marquee ${dirClass} ${pausedClass}"
+        style="--marquee-duration: ${this._animDuration};"
         part="base track"
       >
         <div
           class="marquee__group marquee__group--primary"
-          style="gap: ${this.gap}"
+          style="gap: ${safeGap}; padding-inline-end: ${safeGap}"
           part="group"
         >
           <slot @slotchange=${this._onSlotChange}></slot>
         </div>
         <div
           class="marquee__group marquee__group--duplicate"
-          style="gap: ${this.gap}"
+          style="gap: ${safeGap}; padding-inline-end: ${safeGap}"
           aria-hidden="true"
+          inert
           part="group-duplicate"
         ></div>
       </div>

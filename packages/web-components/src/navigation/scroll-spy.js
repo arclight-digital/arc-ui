@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
@@ -13,7 +13,9 @@ import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
  * @prop {string} active - The id of the currently active section. Reflects to an attribute and updates automatically as the user scrolls.
  * @prop {number} offset - Pixel distance from the top of the viewport at which a section counts as current. Increase it to account for taller sticky headers.
  * @prop {'none' | 'ring' | 'read' | 'both'} progress - How the reader's position through the document is shown. `ring` draws a progress arc beside the heading; `read` recedes the entries already scrolled past; `both` does each. Defaults to `none`, and an unrecognized value lands there too.
- * @fires arc-change - Fired when the active spy target changes during scroll
+ * @prop {string} heading - Heading text shown above the table of contents.
+ * @prop {string} label - Accessible name for the table of contents navigation landmark.
+ * @fires {CustomEvent<{ value: string }>} arc-change - Fired when the active spy target changes during scroll
  * @slot - `arc-spy-link` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.
  * @csspart base - The root element.
  * @csspart scroll-spy
@@ -27,6 +29,8 @@ export class ArcScrollSpy extends DeclaredPropsMixin(LitElement) {
     active: { type: String, reflect: true },
     offset: { type: Number },
     progress: oneOf(['none', 'ring', 'read', 'both']),
+    heading: { type: String },
+    label: { type: String },
     _active: { state: true },
     _links: { state: true },
     _progress: { state: true },
@@ -91,6 +95,14 @@ export class ArcScrollSpy extends DeclaredPropsMixin(LitElement) {
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
+      }
+
+      @media (forced-colors: active) {
+        .scroll-spy__heading-text {
+          background: none;
+          -webkit-text-fill-color: CanvasText;
+          color: CanvasText;
+        }
       }
 
       /* ── Reading progress ── */
@@ -235,11 +247,16 @@ export class ArcScrollSpy extends DeclaredPropsMixin(LitElement) {
     super();
     this.active = '';
     this.offset = 80;
+    this.heading = 'On this page';
+    this.label = 'Table of contents';
     this._active = '';
     this._links = [];
     this._progress = 0;
     this._rafId = null;
+    this._clickLock = false;
+    this._clickLockTimer = null;
     this._onScroll = this._onScroll.bind(this);
+    this._clearClickLock = this._clearClickLock.bind(this);
   }
 
   connectedCallback() {
@@ -257,12 +274,30 @@ export class ArcScrollSpy extends DeclaredPropsMixin(LitElement) {
     window.removeEventListener('resize', this._onScroll);
     if (this._rafId) cancelAnimationFrame(this._rafId);
     this._rafId = null;
+    this._clearClickLock();
+  }
+
+  _clearClickLock() {
+    this._clickLock = false;
+    if (this._clickLockTimer) {
+      clearTimeout(this._clickLockTimer);
+      this._clickLockTimer = null;
+    }
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('scrollend', this._clearClickLock, { capture: true });
+    }
   }
 
   _onSlotChange(e) {
     this._links = e.target
       .assignedElements({ flatten: true })
       .filter((el) => el.tagName === 'ARC-SPY-LINK');
+  }
+
+  willUpdate(changed) {
+    if (changed.has('active') && this.active !== this._active) {
+      this._active = this.active;
+    }
   }
 
   updated(changed) {
@@ -273,7 +308,46 @@ export class ArcScrollSpy extends DeclaredPropsMixin(LitElement) {
     // Scheduled rather than measured inline: _measure sets reactive state, and
     // doing that inside updated() starts a second update pass from within the
     // first, which Lit warns about and which costs a render either way.
-    if (changed.has('_links') && this._links.length > 0) this._onScroll();
+    if ((changed.has('_links') || changed.has('offset')) && this._links.length > 0) {
+      this._onScroll();
+    }
+  }
+
+  _resolveTarget(id) {
+    if (!id) return null;
+    const root = this.getRootNode?.();
+    if (root && typeof root.getElementById === 'function') {
+      const local = root.getElementById(id);
+      if (local) return local;
+    }
+    return document.getElementById(id);
+  }
+
+  /** Nearest scrollable ancestor of a target element, crossing shadow boundaries. */
+  _findScroller(startEl) {
+    if (!startEl || typeof getComputedStyle !== 'function') return null;
+    let el = startEl.assignedSlot?.parentElement ?? startEl.parentElement;
+    if (!el) {
+      const root = startEl.getRootNode?.();
+      if (root && root.host) el = root.host;
+    }
+    while (el && el !== document.documentElement && el !== document.body) {
+      const overflowY = getComputedStyle(el).overflowY;
+      if (
+        (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') &&
+        el.scrollHeight > el.clientHeight
+      ) {
+        return el;
+      }
+      const next = el.assignedSlot?.parentElement ?? el.parentElement;
+      if (next) {
+        el = next;
+      } else {
+        const root = el.getRootNode?.();
+        el = root && root.host ? root.host : null;
+      }
+    }
+    return null;
   }
 
   /** Spy targets that resolve to a real element, in document order. */
@@ -281,7 +355,7 @@ export class ArcScrollSpy extends DeclaredPropsMixin(LitElement) {
     const seen = [];
     for (const link of this._links) {
       if (!link.target) continue;
-      const el = document.getElementById(link.target);
+      const el = this._resolveTarget(link.target);
       if (el) seen.push({ id: link.target, el });
     }
     return seen;
@@ -310,7 +384,15 @@ export class ArcScrollSpy extends DeclaredPropsMixin(LitElement) {
     const targets = this._targets;
     if (targets.length === 0) return;
 
-    const line = this.offset + 1;
+    const scroller = this._findScroller(targets[0].el);
+    const containerTop = scroller ? scroller.getBoundingClientRect().top : 0;
+    const scrollSource = scroller || document.scrollingElement || document.documentElement;
+    const max = scrollSource.scrollHeight - scrollSource.clientHeight;
+    this._progress = max > 0 ? Math.min(1, Math.max(0, scrollSource.scrollTop / max)) : 0;
+
+    if (this._clickLock) return;
+
+    const line = containerTop + this.offset + 1;
     let active = targets[0].id;
     for (const t of targets) {
       if (t.el.getBoundingClientRect().top > line) break;
@@ -320,11 +402,7 @@ export class ArcScrollSpy extends DeclaredPropsMixin(LitElement) {
     // A final section shorter than the remaining viewport never reaches the
     // line, so it could not be highlighted by scrolling at all. Once the page
     // bottoms out there is nowhere further to go, and it is what you are reading.
-    const doc = document.scrollingElement || document.documentElement;
-    const max = doc.scrollHeight - doc.clientHeight;
-    if (max > 0 && doc.scrollTop >= max - 2) active = targets[targets.length - 1].id;
-
-    this._progress = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (max > 0 && scrollSource.scrollTop >= max - 2) active = targets[targets.length - 1].id;
 
     if (active === this._active) return;
     this._active = active;
@@ -344,6 +422,12 @@ export class ArcScrollSpy extends DeclaredPropsMixin(LitElement) {
   }
 
   _scrollToTop() {
+    const targets = this._targets;
+    const targetScroller = targets.length > 0 ? this._findScroller(targets[0].el) : null;
+    if (targetScroller) {
+      targetScroller.scrollTo({ top: 0, behavior: this._behavior });
+      return;
+    }
     window.scrollTo({ top: 0, behavior: this._behavior });
     // Walk up from the host to find the nearest scrollable ancestor
     // (crosses shadow DOM boundaries via assignedSlot)
@@ -358,9 +442,17 @@ export class ArcScrollSpy extends DeclaredPropsMixin(LitElement) {
   }
 
   _handleClick(e, target) {
-    const el = document.getElementById(target);
+    const el = this._resolveTarget(target);
     if (!el) return; // Let the browser try the href; it knows as much as we do.
     e.preventDefault();
+
+    this._clearClickLock();
+    this._clickLock = true;
+    document.addEventListener('scrollend', this._clearClickLock, { capture: true, once: true });
+    this._clickLockTimer = setTimeout(
+      this._clearClickLock,
+      this._behavior === 'smooth' ? 800 : 100,
+    );
 
     // scroll-margin-top rather than arithmetic on a scroll offset: it is the one
     // form the browser applies itself, so it lands correctly whichever ancestor
@@ -377,7 +469,11 @@ export class ArcScrollSpy extends DeclaredPropsMixin(LitElement) {
     // A table of contents whose entries do not change the URL cannot be used to
     // link to a section, which is what the heading ids are for.
     if (globalThis.history?.replaceState) {
-      history.replaceState(null, '', `#${target}`);
+      try {
+        history.replaceState(null, '', `#${encodeURIComponent(target)}`);
+      } catch {
+        // Sandboxed iframes or opaque origins disallow replaceState.
+      }
     }
 
     this._active = target;
@@ -427,12 +523,12 @@ export class ArcScrollSpy extends DeclaredPropsMixin(LitElement) {
       ? this._links.findIndex((l) => l.target === this._active)
       : -1;
     return html`
-      <div part="base" class="scroll-spy__slot-host">
+      <div class="scroll-spy__slot-host">
         <slot @slotchange=${this._onSlotChange}></slot>
       </div>
-      <nav class="scroll-spy" part="scroll-spy" aria-label="Table of contents">
-        <button class="scroll-spy__heading" part="heading" @click=${this._scrollToTop}>
-          <span class="scroll-spy__heading-text">On this page</span>
+      <nav class="scroll-spy" part="base scroll-spy" aria-label=${this.label}>
+        <button type="button" class="scroll-spy__heading" part="heading" @click=${this._scrollToTop}>
+          <span class="scroll-spy__heading-text">${this.heading}</span>
           ${this._showRing ? this._renderRing() : ''}
         </button>
         <ul class="scroll-spy__list" part="list">
@@ -443,13 +539,13 @@ export class ArcScrollSpy extends DeclaredPropsMixin(LitElement) {
               <a
                 class="scroll-spy__link ${level > 0 ? 'scroll-spy__link--nested' : ''} ${i < activeIndex ? 'scroll-spy__link--read' : ''}"
                 href="#${link.target}"
-                aria-current=${this._active === link.target ? 'location' : 'false'}
+                aria-current=${this._active === link.target ? 'location' : nothing}
                 @click=${(e) => this._handleClick(e, link.target)}
                 part="link"
                 style=${
                   level > 0
                     ? `padding-inline-start: calc(var(--nav-row-inset) + ${level * 12}px)`
-                    : ''
+                    : nothing
                 }
               >${link.label}</a>
             </li>

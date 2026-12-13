@@ -1,8 +1,9 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { isLoneSlottedAnchor } from '../shared/anchor-adoption.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
+import { sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
  * Styled anchor with nav, muted, and default variants.
@@ -49,9 +50,7 @@ export class ArcLink extends DeclaredPropsMixin(LitElement) {
         border: none;
         background: none;
         padding: 0;
-        min-height: var(--touch-min);
-        display: inline-flex;
-        align-items: center;
+        display: inline;
       }
 
       .link:hover,
@@ -84,6 +83,7 @@ export class ArcLink extends DeclaredPropsMixin(LitElement) {
       :host([variant="nav"]) .link-slot::slotted(a) {
         color: var(--text-secondary);
         font-size: var(--_text-sm);
+        min-height: var(--touch-min);
         display: inline-flex;
         align-items: center;
         gap: var(--space-xs);
@@ -114,6 +114,18 @@ export class ArcLink extends DeclaredPropsMixin(LitElement) {
         vertical-align: middle;
         opacity: 0.6;
       }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
     `,
   ];
 
@@ -133,6 +145,7 @@ export class ArcLink extends DeclaredPropsMixin(LitElement) {
   _renderExternalIcon() {
     if (!this.external) return '';
     return html`
+      <span class="sr-only"> (opens in new tab)</span>
       <svg class="link__external-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
         <path d="M3.75 2A1.75 1.75 0 002 3.75v8.5c0 .966.784 1.75 1.75 1.75h8.5A1.75 1.75 0 0014 12.25v-3.5a.75.75 0 00-1.5 0v3.5a.25.25 0 01-.25.25h-8.5a.25.25 0 01-.25-.25v-8.5a.25.25 0 01.25-.25h3.5a.75.75 0 000-1.5h-3.5zm6.75 0a.75.75 0 000 1.5h1.94L8.22 7.72a.75.75 0 001.06 1.06l4.22-4.22v1.94a.75.75 0 001.5 0V2.75a.75.75 0 00-.75-.75h-4.5z"/>
       </svg>
@@ -155,15 +168,17 @@ export class ArcLink extends DeclaredPropsMixin(LitElement) {
       `;
     }
 
-    const target = this.external ? '_blank' : undefined;
-    const rel = this.external ? 'noopener noreferrer' : undefined;
+    const safeHref = sanitizeUrl(this.href);
+    const target = this.external ? '_blank' : nothing;
+    const rel = this.external ? 'noopener noreferrer' : nothing;
 
     return html`
       <a
         class="link"
-        href=${this.href}
-        target=${target || ''}
-        rel=${rel || ''}
+        href=${safeHref || nothing}
+        target=${target}
+        rel=${rel}
+        aria-current=${this.active ? 'page' : nothing}
         part="base link"
       >
         <slot @slotchange=${this._onDefaultSlotChange}></slot>

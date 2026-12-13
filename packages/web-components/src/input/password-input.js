@@ -82,7 +82,7 @@ function scorePassword(pw) {
  * @prop {string} autocomplete - Passed through to the inner input. Use `new-password` on registration or change-password forms so password managers offer generation.
  * @fires {CustomEvent<{ value: string }>} arc-input - Fired on each keystroke with { value } detail
  * @fires {CustomEvent<{ value: string }>} arc-change - Fired on blur when value has changed, with { value } detail
- * @fires arc-strength-change - Fired when the strength score changes (only while show-strength is set), with { score } detail (0-4)
+ * @fires {CustomEvent<{ score: number }>} arc-strength-change - Fired when the strength score changes (only while show-strength is set), with { score } detail (0-4)
  * @slot none
  * @csspart base - The root element.
  * @csspart strength
@@ -281,6 +281,11 @@ export class ArcPasswordInput extends DeclaredPropsMixin(FormControlMixin(LitEle
     this._fieldId = `arc-password-input-${++passwordInputIdCounter}`;
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    this._syncValidity();
+  }
+
   updated(changed) {
     super.updated(changed);
     if (changed.has('value')) {
@@ -298,12 +303,21 @@ export class ArcPasswordInput extends DeclaredPropsMixin(FormControlMixin(LitEle
         }
       }
     }
-    if (changed.has('value') || changed.has('required')) {
+    if (
+      changed.has('value') ||
+      changed.has('required') ||
+      changed.has('readonly') ||
+      changed.has('disabled')
+    ) {
       this._syncValidity();
     }
   }
 
   _syncValidity() {
+    if (this.readonly || this.disabled) {
+      this._setValidity({});
+      return;
+    }
     const control = this.shadowRoot?.querySelector('.input-group__field') ?? undefined;
     if (this.required && !this.value) {
       this._setValidity({ valueMissing: true }, 'Please fill out this field.', control);
@@ -397,6 +411,7 @@ export class ArcPasswordInput extends DeclaredPropsMixin(FormControlMixin(LitEle
             autocomplete=${this.autocomplete}
             ?required=${this.required}
             ?disabled=${this.disabled}
+            ?readonly=${this.readonly}
             aria-required=${this.required ? 'true' : 'false'}
             aria-disabled=${this.disabled ? 'true' : 'false'}
             .value=${this.value}

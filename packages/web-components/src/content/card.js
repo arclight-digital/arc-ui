@@ -1,9 +1,10 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { cardHoverStyles } from '../card-styles.js';
 import { isLoneSlottedAnchor } from '../shared/anchor-adoption.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
+import { sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
  * Content container with subtle border styling and hover effects. Links the entire card surface
@@ -146,7 +147,8 @@ export class ArcCard extends DeclaredPropsMixin(LitElement) {
 
     // An explicit href always wins (established API, unchanged behavior).
     if (this.href) {
-      return html`<a class="card" href=${this.href} part="base card"><div class="card__inner" part="inner">${content}</div></a>`;
+      const safeHref = sanitizeUrl(this.href);
+      return html`<a class="card" href=${safeHref || nothing} part="base card"><div class="card__inner" part="inner">${content}</div></a>`;
     }
     // The footer stays outside the adopted anchor, so footer actions remain
     // separately clickable rather than nesting inside the card link.

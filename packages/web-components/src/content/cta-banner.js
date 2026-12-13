@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
+import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
 
 /**
@@ -30,6 +31,8 @@ export class ArcCtaBanner extends DeclaredPropsMixin(LitElement) {
     eyebrow: { type: String },
     headline: { type: String },
     nogradient: flag(false),
+    _hasEyebrow: { state: true },
+    _hasHeadline: { state: true },
   };
 
   static styles = [
@@ -99,6 +102,11 @@ export class ArcCtaBanner extends DeclaredPropsMixin(LitElement) {
         margin: 0;
       }
 
+      .cta__eyebrow[hidden],
+      .cta__headline[hidden] {
+        display: none;
+      }
+
       .cta__body {
         color: var(--text-secondary);
         font-size: var(--_text-md);
@@ -115,6 +123,15 @@ export class ArcCtaBanner extends DeclaredPropsMixin(LitElement) {
         margin-top: var(--space-sm);
       }
 
+      @media (forced-colors: active) {
+        .cta__eyebrow,
+        .cta__headline {
+          background: none;
+          -webkit-text-fill-color: CanvasText;
+          color: CanvasText;
+        }
+      }
+
       @media (max-width: 768px) { /* --breakpoint-md */
         .cta { padding: var(--space-xl) var(--space-md); }
         .cta__actions { flex-direction: column; align-items: center; }
@@ -122,35 +139,52 @@ export class ArcCtaBanner extends DeclaredPropsMixin(LitElement) {
     `,
   ];
 
+  /** @internal Slots read on the server and before hydration; see ssr.js. */
+  static slotReaders = {
+    eyebrow: '_onEyebrowSlot',
+    headline: '_onHeadlineSlot',
+  };
+
   constructor() {
     super();
     this.eyebrow = '';
     this.headline = '';
+    this._hasEyebrow = false;
+    this._hasHeadline = false;
+  }
+
+  _hasSlotContent(slot) {
+    return slot
+      .assignedNodes({ flatten: true })
+      .some((n) => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim().length > 0));
+  }
+
+  _onEyebrowSlot(e) {
+    this._hasEyebrow = this._hasSlotContent(e.target);
+  }
+
+  _onHeadlineSlot(e) {
+    this._hasHeadline = this._hasSlotContent(e.target);
+  }
+
+  firstUpdated() {
+    hydrateSlots(this);
   }
 
   render() {
+    const showEyebrow = Boolean(this.eyebrow) || this._hasEyebrow;
+    const showHeadline = Boolean(this.headline) || this._hasHeadline;
+
     return html`
       <div class="cta" part="base container">
         <div class="cta__bg" part="background"></div>
         <div class="cta__inner" part="inner">
-          ${
-            this.eyebrow
-              ? html`
-            <span class="cta__eyebrow" part="eyebrow">
-              <slot name="eyebrow">${this.eyebrow}</slot>
-            </span>
-          `
-              : html`<slot name="eyebrow"></slot>`
-          }
-          ${
-            this.headline
-              ? html`
-            <h2 class="cta__headline" part="headline">
-              <slot name="headline">${this.headline}</slot>
-            </h2>
-          `
-              : html`<slot name="headline"></slot>`
-          }
+          <span class="cta__eyebrow" part="eyebrow" ?hidden=${!showEyebrow}>
+            <slot name="eyebrow" @slotchange=${this._onEyebrowSlot}>${this.eyebrow}</slot>
+          </span>
+          <h2 class="cta__headline" part="headline" ?hidden=${!showHeadline}>
+            <slot name="headline" @slotchange=${this._onHeadlineSlot}>${this.headline}</slot>
+          </h2>
           <div class="cta__body" part="body">
             <slot></slot>
           </div>

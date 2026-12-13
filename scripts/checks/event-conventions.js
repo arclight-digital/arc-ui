@@ -40,35 +40,13 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { SRC_DIR, TIERS } from '../lib/component-tags.js';
-import { baseComponentSource } from '../lib/source-walker.js';
+import { baseComponentSource, withoutComments } from '../lib/source-walker.js';
 
 /**
  * file → reasons. Every entry must explain itself; delete entries that stop
- * matching (a stale waiver reads as coverage it isn't).
+ * matching (stale waivers fail the check below so exemptions cannot linger).
  */
-const WAIVERS = new Map([
-  [
-    'navigation/top-bar.js',
-    // _toggleMenu builds the name from a ternary of two arc- literals on the
-    // line above the dispatch ('arc-mobile-menu-toggle' / 'arc-sidebar-toggle');
-    // the scanner only reads the argument text, so it can't see them. Both are
-    // genuinely dispatched, so the @fires declarations for them are correct —
-    // the scanner just cannot match them up.
-    [
-      'dynamic name needs a waiver',
-      '@fires "arc-sidebar-toggle" but never dispatches it',
-      '@fires "arc-mobile-menu-toggle" but never dispatches it',
-    ],
-  ],
-  [
-    'navigation/navigation-menu.js',
-    // _closeMobileMenu dispatches arc-mobile-menu-toggle on `document`, where
-    // bubbles/composed are meaningless — there is no boundary left to cross.
-    // The dispatch target itself is the deviation (every other event fires on
-    // the host); moving it is a breaking change staged for v3.
-    ['missing bubbles: true', 'missing composed: true'],
-  ],
-]);
+const WAIVERS = new Map();
 
 /**
  * Names retired by the v3 vocabulary pass. arc-close absorbed arc-dismiss;
@@ -214,6 +192,16 @@ function customEventArgs(source) {
 
 let failures = 0;
 let sites = 0;
+const usedWaivers = new Set();
+
+function isWaived(rel, problem) {
+  const list = WAIVERS.get(rel);
+  if (!list) return false;
+  const hit = list.find((w) => problem.includes(w));
+  if (!hit) return false;
+  usedWaivers.add(`${rel}::${hit}`);
+  return true;
+}
 
 for (const tier of TIERS) {
   const tierDir = resolve(SRC_DIR, tier);
@@ -221,6 +209,7 @@ for (const tier of TIERS) {
     if (!file.endsWith('.js') || file.endsWith('.register.js')) continue;
     const rel = `${tier}/${file}`;
     const source = readFileSync(resolve(tierDir, file), 'utf-8');
+    const code = withoutComments(source);
     const documented = documentedEvents(source);
     const dispatched = new Set();
 
@@ -230,13 +219,13 @@ for (const tier of TIERS) {
     // caught here rather than excused by its parent.
     const base = baseComponentSource(source);
     if (base) {
-      for (const args of customEventArgs(base)) {
+      for (const args of customEventArgs(withoutComments(base))) {
         const nameText = args.split('{')[0];
         for (const m of nameText.matchAll(/['"`]([\w:-]+)['"`]/g)) dispatched.add(m[1]);
       }
     }
 
-    for (const args of customEventArgs(source)) {
+    for (const args of customEventArgs(code)) {
       sites++;
       const problems = [];
 
@@ -270,7 +259,7 @@ for (const tier of TIERS) {
       }
 
       for (const problem of problems) {
-        if (WAIVERS.get(rel)?.some((w) => problem.includes(w))) continue;
+        if (isWaived(rel, problem)) continue;
         console.error(`  ${rel}: ${problem}`);
         failures++;
       }
@@ -283,15 +272,24 @@ for (const tier of TIERS) {
     for (const name of dispatched) {
       if (!name.startsWith('arc-') || documented.has(name)) continue;
       const problem = `dispatches "${name}" but has no @fires for it`;
-      if (WAIVERS.get(rel)?.some((w) => problem.includes(w))) continue;
+      if (isWaived(rel, problem)) continue;
       console.error(`  ${rel}: ${problem}`);
       failures++;
     }
     for (const name of documented) {
       if (dispatched.has(name)) continue;
       const problem = `@fires "${name}" but never dispatches it`;
-      if (WAIVERS.get(rel)?.some((w) => problem.includes(w))) continue;
+      if (isWaived(rel, problem)) continue;
       console.error(`  ${rel}: ${problem}`);
+      failures++;
+    }
+  }
+}
+
+for (const [rel, list] of WAIVERS) {
+  for (const w of list) {
+    if (!usedWaivers.has(`${rel}::${w}`)) {
+      console.error(`  stale waiver in WAIVERS: ${rel} ("${w}") — delete it`);
       failures++;
     }
   }

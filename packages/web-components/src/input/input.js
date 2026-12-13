@@ -194,15 +194,57 @@ export class ArcInput extends DeclaredPropsMixin(FormControlMixin(LitElement)) {
     this._hasSuffix = false;
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    this._syncValidity();
+  }
+
   updated(changed) {
     super.updated(changed);
-    if (changed.has('value') || changed.has('required')) {
+    if (
+      changed.has('value') ||
+      changed.has('required') ||
+      changed.has('type') ||
+      changed.has('multiline') ||
+      changed.has('readonly') ||
+      changed.has('disabled')
+    ) {
       this._syncValidity();
     }
   }
 
   _syncValidity() {
+    if (this.readonly || this.disabled) {
+      this._setValidity({});
+      return;
+    }
     const control = this.shadowRoot?.querySelector('.input-group__field') ?? undefined;
+    if (control?.validity) {
+      if (!control.validity.valid) {
+        const flags = {};
+        for (const key of [
+          'valueMissing',
+          'typeMismatch',
+          'patternMismatch',
+          'tooLong',
+          'tooShort',
+          'rangeUnderflow',
+          'rangeOverflow',
+          'stepMismatch',
+          'badInput',
+        ]) {
+          if (control.validity[key]) flags[key] = true;
+        }
+        this._setValidity(
+          flags,
+          control.validationMessage || 'Please fill out this field.',
+          control,
+        );
+        return;
+      }
+      this._setValidity({});
+      return;
+    }
     if (this.required && !this.value) {
       this._setValidity({ valueMissing: true }, 'Please fill out this field.', control);
     } else {

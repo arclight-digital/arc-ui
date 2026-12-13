@@ -82,11 +82,18 @@ export class ArcCollapsible extends DeclaredPropsMixin(LitElement) {
       .collapsible__content {
         display: grid;
         grid-template-rows: 0fr;
-        transition: grid-template-rows var(--transition-slow);
+        visibility: hidden;
+        transition:
+          grid-template-rows var(--transition-slow),
+          visibility 0s linear var(--transition-slow);
       }
 
       :host([open]) .collapsible__content {
         grid-template-rows: 1fr;
+        visibility: visible;
+        transition:
+          grid-template-rows var(--transition-slow),
+          visibility 0s;
       }
 
       .collapsible__body {
@@ -125,6 +132,7 @@ export class ArcCollapsible extends DeclaredPropsMixin(LitElement) {
   }
 
   _handleKeydown(e) {
+    if (e.repeat) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       this._toggle();
@@ -135,6 +143,7 @@ export class ArcCollapsible extends DeclaredPropsMixin(LitElement) {
     return html`
       <div class="collapsible" part="base collapsible">
         <button
+          type="button"
           class="collapsible__trigger"
           aria-expanded=${this.open ? 'true' : 'false'}
           aria-controls="content"
@@ -145,7 +154,14 @@ export class ArcCollapsible extends DeclaredPropsMixin(LitElement) {
           <span part="heading">${this.heading}</span>
           <span class="collapsible__chevron" aria-hidden="true">&#9656;</span>
         </button>
-        <div class="collapsible__content" id="content" role="region" aria-label=${this.heading || 'Collapsible content'}>
+        <div
+          class="collapsible__content"
+          id="content"
+          role="region"
+          aria-label=${this.heading || 'Collapsible content'}
+          ?inert=${!this.open}
+          aria-hidden=${this.open ? 'false' : 'true'}
+        >
           <div class="collapsible__body">
             <div class="collapsible__inner" part="body">
               <slot></slot>

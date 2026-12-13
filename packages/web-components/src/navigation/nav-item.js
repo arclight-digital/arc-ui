@@ -66,7 +66,18 @@ export class ArcNavItem extends DeclaredPropsMixin(LitElement) {
     return this.subItems.length > 0;
   }
 
+  updated(changed) {
+    const keys = ['href', 'active', 'variant', 'description'];
+    if (keys.some((k) => changed.has(k) && changed.get(k) !== undefined)) {
+      this.closest?.('arc-navigation-menu')?.requestUpdate?.();
+    }
+  }
+
+  _onSlotChange() {
+    if (this.hasUpdated) this.closest?.('arc-navigation-menu')?.requestUpdate?.();
+  }
+
   render() {
-    return html`<slot></slot>`;
+    return html`<slot @slotchange=${this._onSlotChange}></slot>`;
   }
 }

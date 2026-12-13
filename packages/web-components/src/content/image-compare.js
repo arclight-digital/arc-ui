@@ -239,8 +239,10 @@ export class ArcImageCompare extends DeclaredPropsMixin(LitElement) {
     this.afterLabel = '';
     this.label = '';
     this._dragging = false;
+    this._pointerId = null;
     this._onWindowPointerMove = this._onWindowPointerMove.bind(this);
     this._onWindowPointerUp = this._onWindowPointerUp.bind(this);
+    this._onWindowPointerCancel = this._onWindowPointerCancel.bind(this);
   }
 
   disconnectedCallback() {
@@ -293,29 +295,43 @@ export class ArcImageCompare extends DeclaredPropsMixin(LitElement) {
 
   _onPointerDown(e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (this._dragging && this._pointerId !== e.pointerId) return;
     this._dragging = true;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    this._pointerId = e.pointerId;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Synthetic PointerEvents without an active browser pointer throw NotFoundError.
+    }
     this._seekFromPointer(e);
     window.addEventListener('pointermove', this._onWindowPointerMove);
     window.addEventListener('pointerup', this._onWindowPointerUp);
-    window.addEventListener('pointercancel', this._onWindowPointerUp);
+    window.addEventListener('pointercancel', this._onWindowPointerCancel);
   }
 
   _onWindowPointerMove(e) {
+    if (this._pointerId !== null && e.pointerId !== this._pointerId) return;
     this._seekFromPointer(e);
   }
 
-  _onWindowPointerUp() {
+  _onWindowPointerUp(e) {
+    if (this._pointerId !== null && e.pointerId !== this._pointerId) return;
     this._endDrag();
     // Releasing the pointer is the commit.
     this._emitChange();
   }
 
+  _onWindowPointerCancel(e) {
+    if (this._pointerId !== null && e.pointerId !== this._pointerId) return;
+    this._endDrag();
+  }
+
   _endDrag() {
     this._dragging = false;
+    this._pointerId = null;
     window.removeEventListener('pointermove', this._onWindowPointerMove);
     window.removeEventListener('pointerup', this._onWindowPointerUp);
-    window.removeEventListener('pointercancel', this._onWindowPointerUp);
+    window.removeEventListener('pointercancel', this._onWindowPointerCancel);
   }
 
   _seekFromPointer(e) {
@@ -333,7 +349,9 @@ export class ArcImageCompare extends DeclaredPropsMixin(LitElement) {
     }
     // Two decimals keeps the reflected attribute readable while the divider
     // still tracks the hand to sub-pixel precision.
-    this.position = this._clamp(Math.round(fraction * 10000) / 100);
+    const next = this._clamp(Math.round(fraction * 10000) / 100);
+    if (next === this.position) return;
+    this.position = next;
     this._emitInput();
   }
 

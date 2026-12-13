@@ -54,8 +54,15 @@ export const buttonVariantStyles = css`
   }
 
   /* ── Focus ── */
-  .btn:focus-visible { outline: none; box-shadow: var(--interactive-focus); }
-  .btn-slot::slotted(a:focus-visible) { outline: none; box-shadow: var(--interactive-focus); }
+  .btn:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--interactive-focus); }
+  .btn-slot::slotted(a:focus-visible) { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--interactive-focus); }
+
+  @media (forced-colors: active) {
+    :host([variant="primary"]) .btn,
+    :host([variant="primary"]) .btn-slot::slotted(a) {
+      border-color: ButtonText;
+    }
+  }
 
   /* ── Disabled ── */
   :host([disabled]) .btn,

@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { MenuKeyboardController } from '../shared/menu-keyboard.js';
 import { OverlayController } from '../shared/overlay-controller.js';
@@ -81,8 +81,9 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
         transition:
           opacity var(--transition-base),
           transform var(--transition-base),
-          overlay var(--transition-base) allow-discrete,
-          display var(--transition-base) allow-discrete;
+          overlay var(--transition-base),
+          display var(--transition-base);
+        transition-behavior: allow-discrete;
       }
 
       /* display on the open rule: a closed dialog is display:none by UA
@@ -108,8 +109,9 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
         opacity: 0;
         transition:
           opacity var(--transition-base),
-          overlay var(--transition-base) allow-discrete,
-          display var(--transition-base) allow-discrete;
+          overlay var(--transition-base),
+          display var(--transition-base);
+        transition-behavior: allow-discrete;
       }
 
       .palette__dialog[open]::backdrop { opacity: 1; }
@@ -150,6 +152,10 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
         max-height: 300px;
         overflow-y: auto;
         padding: var(--space-xs) 0;
+      }
+
+      .palette__results:empty {
+        padding: 0;
       }
 
       .palette__empty {
@@ -268,6 +274,13 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
       }
 
       .palette__slot-host { display: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .palette__dialog,
+        .palette__dialog::backdrop {
+          transition-duration: 0s;
+        }
+      }
     `,
   ];
 
@@ -285,6 +298,7 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
     this.maxResults = 50;
     this._query = '';
     this._items = [];
+    this._itemsVersion = 0;
     this._menuKb = new MenuKeyboardController(this, {
       getItemCount: () => this._filteredItems.length,
       onSelect: (i) => this._selectItem(this._filteredItems[i]),
@@ -295,13 +309,25 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
   connectedCallback() {
     super.connectedCallback();
     // slotchange fires when the palette's own children change, and not when a
-    // child is added *inside* an arc-command-group; the slot assignment is
-    // unchanged, so the event never comes and the item list goes stale. That is
-    // the shape any asynchronous source has: results fetched on first open, a
-    // remote query, a content index. Observing the subtree covers both, and the
-    // recompute is a querySelectorAll over the light DOM, not a render.
-    this._itemObserver = new MutationObserver(() => this._collectItems());
-    this._itemObserver.observe(this, { childList: true, subtree: true });
+    // child is added *inside* an arc-command-group or when item text/attributes
+    // change; observing the subtree covers additions, removals, attribute edits
+    // and text mutations without re-rendering when unrelated nodes move.
+    this._itemObserver = new MutationObserver((records) => {
+      const prevLen = this._items.length;
+      const changedList = this._collectItems();
+      if (!changedList && records.some((r) => r.type !== 'childList')) {
+        this._invalidateItems();
+      } else if (!changedList && prevLen !== this._items.length) {
+        this._invalidateItems();
+      }
+    });
+    this._itemObserver.observe(this, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['label', 'shortcut', 'icon', 'keywords', 'description', 'value', 'heading'],
+    });
   }
 
   disconnectedCallback() {
@@ -312,6 +338,13 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
 
   _onSlotChange() {
     this._collectItems();
+  }
+
+  /** Called by child command items/groups or the observer when item metadata changes. */
+  _invalidateItems() {
+    this._itemsVersion += 1;
+    this._matchCache = null;
+    this.requestUpdate();
   }
 
   /**
@@ -327,7 +360,12 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
     // no items at all; re-assigning an identical list would request an update
     // on every keystroke a consumer makes elsewhere in the subtree.
     const same = next.length === this._items.length && next.every((el, i) => el === this._items[i]);
-    if (!same) this._items = next;
+    if (!same) {
+      this._items = next;
+      this._itemsVersion += 1;
+      return true;
+    }
+    return false;
   }
 
   /**
@@ -354,21 +392,31 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
    * characters of a query feel like a stall.
    */
   get _matches() {
+    const limit =
+      Number.isFinite(this.maxResults) && this.maxResults > 0 ? this.maxResults : Infinity;
     if (
       this._matchCache &&
       this._matchCache.query === this._query &&
-      this._matchCache.items === this._items
+      this._matchCache.items === this._items &&
+      this._matchCache.maxResults === limit &&
+      this._matchCache.version === this._itemsVersion
     ) {
       return this._matchCache.result;
     }
-    const result = this._computeMatches();
-    this._matchCache = { query: this._query, items: this._items, result };
+    const result = this._computeMatches(limit);
+    this._matchCache = {
+      query: this._query,
+      items: this._items,
+      maxResults: limit,
+      version: this._itemsVersion,
+      result,
+    };
     return result;
   }
 
-  _computeMatches() {
+  _computeMatches(limit) {
     if (!this._query.trim()) {
-      return this._items.map((item) => ({ item, label: [], description: [] }));
+      return this._items.slice(0, limit).map((item) => ({ item, label: [], description: [] }));
     }
 
     const scored = [];
@@ -397,7 +445,7 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
     // hundreds of items, and rendering hundreds of buttons on every keystroke is
     // what makes typing feel like it is fighting back. Nobody scrolls to result
     // two hundred; the fix for a query with too many matches is more query.
-    return ordered.flat().slice(0, this.maxResults);
+    return ordered.flat().slice(0, limit);
   }
 
   /** Kept as the list the keyboard controller and selection index against. */
@@ -456,7 +504,10 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
         tabindex="-1"
         @click=${() => this._selectItem(item)}
         @mouseenter=${() => {
-          this._menuKb.focusedIndex = i;
+          if (this._menuKb.focusedIndex !== i) {
+            this._menuKb.focusedIndex = i;
+            this.requestUpdate();
+          }
         }}
         part="item"
       >
@@ -485,6 +536,15 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
     `;
   }
 
+  willUpdate(changed) {
+    super.willUpdate?.(changed);
+    if (changed.has('open') && this.open) {
+      this._query = '';
+      this._menuKb.reset();
+      this._menuKb.focusedIndex = 0;
+    }
+  }
+
   updated(changed) {
     super.updated?.(changed);
     if (this.open) {
@@ -497,9 +557,6 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
         // focus restore are the browser's. The search input is the dialog's
         // first focusable child, so showModal() lands on it; no explicit
         // focus call, and unlike one it yields to an autofocus in the slot.
-        this._query = '';
-        this._menuKb.reset();
-        this._menuKb.focusedIndex = 0;
         this._menuKb.attach();
       } else {
         this._menuKb.detach();
@@ -572,28 +629,29 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
             placeholder=${this.placeholder}
             aria-label="Search commands"
             role="combobox"
+            aria-autocomplete="list"
             aria-expanded="true"
             aria-controls="palette-results"
-            aria-activedescendant=${this._menuKb.focusedIndex >= 0 && matches.length > 0 ? `palette-item-${this._menuKb.focusedIndex}` : ''}
+            aria-activedescendant=${this._menuKb.focusedIndex >= 0 && matches.length > 0 ? `palette-item-${this._menuKb.focusedIndex}` : nothing}
             autocomplete="off"
             spellcheck="false"
             part="input"
           />
         </div>
+        ${
+          matches.length === 0
+            ? html`
+          <div class="palette__empty" role="status" part="empty">
+            ${
+              this._query
+                ? html`No results for <strong>&ldquo;${this._query}&rdquo;</strong>`
+                : 'No results found'
+            }
+          </div>
+        `
+            : ''
+        }
         <div class="palette__results" id="palette-results" role="listbox" part="results">
-          ${
-            matches.length === 0
-              ? html`
-            <div class="palette__empty" role="status" part="empty">
-              ${
-                this._query
-                  ? html`No results for <strong>&ldquo;${this._query}&rdquo;</strong>`
-                  : 'No results found'
-              }
-            </div>
-          `
-              : ''
-          }
           ${this._groupRuns(matches).map(
             (run) => html`
             ${

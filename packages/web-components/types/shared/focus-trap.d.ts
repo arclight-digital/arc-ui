@@ -1,6 +1,6 @@
 /**
  * Collect focusable elements under `node` in composed-tree order.
- * Walks into shadow roots and follows slot assignments.
+ * Walks into shadow roots and follows slot assignments (or fallback content).
  */
 export declare function collectFocusable(node: any, out?: any[]): any[];
 /** The actually-focused element, descending through nested shadow roots. */

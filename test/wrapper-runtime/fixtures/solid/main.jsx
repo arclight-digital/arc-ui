@@ -1,6 +1,6 @@
 // Renders the DOM described by contract.js. Assertions live there, not here.
 import { createSignal } from 'solid-js';
-import { render } from 'solid-js/web';
+import { render } from '@solidjs/web';
 import { Card, TopBar, ActivityHeatmap, TimePicker, Checkbox } from '@arclux/arc-ui-solid';
 import { FIXTURE, ROWS } from './contract.js';
 

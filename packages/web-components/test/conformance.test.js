@@ -27,9 +27,9 @@ import { declaredProps, normalizeValue, defaultOf } from '../src/shared/props.js
 // There is nothing to maintain here: a component joins this suite by adopting
 // the vocabulary, and cannot be adopted-but-unverified.
 //
-// Modules are imported one at a time rather than through src/register.js,
-// which cannot load in a browser — arc-qr-code depends on a CommonJS package
-// that has no ESM default export. Failures are collected and asserted on below
+// Modules are imported one at a time so every component (including opt-in
+// domain groups and heavy-dependency components omitted from src/register.js)
+// is discovered and verified. Failures are collected and asserted on below
 // instead of being swallowed, so a component that stops importing is a test
 // failure rather than a quietly smaller suite.
 const manifest = await fetch(new URL('../custom-elements.json', import.meta.url)).then((r) =>
@@ -82,9 +82,9 @@ describe('conformance discovery', () => {
   });
 
   it('every component module imports', () => {
-    // arc-qr-code is the known exception; anything else is a real regression.
-    const unexpected = unimportable.filter((u) => !u.includes('qr-code'));
-    expect(unexpected, `modules failed to import:\n${unexpected.join('\n')}`).to.have.lengthOf(0);
+    expect(unimportable, `modules failed to import:\n${unimportable.join('\n')}`).to.have.lengthOf(
+      0,
+    );
   });
 });
 

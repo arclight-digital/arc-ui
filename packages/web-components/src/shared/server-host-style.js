@@ -1,4 +1,7 @@
 import { isServer } from 'lit';
+import { sanitizeCssValue } from './sanitize-markup.js';
+
+const SAFE_PROP = /^(?:--[a-zA-Z0-9_-]+|[a-z][a-z0-9-]*)$/;
 
 /**
  * On the server, write inline styles onto the host's `style` attribute.
@@ -12,15 +15,22 @@ import { isServer } from 'lit';
  * from willUpdate and the declarations arrive in the page. It does nothing in
  * the browser, where updated() goes on doing the work.
  *
+ * Values are validated against `sanitizeCssValue` so server-side attribute
+ * serialization matches client-side CSSOM `style.setProperty()` (no declaration
+ * breakout via `;`, `{`, `}`, `/*`, or `url(`).
+ *
  * @param {HTMLElement} host
  * @param {Record<string, string | null | undefined>} declarations Property
- *   (a custom property or a CSS property name) to value; empty values skip.
+ *   (a custom property or a CSS property name) to value; empty or unsafe values skip.
  */
 export function serverHostStyle(host, declarations) {
   if (!isServer) return;
-  const set = Object.entries(declarations).filter(
-    ([, v]) => v !== null && v !== undefined && v !== '',
-  );
+  const set = [];
+  for (const [k, v] of Object.entries(declarations)) {
+    if (!SAFE_PROP.test(k) || v === null || v === undefined || v === '') continue;
+    const safe = sanitizeCssValue(v);
+    if (safe) set.push([k, safe]);
+  }
   if (!set.length) return;
   const existing = (host.getAttribute('style') ?? '').trim();
   const joined = set.map(([k, v]) => `${k}: ${v}`).join('; ');

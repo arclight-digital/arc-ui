@@ -110,8 +110,10 @@ export class OverlayController {
     this.opts = opts;
     this._locked = false;
     this._opener = null;
+    this._innerPointerDown = false;
     this._onCancel = this._onCancel.bind(this);
     this._onClose = this._onClose.bind(this);
+    this._onPointerDown = this._onPointerDown.bind(this);
     this._onClick = this._onClick.bind(this);
     this._onKeydown = this._onKeydown.bind(this);
     this._bound = null;
@@ -129,7 +131,14 @@ export class OverlayController {
    */
   hostUpdated() {
     const dialog = this.opts.dialog();
-    if (!dialog) return;
+    if (!dialog) {
+      if (this._bound) {
+        this._unbind(this._bound);
+        this._bound = null;
+      }
+      this._unlock();
+      return;
+    }
     // A host that changed modality re-rendered its panel as the other element.
     // Rebinding moves the listeners, and _showNonModal releases a modal's lock.
     this._bind(dialog);
@@ -150,6 +159,7 @@ export class OverlayController {
     // After the host's own connection work, and after the browser has finished
     // the move: `showModal()` on an element mid-reparent throws.
     this.host.updateComplete?.then(() => {
+      if (!this.host.isConnected) return;
       const dialog = this.opts.dialog();
       if (!dialog) return;
       // Rebinding matters as much as reshowing, and is easy to miss: a reparent
@@ -165,14 +175,17 @@ export class OverlayController {
   hostDisconnected() {
     if (this._bound) this._unbind(this._bound);
     this._bound = null;
+    this._innerPointerDown = false;
     this._unlock();
   }
 
   _unbind(panel) {
     panel.removeEventListener('cancel', this._onCancel);
     panel.removeEventListener('close', this._onClose);
+    panel.removeEventListener('pointerdown', this._onPointerDown);
     panel.removeEventListener('click', this._onClick);
     panel.removeEventListener('keydown', this._onKeydown);
+    this._innerPointerDown = false;
   }
 
   _bind(dialog) {
@@ -180,6 +193,7 @@ export class OverlayController {
     if (this._bound) this._unbind(this._bound);
     dialog.addEventListener('cancel', this._onCancel);
     dialog.addEventListener('close', this._onClose);
+    dialog.addEventListener('pointerdown', this._onPointerDown);
     dialog.addEventListener('click', this._onClick);
     dialog.addEventListener('keydown', this._onKeydown);
     this._bound = dialog;
@@ -266,6 +280,22 @@ export class OverlayController {
   _onKeydown(e) {
     if (this._bound?.localName === 'dialog') return;
     if (e.key !== 'Escape' || e.defaultPrevented) return;
+    // If an open modal <dialog> or inner popover is nested inside this non-modal
+    // panel, let the inner overlay handle Escape rather than dismissing the outer sheet/drawer.
+    if (typeof e.composedPath === 'function') {
+      for (const node of e.composedPath()) {
+        if (node === this._bound) break;
+        if (node?.localName === 'dialog' && node.open) return;
+        if (node?.hasAttribute?.('popover') && node.matches?.(':popover-open')) return;
+      }
+    }
+    if (
+      this.host?.querySelector?.(
+        'arc-popover[open], arc-dropdown-menu[open], arc-context-menu[open], arc-notification-panel[open], arc-combobox[open], arc-select[open], arc-multi-select[open], arc-date-picker[open], arc-date-range-picker[open], arc-time-picker[open], arc-tree-select[open]',
+      )
+    ) {
+      return;
+    }
     e.preventDefault();
     this.opts.onRequestClose();
   }
@@ -302,8 +332,22 @@ export class OverlayController {
    * `open` true would make the property lie until the next unrelated render.
    */
   _onClose() {
+    this._innerPointerDown = false;
     this._unlock();
-    if (this.opts.isOpen()) this.opts.onRequestClose();
+    if (this.opts.isOpen()) {
+      this.opts.onRequestClose();
+      // If the host vetoed the close (e.g. dismissible=false or canceled
+      // arc-close), reconcile so hostUpdated() re-opens the dialog instead of
+      // leaving host.open === true with a closed native <dialog>.
+      if (this.opts.isOpen() && this.host.isConnected) {
+        this.host.requestUpdate();
+      }
+    }
+  }
+
+  _onPointerDown(e) {
+    if (this._bound?.localName !== 'dialog') return;
+    this._innerPointerDown = e.target !== this._bound;
   }
 
   /**
@@ -312,12 +356,16 @@ export class OverlayController {
    * A click on `::backdrop` is dispatched to the `<dialog>` element itself, so
    * `target === dialog` is exactly "outside the content", provided the dialog
    * has no padding of its own, which is why every consumer puts its padding on
-   * the sections inside. Cheaper and more reliable than comparing pointer
-   * coordinates against `getBoundingClientRect()`, which reads the animated box
-   * mid-transition.
+   * the sections inside. Ignoring clicks whose pointerdown started inside
+   * dialog content prevents text-selection drags released over the backdrop
+   * from accidentally closing the modal.
    */
   _onClick(e) {
+    const startedInside = this._innerPointerDown;
+    this._innerPointerDown = false;
     if (this.opts.lightDismiss === false) return;
+    if (this._bound?.localName !== 'dialog') return;
+    if (startedInside) return;
     if (e.target === this._bound) this.opts.onRequestClose();
   }
 }

@@ -1,8 +1,11 @@
 {
   "name": "@arclux/arc-ui-solid",
-  "version": "4.9.2",
+  "version": "5.0.0",
   "description": "Solid wrappers for ARC UI Web Components.",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/*/[A-Z]*.js",
+    "./src/*/*.tsx"
+  ],
   "type": "module",
   "main": "dist/index.js",
   "module": "dist/index.js",
@@ -1035,7 +1038,8 @@
   },
   "peerDependencies": {
     "@arclux/arc-ui": "workspace:^",
-    "solid-js": "^1.8.0"
+    "@solidjs/web": "^2.0.0",
+    "solid-js": "^2.0.0"
   },
   "license": "MIT",
   "keywords": [
@@ -1059,8 +1063,10 @@
   },
   "devDependencies": {
     "@arclux/arc-ui": "workspace:*",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@solidjs/web": "^2.0.5",
+    "solid-js": "^2.0.5",
     "typescript": "^5.9.3",
-    "vite": "^7.3.6",
-    "vite-plugin-solid": "^2.11.14"
+    "vite": "^8.3.5"
   }
 }

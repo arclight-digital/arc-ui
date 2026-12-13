@@ -1,7 +1,12 @@
 import { LitElement, html, css } from 'lit';
+import { repeat } from 'lit/directives/repeat.js';
 import { DeclaredPropsMixin, num, list, int } from '../shared/props.js';
 import { VirtualController } from '../shared/virtual-controller.js';
+import { observeResize } from '../shared/subscriptions.js';
 import { tokenStyles } from '../shared-styles.js';
+
+/** Safe spacer height cap below Firefox (~17.89M px) and Chromium (~33.55M px) CSS limits. */
+const MAX_SCROLL_HEIGHT = 10_000_000;
 
 /**
  * Windowed list that renders only the visible slice of a large array.
@@ -28,11 +33,13 @@ import { tokenStyles } from '../shared-styles.js';
  *
  * @tag arc-virtual-list
  * @status stable
- * @prop {Array} items - The full data array. Only the visible slice is rendered at any given time.
+ * @prop {unknown[]} items - The full data array. Only the visible slice is rendered at any given time.
  * @prop {Function} renderItem - `(item, index) => unknown` returning one row's content. Anything Lit can render: a template, a DOM node, a string. When set, rows come from here and the slots are not used.
+ * @prop {Function} keyFn - Optional `(item, index) => unknown` key function for row identity across scrolls and list mutations. Defaults to the item's index.
  * @prop {number} itemHeight - Height in pixels of each row. Must match what actually renders, and must be at least 1: it is a divisor, so a zero would put NaN through every window calculation.
  * @prop {number} overscan - Rows rendered above and below the visible window to cover fast scrolling. Never negative.
  * @fires {CustomEvent<{value: {start: number, end: number}, start: number, end: number}>} arc-range-change - Fired when the visible range changes. `end` is exclusive.
+ * @slot none
  * @slot item-${index}
  * @csspart base - The root element.
  * @csspart spacer
@@ -44,6 +51,7 @@ export class ArcVirtualList extends DeclaredPropsMixin(LitElement) {
     // Attribute is off: a function can't survive a round trip through one, and
     // leaving it on invites `render-item="handleRow"` that silently sets a string.
     renderItem: { attribute: false },
+    keyFn: { attribute: false },
     itemHeight: num({ default: 40, min: 1, clamp: 'toRange', attribute: 'item-height' }),
     overscan: int({ default: 5, min: 0, clamp: 'toRange' }),
     _startIndex: { state: true },
@@ -81,11 +89,11 @@ export class ArcVirtualList extends DeclaredPropsMixin(LitElement) {
   constructor() {
     super();
     this.renderItem = null;
+    this.keyFn = null;
     this.itemHeight = 40;
     this.overscan = 5;
     this._startIndex = 0;
     this._visibleCount = 0;
-    this._rafId = null;
     this._onScroll = this._onScroll.bind(this);
 
     this._window = new VirtualController(this, {
@@ -96,15 +104,25 @@ export class ArcVirtualList extends DeclaredPropsMixin(LitElement) {
       getTotal: () => this.items?.length || 0,
       getRowHeight: () => this.itemHeight,
       getOverscan: () => this.overscan,
-      onChange: ({ start, end }) =>
+      getScrollTop: () => this._virtualScrollTop(),
+      onChange: ({ start, end }) => {
+        this._startIndex = start;
+        this._visibleCount = end - start;
         this.dispatchEvent(
           new CustomEvent('arc-range-change', {
             detail: { value: { start, end }, start, end },
             bubbles: true,
             composed: true,
           }),
-        ),
+        );
+      },
     });
+
+    observeResize(
+      this,
+      () => this,
+      () => this._recalc(),
+    );
   }
 
   connectedCallback() {
@@ -117,10 +135,6 @@ export class ArcVirtualList extends DeclaredPropsMixin(LitElement) {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.removeEventListener('scroll', this._onScroll);
-    if (this._rafId) {
-      cancelAnimationFrame(this._rafId);
-      this._rafId = null;
-    }
   }
 
   firstUpdated() {
@@ -134,11 +148,23 @@ export class ArcVirtualList extends DeclaredPropsMixin(LitElement) {
   }
 
   _onScroll() {
-    if (this._rafId) return;
-    this._rafId = requestAnimationFrame(() => {
-      this._rafId = null;
-      this._recalc();
-    });
+    const totalHeight = (this.items?.length || 0) * this.itemHeight;
+    if (totalHeight > MAX_SCROLL_HEIGHT) {
+      // When scaled, row pixel tops shift relative to scrollTop even within the same slice.
+      this.requestUpdate();
+    }
+    this._window.schedule();
+  }
+
+  _virtualScrollTop() {
+    const total = this.items?.length || 0;
+    const totalHeight = total * this.itemHeight;
+    if (totalHeight <= MAX_SCROLL_HEIGHT) return this.scrollTop;
+    const clientHeight = this.clientHeight || 0;
+    const maxVirtualScroll = Math.max(0, totalHeight - clientHeight);
+    const maxDomScroll = Math.max(0, MAX_SCROLL_HEIGHT - clientHeight);
+    if (maxDomScroll <= 0) return 0;
+    return (this.scrollTop / maxDomScroll) * maxVirtualScroll;
   }
 
   /**
@@ -148,6 +174,12 @@ export class ArcVirtualList extends DeclaredPropsMixin(LitElement) {
    * are what `render()` reads and what a re-render has to be keyed on.
    */
   _recalc() {
+    const total = this.items?.length || 0;
+    const spacerHeight = Math.min(total * this.itemHeight, MAX_SCROLL_HEIGHT);
+    if (this.clientHeight > 0 || total === 0) {
+      const maxScroll = Math.max(0, spacerHeight - this.clientHeight);
+      if (this.scrollTop > maxScroll) this.scrollTop = maxScroll;
+    }
     this._window.measure();
     this._startIndex = this._window.start;
     this._visibleCount = this._window.count;
@@ -165,39 +197,71 @@ export class ArcVirtualList extends DeclaredPropsMixin(LitElement) {
     const total = this.items?.length || 0;
     if (!total) return;
     const clamped = Math.min(Math.max(0, index), total - 1);
-    this.scrollTop = clamped * this.itemHeight;
+    const totalHeight = total * this.itemHeight;
+    if (totalHeight > MAX_SCROLL_HEIGHT) {
+      const clientHeight = this.clientHeight || 0;
+      const maxVirtualScroll = Math.max(0, totalHeight - clientHeight);
+      const maxDomScroll = Math.max(0, MAX_SCROLL_HEIGHT - clientHeight);
+      const targetVirtual = Math.min(maxVirtualScroll, clamped * this.itemHeight);
+      this.scrollTop = maxVirtualScroll > 0 ? (targetVirtual / maxVirtualScroll) * maxDomScroll : 0;
+    } else {
+      this.scrollTop = clamped * this.itemHeight;
+    }
     this._recalc();
   }
 
   render() {
     const total = this.items?.length || 0;
     const totalHeight = total * this.itemHeight;
+    const spacerHeight = Math.min(totalHeight, MAX_SCROLL_HEIGHT);
+    const isScaled = totalHeight > MAX_SCROLL_HEIGHT;
+    const domScroll = isScaled ? this.scrollTop : 0;
+    const virtualScroll = isScaled ? this._virtualScrollTop() : 0;
     const visibleItems =
       this.items?.slice(this._startIndex, this._startIndex + this._visibleCount) || [];
 
     return html`
-      <div class="virtual-list__spacer" style="height:${totalHeight}px" part="base spacer">
-        ${visibleItems.map((item, i) => {
-          const index = this._startIndex + i;
-          return html`
-            <div
-              class="virtual-list__row"
-              style="top:${index * this.itemHeight}px;height:${this.itemHeight}px;"
-              part="item"
-            >
-              ${
-                this.renderItem
-                  ? this.renderItem(item, index)
-                  : html`<slot name="item-${index}"></slot>`
-              }
-            </div>
-          `;
-        })}
+      <div
+        class="virtual-list__spacer"
+        role="list"
+        style="height:${spacerHeight}px"
+        part="base spacer"
+      >
+        ${repeat(
+          visibleItems,
+          (item, i) => (this.keyFn ? this.keyFn(item, this._startIndex + i) : this._startIndex + i),
+          (item, i) => {
+            const index = this._startIndex + i;
+            const top = isScaled
+              ? domScroll + (index * this.itemHeight - virtualScroll)
+              : index * this.itemHeight;
+            return html`
+              <div
+                class="virtual-list__row"
+                role="listitem"
+                aria-setsize=${total}
+                aria-posinset=${index + 1}
+                style="top:${top}px;height:${this.itemHeight}px;"
+                part="item"
+              >
+                ${
+                  this.renderItem
+                    ? this.renderItem(item, index)
+                    : html`<slot name="item-${index}"></slot>`
+                }
+              </div>
+            `;
+          },
+        )}
       </div>
     `;
   }
 
-  /** The range of currently rendered indices. `end` is exclusive. */
+  /**
+   * The range of currently rendered indices. `end` is exclusive.
+   *
+   * @returns {{ start: number, end: number }}
+   */
   get visibleRange() {
     return {
       start: this._startIndex,

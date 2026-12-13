@@ -44,8 +44,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { withoutComments } from '../lib/source-walker.js';
 
-const SRC = 'packages/web-components/src';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..', '..');
+const SRC = path.join(ROOT, 'packages', 'web-components', 'src');
 const BASE_CSS = path.join(SRC, 'base.css');
 const HOST_TOKENS = path.join(SRC, 'generated', 'host-tokens.js');
 
@@ -76,7 +80,7 @@ const EXEMPT = {
   // scale doing its job through inheritance; a token here would pin the size
   // and break the relationship.
   'data/data-grid.js .sort-index': 'relative to the cell it sits in',
-  'typography/prose.js arc-prose code': 'relative to the prose around it',
+  'typography/prose.js :where(arc-prose code)': 'relative to the prose around it',
 
   // ── one-offs with no shared treatment behind them ──
   'data/stat.js .stat__value': 'the hero figure, deliberately larger than --numeral-size',
@@ -131,7 +135,7 @@ const privateOf = new Map();
 
 walk(SRC, (file) => {
   const rel = path.relative(SRC, file);
-  const src = fs.readFileSync(file, 'utf8');
+  const src = withoutComments(fs.readFileSync(file, 'utf8'));
   const lines = src.split('\n');
 
   // A component may declare its own --_private tokens and read them back.

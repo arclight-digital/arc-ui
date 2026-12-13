@@ -1,4 +1,5 @@
 import { LitElement, html, css } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { tokenStyles } from '../shared-styles.js';
 import { statusVars } from '../status-styles.js';
 import { getStatusIcon } from '../status-utils.js';
@@ -11,8 +12,9 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @tag arc-banner
  * @status stable
  * @requires arc-icon-button
- * @prop {'info' | 'success' | 'warning' | 'error'} variant - Controls the semantic color palette and icon. Use "info" for neutral announcements, "success" for positive confirmations, "warning" for caution states, and "error" for outages or critical failures.
- * @prop {boolean} dismissible - When true, renders a close button on the right side. Clicking it collapses the banner and fires an "arc-close" event.
+ * @prop {'info' | 'success' | 'warning' | 'error'} variant - Controls the semantic color palette, icon, and ARIA role (`error`/`warning` → `alert`, `success` → `status`, `info` → `note`). Use "info" for neutral announcements, "success" for positive confirmations, "warning" for caution states, and "error" for outages or critical failures.
+ * @prop {'auto' | 'off' | 'polite' | 'assertive'} live - Announcement behaviour. `auto` (the default) derives it from `variant`: error and warning are assertive, success is polite, info is static (`note`). Set explicitly when urgency disagrees with severity.
+ * @prop {boolean} dismissible - When true, renders a close button on the right side. Clicking it hides the banner via `hidden` and fires a cancelable "arc-close" event.
  * @prop {boolean} sticky - When true, pins the banner to the top of the viewport with position: sticky so it remains visible as the user scrolls.
  * @fires {CustomEvent<void>} arc-close - Fired when a dismissible banner is closed by the user
  * @slot - Default content.
@@ -23,8 +25,16 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @csspart dismiss
  */
 export class ArcBanner extends DeclaredPropsMixin(LitElement) {
+  static ROLES = {
+    error: 'alert',
+    warning: 'alert',
+    success: 'status',
+    info: 'note',
+  };
+
   static properties = {
     variant: oneOf(['info', 'success', 'warning', 'error']),
+    live: oneOf(['auto', 'off', 'polite', 'assertive']),
     dismissible: flag(false),
     sticky: flag(false),
   };
@@ -96,12 +106,21 @@ export class ArcBanner extends DeclaredPropsMixin(LitElement) {
       )
     )
       return;
-    this.style.display = 'none';
+    this.hidden = true;
+  }
+
+  get _ariaLive() {
+    return this.live === 'auto' ? undefined : this.live;
   }
 
   render() {
     return html`
-      <div class="banner" role="alert" part="base banner">
+      <div
+        class="banner"
+        role=${ArcBanner.ROLES[this.variant] ?? 'note'}
+        aria-live=${ifDefined(this._ariaLive)}
+        part="base banner"
+      >
         <span class="banner__icon" aria-hidden="true" part="icon">${getStatusIcon(this.variant)}</span>
         <span class="banner__message" part="message"><slot></slot></span>
         ${

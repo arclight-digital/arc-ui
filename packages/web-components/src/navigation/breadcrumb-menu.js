@@ -12,7 +12,8 @@ import { managedPanelStyles } from '../shared/position-styles.js';
  * @tag arc-breadcrumb-menu
  * @status stable
  * @prop {Array<{label: string, href?: string, siblings?: Array<{label: string, href?: string}>}>} items - Array of breadcrumb items. Each item has a label and href. Optionally include a siblings array to enable a dropdown at that level.
- * @fires arc-navigate - Fired when a breadcrumb link or dropdown item is clicked with detail: { href }.
+ * @prop {string} label - Accessible name for the breadcrumb `<nav>` landmark. Defaults to `"Breadcrumb"`.
+ * @fires {CustomEvent<{ href: string }>} arc-navigate - Fired when a breadcrumb link or dropdown item is clicked with detail: { href }.
  * @slot none
  * @csspart base
  * @csspart separator
@@ -43,8 +44,18 @@ export class ArcBreadcrumbMenu extends DeclaredPropsMixin(LitElement) {
         font-size: var(--_text-sm);
       }
 
+      .breadcrumb-menu__list {
+        display: contents;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
       .breadcrumb-menu__item {
         position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-xs);
       }
 
       .breadcrumb-menu__link {
@@ -103,7 +114,7 @@ export class ArcBreadcrumbMenu extends DeclaredPropsMixin(LitElement) {
         width: max-content;
         min-width: 160px;
         max-width: var(--menu-max-width, min(420px, calc(100vw - 2 * var(--space-md))));
-        z-index: 200;
+        z-index: var(--z-dropdown);
       }
 
       .breadcrumb-menu__dropdown-item {
@@ -122,9 +133,15 @@ export class ArcBreadcrumbMenu extends DeclaredPropsMixin(LitElement) {
         font: inherit;
       }
 
-      .breadcrumb-menu__dropdown-item:hover {
+      .breadcrumb-menu__dropdown-item:hover,
+      .breadcrumb-menu__dropdown-item:focus-visible {
         background: var(--surface-hover);
         color: var(--text-primary);
+        outline: none;
+      }
+
+      .breadcrumb-menu__dropdown-item:focus-visible {
+        box-shadow: inset var(--interactive-focus);
       }
     `,
     // animate: false: the dropdown is created and destroyed per open crumb
@@ -138,6 +155,7 @@ export class ArcBreadcrumbMenu extends DeclaredPropsMixin(LitElement) {
     this.label = 'Breadcrumb';
     this.items = [];
     this._openIndex = -1;
+    this._onDocumentKeyDown = this._onDocumentKeyDown.bind(this);
     this._dismiss = new DismissController(this, {
       onDismiss: () => {
         this._openIndex = -1;
@@ -150,7 +168,27 @@ export class ArcBreadcrumbMenu extends DeclaredPropsMixin(LitElement) {
       anchor: () => this.shadowRoot?.querySelector('.breadcrumb-menu__dropdown')?.parentElement,
       align: () => 'start',
       offset: 4,
+      constrainSize: true,
     });
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    if (this._openIndex >= 0) {
+      document.addEventListener('keydown', this._onDocumentKeyDown);
+    }
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    document.removeEventListener('keydown', this._onDocumentKeyDown);
+  }
+
+  willUpdate(changed) {
+    super.willUpdate?.(changed);
+    if (changed.has('items') && this._openIndex >= 0) {
+      this._openIndex = -1;
+    }
   }
 
   updated(changed) {
@@ -158,6 +196,63 @@ export class ArcBreadcrumbMenu extends DeclaredPropsMixin(LitElement) {
       const open = this._openIndex >= 0;
       open ? this._position.show() : this._position.hide();
       open ? this._dismiss.activate() : this._dismiss.deactivate();
+      if (open) {
+        document.addEventListener('keydown', this._onDocumentKeyDown);
+      } else {
+        document.removeEventListener('keydown', this._onDocumentKeyDown);
+      }
+    }
+  }
+
+  _close(restoreFocus = false) {
+    const idx = this._openIndex;
+    if (idx < 0) return;
+    this._openIndex = -1;
+    if (restoreFocus) {
+      this.shadowRoot?.querySelectorAll('[part~="link"]')?.[idx]?.focus?.();
+    }
+  }
+
+  _onDocumentKeyDown(e) {
+    if (this._openIndex < 0 || e.defaultPrevented) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      this._close(true);
+    }
+  }
+
+  _onTriggerKeydown(index, e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      this._openIndex = index;
+      this.updateComplete.then(() => {
+        const items = [...(this.shadowRoot?.querySelectorAll('[role="menuitem"]') ?? [])];
+        if (items.length) (e.key === 'ArrowUp' ? items[items.length - 1] : items[0]).focus();
+      });
+    }
+  }
+
+  _onMenuKeydown(e) {
+    const items = [...(this.shadowRoot?.querySelectorAll('[role="menuitem"]') ?? [])];
+    if (!items.length) return;
+    const cur = items.indexOf(this.shadowRoot.activeElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      items[cur < 0 ? 0 : (cur + 1) % items.length].focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[cur <= 0 ? items.length - 1 : cur - 1].focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      items[0].focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      items[items.length - 1].focus();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      this._close(true);
     }
   }
 
@@ -173,6 +268,7 @@ export class ArcBreadcrumbMenu extends DeclaredPropsMixin(LitElement) {
         detail: { href },
         bubbles: true,
         composed: true,
+        cancelable: true,
       }),
     );
   }
@@ -182,55 +278,71 @@ export class ArcBreadcrumbMenu extends DeclaredPropsMixin(LitElement) {
 
     return html`
       <nav class="breadcrumb-menu" part="base" aria-label=${this.label}>
-        ${this.items.map(
-          (item, i) => html`
-          ${i > 0 ? html`<span class="breadcrumb-menu__separator" part="separator" aria-hidden="true">/</span>` : ''}
-          <div class="breadcrumb-menu__item" part="item">
-            ${
-              item.siblings?.length
-                ? html`
-                <button
-                  class="breadcrumb-menu__link ${i === lastIndex ? 'is-current' : ''}"
-                  part="link"
-                  @click=${(e) => this._toggleDropdown(i, e)}
-                  aria-expanded=${this._openIndex === i ? 'true' : 'false'}
-                  aria-current=${i === lastIndex ? 'page' : 'false'}
-                >
-                  ${item.label}
-                  <svg class="breadcrumb-menu__chevron ${this._openIndex === i ? 'is-open' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </button>
-                ${
-                  this._openIndex === i
-                    ? html`
-                  <div class="breadcrumb-menu__dropdown" part="dropdown" @click=${(e) => e.stopPropagation()}>
-                    ${item.siblings.map(
-                      (sib) => html`
-                      <button
-                        class="breadcrumb-menu__dropdown-item"
-                        part="dropdown-item"
-                        @click=${() => this._navigate(sib.href)}
-                      >${sib.label}</button>
-                    `,
-                    )}
-                  </div>
+        <ol class="breadcrumb-menu__list">
+          ${this.items.map(
+            (item, i) => html`
+            <li class="breadcrumb-menu__item" part="item">
+              ${i > 0 ? html`<span class="breadcrumb-menu__separator" part="separator" aria-hidden="true">/</span>` : ''}
+              ${
+                item.siblings?.length
+                  ? html`
+                  <button
+                    type="button"
+                    class="breadcrumb-menu__link ${i === lastIndex ? 'is-current' : ''}"
+                    part="link"
+                    @click=${(e) => this._toggleDropdown(i, e)}
+                    @keydown=${(e) => this._onTriggerKeydown(i, e)}
+                    aria-haspopup="menu"
+                    aria-expanded=${this._openIndex === i ? 'true' : 'false'}
+                    aria-current=${i === lastIndex ? 'page' : 'false'}
+                  >
+                    ${item.label}
+                    <svg class="breadcrumb-menu__chevron ${this._openIndex === i ? 'is-open' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                  ${
+                    this._openIndex === i
+                      ? html`
+                    <div
+                      class="breadcrumb-menu__dropdown"
+                      role="menu"
+                      part="dropdown"
+                      @click=${(e) => e.stopPropagation()}
+                      @keydown=${this._onMenuKeydown}
+                    >
+                      ${item.siblings.map(
+                        (sib) => html`
+                        <button
+                          type="button"
+                          role="menuitem"
+                          class="breadcrumb-menu__dropdown-item"
+                          part="dropdown-item"
+                          @click=${() => this._navigate(sib.href)}
+                        >${sib.label}</button>
+                      `,
+                      )}
+                    </div>
+                  `
+                      : ''
+                  }
                 `
-                    : ''
-                }
-              `
-                : html`
-                <button
-                  class="breadcrumb-menu__link ${i === lastIndex ? 'is-current' : ''}"
-                  part="link"
-                  @click=${() => this._navigate(item.href)}
-                  aria-current=${i === lastIndex ? 'page' : 'false'}
-                >${item.label}</button>
-              `
-            }
-          </div>
-        `,
-        )}
+                  : html`
+                  <button
+                    type="button"
+                    class="breadcrumb-menu__link ${i === lastIndex ? 'is-current' : ''}"
+                    part="link"
+                    @click=${() => {
+                      if (i !== lastIndex) this._navigate(item.href);
+                    }}
+                    aria-current=${i === lastIndex ? 'page' : 'false'}
+                  >${item.label}</button>
+                `
+              }
+            </li>
+          `,
+          )}
+        </ol>
       </nav>
     `;
   }

@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, int } from '../shared/props.js';
@@ -12,6 +12,7 @@ import { DeclaredPropsMixin, int } from '../shared/props.js';
  * @requires arc-timeline-item
  * @prop {number} headingLevel - ARIA heading level for each event title. Clamped to 1 or
  *   greater: `aria-level` below 1 is invalid and is dropped by assistive technology.
+ * @prop {string} label - Accessible name for the timeline list.
  * @slot - `arc-timeline-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.
  * @csspart base - The root element.
  * @csspart timeline
@@ -27,6 +28,7 @@ import { DeclaredPropsMixin, int } from '../shared/props.js';
 export class ArcTimeline extends DeclaredPropsMixin(LitElement) {
   static properties = {
     headingLevel: int({ default: 3, min: 1, clamp: 'toRange', attribute: 'heading-level' }),
+    label: { type: String },
     _items: { state: true },
   };
 
@@ -145,6 +147,7 @@ export class ArcTimeline extends DeclaredPropsMixin(LitElement) {
 
   constructor() {
     super();
+    this.label = '';
     this._items = [];
   }
 
@@ -161,10 +164,10 @@ export class ArcTimeline extends DeclaredPropsMixin(LitElement) {
 
   render() {
     return html`
-      <div part="base" class="timeline__slot-host">
+      <div class="timeline__slot-host">
         <slot @slotchange=${this._onSlotChange}></slot>
       </div>
-      <ol class="timeline" part="timeline" role="list">
+      <ol class="timeline" part="base timeline" role="list" aria-label=${this.label || nothing}>
         ${this._items.map(
           (item) => html`
             <li class="timeline__item" part="item">
@@ -173,7 +176,11 @@ export class ArcTimeline extends DeclaredPropsMixin(LitElement) {
                 <span class="timeline__line" part="line"></span>
               </div>
               <div class="timeline__content" part="content">
-                <div class="timeline__title" part="title" role="heading" aria-level=${this.headingLevel}>${item.heading || ''}</div>
+                ${
+                  item.heading
+                    ? html`<div class="timeline__title" part="title" role="heading" aria-level=${this.headingLevel}>${item.heading}</div>`
+                    : ''
+                }
                 ${
                   item.description
                     ? html`<p class="timeline__desc" part="description">${item.description}</p>`

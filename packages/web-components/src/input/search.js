@@ -2,6 +2,7 @@ import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { DismissController } from '../shared/dismiss-controller.js';
 import { PositionController } from '../shared/position-controller.js';
+import { ListboxController } from '../shared/listbox-controller.js';
 import { managedPanelStyles } from '../shared/position-styles.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
@@ -23,7 +24,7 @@ import { DeclaredPropsMixin, flag } from '../shared/props.js';
  * @fires {CustomEvent<{ value: string }>} arc-input - Fired on each keystroke in the search field
  * @fires {CustomEvent<void>} arc-clear - Fired when the clear button is clicked
  * @fires {CustomEvent<{ value: string }>} arc-change - Fired when the value is committed: Enter in the field, or a suggestion selected by click or keyboard
- * @fires arc-select - Fired when a suggestion is selected (before the accompanying arc-change)
+ * @fires {CustomEvent<{ value: { label: string, value: string } }>} arc-select - Fired when a suggestion is selected (before the accompanying arc-change)
  * @slot - `arc-suggestion` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.
  * @csspart base - The root element.
  * @csspart label
@@ -42,8 +43,7 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
     label: { type: String },
     disabled: flag(false),
     loading: flag(false),
-    open: flag(false),
-    _activeIndex: { state: true },
+    open: flag(false, { blockedBy: 'disabled' }),
     _suggestions: { state: true },
   };
 
@@ -207,6 +207,8 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
     }),
   ];
 
+  static _idCounter = 0;
+
   /** @internal Slots read on the server and before hydration; see ssr.js. */
   static slotReaders = { '': '_onSlotChange' };
 
@@ -215,8 +217,8 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
     this.value = '';
     this.placeholder = 'Search...';
     this.label = '';
-    this._activeIndex = -1;
     this._suggestions = [];
+    this._searchId = `search-${++ArcSearch._idCounter}`;
     this._dismiss = new DismissController(this, {
       onDismiss: () => {
         this.open = false;
@@ -228,6 +230,44 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
       matchWidth: true,
       offset: 4,
     });
+    this._listbox = new ListboxController(this, {
+      getItemCount: () => this._suggestions.length,
+      isOpen: () => this.open && this._suggestions.length > 0,
+      onOpen: () => {
+        if (!this.disabled && this._hasSuggestions) this.open = true;
+      },
+      onClose: () => {
+        this.open = false;
+      },
+      onSelect: (i) => {
+        const item = this._normalizedSuggestions[i];
+        if (item) this._selectSuggestion(item);
+      },
+      optionId: (i) => `${this._searchId}-opt-${i}`,
+      scrollContainer: () => this.shadowRoot?.querySelector('.search__suggestions'),
+    });
+  }
+
+  /**
+   * Forward focus to the inner search input.
+   *
+   * @param {FocusOptions} [options]
+   * @returns {void}
+   */
+  focus(options) {
+    const input = this.shadowRoot?.querySelector('.search__input');
+    if (input) input.focus(options);
+    else super.focus(options);
+  }
+
+  willUpdate(changed) {
+    super.willUpdate?.(changed);
+    if (changed.has('open') && !this.open) {
+      this._listbox.reset();
+    }
+    if (changed.has('_suggestions')) {
+      this._listbox.clampToCount();
+    }
   }
 
   updated() {
@@ -257,7 +297,7 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
 
   _onInput(e) {
     this.value = e.target.value;
-    this._activeIndex = -1;
+    this._listbox.reset();
     if (this._hasSuggestions) this.open = true;
 
     this.dispatchEvent(
@@ -276,7 +316,7 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
   _clear() {
     this.value = '';
     this.open = false;
-    this._activeIndex = -1;
+    this._listbox.reset();
 
     this.dispatchEvent(
       new CustomEvent('arc-clear', {
@@ -301,7 +341,7 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
   _selectSuggestion(item) {
     this.value = item.label || item.value;
     this.open = false;
-    this._activeIndex = -1;
+    this._listbox.reset();
 
     this.dispatchEvent(
       new CustomEvent('arc-select', {
@@ -323,35 +363,16 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
   }
 
   _onKeyDown(e) {
-    const items = this._normalizedSuggestions;
+    if (e.isComposing || e.keyCode === 229) return;
+    const textKeys = (e.key === 'Home' || e.key === 'End') && this.value;
+    if (!textKeys && this._hasSuggestions && this._listbox.handleKeydown(e)) return;
 
-    switch (e.key) {
-      case 'ArrowDown':
-        if (!this.open && this._hasSuggestions) {
-          this.open = true;
-          return;
-        }
-        e.preventDefault();
-        this._activeIndex = Math.min(this._activeIndex + 1, items.length - 1);
-        break;
-      case 'ArrowUp':
-        e.preventDefault();
-        this._activeIndex = Math.max(this._activeIndex - 1, 0);
-        break;
-      case 'Enter':
-        e.preventDefault();
-        if (this._activeIndex >= 0 && items[this._activeIndex]) {
-          this._selectSuggestion(items[this._activeIndex]);
-        } else {
-          this._submit();
-        }
-        break;
-      case 'Escape':
-        if (this.open) {
-          this.open = false;
-          this._activeIndex = -1;
-        }
-        break;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      this._submit();
+    } else if (e.key === 'Escape' && this.open) {
+      e.preventDefault();
+      this.open = false;
     }
   }
 
@@ -363,12 +384,15 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
   render() {
     const items = this._normalizedSuggestions;
     const showSuggestions = this.open && items.length > 0;
+    const inputId = `${this._searchId}-input`;
+    const listboxId = `${this._searchId}-suggestions`;
+    const activeId = showSuggestions ? this._listbox.activeDescendantId : undefined;
 
     return html`
       <div part="base" class="search__slot-host">
         <slot @slotchange=${this._onSlotChange}></slot>
       </div>
-      ${this.label ? html`<label class="search__label" part="label">${this.label}</label>` : ''}
+      ${this.label ? html`<label class="search__label" for=${inputId} part="label">${this.label}</label>` : ''}
       <div class="search__wrapper" part="wrapper">
         <span class="search__icon" aria-hidden="true" part="icon">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -378,6 +402,7 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
         </span>
 
         <input
+          id=${inputId}
           class="search__input"
           type="text"
           role=${this._hasSuggestions ? 'combobox' : 'searchbox'}
@@ -385,9 +410,10 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
           placeholder=${this.placeholder}
           ?disabled=${this.disabled}
           aria-label=${this.label || this.placeholder}
-          aria-expanded=${this._hasSuggestions ? String(this.open) : nothing}
+          aria-expanded=${this._hasSuggestions ? String(showSuggestions) : nothing}
           aria-autocomplete=${this._hasSuggestions ? 'list' : nothing}
-          aria-controls=${this._hasSuggestions ? 'search-suggestions' : nothing}
+          aria-controls=${this._hasSuggestions ? listboxId : nothing}
+          aria-activedescendant=${activeId || nothing}
           @input=${this._onInput}
           @focus=${this._onFocus}
           @keydown=${this._onKeyDown}
@@ -403,6 +429,7 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
               ? html`
           <button
             class="search__clear"
+            type="button"
             @click=${this._clear}
             aria-label="Clear search"
             tabindex="-1"
@@ -413,7 +440,7 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
         }
 
         <div
-          id="search-suggestions"
+          id=${listboxId}
           class="search__suggestions ${showSuggestions ? 'search__suggestions--open' : ''}"
           role="listbox"
           aria-label="Suggestions"
@@ -421,13 +448,15 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
         >
           ${items.map(
             (item, i) => html`
-            <button
-              class="search__suggestion ${i === this._activeIndex ? 'search__suggestion--active' : ''}"
+            <div
+              id="${this._searchId}-opt-${i}"
+              class="search__suggestion ${i === this._listbox.activeIndex ? 'search__suggestion--active' : ''}"
               role="option"
-              aria-selected=${i === this._activeIndex ? 'true' : 'false'}
+              aria-selected=${i === this._listbox.activeIndex ? 'true' : 'false'}
+              @mousedown=${(e) => e.preventDefault()}
               @click=${() => this._selectSuggestion(item)}
               part="suggestion"
-            >${item.label || item.value}</button>
+            >${item.label || item.value}</div>
           `,
           )}
         </div>

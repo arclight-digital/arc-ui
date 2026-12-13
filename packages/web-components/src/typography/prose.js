@@ -130,24 +130,24 @@ export class ArcProse extends DeclaredPropsMixin(LitElement) {
    * <style> among the content a framework thinks it owns.
    */
   static documentStyles = `
-      arc-prose li {
+      :where(arc-prose li) {
         margin-bottom: 4px;
         line-height: var(--body-lh);
       }
-      arc-prose li::marker {
+      :where(arc-prose li)::marker {
         color: var(--text-ghost);
       }
-      arc-prose a {
+      :where(arc-prose a):where(:not(arc-card *, arc-button *, arc-feature-card *, arc-cta-banner *)) {
         color: var(--interactive);
         text-decoration: underline;
         text-decoration-color: rgba(var(--interactive-rgb), 0.3);
         text-underline-offset: 3px;
         transition: text-decoration-color var(--transition-fast);
       }
-      arc-prose a:hover {
+      :where(arc-prose a:hover):where(:not(arc-card *, arc-button *, arc-feature-card *, arc-cta-banner *)) {
         text-decoration-color: var(--interactive);
       }
-      arc-prose code {
+      :where(arc-prose code) {
         font-family: var(--font-mono);
         font-size: 0.9em;
         background: var(--surface-overlay);
@@ -155,30 +155,29 @@ export class ArcProse extends DeclaredPropsMixin(LitElement) {
         border-radius: var(--radius-sm);
         color: var(--accent-primary);
       }
-      arc-prose pre code {
+      :where(arc-prose pre code) {
         background: none;
         padding: 0;
         font-size: inherit;
         color: inherit;
       }
-      arc-prose strong {
+      :where(arc-prose strong) {
         color: var(--text-primary);
         font-weight: var(--font-label-weight, 600);
       }
-      arc-prose em {
+      :where(arc-prose em) {
         font-style: italic;
       }
-      arc-prose th,
-      arc-prose td {
+      :where(arc-prose th, arc-prose td) {
         padding: 8px 16px;
         text-align: start;
         border-bottom: 1px solid var(--divider);
       }
-      arc-prose th {
+      :where(arc-prose th) {
         font-weight: var(--font-label-weight, 600);
         color: var(--text-primary);
       }
-      arc-prose blockquote p {
+      :where(arc-prose blockquote p) {
         margin-bottom: 0;
       }
     `;

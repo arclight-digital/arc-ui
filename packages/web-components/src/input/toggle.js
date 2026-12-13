@@ -98,10 +98,15 @@ export class ArcToggle extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
           transform 300ms var(--ease-out-expo),
           box-shadow var(--transition-base);
         box-shadow: var(--shadow-xs);
+        --_dir: 1;
+      }
+
+      .toggle__thumb:dir(rtl) {
+        --_dir: -1;
       }
 
       :host([checked]) .toggle__thumb {
-        transform: translateX(20px);
+        transform: translateX(calc(20px * var(--_dir)));
         box-shadow:
           var(--shadow-xs),
           0 0 8px rgba(var(--interactive-rgb), 0.5),
@@ -110,12 +115,32 @@ export class ArcToggle extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
 
       /* Sizes */
       :host([size="sm"]) .toggle__track { width: 34px; height: 18px; }
-      :host([size="sm"]) .toggle__thumb { width: 12px; height: 12px; top: 2px; left: 2px; }
-      :host([size="sm"][checked]) .toggle__thumb { transform: translateX(16px); }
+      :host([size="sm"]) .toggle__thumb { width: 12px; height: 12px; top: 2px; inset-inline-start: 2px; }
+      :host([size="sm"][checked]) .toggle__thumb { transform: translateX(calc(16px * var(--_dir))); }
       :host([size="sm"]) .toggle__label { font-size: var(--_text-sm); }
       :host([size="lg"]) .toggle__track { width: 56px; height: 30px; }
-      :host([size="lg"]) .toggle__thumb { width: 22px; height: 22px; top: 3px; left: 3px; }
-      :host([size="lg"][checked]) .toggle__thumb { transform: translateX(26px); }
+      :host([size="lg"]) .toggle__thumb { width: 22px; height: 22px; top: 3px; inset-inline-start: 3px; }
+      :host([size="lg"][checked]) .toggle__thumb { transform: translateX(calc(26px * var(--_dir))); }
+
+      @media (forced-colors: active) {
+        .toggle__track {
+          border: 1px solid CanvasText;
+        }
+        :host([checked]) .toggle__track {
+          background: Highlight;
+          border-color: Highlight;
+          forced-color-adjust: none;
+        }
+        .toggle__thumb {
+          background: CanvasText;
+          border: 1px solid CanvasText;
+          forced-color-adjust: none;
+        }
+        :host([checked]) .toggle__thumb {
+          background: HighlightText;
+          border-color: HighlightText;
+        }
+      }
 
       .toggle__label {
         font-family: var(--font-body);

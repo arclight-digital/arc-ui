@@ -5,6 +5,7 @@ import { isLoneSlottedAnchor } from '../shared/anchor-adoption.js';
 import '../content/icon.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
+import { sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
  * Compact button that renders an icon with optional text label, supporting ghost, secondary, and
@@ -20,7 +21,7 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @prop {string} label - Accessible label for the button. Falls back to `text` if not provided. Required for icon-only usage.
  * @prop {string} href - When set, renders the button as an anchor tag for navigation links.
  * @prop {boolean} disabled - Disables the button, reducing opacity to 40% and blocking pointer events.
- * @prop {string} type - HTML button type attribute. Only applies when `href` is not set.
+ * @prop {'button' | 'submit' | 'reset'} type - HTML button type attribute. Only applies when `href` is not set.
  * @slot - Default content. Slotting a single `<a>` as the only child adopts it as the button's control: the recommended form for links that must work before hydration or without JavaScript. Put the icon inside that anchor; `::part(button)` does not apply in this form.
  * @csspart base - The root element.
  * @csspart button
@@ -39,7 +40,7 @@ export class ArcIconButton extends DeclaredPropsMixin(LitElement) {
     label: { type: String },
     href: { type: String },
     disabled: flag(false),
-    type: { type: String },
+    type: oneOf(['button', 'submit', 'reset'], { reflect: false }),
     _slottedAnchor: { state: true },
   };
 
@@ -165,8 +166,8 @@ export class ArcIconButton extends DeclaredPropsMixin(LitElement) {
     this.text = '';
     this.label = '';
     this.href = '';
-    this.type = 'button';
     this._slottedAnchor = false;
+    this._onHostClickCapture = this._onHostClickCapture.bind(this);
   }
 
   connectedCallback() {
@@ -177,6 +178,53 @@ export class ArcIconButton extends DeclaredPropsMixin(LitElement) {
     if (hostLabel) {
       if (!this.label) this.label = hostLabel;
       this.removeAttribute('aria-label');
+    }
+    this.addEventListener('click', this._onHostClickCapture, true);
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.removeEventListener('click', this._onHostClickCapture, true);
+  }
+
+  _onHostClickCapture(e) {
+    if (this.disabled) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }
+
+  /**
+   * Forward focus to the internal button, link, or adopted slotted anchor.
+   *
+   * @param {FocusOptions} [options]
+   * @returns {void}
+   */
+  focus(options) {
+    if (this._slottedAnchor) {
+      const slot = this.shadowRoot?.querySelector('slot.btn-slot');
+      const anchor = slot?.assignedElements({ flatten: true })[0];
+      if (anchor && typeof anchor.focus === 'function') {
+        anchor.focus(options);
+        return;
+      }
+    }
+    const target = this.shadowRoot?.querySelector('.btn');
+    if (target) target.focus(options);
+    else super.focus(options);
+  }
+
+  _handleClick(e) {
+    if (e.defaultPrevented || this.disabled) return;
+    if (this.type !== 'submit' && this.type !== 'reset') return;
+    const form = this.closest('arc-form, form');
+    if (!form) return;
+    if (form.tagName === 'FORM') {
+      if (this.type === 'submit') form.requestSubmit();
+      else form.reset();
+    } else {
+      if (this.type === 'submit') form.submit();
+      else form.reset();
     }
   }
 
@@ -214,7 +262,8 @@ export class ArcIconButton extends DeclaredPropsMixin(LitElement) {
       // link icon-button stayed focusable and followable. Dropping `href` is how
       // the platform removes a link from the tab order (finding #61).
       const off = this.disabled;
-      return html`<a class=${classes} href=${off ? nothing : this.href} role=${off ? 'link' : nothing} aria-disabled=${off ? 'true' : nothing} aria-label=${this.label || nothing} part="base button">${icon}${textEl}</a>`;
+      const safeHref = sanitizeUrl(this.href);
+      return html`<a class=${classes} href=${off || !safeHref ? nothing : safeHref} role=${off || !safeHref ? 'link' : nothing} aria-disabled=${off ? 'true' : nothing} aria-label=${this.label || nothing} part="base button">${icon}${textEl}</a>`;
     }
     return html`
       <button
@@ -222,6 +271,7 @@ export class ArcIconButton extends DeclaredPropsMixin(LitElement) {
         type=${this.type}
         ?disabled=${this.disabled}
         aria-label=${this.label || nothing}
+        @click=${this._handleClick}
         part="base button"
       >${icon}${textEl}</button>
     `;

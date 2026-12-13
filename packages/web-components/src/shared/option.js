@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
-import { notifyOwner } from './hydrate-slots.js';
+import { notifyOwner, requestOwnerUpdate } from './hydrate-slots.js';
 
 /**
  * Whether an `arc-option` element refuses selection.
@@ -16,7 +16,9 @@ import { notifyOwner } from './hydrate-slots.js';
  */
 export function isOptionDisabled(option) {
   if (!option) return false;
-  return option.disabled === true || option.hasAttribute('disabled');
+  if (typeof option.disabled === 'boolean') return option.disabled;
+  const attr = option.getAttribute('disabled');
+  return attr !== null && attr !== 'false';
 }
 
 /**
@@ -29,14 +31,15 @@ export function isOptionDisabled(option) {
  * @tag arc-option
  * @status stable
  * @prop {string} value - The value identifier for this option, used to match against the parent control value.
+ * @prop {string} label - Optional display label override. Falls back to the element's text content when unset.
  * @prop {boolean} disabled - When true, dims this option and prevents it from being selected.
  * @slot - Default content.
  */
 export class ArcOption extends DeclaredPropsMixin(LitElement) {
   static properties = {
     value: { type: String, reflect: true },
+    label: { type: String, noAccessor: true },
     disabled: flag(false),
-    selected: flag(false),
   };
 
   static styles = css`
@@ -46,11 +49,25 @@ export class ArcOption extends DeclaredPropsMixin(LitElement) {
   constructor() {
     super();
     this.value = '';
+    this._label = undefined;
   }
 
-  /** Expose text content as label */
+  /**
+   * Display label. Settable via property or attribute, falling back to text
+   * content when empty.
+   *
+   * @returns {string}
+   */
   get label() {
-    return this.textContent.trim();
+    return this._label || this.textContent.trim();
+  }
+
+  set label(val) {
+    const prev = this.hasUpdated ? (this._label ?? '') : this._label;
+    const next = val == null ? '' : String(val);
+    if (next === this._label) return;
+    this._label = next;
+    this.requestUpdate('label', prev);
   }
 
   /**
@@ -59,10 +76,14 @@ export class ArcOption extends DeclaredPropsMixin(LitElement) {
    * re-renders, and nothing else asks it to (finding #6).
    */
   updated(changed) {
-    notifyOwner(this, changed, ['disabled', 'value', 'selected']);
+    notifyOwner(this, changed, ['disabled', 'value', 'label']);
+  }
+
+  _onSlotChange() {
+    if (this.hasUpdated) requestOwnerUpdate(this);
   }
 
   render() {
-    return html`<slot></slot>`;
+    return html`<slot @slotchange=${this._onSlotChange}></slot>`;
   }
 }

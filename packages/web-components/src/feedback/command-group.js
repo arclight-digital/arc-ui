@@ -24,6 +24,12 @@ export class ArcCommandGroup extends LitElement {
     this.heading = '';
   }
 
+  updated(changed) {
+    if (changed.has('heading') && changed.get('heading') !== undefined) {
+      this.closest?.('arc-command-palette')?._invalidateItems?.();
+    }
+  }
+
   render() {
     return html`<slot></slot>`;
   }

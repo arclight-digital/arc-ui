@@ -38,6 +38,7 @@
     items?: unknown[];
     itemHeight?: number;
     visibleRange?: { start: number; end: number };
+    scrollToIndex(index: number): void;
   };
 
   let el: ListElement | undefined = $state();

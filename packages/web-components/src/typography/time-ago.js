@@ -70,7 +70,8 @@ export class ArcTimeAgo extends DeclaredPropsMixin(LitElement) {
   }
 
   _startTimer() {
-    if (!this.live) return;
+    this._stopTimer();
+    if (!this.live || !this._parsedDate) return;
     const interval = this._getInterval();
     this._timer = setInterval(() => {
       this.requestUpdate();
@@ -110,10 +111,21 @@ export class ArcTimeAgo extends DeclaredPropsMixin(LitElement) {
     const absDiff = Math.abs(diffMs);
     const future = diffMs < 0;
 
-    // < 60 seconds: "just now"
-    if (absDiff < 60_000) return 'just now';
+    let rtf;
+    try {
+      rtf = new Intl.RelativeTimeFormat(this.locale || 'en-US', { numeric: 'auto' });
+    } catch {
+      try {
+        rtf = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
+      } catch {
+        rtf = null;
+      }
+    }
 
-    const rtf = new Intl.RelativeTimeFormat(this.locale, { numeric: 'auto' });
+    // < 60 seconds: localized "now" / "just now"
+    if (absDiff < 60_000) {
+      return rtf ? rtf.format(0, 'second') : 'just now';
+    }
 
     /** @type {Intl.RelativeTimeFormatUnit} */
     let unit;
@@ -139,17 +151,24 @@ export class ArcTimeAgo extends DeclaredPropsMixin(LitElement) {
       value = Math.floor(absDiff / 31_536_000_000);
     }
 
-    return rtf.format(future ? value : -value, unit);
+    const signed = future ? value : -value;
+    return rtf
+      ? rtf.format(signed, unit)
+      : `${value} ${unit}${value === 1 ? '' : 's'} ${future ? 'from now' : 'ago'}`;
   }
 
   /** @returns {string} */
   get _fullDate() {
     const date = this._parsedDate;
     if (!date) return '';
-    return new Intl.DateTimeFormat(this.locale, {
-      dateStyle: 'full',
-      timeStyle: 'short',
-    }).format(date);
+    try {
+      return new Intl.DateTimeFormat(this.locale || 'en-US', {
+        dateStyle: 'full',
+        timeStyle: 'short',
+      }).format(date);
+    } catch {
+      return date.toLocaleString();
+    }
   }
 
   render() {

@@ -8,12 +8,20 @@ import { managedPanelStyles } from '../shared/position-styles.js';
 /** Milliseconds per day; all internal date math is UTC epoch-day arithmetic. */
 const DAY = 86400000;
 
-/** Parse a strict YYYY-MM-DD string to a UTC epoch-day number, or null. */
+/** Parse a strict YYYY-MM-DD calendar date to a UTC epoch-day number, or null. */
 function parseISO(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s ?? '');
   if (!m) return null;
-  const t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
-  return Number.isFinite(t) ? t / DAY : null;
+  const y = +m[1];
+  const mo = +m[2];
+  const d = +m[3];
+  const t = Date.UTC(y, mo - 1, d);
+  if (!Number.isFinite(t)) return null;
+  const dt = new Date(t);
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== mo || dt.getUTCDate() !== d) {
+    return null;
+  }
+  return t / DAY;
 }
 
 /** Epoch day back to YYYY-MM-DD. */
@@ -47,7 +55,7 @@ const dowOf = (epochDay) => ((epochDay % 7) + 7 + 4) % 7;
  * @prop {string} endDate - The newest day shown, as an ISO string (YYYY-MM-DD). Unset: today in the browser; on the server, the newest date in `data` (see above).
  * @prop {number} weeks - How many week columns to render, counting back from the week containing the end date (default 52), at least 1. The last column is truncated after the end date, so the newest cell is always the end date itself.
  * @prop {'sunday' | 'monday'} weekStart - Which day starts each column: "sunday" (default, the GitHub convention) or "monday". An unrecognised value falls back to sunday.
- * @prop {number} max - When set, intensity is a linear scale from 0 to this value instead of the default quartile mapping: each nonzero value lands on step 1-4 by `value / max`. Values at or above `max` render as step 4.
+ * @prop {number | null} max - When set, intensity is a linear scale from 0 to this value instead of the default quartile mapping: each nonzero value lands on step 1-4 by `value / max`. Values at or above `max` render as step 4.
  * @prop {boolean} legend - Whether to render the Less→More swatch strip under the grid. Default true; disable from markup with either `no-legend` or `legend="false"`.
  * @slot none
  * @csspart base - The root element.
@@ -285,6 +293,9 @@ export class ArcActivityHeatmap extends DeclaredPropsMixin(LitElement) {
     // Null until firstUpdated; the clock is off limits until then. See
     // _resolveEndEpoch.
     this._today = null;
+    this._cellsMemo = null;
+    this._dateFmtLocale = null;
+    this._dateFmt = null;
     // The anchor is the hovered cell, not the grid: the detail should sit over
     // the day it describes, and the cell moves under the pointer.
     this._position = new PositionController(this, {
@@ -296,13 +307,27 @@ export class ArcActivityHeatmap extends DeclaredPropsMixin(LitElement) {
     });
   }
 
+  willUpdate(changed) {
+    if (
+      changed.has('data') ||
+      changed.has('endDate') ||
+      changed.has('weeks') ||
+      changed.has('weekStart')
+    ) {
+      this._activeIndex = null;
+    }
+  }
+
   firstUpdated() {
     // The input the server could not have had, taken at the first moment it
-    // is safe to take it: the viewer's date (see _resolveEndEpoch). The page's
-    // `data`, the other one, is held back until after this render by
-    // DeclaredPropsMixin's hydration hold (test-findings #144).
-    const now = new Date();
-    this._today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY;
+    // is safe to take it: the viewer's date (see _resolveEndEpoch). Deferred to
+    // a microtask so hydration completes without scheduling a synchronous update
+    // during firstUpdated.
+    queueMicrotask(() => {
+      if (!this.isConnected) return;
+      const now = new Date();
+      this._today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY;
+    });
   }
 
   updated(changed) {
@@ -361,13 +386,13 @@ export class ArcActivityHeatmap extends DeclaredPropsMixin(LitElement) {
   }
 
   /**
-   * Quartile thresholds over the nonzero values of the whole data array (not
-   * just the visible span, so scrolling the window never rescales the ramp).
+   * Quartile thresholds over deduplicated nonzero values (later duplicate dates win,
+   * matching the rendered map) so duplicate entries never skew the ramp.
    * q(p) is the value at index floor(n * p) of the sorted list.
    */
-  _thresholds() {
-    const data = Array.isArray(this.data) ? this.data : [];
-    const values = data
+  _thresholds(byDate) {
+    const entries = byDate ? [...byDate.values()] : Array.isArray(this.data) ? this.data : [];
+    const values = entries
       .map((e) => e?.value)
       .filter((v) => typeof v === 'number' && Number.isFinite(v) && v > 0)
       .sort((a, b) => a - b);
@@ -392,12 +417,22 @@ export class ArcActivityHeatmap extends DeclaredPropsMixin(LitElement) {
 
   /** One object per rendered day, oldest first. Later duplicate dates win. */
   _cells(layout) {
+    const memo = this._cellsMemo;
+    if (
+      memo &&
+      memo.data === this.data &&
+      memo.start === layout.start &&
+      memo.count === layout.count &&
+      memo.max === this.max
+    ) {
+      return memo.cells;
+    }
     const data = Array.isArray(this.data) ? this.data : [];
     const byDate = new Map();
     for (const entry of data) {
       if (entry && parseISO(entry.date) !== null) byDate.set(entry.date, entry);
     }
-    const thresholds = this._thresholds();
+    const thresholds = this._thresholds(byDate);
     const cells = [];
     for (let i = 0; i < layout.count; i++) {
       const epoch = layout.start + i;
@@ -413,17 +448,29 @@ export class ArcActivityHeatmap extends DeclaredPropsMixin(LitElement) {
         level: this._levelOf(value, thresholds),
       });
     }
+    this._cellsMemo = {
+      data: this.data,
+      start: layout.start,
+      count: layout.count,
+      max: this.max,
+      cells,
+    };
     return cells;
   }
 
   /** "Mar 4, 2026" for an epoch day, in the document's locale. */
   _fmtDate(epoch) {
-    return new Intl.DateTimeFormat(defaultLocale(), {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(new Date(epoch * DAY));
+    const locale = defaultLocale();
+    if (!this._dateFmt || this._dateFmtLocale !== locale) {
+      this._dateFmtLocale = locale;
+      this._dateFmt = new Intl.DateTimeFormat(locale, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+      });
+    }
+    return this._dateFmt.format(new Date(epoch * DAY));
   }
 
   /**

@@ -1,6 +1,7 @@
 import { LitElement, html, css, svg, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, flag, oneOf, num, list } from '../shared/props.js';
+import { observeResize } from '../shared/subscriptions.js';
 
 const MAX_SERIES = 6; // --chart-1..6; extras fold into "Other"
 const CHAR_W = 6.2; // rough glyph width at --text-xs, for label-fit estimates
@@ -32,7 +33,7 @@ const finiteOrNaN = (v) => {
  * @prop {number} height - Chart height in pixels. Width is fluid and tracked with a ResizeObserver.
  * @prop {'number' | 'percent' | 'currency'} valueFormat - How values are formatted in tooltips, the axis, and the accessible data table, via Intl.NumberFormat. Percent expects fractional data (0.24 → 24%). Axis numbers are abbreviated (1.2k, 3.4M).
  * @prop {string} currency - ISO 4217 currency code used when value-format="currency".
- * @fires arc-mark-click - Fired when a mark (bar, stacked segment, line point column, or donut segment) is clicked. detail: { seriesIndex, index, value }. Indices refer to displayed series after any "Other" folding; a folded donut segment reports seriesIndex -1.
+ * @fires {CustomEvent<{ seriesIndex: number, index: number, value: number }>} arc-mark-click - Fired when a mark (bar, stacked segment, line point column, or donut segment) is clicked. detail: { seriesIndex, index, value }. Indices refer to displayed series after any "Other" folding; a folded donut segment reports seriesIndex -1.
  * @slot none
  * @csspart base - The root element.
  * @csspart axis
@@ -74,6 +75,12 @@ export class ArcChart extends DeclaredPropsMixin(LitElement) {
       .chart {
         position: relative;
         width: 100%;
+        border-radius: var(--radius-sm);
+      }
+
+      .chart:focus-visible {
+        outline: none;
+        box-shadow: var(--interactive-focus-ring);
       }
 
       svg {
@@ -247,30 +254,27 @@ export class ArcChart extends DeclaredPropsMixin(LitElement) {
     this.currency = 'USD';
     this._width = 0;
     this._hover = null;
-  }
-
-  connectedCallback() {
-    super.connectedCallback();
-    if (typeof ResizeObserver !== 'undefined') {
-      this._ro = new ResizeObserver((entries) => {
+    observeResize(
+      this,
+      () => this,
+      (entries) => {
         const w = entries[0]?.contentRect?.width;
         if (w && Math.abs(w - this._width) > 0.5) this._width = w;
-      });
-      this._ro.observe(this);
-    }
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    this._ro?.disconnect();
-    this._ro = null;
+      },
+    );
   }
 
   /* ── Formatting ───────────────────────────────────────────── */
 
   _nf(key, opts) {
     this._nfCache ??= new Map();
-    if (!this._nfCache.has(key)) this._nfCache.set(key, new Intl.NumberFormat(undefined, opts));
+    if (!this._nfCache.has(key)) {
+      try {
+        this._nfCache.set(key, new Intl.NumberFormat(undefined, opts));
+      } catch {
+        this._nfCache.set(key, new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }));
+      }
+    }
     return this._nfCache.get(key);
   }
 
@@ -394,12 +398,21 @@ export class ArcChart extends DeclaredPropsMixin(LitElement) {
 
   /** Nice 1/2/5 ticks spanning [min, max] */
   _ticks(min, max) {
+    if (!Number.isFinite(min) || !Number.isFinite(max) || !(max > min)) {
+      return [0, 1];
+    }
     const step = this._niceNum(this._niceNum(max - min, false) / 4, true);
+    if (!(step > 0) || !Number.isFinite(step)) return [min, max];
     const lo = Math.floor(min / step) * step;
     const hi = Math.ceil(max / step) * step;
+    const decimals = step < 1 ? Math.min(10, Math.max(0, -Math.floor(Math.log10(step)) + 1)) : 0;
     const out = [];
-    for (let t = lo; t <= hi + step / 2; t += step) out.push(+t.toFixed(10));
-    return out;
+    for (let k = 0; k < 20; k++) {
+      const t = lo + k * step;
+      if (t > hi + step / 2) break;
+      out.push(Number(t.toFixed(decimals)));
+    }
+    return out.length >= 2 ? out : [lo, hi > lo ? hi : lo + 1];
   }
 
   _barLayout(sCount, band) {
@@ -465,9 +478,10 @@ export class ArcChart extends DeclaredPropsMixin(LitElement) {
   }
 
   /** Resolve which series a click on the full-height hover column targets */
-  _onColumnClick(i, list, geo) {
-    const py = this._hover?.py ?? 0;
-    const px = this._hover?.px ?? 0;
+  _onColumnClick(e, i, list, geo) {
+    const pt = e && e.clientX != null ? this._chartPoint(e) : null;
+    const py = pt ? pt.py : (this._hover?.py ?? 0);
+    const px = pt ? pt.px : (this._hover?.px ?? 0);
     let k = 0;
     if (this.type === 'bar' && this.stacked) {
       let c = 0;
@@ -643,6 +657,9 @@ export class ArcChart extends DeclaredPropsMixin(LitElement) {
           if (Number.isFinite(v)) pts.push([xc(i), y(v)]);
         }
         if (!pts.length) return nothing;
+        if (pts.length === 1) {
+          return svg`<circle class="dot" cx=${R(pts[0][0])} cy=${R(pts[0][1])} r="3.5" fill=${color}></circle>`;
+        }
         const d = pts.map(([X, Y], j) => `${j ? 'L' : 'M'}${R(X)},${R(Y)}`).join(' ');
         const area =
           this.type === 'area'
@@ -674,7 +691,7 @@ export class ArcChart extends DeclaredPropsMixin(LitElement) {
           class="hit ${this.type === 'bar' && hv?.kind === 'x' && hv.index === i ? 'hit-active' : ''}"
           x=${R(left + i * band)} y=${top} width=${R(band)} height=${R(plotH)}
           @pointerenter=${(e) => this._onEnterX(e, i)}
-          @click=${() => this._onColumnClick(i, list, geo)}
+          @click=${(e) => this._onColumnClick(e, i, list, geo)}
         ></rect>
       `,
       )}`;
@@ -692,6 +709,8 @@ export class ArcChart extends DeclaredPropsMixin(LitElement) {
       aria,
       list,
       n,
+      xc,
+      midY: top + plotH / 2,
       body: html`
         <svg height=${h} viewBox=${`0 0 ${w} ${h}`} aria-hidden="true">
           ${axis}
@@ -740,6 +759,9 @@ export class ArcChart extends DeclaredPropsMixin(LitElement) {
     return {
       aria: `Donut chart, ${segs.length} segments`,
       segs,
+      total,
+      cx,
+      cy,
       body: html`
         <svg height=${h} viewBox=${`0 0 ${w} ${h}`} aria-hidden="true">
           <g class="marks">${paths}</g>
@@ -791,6 +813,106 @@ export class ArcChart extends DeclaredPropsMixin(LitElement) {
       </div>`;
   }
 
+  _onKeyDown(e, model) {
+    if (model.empty) return;
+    const isDonut = this.type === 'donut';
+    const count = isDonut ? (model.segs?.length ?? 0) : (model.n ?? 0);
+    if (count === 0) return;
+
+    const currentIdx = isDonut
+      ? this._hover?.kind === 'seg'
+        ? this._hover.slot
+        : -1
+      : this._hover?.kind === 'x'
+        ? this._hover.index
+        : -1;
+
+    const focusAt = (idx) => {
+      if (isDonut) {
+        const seg = model.segs[idx];
+        if (!seg) return;
+        this._hover = {
+          kind: 'seg',
+          seg,
+          slot: idx,
+          frac: model.total > 0 ? seg.value / model.total : 0,
+          px: model.cx,
+          py: model.cy,
+        };
+      } else {
+        this._hover = { kind: 'x', index: idx, px: model.xc(idx), py: model.midY };
+      }
+    };
+
+    const rtl =
+      typeof getComputedStyle === 'function' && getComputedStyle(this).direction === 'rtl';
+    switch (e.key) {
+      case 'ArrowRight': {
+        e.preventDefault();
+        const delta = rtl ? -1 : 1;
+        const next =
+          currentIdx < 0 ? (delta > 0 ? 0 : count - 1) : (currentIdx + delta + count) % count;
+        focusAt(next);
+        break;
+      }
+      case 'ArrowLeft': {
+        e.preventDefault();
+        const delta = rtl ? 1 : -1;
+        const next =
+          currentIdx < 0 ? (delta > 0 ? 0 : count - 1) : (currentIdx + delta + count) % count;
+        focusAt(next);
+        break;
+      }
+      case 'Home':
+        e.preventDefault();
+        focusAt(0);
+        break;
+      case 'End':
+        e.preventDefault();
+        focusAt(count - 1);
+        break;
+      case 'Enter':
+      case ' ':
+        if (currentIdx < 0) return;
+        e.preventDefault();
+        if (isDonut) {
+          const seg = model.segs[currentIdx];
+          if (seg) this._emit(seg.seriesIndex, seg.index, seg.value);
+        } else {
+          const v = finiteOrNaN(model.list?.[0]?.data?.[currentIdx]);
+          this._emit(0, currentIdx, Number.isFinite(v) ? v : null);
+        }
+        break;
+      case 'Escape':
+        if (this._hover) {
+          e.preventDefault();
+          this._hover = null;
+        }
+        break;
+    }
+  }
+
+  _liveStatus(model) {
+    const hv = this._hover;
+    if (!hv || model.empty) return '';
+    if (hv.kind === 'seg') {
+      const share = this._nf('share', { style: 'percent', maximumFractionDigits: 1 }).format(
+        hv.frac,
+      );
+      return `${hv.seg.label}: ${this._fmtValue(hv.seg.value)} (${share})`;
+    }
+    if (hv.kind === 'x' && model.list && hv.index < model.n) {
+      const vals = model.list
+        .map(
+          (s, si) =>
+            `${s.label ?? `Series ${si + 1}`}: ${this._fmtValue(finiteOrNaN(s.data[hv.index]))}`,
+        )
+        .join(', ');
+      return `${this._labelAt(hv.index)} — ${vals}`;
+    }
+    return '';
+  }
+
   render() {
     const model = this.type === 'donut' ? this._donutModel() : this._cartesianModel();
     const showLegend = !this.hideLegend && model.legendItems.length >= 2;
@@ -800,14 +922,18 @@ export class ArcChart extends DeclaredPropsMixin(LitElement) {
         class="chart"
         part="base chart"
         role="img"
+        tabindex=${model.empty ? '-1' : '0'}
         aria-label=${model.aria}
         style=${`height:${this.height}px`}
         @pointermove=${this._onMove}
         @pointerleave=${this._onLeave}
+        @keydown=${(e) => this._onKeyDown(e, model)}
+        @blur=${this._onLeave}
       >
         ${model.body}
         ${model.empty ? nothing : this._renderTooltip(model)}
       </div>
+      <span class="sr-only" role="status" aria-live="polite">${this._liveStatus(model)}</span>
       ${
         showLegend
           ? html`

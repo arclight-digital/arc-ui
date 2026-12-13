@@ -16,6 +16,7 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @tag arc-select
  * @status stable
  * @child arc-option
+ * @requires arc-option
  * @prop {string} value - The currently selected value. Must match one of the child `arc-option` value attributes. Setting this programmatically updates the displayed label and internal selection state.
  * @prop {string} placeholder - Hint text displayed inside the trigger button when no option is selected. Use it to communicate what kind of choice the user should make, such as "Choose a team member..." or "Pick a status". The placeholder disappears once a value is chosen.
  * @prop {string} label - Visible label rendered above the select trigger. Also serves as the accessible name for assistive technologies. Always provide a label for accessibility compliance.
@@ -24,7 +25,7 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @prop {boolean} disabled - When true, the select trigger becomes non-interactive: it cannot be opened, focused via keyboard, or clicked. The component renders with reduced opacity to visually convey the unavailable state.
  * @prop {string} error - Error message displayed below the select. When set, the trigger border turns red.
  * @prop {boolean} open - Controls whether the dropdown is visible. Set programmatically to open or close the dropdown. Automatically set to `false` when an option is selected or the user clicks outside. Held at `false` while `disabled`.
- * @fires arc-change - Fired when the selected option changes
+ * @fires {CustomEvent<{ value: string, label: string }>} arc-change - Fired when the selected option changes
  * @slot - `arc-option` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.
  * @csspart base - The root element.
  * @csspart select
@@ -266,7 +267,7 @@ export class ArcSelect extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
       getItemCount: () => this._options.length,
       isOpen: () => this.open,
       onOpen: () => {
-        this.open = true;
+        if (!this.disabled && !this.readonly) this.open = true;
       },
       onClose: () => {
         this.open = false;
@@ -287,6 +288,9 @@ export class ArcSelect extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
 
   willUpdate(changed) {
     super.willUpdate(changed);
+    if (changed.has('readonly') && this.readonly && this.open) {
+      this.open = false;
+    }
     // Virtual focus is render-time state, so it is settled here, before the
     // pass, rather than in updated(): moved afterwards, it paints one frame
     // stale and schedules a second update to correct it (Lit's change-in-update).
@@ -333,9 +337,10 @@ export class ArcSelect extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
   _selectOption(opt) {
     // arc-option's own `disabled`: every path in has to read it, not just the
     // keyboard one the controller covers (finding #6).
-    if (isOptionDisabled(opt)) return;
+    if (this.disabled || this.readonly || isOptionDisabled(opt)) return;
     this.value = opt.value;
     this.open = false;
+    this._updateFormValue();
     this.dispatchEvent(
       new CustomEvent('arc-change', {
         detail: { value: opt.value, label: opt.label },
@@ -346,6 +351,7 @@ export class ArcSelect extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
   }
 
   _handleTriggerKeydown(e) {
+    if (this.disabled || this.readonly) return;
     if (this._listbox.handleKeydown(e)) return;
 
     // Space and Enter open a closed select, and Space selects the active option
@@ -415,6 +421,7 @@ export class ArcSelect extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
               role="option"
               aria-selected=${opt.value === this.value ? 'true' : 'false'}
               aria-disabled=${isOptionDisabled(opt) ? 'true' : nothing}
+              @mousedown=${(e) => e.preventDefault()}
               @click=${() => this._selectOption(opt)}
               part="option"
             >${opt.label}</div>

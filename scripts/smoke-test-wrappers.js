@@ -147,17 +147,18 @@ createApp({
   solid: {
     dependencies: {
       '@arclux/arc-ui-solid': `file:${tarballs.solid}`,
-      'solid-js': '^1.9.0',
+      '@solidjs/web': '^2.0.0',
+      'solid-js': '^2.0.0',
     },
-    devDependencies: { vite: '^7.0.0', 'vite-plugin-solid': '^2.11.0' },
+    devDependencies: { vite: '^8.0.0', '@solidjs/vite-plugin': '^3.0.0' },
     entry: 'main.tsx',
     files: {
       'vite.config.js': `
-import solid from 'vite-plugin-solid';
+import solid from '@solidjs/vite-plugin';
 export default { plugins: [solid()] };
 `,
       'src/main.tsx': `
-import { render } from 'solid-js/web';
+import { render } from '@solidjs/web';
 import { Card } from '@arclux/arc-ui-solid/Card';
 import { Button } from '@arclux/arc-ui-solid';
 render(

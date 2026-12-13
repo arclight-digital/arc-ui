@@ -1,6 +1,7 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
+import { sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
  * A link in an `arc-settings-layout`'s navigation: one section of a settings page.
@@ -49,11 +50,16 @@ export class ArcSettingsNavItem extends DeclaredPropsMixin(LitElement) {
         box-shadow: inset 2px 0 0 var(--interactive);
       }
 
+      :host([active]) .link:dir(rtl) {
+        box-shadow: inset -2px 0 0 var(--interactive);
+      }
+
       /* On a phone the layout's nav is a row of tabs (finding #120). The
          marker moves from the inline edge to the bottom edge with it. */
       @media (max-width: 768px) { /* --breakpoint-md */
         .link { white-space: nowrap; border-radius: 0; }
-        :host([active]) .link {
+        :host([active]) .link,
+        :host([active]) .link:dir(rtl) {
           background: none;
           box-shadow: inset 0 -2px 0 var(--interactive);
         }
@@ -67,8 +73,9 @@ export class ArcSettingsNavItem extends DeclaredPropsMixin(LitElement) {
   }
 
   render() {
+    const safeHref = sanitizeUrl(this.href);
     return html`
-      <a class="link" part="base" href=${this.href || nothing} aria-current=${this.active ? 'page' : nothing}>
+      <a class="link" part="base" href=${safeHref || nothing} aria-current=${this.active ? 'page' : nothing}>
         <slot></slot>
       </a>
     `;

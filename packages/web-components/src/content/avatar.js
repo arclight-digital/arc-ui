@@ -2,6 +2,7 @@ import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
 import { hydrateImages } from '../shared/hydrate-images.js';
+import { sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
  * User avatar with image or initials fallback.
@@ -158,9 +159,9 @@ export class ArcAvatar extends DeclaredPropsMixin(LitElement) {
   }
 
   connectedCallback() {
-    super.connectedCallback();
-    // The server's <img> may have finished loading before this listener existed.
+    // Before super: distinguishes parser-attached DSD from client-created mounts.
     hydrateImages(this);
+    super.connectedCallback();
   }
 
   updated(changed) {
@@ -183,7 +184,8 @@ export class ArcAvatar extends DeclaredPropsMixin(LitElement) {
   }
 
   render() {
-    const showImg = this.src && this._imgState !== 'error';
+    const safeSrc = sanitizeUrl(this.src, { allowDataImage: true, allowBlob: true });
+    const showImg = safeSrc && this._imgState !== 'error';
 
     const content = showImg
       ? html`
@@ -191,7 +193,7 @@ export class ArcAvatar extends DeclaredPropsMixin(LitElement) {
         <img
           class="avatar__img ${this._imgState === 'loaded' ? 'loaded' : ''}"
           part="img"
-          src=${this.src}
+          src=${safeSrc}
           alt=${this.name || 'Avatar'}
           @load=${this._onImgLoad}
           @error=${this._onImgError}

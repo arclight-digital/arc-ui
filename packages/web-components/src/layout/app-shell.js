@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { breakpoints } from '../generated/breakpoints.js';
 import { lockScroll, unlockScroll } from '../shared/scroll-lock.js';
@@ -134,7 +134,7 @@ export class ArcAppShell extends DeclaredPropsMixin(LitElement) {
       /* Topbar sits above everything */
       .shell__topbar {
         position: relative;
-        z-index: 200;
+        z-index: var(--z-chrome);
       }
 
       .shell__body {
@@ -221,8 +221,8 @@ export class ArcAppShell extends DeclaredPropsMixin(LitElement) {
         padding: var(--space-lg);
       }
 
-      /* ── Mobile overlay ── */
-      :host([mobile]) .shell__sidebar {
+      /* ── Mobile overlay (viewport shells only; embedded shells stay inside their container) ── */
+      :host([mobile]:not([embedded])) .shell__sidebar {
         position: fixed;
         top: 0;
         inset-inline-start: 0;
@@ -231,7 +231,8 @@ export class ArcAppShell extends DeclaredPropsMixin(LitElement) {
         height: auto;
         width: 300px;
         max-width: 85vw;
-        transform: translateX(-100%);
+        --_slide-dir: -1;
+        transform: translateX(calc(100% * var(--_slide-dir)));
         /* visibility, not transform alone. Translated off-screen the drawer is
            still visible to the browser, so its links stay in the tab order and
            in the accessibility tree: 176 of them on a docs page, all invisible,
@@ -251,16 +252,20 @@ export class ArcAppShell extends DeclaredPropsMixin(LitElement) {
         scrollbar-color: var(--border-default) transparent;
       }
 
-      /* Override arc-sidebar's own sticky/height; the shell wrapper handles it */
-      ::slotted(arc-sidebar) {
+      /* Override arc-sidebar's own sticky/height; the shell wrapper handles it.
+         Exempt [collapsed] so <arc-sidebar collapsed> still collapses cleanly. */
+      ::slotted(arc-sidebar:not([collapsed])) {
         position: static !important;
         height: auto !important;
         overflow: visible !important;
         width: 100% !important;
       }
 
+      :host([mobile]:not([embedded])) .shell__sidebar:dir(rtl) {
+        --_slide-dir: 1;
+      }
 
-      :host([mobile][sidebar-open]) .shell__sidebar {
+      :host([mobile]:not([embedded])[sidebar-open]) .shell__sidebar {
         transform: translateX(0);
         visibility: visible;
       }
@@ -270,7 +275,7 @@ export class ArcAppShell extends DeclaredPropsMixin(LitElement) {
         display: none;
       }
 
-      :host([mobile]) .shell__backdrop {
+      :host([mobile]:not([embedded])) .shell__backdrop {
         display: block;
         position: fixed;
         inset: 0;
@@ -285,17 +290,17 @@ export class ArcAppShell extends DeclaredPropsMixin(LitElement) {
         backdrop-filter: blur(2px);
       }
 
-      :host([mobile][sidebar-open]) .shell__backdrop {
+      :host([mobile]:not([embedded])[sidebar-open]) .shell__backdrop {
         opacity: 1;
         visibility: visible;
       }
 
       /* Body scroll lock when open */
       @media (prefers-reduced-motion: reduce) {
-        :host([mobile]) .shell__sidebar {
+        :host([mobile]:not([embedded])) .shell__sidebar {
           transition: none;
         }
-        :host([mobile]) .shell__backdrop {
+        :host([mobile]:not([embedded])) .shell__backdrop {
           transition: none;
         }
       }
@@ -314,6 +319,8 @@ export class ArcAppShell extends DeclaredPropsMixin(LitElement) {
     this._mobile = false;
     this._hasToc = false;
     this._returnFocus = null;
+    this._wasModalOpen = false;
+    this._focusRaf = 0;
     this._onToggle = this._onToggle.bind(this);
     this._onNavigate = this._onNavigate.bind(this);
     this._onKeyDown = this._onKeyDown.bind(this);
@@ -335,7 +342,26 @@ export class ArcAppShell extends DeclaredPropsMixin(LitElement) {
     this.removeEventListener('arc-navigate', this._onNavigate);
     document.removeEventListener('keydown', this._onKeyDown);
     window.removeEventListener('resize', this._onResize);
+    if (this._focusRaf) {
+      cancelAnimationFrame(this._focusRaf);
+      this._focusRaf = 0;
+    }
+    this._wasModalOpen = false;
     unlockScroll(this);
+  }
+
+  willUpdate(changed) {
+    super.willUpdate?.(changed);
+    if (
+      this.isConnected &&
+      changed.has('breakpoint') &&
+      changed.get('breakpoint') !== undefined &&
+      typeof window !== 'undefined'
+    ) {
+      const mobile = window.innerWidth <= this.breakpoint;
+      if (!mobile && this.sidebarOpen) this._setOpen(false);
+      this._mobile = mobile;
+    }
   }
 
   updated(changed) {
@@ -343,16 +369,27 @@ export class ArcAppShell extends DeclaredPropsMixin(LitElement) {
       this.toggleAttribute('mobile', this._mobile);
     }
     if (changed.has('embedded')) this._syncTopbar();
-    if (changed.has('sidebarOpen')) {
-      if (this._mobile) {
-        if (this.sidebarOpen) {
+    if (changed.has('sidebarOpen') || changed.has('_mobile') || changed.has('embedded')) {
+      const isModalOpen = this._mobile && !this.embedded && this.sidebarOpen;
+      if (isModalOpen !== this._wasModalOpen) {
+        this._wasModalOpen = isModalOpen;
+        if (this._focusRaf) {
+          cancelAnimationFrame(this._focusRaf);
+          this._focusRaf = 0;
+        }
+        if (isModalOpen) {
           lockScroll(this);
           // Remember where focus came from before moving it, so closing can put
           // it back on the hamburger rather than at the top of the document.
           this._returnFocus = deepActiveElement();
           const drawer = this.shadowRoot?.querySelector('.shell__sidebar');
           // After the visibility flip, or there is nothing focusable to land on.
-          if (drawer) requestAnimationFrame(() => focusFirst(drawer));
+          if (drawer) {
+            this._focusRaf = requestAnimationFrame(() => {
+              this._focusRaf = 0;
+              if (this._mobile && !this.embedded && this.sidebarOpen) focusFirst(drawer);
+            });
+          }
         } else {
           unlockScroll(this);
           this._returnFocus?.focus?.();
@@ -412,15 +449,15 @@ export class ArcAppShell extends DeclaredPropsMixin(LitElement) {
     );
   }
 
-  _onNavigate(e) {
+  _onNavigate() {
     // Auto-close sidebar on navigation in mobile mode
-    if (this._mobile && this.sidebarOpen) {
+    if (this._mobile && !this.embedded && this.sidebarOpen) {
       this._setOpen(false);
     }
   }
 
   _onKeyDown(e) {
-    if (!this._mobile || !this.sidebarOpen) return;
+    if (!this._mobile || this.embedded || !this.sidebarOpen) return;
     if (e.key === 'Escape') {
       this._setOpen(false);
       return;
@@ -475,7 +512,8 @@ export class ArcAppShell extends DeclaredPropsMixin(LitElement) {
     const slot = this.shadowRoot?.querySelector('slot[name="topbar"]');
     for (const el of slot?.assignedElements({ flatten: true }) ?? []) {
       if (el.localName !== 'arc-top-bar') continue;
-      el.toggleAttribute('fixed', !this.embedded);
+      if (this.embedded) el.removeAttribute('fixed');
+      else el.setAttribute('fixed', '');
     }
   }
 
@@ -490,6 +528,7 @@ export class ArcAppShell extends DeclaredPropsMixin(LitElement) {
   }
 
   render() {
+    const isModalOpen = this._mobile && !this.embedded && this.sidebarOpen;
     return html`
       <div class="shell" part="base shell">
         <div class="shell__topbar">
@@ -497,10 +536,16 @@ export class ArcAppShell extends DeclaredPropsMixin(LitElement) {
         </div>
         <div class="shell__body" part="body">
           <div class="shell__backdrop" @click=${this._backdropClick}></div>
-          <div class="shell__sidebar" part="sidebar">
+          <div
+            class="shell__sidebar"
+            part="sidebar"
+            role=${isModalOpen ? 'dialog' : nothing}
+            aria-modal=${isModalOpen ? 'true' : nothing}
+            aria-label=${isModalOpen ? 'Navigation' : nothing}
+          >
             <slot name="sidebar"></slot>
           </div>
-          <div class="shell__main" part="main">
+          <div class="shell__main" part="main" ?inert=${isModalOpen}>
             <div class="shell__content" part="content">
               <slot></slot>
             </div>

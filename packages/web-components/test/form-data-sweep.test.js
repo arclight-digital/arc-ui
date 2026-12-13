@@ -120,6 +120,9 @@ const FILL = {
   'arc-transfer-list': (el) => {
     el.value = ['a', 'b'];
   },
+  'arc-file-upload': (el) => {
+    el.files = [new File(['hello'], 'hello.txt', { type: 'text/plain' })];
+  },
   'arc-signature-pad': (el) => {
     el.value = 'data:image/png;base64,iVBORw0KGgo=';
   },

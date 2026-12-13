@@ -3,8 +3,8 @@
 // The `media` domain group — reachable as `@arclux/arc-ui/media`,
 // deliberately absent from the default `@arclux/arc-ui` barrel.
 
-export { ArcKnob } from '../input/knob.register.js';
-export { ArcLevelMeter } from '../data/level-meter.register.js';
-export { ArcWaveform } from '../data/waveform.register.js';
+export { ArcKnob } from '../input/knob.js';
+export { ArcLevelMeter } from '../data/level-meter.js';
+export { ArcWaveform } from '../data/waveform.js';
 
 export * from '../shared/time-scale.js';

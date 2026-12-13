@@ -92,7 +92,18 @@ function usedNames() {
       // that tag in a docstring.
       for (const m of src.matchAll(/<arc-icon(?:-button)?(?=[\s>])([\s\S]*?)>/g)) {
         const name = m[1].match(/\bname="([a-z0-9-]+)"/);
-        if (name) found.push({ name: name[1], file: `${tier.name}/${file}` });
+        if (name) {
+          found.push({ name: name[1], file: `${tier.name}/${file}` });
+          continue;
+        }
+        // Also capture string-literal choices inside dynamic bindings like
+        // `name=${this._zoomed ? 'minus' : 'plus'}` or `name=${playing ? 'pause' : 'play'}`.
+        const dyn = m[1].match(/\bname=\$\{([^}]+)\}/);
+        if (dyn) {
+          for (const lit of dyn[1].matchAll(/['"]([a-z0-9-]+)['"]/g)) {
+            found.push({ name: lit[1], file: `${tier.name}/${file}` });
+          }
+        }
       }
     }
   }

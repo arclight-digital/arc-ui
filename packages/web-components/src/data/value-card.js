@@ -1,5 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
+import { hydrateSlots } from '../shared/hydrate-slots.js';
+import { DeclaredPropsMixin, int } from '../shared/props.js';
 
 /**
  * Horizontal card with icon and text, for values or features lists.
@@ -9,6 +11,7 @@ import { tokenStyles } from '../shared-styles.js';
  * @prop {string} icon - Icon text displayed beside content
  * @prop {string} heading - Card title
  * @prop {string} description - Card body text
+ * @prop {number} headingLevel - ARIA heading level for the card title (1–6, default 3).
  * @slot icon
  * @csspart base - The root element.
  * @csspart card
@@ -16,11 +19,19 @@ import { tokenStyles } from '../shared-styles.js';
  * @csspart title
  * @csspart description
  */
-export class ArcValueCard extends LitElement {
+export class ArcValueCard extends DeclaredPropsMixin(LitElement) {
   static properties = {
     icon: { type: String },
     heading: { type: String },
     description: { type: String },
+    headingLevel: int({
+      default: 3,
+      min: 1,
+      max: 6,
+      clamp: 'toRange',
+      attribute: 'heading-level',
+    }),
+    _hasIconSlot: { state: true },
   };
 
   static styles = [
@@ -53,6 +64,10 @@ export class ArcValueCard extends LitElement {
         padding-top: 2px;
       }
 
+      .card__icon[hidden] {
+        display: none;
+      }
+
       .card__text {
         display: flex;
         flex-direction: column;
@@ -76,20 +91,41 @@ export class ArcValueCard extends LitElement {
     `,
   ];
 
+  /** @internal Slots read on the server and before hydration; see ssr.js. */
+  static slotReaders = { icon: '_onIconSlotChange' };
+
   constructor() {
     super();
     this.icon = '';
     this.heading = '';
     this.description = '';
+    this._hasIconSlot = false;
+  }
+
+  _onIconSlotChange(e) {
+    this._hasIconSlot = e.target
+      .assignedNodes({ flatten: true })
+      .some((n) => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim().length > 0));
+  }
+
+  firstUpdated() {
+    hydrateSlots(this);
   }
 
   render() {
+    const showIcon = Boolean(this.icon || this._hasIconSlot);
     return html`
       <div class="card" part="base card">
-        <div class="card__icon" part="icon"><slot name="icon">${this.icon}</slot></div>
+        <div class="card__icon" part="icon" aria-hidden="true" ?hidden=${!showIcon}>
+          <slot name="icon" @slotchange=${this._onIconSlotChange}>${this.icon}</slot>
+        </div>
         <div class="card__text">
-          <h3 class="card__title" part="title">${this.heading}</h3>
-          <p class="card__desc" part="description">${this.description}</p>
+          ${
+            this.heading
+              ? html`<div class="card__title" part="title" role="heading" aria-level=${this.headingLevel}>${this.heading}</div>`
+              : ''
+          }
+          ${this.description ? html`<p class="card__desc" part="description">${this.description}</p>` : ''}
         </div>
       </div>
     `;

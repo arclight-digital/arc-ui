@@ -61,7 +61,18 @@ export class ArcSidebarSection extends DeclaredPropsMixin(LitElement) {
     }
   }
 
+  updated(changed) {
+    const keys = ['heading', 'collapsible', 'open', 'icon'];
+    if (keys.some((k) => changed.has(k) && changed.get(k) !== undefined)) {
+      this.closest?.('arc-sidebar')?.requestUpdate?.();
+    }
+  }
+
+  _onSlotChange() {
+    if (this.hasUpdated) this.closest?.('arc-sidebar')?.requestUpdate?.();
+  }
+
   render() {
-    return html`<slot></slot>`;
+    return html`<slot @slotchange=${this._onSlotChange}></slot>`;
   }
 }

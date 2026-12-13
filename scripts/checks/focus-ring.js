@@ -72,21 +72,32 @@ function focusFindings(cssRules) {
     // rather than being absorbed as normal.
     if (/focus-ring-exempt/.test(selector) || /focus-ring-exempt/.test(body)) continue;
 
+    // Strip CSS comments after checking the opt-out marker so commented-out
+    // declarations or selectors do not trigger false positives or mask issues.
+    const cleanSelector = selector.replace(/\/\*[\s\S]*?\*\//g, '').trim();
+    const cleanBody = body.replace(/\/\*[\s\S]*?\*\//g, '').trim();
+    const parts = cleanSelector.split(',').map((s) => s.trim()).filter(Boolean);
+
     const at = (kind, msg, text) => out.push({ kind, line, msg, text: text.trim() });
 
-    // 1. A box-shadow inside a focus rule that is not built from tokens.
-    if (/:focus(-visible|-within)?\b/.test(selector)) {
-      const shadow = body.match(/box-shadow:\s*([^;]+);/);
-      if (shadow && !TOKEN.test(shadow[1]) && /rgba?\(|\d+px/.test(shadow[1])) {
-        at('shadow', 'hand-rolled focus shadow — use --interactive-focus, -ring or -error', shadow[0]);
+    // 1. Any box-shadow inside a focus rule that is not built from tokens
+    //    (checks every box-shadow declaration, with or without trailing `;`).
+    if (parts.some((p) => /:focus(-visible|-within)?\b/.test(p))) {
+      for (const shadow of cleanBody.matchAll(/box-shadow\s*:\s*([^;]+)/g)) {
+        if (!TOKEN.test(shadow[1]) && /rgba?\(|\d+px/.test(shadow[1])) {
+          at('shadow', 'hand-rolled focus shadow — use --interactive-focus, -ring or -error', shadow[0]);
+        }
       }
     }
 
-    // 2. outline:none under a bare :focus (not :focus-visible, not a
-    //    :not(:focus) hover suppression).
-    if (/outline:\s*none/.test(body)) {
-      if (/:focus\b/.test(selector) && !/:focus-visible|:focus-within|:not\(:focus/.test(selector)) {
-        at('outline', 'outline suppressed under a bare :focus — scope it to :focus-visible', selector);
+    // 2. outline suppression under a bare :focus in any comma-separated
+    //    selector (not :focus-visible, not :focus-within, not :not(:focus)).
+    if (/(?:outline\s*:\s*(?:none|0(?:\b|;|$))|outline-style\s*:\s*none|outline-width\s*:\s*0(?:\b|;|$))/.test(cleanBody)) {
+      const bareFocus = parts.find(
+        (p) => /:focus\b/.test(p) && !/:focus-visible|:focus-within|:not\(:focus/.test(p),
+      );
+      if (bareFocus) {
+        at('outline', 'outline suppressed under a bare :focus — scope it to :focus-visible', bareFocus);
       }
     }
   }

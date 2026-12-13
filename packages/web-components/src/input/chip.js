@@ -37,7 +37,12 @@ export class ArcChip extends DeclaredPropsMixin(LitElement) {
       :host([disabled]) { pointer-events: none; }
 
       arc-tag {
-        pointer-events: none;
+        border-radius: var(--radius-full);
+      }
+
+      arc-tag:focus-visible {
+        outline: none;
+        box-shadow: var(--interactive-focus);
       }
     `,
   ];
@@ -53,6 +58,18 @@ export class ArcChip extends DeclaredPropsMixin(LitElement) {
     // role="option" is only valid inside a listbox/group ancestor;
     // standalone chips act as toggle buttons instead.
     this._inListbox = !!this.closest('[role="listbox"], [role="group"]');
+  }
+
+  /**
+   * Forward focus to the interactive chip element.
+   *
+   * @param {FocusOptions} [options]
+   * @returns {void}
+   */
+  focus(options) {
+    const target = this.shadowRoot?.querySelector('[part~="chip"]');
+    if (target) target.focus(options);
+    else super.focus(options);
   }
 
   _toggle() {

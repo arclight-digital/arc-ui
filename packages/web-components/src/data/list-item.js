@@ -2,6 +2,7 @@ import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
+import { sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
  * Individual row within an arc-list. Supports prefix/suffix slots, a description slot for
@@ -44,6 +45,7 @@ export class ArcListItem extends DeclaredPropsMixin(LitElement) {
     _hasActions: { state: true },
     _size: { state: true },
     _hasDescription: { state: true },
+    _inListbox: { state: true },
   };
 
   static styles = [
@@ -224,6 +226,17 @@ export class ArcListItem extends DeclaredPropsMixin(LitElement) {
     this._hasSuffix = false;
     this._hasActions = false;
     this._hasDescription = false;
+    this._inListbox = false;
+    this._hydrating = false;
+  }
+
+  connectedCallback() {
+    // Detect parser-attached DSD before ReactiveElement creates a shadow root.
+    if (!this.hasUpdated && this.shadowRoot !== null) this._hydrating = true;
+    super.connectedCallback();
+    if (!this._hydrating && typeof this.closest === 'function') {
+      this._inListbox = Boolean(this.closest('[role="listbox"], [role="group"]'));
+    }
   }
 
   _onPrefixSlotChange(e) {
@@ -261,7 +274,11 @@ export class ArcListItem extends DeclaredPropsMixin(LitElement) {
   }
 
   _onClick(e) {
-    if (this.disabled) return;
+    if (this.disabled) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     // Opening in a new tab or window is the browser's, and not a selection.
     if (this.href && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button > 0)) return;
     if (!this._activate() && this.href) e.preventDefault();
@@ -311,6 +328,17 @@ export class ArcListItem extends DeclaredPropsMixin(LitElement) {
   /** The slotchange DSD swallows; see shared/hydrate-slots.js. */
   firstUpdated() {
     hydrateSlots(this);
+    if (this._hydrating) {
+      this._hydrating = false;
+      if (typeof this.closest === 'function') {
+        const inListbox = Boolean(this.closest('[role="listbox"], [role="group"]'));
+        if (inListbox !== this._inListbox) {
+          queueMicrotask(() => {
+            if (this.isConnected) this._inListbox = inListbox;
+          });
+        }
+      }
+    }
   }
 
   /**
@@ -321,19 +349,12 @@ export class ArcListItem extends DeclaredPropsMixin(LitElement) {
    * options outside any listbox. Both halves are invalid, and screen readers
    * announce item counts and positions from these roles. arc-chip solves the
    * same question by checking its ancestor; here the answer comes from the
-   * parent list, which is the only thing that knows.
+   * parent list or from `_inListbox` (deferred past the hydrating render so
+   * DSD adoption matches the server's `listitem` template).
    */
   get _role() {
-    if (this._selectable) return 'option';
-    // Lit's server-side element shim has no `closest`, and neither of the two
-    // paths that set `_selectable` runs there; the parent sets it from
-    // `updated()` and from its slotchange, and the server runs neither. So a
-    // server-rendered item is a `listitem` and becomes an `option` on
-    // hydration if its list is selectable. That is the right way round: plain
-    // lists are the default and are now correct in the served HTML, where they
-    // used to ship `role="option"` permanently.
-    if (typeof this.closest !== 'function') return 'listitem';
-    return this.closest('[role="listbox"], [role="group"]') ? 'option' : 'listitem';
+    if (this._selectable || this._inListbox) return 'option';
+    return 'listitem';
   }
 
   /**
@@ -347,14 +368,16 @@ export class ArcListItem extends DeclaredPropsMixin(LitElement) {
   render() {
     const asOption = this._role === 'option';
     const rowClass = `row ${!asOption && this._hasActions ? 'row--actions' : ''}`;
+    const safeHref = sanitizeUrl(this.href);
     const item = this.href
       ? html`<a
           class="item item--${this._size || 'md'}"
-          href=${this.href}
-          role=${asOption ? 'option' : nothing}
+          href=${this.disabled || !safeHref ? nothing : safeHref}
+          tabindex=${this.disabled ? '-1' : nothing}
+          role=${asOption ? 'option' : this.disabled ? 'link' : nothing}
           aria-selected=${asOption ? (this.selected ? 'true' : 'false') : nothing}
           aria-current=${!asOption && this.selected ? 'page' : nothing}
-          aria-disabled=${this.disabled ? 'true' : 'false'}
+          aria-disabled=${this.disabled ? 'true' : nothing}
           @click=${this._onClick}
           part="base item"
         >${this._renderContent()}</a>`
@@ -362,7 +385,7 @@ export class ArcListItem extends DeclaredPropsMixin(LitElement) {
           class="item item--${this._size || 'md'}"
           role=${asOption ? 'option' : nothing}
           aria-selected=${asOption ? (this.selected ? 'true' : 'false') : nothing}
-          aria-disabled=${this.disabled ? 'true' : 'false'}
+          aria-disabled=${asOption && this.disabled ? 'true' : nothing}
           tabindex=${this.disabled ? '-1' : '0'}
           @click=${this._onClick}
           @keydown=${this._onKeydown}

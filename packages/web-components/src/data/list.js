@@ -66,8 +66,12 @@ export class ArcList extends DeclaredPropsMixin(LitElement) {
     `,
   ];
 
-  /** @internal Slots read on the server and before hydration; see ssr.js. */
-  static slotReaders = { '': '_onSlotChange' };
+  // No slotReaders, on purpose: arc-list's own template does not render from
+  // `_items`. Its slotchange handler pushes internal `_selectable`/`_size`
+  // state onto child `<arc-list-item>` elements, which SSR cannot persist into
+  // light DOM — mutating children before they hydrate would diverge their
+  // shadow template (`_renderActions()`) from the server HTML. `hydrateSlots`
+  // runs after first update and syncs the children cleanly.
 
   constructor() {
     super();
@@ -103,7 +107,7 @@ export class ArcList extends DeclaredPropsMixin(LitElement) {
   }
 
   _onItemClick = (e) => {
-    if (!this.selectable) return;
+    if (!this.selectable || e.defaultPrevented || !this._items.includes(e.target)) return;
 
     const itemValue = e.detail.value;
     let next;
@@ -171,12 +175,13 @@ export class ArcList extends DeclaredPropsMixin(LitElement) {
     // for the arrow keys, and keeps Enter and Space for itself.
     const inActions = e.composedPath().some((n) => n.getAttribute?.('slot') === 'actions');
 
+    const rootActive = this.getRootNode?.()?.activeElement ?? document.activeElement;
     const current = items.findIndex(
       (i) =>
         i.shadowRoot?.querySelector('.item') === i.shadowRoot?.activeElement ||
-        i === document.activeElement ||
+        i === rootActive ||
         i.shadowRoot?.querySelector(':focus') !== null ||
-        (inActions && i.contains(document.activeElement)),
+        (inActions && rootActive && i.contains(rootActive)),
     );
 
     let next = -1;
@@ -228,7 +233,16 @@ export class ArcList extends DeclaredPropsMixin(LitElement) {
     }
     // The role each item renders depends on this list (finding #28), and
     // `selectable` can be flipped after mount.
-    if (changed.has('selectable') || changed.has('size')) this._applySelectable();
+    if (changed.has('selectable')) {
+      this._applySelectable();
+      if (this.selectable) {
+        this._syncSelection();
+      } else if (changed.get('selectable') === true) {
+        for (const item of this._items) item.selected = false;
+      }
+    } else if (changed.has('size')) {
+      this._applySelectable();
+    }
   }
 
   /**

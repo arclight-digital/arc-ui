@@ -11,7 +11,7 @@ import { DeclaredPropsMixin, oneOf, int, num } from '../shared/props.js';
  * @prop {'number' | 'currency' | 'percent' | 'compact'} type - Formatting style to apply
  * @prop {string} locale - BCP 47 locale tag for locale-aware formatting
  * @prop {string} currency - ISO 4217 currency code, used when type is "currency"
- * @prop {number} decimals - Number of decimal places, 0 to 20 (`Intl.NumberFormat`'s own range). Unset uses a per-format default: 0 for number, 2 for currency, 1 for percent.
+ * @prop {number | null} decimals - Number of decimal places, 0 to 20 (`Intl.NumberFormat`'s own range). Unset uses a per-format default: 0 for number, 2 for currency, 1 for percent.
  * @prop {'standard' | 'compact'} notation - Number notation: compact gives "12.3K", "1.2M"
  * @slot none
  * @csspart base - The root element.
@@ -78,7 +78,11 @@ export class ArcNumberFormat extends DeclaredPropsMixin(LitElement) {
         opts.style = 'percent';
         opts.minimumFractionDigits = this.decimals ?? 1;
         opts.maximumFractionDigits = this.decimals ?? 1;
-        return new Intl.NumberFormat(this.locale, opts).format(v / 100);
+        try {
+          return new Intl.NumberFormat(this.locale || 'en-US', opts).format(v / 100);
+        } catch {
+          return `${v.toFixed(this.decimals ?? 1)}%`;
+        }
 
       case 'compact':
         opts.notation = 'compact';
@@ -99,7 +103,17 @@ export class ArcNumberFormat extends DeclaredPropsMixin(LitElement) {
         break;
     }
 
-    return new Intl.NumberFormat(this.locale, opts).format(v);
+    try {
+      return new Intl.NumberFormat(this.locale || 'en-US', opts).format(v);
+    } catch {
+      try {
+        return new Intl.NumberFormat('en-US', {
+          maximumFractionDigits: this.decimals ?? 2,
+        }).format(v);
+      } catch {
+        return String(v);
+      }
+    }
   }
 
   render() {

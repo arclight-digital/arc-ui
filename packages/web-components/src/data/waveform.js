@@ -21,13 +21,13 @@ import { DeclaredPropsMixin, flag, num, oneOf, list } from '../shared/props.js';
  * @tag arc-waveform
  * @arc-group media
  * @status stable
- * @prop {Array} peaks - Peak amplitudes as a number array, each value 0 to 1. Set it from script, a framework binding, or a JSON attribute. Values outside the range are clamped. An empty or missing array renders an empty track.
+ * @prop {number[]} peaks - Peak amplitudes as a number array, each value 0 to 1. Set it from script, a framework binding, or a JSON attribute. Values outside the range are clamped. An empty or missing array renders an empty track.
  * @prop {number} position - Current playhead position as a fraction of the total, 0 to 1. Not seconds: multiply by `duration` yourself if you track seconds. Updated by the component during scrubbing and reflected as an attribute.
- * @prop {number} duration - Total duration in seconds. Optional; when set, time readouts render below the waveform and the slider announces times instead of percentages.
+ * @prop {number | null} duration - Total duration in seconds. Optional; when set, time readouts render below the waveform and the slider announces times instead of percentages.
  * @prop {boolean} interactive - Enables scrubbing. The waveform becomes a focusable slider: click or drag to seek, arrow keys to nudge, Home/End to jump. Without it the waveform is a static image.
  * @prop {'bars' | 'mirror'} variant - Rendering style. `bars` draws discrete bar pairs mirrored around the center line; `mirror` draws a filled min/max envelope.
  * @prop {string} label - Accessible name for the waveform. Announced as the slider label when interactive, or as the image description otherwise.
- * @prop {number} steps - Divides the track into this many equal steps, for a timeline of discrete frames rather than continuous audio. The playhead snaps to a step from pointer and keyboard alike, arrow keys move one step, Page Up/Down a tenth of the track (at least one step), and the slider reports the step number rather than a percentage. Unset, the track is continuous.
+ * @prop {number | null} steps - Divides the track into this many equal steps, for a timeline of discrete frames rather than continuous audio. The playhead snaps to a step from pointer and keyboard alike, arrow keys move one step, Page Up/Down a tenth of the track (at least one step), and the slider reports the step number rather than a percentage. Unset, the track is continuous.
  * @prop {string} valueText - What the slider announces for the current position, replacing the built-in percentage or time. Set it from your `arc-input` handler, which runs before the position renders, so the text and the value always arrive together (e.g. "85 of 200 ms").
  * @fires {CustomEvent<{ value: number, time: number | null }>} arc-input - Fired continuously while scrubbing (every pointer move and each keyboard nudge). `value` is the position fraction 0-1; `time` is seconds when `duration` is set, otherwise null. Use for live preview: updating a time display, or audibly scrubbing.
  * @fires {CustomEvent<{ value: number, time: number | null }>} arc-change - Fired once when the seek commits: on pointer release, or with each keyboard nudge. Use for the actual seek on your audio source.
@@ -53,7 +53,7 @@ export class ArcWaveform extends DeclaredPropsMixin(LitElement) {
     interactive: flag(false),
     variant: oneOf(['bars', 'mirror']),
     label: { type: String },
-    steps: num({ nullable: true, min: 1, int: true }),
+    steps: num({ nullable: true, min: 1, int: true, clamp: 'toRange' }),
     valueText: { type: String, attribute: 'value-text' },
   };
 
@@ -157,8 +157,16 @@ export class ArcWaveform extends DeclaredPropsMixin(LitElement) {
     super();
     // Nullable declarations own their own "unset" default; see props.js.
     this.label = '';
+    this._activePointerId = null;
     this._onWindowPointerMove = this._onWindowPointerMove.bind(this);
     this._onWindowPointerUp = this._onWindowPointerUp.bind(this);
+    this._onWindowPointerCancel = this._onWindowPointerCancel.bind(this);
+  }
+
+  updated(changed) {
+    if (changed.has('interactive') && !this.interactive) {
+      this._endScrub();
+    }
   }
 
   disconnectedCallback() {
@@ -234,27 +242,41 @@ export class ArcWaveform extends DeclaredPropsMixin(LitElement) {
 
   _onPointerDown(e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    if (this._activePointerId !== null) return;
+    this._activePointerId = e.pointerId;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Synthetic PointerEvents without an active pointer may throw.
+    }
     this._seekFromPointer(e);
     window.addEventListener('pointermove', this._onWindowPointerMove);
     window.addEventListener('pointerup', this._onWindowPointerUp);
-    window.addEventListener('pointercancel', this._onWindowPointerUp);
+    window.addEventListener('pointercancel', this._onWindowPointerCancel);
   }
 
   _onWindowPointerMove(e) {
+    if (e.pointerId !== this._activePointerId) return;
     this._seekFromPointer(e);
   }
 
-  _onWindowPointerUp() {
+  _onWindowPointerUp(e) {
+    if (e.pointerId !== this._activePointerId) return;
     this._endScrub();
     // Releasing the pointer is the commit.
     this._emitChange();
   }
 
+  _onWindowPointerCancel(e) {
+    if (e.pointerId !== this._activePointerId) return;
+    this._endScrub();
+  }
+
   _endScrub() {
+    this._activePointerId = null;
     window.removeEventListener('pointermove', this._onWindowPointerMove);
     window.removeEventListener('pointerup', this._onWindowPointerUp);
-    window.removeEventListener('pointercancel', this._onWindowPointerUp);
+    window.removeEventListener('pointercancel', this._onWindowPointerCancel);
   }
 
   _seekFromPointer(e) {
@@ -338,8 +360,12 @@ export class ArcWaveform extends DeclaredPropsMixin(LitElement) {
     if (this.variant === 'mirror') {
       const half = usable / 2;
       const n = peaks.length;
-      const xAt = (i) => (n === 1 ? W / 2 : (i / (n - 1)) * W);
       const amp = (p) => Math.max(1, this._clamp01(p) * half);
+      if (n === 1) {
+        const a = amp(peaks[0]);
+        return svg`<path d=${`M0,${mid - a} L${W},${mid - a} L${W},${mid + a} L0,${mid + a} Z`}></path>`;
+      }
+      const xAt = (i) => (i / (n - 1)) * W;
       const top = peaks.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i)},${mid - amp(p)}`);
       const bottom = [];
       for (let i = n - 1; i >= 0; i--) {

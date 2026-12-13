@@ -1,7 +1,10 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
+
+let labelIdCounter = 0;
+const TOGGLE_TARGET_TAGS = new Set(['ARC-CHECKBOX', 'ARC-TOGGLE']);
 
 /**
  * Form label with required indicator, optional description text, and tooltip slot. Pairs with any
@@ -96,18 +99,27 @@ export class ArcLabel extends DeclaredPropsMixin(LitElement) {
     this.for = '';
     this._hasDescription = false;
     this._hasTooltip = false;
+    this._linkedTarget = null;
+    this._linkedLabelId = null;
   }
 
-  _onDescriptionSlotChange(e) {
-    this._hasDescription = e.target.assignedNodes({ flatten: true }).length > 0;
+  connectedCallback() {
+    super.connectedCallback();
+    if (this.hasUpdated) this._syncAssociation();
   }
 
-  _onTooltipSlotChange(e) {
-    this._hasTooltip = e.target.assignedNodes({ flatten: true }).length > 0;
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._clearAssociation();
   }
 
-  _onClick() {
-    if (!this.for) return;
+  updated(changed) {
+    super.updated?.(changed);
+    if (changed.has('for')) this._syncAssociation();
+  }
+
+  _findTarget() {
+    if (!this.for || typeof document === 'undefined') return null;
     // getElementById, not `querySelector('#' + for)` (finding #77). HTML ids may
     // be almost anything (`2fa-code`, `user.email`, `field:1` are all legal and
     // all routine in generated forms) while a CSS id selector may not begin
@@ -119,18 +131,73 @@ export class ArcLabel extends DeclaredPropsMixin(LitElement) {
     // that is neither does not, hence the guard rather than a bare call.
     const root = this.getRootNode();
     const local = typeof root.getElementById === 'function' ? root.getElementById(this.for) : null;
-    const target = local || document.getElementById(this.for);
-    target?.focus?.();
+    return local || document.getElementById(this.for);
+  }
+
+  _clearAssociation() {
+    const prev = this._linkedTarget;
+    const prevId = this._linkedLabelId;
+    this._linkedTarget = null;
+    this._linkedLabelId = null;
+    if (!prev || !prevId) return;
+    const existing = (prev.getAttribute('aria-labelledby') || '')
+      .split(/\s+/)
+      .filter((tok) => tok && tok !== prevId);
+    if (existing.length > 0) prev.setAttribute('aria-labelledby', existing.join(' '));
+    else prev.removeAttribute('aria-labelledby');
+  }
+
+  _syncAssociation() {
+    this._clearAssociation();
+    const target = this._findTarget();
+    if (!target) return;
+    if (!this.id) this.id = `arc-label-${++labelIdCounter}`;
+    const tokens = (target.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+    if (!tokens.includes(this.id)) {
+      tokens.push(this.id);
+      target.setAttribute('aria-labelledby', tokens.join(' '));
+      this._linkedTarget = target;
+      this._linkedLabelId = this.id;
+    }
+  }
+
+  _onDescriptionSlotChange(e) {
+    this._hasDescription = e.target.assignedNodes({ flatten: true }).length > 0;
+  }
+
+  _onTooltipSlotChange(e) {
+    this._hasTooltip = e.target.assignedNodes({ flatten: true }).length > 0;
+  }
+
+  _onClick() {
+    if (this.disabled || !this.for) return;
+    const target = this._findTarget();
+    if (!target) return;
+    this._syncAssociation();
+    if (target.tagName === 'INPUT' && (target.type === 'checkbox' || target.type === 'radio')) {
+      target.focus?.();
+      if (!target.disabled) target.click?.();
+      return;
+    }
+    if (TOGGLE_TARGET_TAGS.has(target.tagName)) {
+      target.focus?.();
+      if (!target.disabled) {
+        target.shadowRoot?.querySelector('[role="checkbox"], [role="switch"]')?.click?.();
+      }
+      return;
+    }
+    target.focus?.();
   }
 
   /** The slotchange DSD swallows; see shared/hydrate-slots.js. */
   firstUpdated() {
     hydrateSlots(this);
+    this._syncAssociation();
   }
 
   render() {
     return html`
-      <label class="label" for=${this.for || ''} @click=${this._onClick} part="base label">
+      <label class="label" for=${this.for || nothing} @click=${this._onClick} part="base label">
         <slot></slot>
         ${this.required ? html`<span class="label__required" aria-hidden="true">*</span>` : ''}
         <span class="label__tooltip ${this._hasTooltip ? '' : 'label__tooltip--empty'}">

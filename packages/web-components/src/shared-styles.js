@@ -1,19 +1,30 @@
 import { css } from 'lit';
-import { hostTokens, hostTouchTokens } from './generated/host-tokens.js';
+import { hostTokens, rootDefaultsCSS } from './generated/host-tokens.js';
 
-/**
- * Shared CSS custom properties injected into every ARC UI component's shadow DOM.
- *
- * Theme-sensitive tokens (colors, gradients, glows, shadows) are NOT set here.
- * They inherit from base.css on the document root, which handles
- * dark/light/auto themes and .theme-fixed overrides.
- *
- * Only static tokens (typography, spacing, radii, transitions, layout) live here
- * as fallback defaults, and they are GENERATED from shared/tokens.js rather than
- * written here; see generated/host-tokens.js. A hand-maintained copy here
- * drifted from the token tree (nineteen of eighty-one values, two of them
- * visibly). Edit the tree.
- */
+// Adopt the low-priority `@layer arc-defaults` `:root` fallback sheet once per
+// document so standalone components (without base.css) still have static
+// defaults while public tokens inherit natively through arbitrary Shadow DOM
+// depth (with zero `:host` shadowing and zero light-DOM `:where(arc-*)` hack).
+if (
+  typeof document !== 'undefined' &&
+  typeof CSSStyleSheet !== 'undefined' &&
+  'adoptedStyleSheets' in document
+) {
+  try {
+    let sheet = globalThis.__arcDefaultsSheet;
+    if (!sheet) {
+      sheet = new CSSStyleSheet();
+      sheet.replaceSync(rootDefaultsCSS);
+      globalThis.__arcDefaultsSheet = sheet;
+    }
+    if (!document.adoptedStyleSheets.includes(sheet)) {
+      document.adoptedStyleSheets = [sheet, ...document.adoptedStyleSheets];
+    }
+  } catch {
+    // Environments without constructable stylesheets rely on base.css.
+  }
+}
+
 /**
  * Just the box-sizing reset, for components an application writes itself.
  *
@@ -30,6 +41,13 @@ export const resetStyles = css`
   }
 `;
 
+/**
+ * Shared CSS adopted into every ARC UI component's shadow root.
+ *
+ * Only shadow-local compositions (`--font-*`, `--_text-*`, `--lobe-*`,
+ * `--glow-status`) live on `:host` — all public tokens inherit natively from
+ * `:root` / themes / `[data-density]` across arbitrary Shadow DOM depth.
+ */
 export const tokenStyles = css`
   *, *::before, *::after {
     margin: 0;
@@ -71,25 +89,37 @@ export const tokenStyles = css`
     display: none;
   }
 
-  ${hostTouchTokens}
+  /* Disabled via an ancestor <fieldset disabled> (no own [disabled] attribute):
+     match the native FACE :disabled state without double-dimming hosts that
+     already style :host([disabled]). */
+  :host(:disabled:not([disabled])) {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* Forced Colors (Windows High Contrast): box-shadow is stripped by the UA,
+     so every keyboard-focused control gets a guaranteed system Highlight outline
+     even where a component suppressed outline in favour of a focus glow. */
+  @media (forced-colors: active) {
+    :host :focus-visible,
+    :host(:focus-visible) {
+      outline: 2px solid Highlight !important;
+      outline-offset: 2px;
+    }
+  }
 
   /* Reduced motion, once, for every component that adopts these styles.
-
-     This was copy-pasted verbatim into sixty-nine component files while fifteen
-     animating components had no guard at all, which is the usual outcome when
-     a cross-cutting rule is a convention rather than a place. Components keep
-     their own blocks only for what this cannot express: scroll-behavior,
-     animation-play-state, a transform that must be neutralised rather than
-     shortened.
-
-     0.01ms rather than "animation: none" on purpose. A component that removes
-     itself on animationend (the exiting toast and snackbar both do) would
-     wait forever for an event that a canceled animation never fires. A
-     duration this short is imperceptible and still completes. */
+     Includes :host itself and ::backdrop so dialogs/sheets/drawers honor it.
+     0.01ms rather than "animation: none" so animationend listeners still fire.
+     Components opting into gentle reduced-motion feedback (slow spinners,
+     opacity-only fades) live in a later stylesheet and can override with
+     !important in their own reduced-motion block. */
   @media (prefers-reduced-motion: reduce) {
+    :host,
     :host *,
     :host *::before,
-    :host *::after {
+    :host *::after,
+    :host *::backdrop {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;

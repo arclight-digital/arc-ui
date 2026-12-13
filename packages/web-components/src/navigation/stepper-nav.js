@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, flag, int, list } from '../shared/props.js';
 
@@ -84,7 +84,7 @@ export class ArcStepperNav extends DeclaredPropsMixin(LitElement) {
 
       .stepper-nav__indicator.is-active {
         background: var(--interactive);
-        color: white;
+        color: var(--on-accent);
         border-color: var(--interactive);
         box-shadow: 0 0 12px rgba(var(--interactive-rgb), 0.3);
       }
@@ -92,11 +92,16 @@ export class ArcStepperNav extends DeclaredPropsMixin(LitElement) {
       .stepper-nav__indicator.is-complete {
         background: var(--color-success);
         border-color: var(--color-success);
-        color: white;
+        color: var(--on-accent);
       }
 
       .stepper-nav__indicator.is-clickable {
         cursor: pointer;
+      }
+
+      .stepper-nav__indicator:focus-visible {
+        outline: none;
+        box-shadow: var(--interactive-focus);
       }
 
       .stepper-nav__connector {
@@ -139,6 +144,7 @@ export class ArcStepperNav extends DeclaredPropsMixin(LitElement) {
   }
 
   _goTo(index) {
+    if (index === this.active || index < 0 || index >= this.steps.length) return;
     if (this.linear && index > this.active) return;
     this.active = index;
     this.dispatchEvent(
@@ -155,6 +161,7 @@ export class ArcStepperNav extends DeclaredPropsMixin(LitElement) {
   }
 
   _next() {
+    if (this.steps.length === 0) return;
     if (this.active < this.steps.length - 1) {
       this._goTo(this.active + 1);
     } else {
@@ -188,11 +195,12 @@ export class ArcStepperNav extends DeclaredPropsMixin(LitElement) {
             ${i > 0 ? html`<div class="stepper-nav__connector ${i <= this.active ? 'is-complete' : ''}" part="connector"></div>` : ''}
             <div class="stepper-nav__step">
               <button
+                type="button"
                 class="stepper-nav__indicator ${i === this.active ? 'is-active' : ''} ${i < this.active ? 'is-complete' : ''} ${!this.linear || i <= this.active ? 'is-clickable' : ''}"
                 part="indicator"
                 @click=${() => this._goTo(i)}
                 ?disabled=${this.linear && i > this.active}
-                aria-current=${i === this.active ? 'step' : 'false'}
+                aria-current=${i === this.active ? 'step' : nothing}
                 aria-label=${this._stepLabel(step, i)}
               >
                 ${
@@ -215,8 +223,8 @@ export class ArcStepperNav extends DeclaredPropsMixin(LitElement) {
               ? html`<arc-button variant="ghost" size="sm" @click=${this._skip}>Skip</arc-button>`
               : ''
           }
-          <arc-button variant="primary" size="sm" @click=${this._next}>
-            ${this.active === this.steps.length - 1 ? 'Complete' : 'Next'}
+          <arc-button variant="primary" size="sm" ?disabled=${this.steps.length === 0} @click=${this._next}>
+            ${this.steps.length > 0 && this.active === this.steps.length - 1 ? 'Complete' : 'Next'}
           </arc-button>
         </div>
       </div>

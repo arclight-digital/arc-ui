@@ -32,4 +32,6 @@ export const builtinIcons = {
   pencil: `${OPEN}<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M13.5 7.5l3 3"/></svg>`,
   play: `${OPEN}<path d="M7 5l12 7-12 7z"/></svg>`,
   pause: `${OPEN}<path d="M8 5v14M16 5v14"/></svg>`,
+  plus: `${OPEN}<path d="M12 5v14M5 12h14"/></svg>`,
+  minus: `${OPEN}<path d="M5 12h14"/></svg>`,
 };

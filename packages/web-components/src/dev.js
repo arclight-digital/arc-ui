@@ -127,26 +127,7 @@ function checkAttr(el, entry, name) {
   }
 }
 
-function checkElement(el) {
-  const entry = schema[el.localName];
-  if (!entry) return;
-  // Before the per-attribute checks: if the element itself is going away, that
-  // is the more useful thing to say, and saying it first means a deprecated
-  // component with a typo'd attribute does not bury it.
-  //
-  // This is the only signal a consumer gets. A deprecated component is
-  // unchanged and stays in the barrel for the whole major it is deprecated in
-  // (removing it there is the break the deprecation
-  // postpones), so nothing in a normal build, test run or type-check mentions
-  // it, and the next news would be the major that deletes it.
-  if (entry.mergedInto) {
-    warn(
-      el,
-      'deprecated',
-      `<${el.localName}> is deprecated and is removed in the next major — use <${entry.mergedInto}>.`,
-    );
-  }
-  for (const { name } of el.attributes) checkAttr(el, entry, name);
+function checkDeprecations(el) {
   // Declared and documented, read by nothing (dead-props, 4.6). Kept until v5
   // because removing a public prop is a major change.
   if (el.localName === 'arc-popover' && el.hasAttribute('trigger')) {
@@ -172,6 +153,29 @@ function checkElement(el) {
   }
 }
 
+function checkElement(el) {
+  const entry = schema[el.localName];
+  if (!entry) return;
+  // Before the per-attribute checks: if the element itself is going away, that
+  // is the more useful thing to say, and saying it first means a deprecated
+  // component with a typo'd attribute does not bury it.
+  //
+  // This is the only signal a consumer gets. A deprecated component is
+  // unchanged and stays in the barrel for the whole major it is deprecated in
+  // (removing it there is the break the deprecation
+  // postpones), so nothing in a normal build, test run or type-check mentions
+  // it, and the next news would be the major that deletes it.
+  if (entry.mergedInto) {
+    warn(
+      el,
+      'deprecated',
+      `<${el.localName}> is deprecated and is removed in the next major — use <${entry.mergedInto}>.`,
+    );
+  }
+  for (const { name } of el.attributes) checkAttr(el, entry, name);
+  checkDeprecations(el);
+}
+
 function scan(root) {
   if (root.localName?.startsWith('arc-')) checkElement(root);
   if (root.querySelectorAll) {
@@ -189,6 +193,10 @@ if (typeof window !== 'undefined' && typeof MutationObserver !== 'undefined') {
         if (el.localName?.startsWith('arc-')) {
           const entry = schema[el.localName];
           if (entry && el.hasAttribute(r.attributeName)) checkAttr(el, entry, r.attributeName);
+          checkDeprecations(el);
+          if (el.localName === 'arc-list' && r.attributeName === 'selectable') {
+            for (const item of el.querySelectorAll('arc-list-item')) checkDeprecations(item);
+          }
         }
       } else {
         for (const node of r.addedNodes) {

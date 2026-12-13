@@ -1,6 +1,7 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { OverlayController } from '../shared/overlay-controller.js';
+import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
 
 /** camelCase prop name to its kebab attribute, for the reused-tag guard below. */
@@ -64,6 +65,8 @@ export class ArcDialog extends DeclaredPropsMixin(LitElement) {
      * inconsistency for a behavioural one, which is the worse of the two.
      */
     dismissible: flag(true, { negative: 'no-dismissible' }),
+    _hasHeader: { state: true },
+    _hasFooter: { state: true },
   };
 
   static styles = [
@@ -88,15 +91,15 @@ export class ArcDialog extends DeclaredPropsMixin(LitElement) {
         box-shadow: var(--shadow-overlay);
         width: calc(100% - var(--space-lg) * 2);
         max-height: calc(100vh - var(--space-2xl) * 2);
-        overflow-y: auto;
         flex-direction: column;
         opacity: 0;
         transform: translateY(16px);
         transition:
           opacity var(--transition-base),
           transform var(--transition-base),
-          overlay var(--transition-base) allow-discrete,
-          display var(--transition-base) allow-discrete;
+          overlay var(--transition-base),
+          display var(--transition-base);
+        transition-behavior: allow-discrete;
       }
 
       /* display is set here rather than on the base rule: a closed <dialog> is
@@ -124,8 +127,9 @@ export class ArcDialog extends DeclaredPropsMixin(LitElement) {
         opacity: 0;
         transition:
           opacity var(--transition-base),
-          overlay var(--transition-base) allow-discrete,
-          display var(--transition-base) allow-discrete;
+          overlay var(--transition-base),
+          display var(--transition-base);
+        transition-behavior: allow-discrete;
       }
 
       .dialog__panel[open]::backdrop { opacity: 1; }
@@ -148,12 +152,22 @@ export class ArcDialog extends DeclaredPropsMixin(LitElement) {
         border: none;
       }
 
+      .dialog__header.is-empty,
+      .dialog__footer.is-empty {
+        display: none;
+      }
+
       .dialog__header {
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: var(--space-lg);
         position: relative;
+        flex-shrink: 0;
+      }
+
+      .dialog__title {
+        min-inline-size: 0;
       }
 
       .dialog__header::after {
@@ -181,6 +195,8 @@ export class ArcDialog extends DeclaredPropsMixin(LitElement) {
         font-size: var(--body-size);
         line-height: var(--body-lh);
         flex: 1;
+        min-height: 0;
+        overflow-y: auto;
       }
 
       .dialog__footer {
@@ -189,6 +205,7 @@ export class ArcDialog extends DeclaredPropsMixin(LitElement) {
         display: flex;
         justify-content: flex-end;
         gap: var(--space-sm);
+        flex-shrink: 0;
       }
 
       .dialog__footer::before {
@@ -254,14 +271,37 @@ export class ArcDialog extends DeclaredPropsMixin(LitElement) {
     );
   }
 
+  /** @internal Slots read on the server and before hydration; see ssr.js. */
+  static slotReaders = { header: '_onHeaderSlotChange', footer: '_onFooterSlotChange' };
+
   constructor() {
     super();
     this.heading = '';
+    this._hasHeader = false;
+    this._hasFooter = false;
     this._overlay = new OverlayController(this, {
       dialog: () => this.shadowRoot?.querySelector('dialog'),
       isOpen: () => this.open,
       onRequestClose: () => this._close(),
     });
+  }
+
+  firstUpdated() {
+    hydrateSlots(this);
+  }
+
+  _filled(slot) {
+    return slot
+      .assignedNodes()
+      .some((n) => n.nodeType !== 8 && (n.nodeType !== 3 || n.textContent.trim()));
+  }
+
+  _onHeaderSlotChange(e) {
+    this._hasHeader = this._filled(e.target);
+  }
+
+  _onFooterSlotChange(e) {
+    this._hasFooter = this._filled(e.target);
   }
 
   /**
@@ -298,16 +338,22 @@ export class ArcDialog extends DeclaredPropsMixin(LitElement) {
   }
 
   render() {
+    const showHeader = !!this.heading || this._hasHeader || this.dismissible;
+    const labelledBy = !this.heading && this._hasHeader ? 'dialog-title' : nothing;
+    const ariaLabel = labelledBy === nothing ? this.heading || 'Dialog' : nothing;
     return html`
       <dialog
         class="dialog__panel"
-        aria-label=${this.heading || 'Dialog'}
+        aria-label=${ariaLabel}
+        aria-labelledby=${labelledBy}
         part="base dialog"
       >
-        <div class="dialog__header" part="header">
-          <slot name="header">
-            <h2 class="dialog__heading">${this.heading}</h2>
-          </slot>
+        <div class="dialog__header ${showHeader ? '' : 'is-empty'}" part="header">
+          <div id="dialog-title" class="dialog__title">
+            <slot name="header" @slotchange=${this._onHeaderSlotChange}>
+              ${this.heading ? html`<h2 class="dialog__heading">${this.heading}</h2>` : ''}
+            </slot>
+          </div>
           ${
             this.dismissible
               ? html`
@@ -319,8 +365,8 @@ export class ArcDialog extends DeclaredPropsMixin(LitElement) {
         <div class="dialog__body" part="body">
           <slot></slot>
         </div>
-        <div class="dialog__footer" part="footer">
-          <slot name="footer"></slot>
+        <div class="dialog__footer ${this._hasFooter ? '' : 'is-empty'}" part="footer">
+          <slot name="footer" @slotchange=${this._onFooterSlotChange}></slot>
         </div>
       </dialog>
     `;

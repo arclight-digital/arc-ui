@@ -1,4 +1,5 @@
 import { LitElement, html, css } from 'lit';
+import { requestOwnerUpdate } from '../shared/hydrate-slots.js';
 
 /**
  * Individual step within a Stepper.
@@ -22,7 +23,15 @@ export class ArcStep extends LitElement {
     this.label = '';
   }
 
+  updated() {
+    requestOwnerUpdate(this, 'arc-stepper');
+  }
+
+  _onSlotChange() {
+    requestOwnerUpdate(this, 'arc-stepper');
+  }
+
   render() {
-    return html`<slot></slot>`;
+    return html`<slot @slotchange=${this._onSlotChange}></slot>`;
   }
 }

@@ -168,7 +168,10 @@ for (const tier of TIERS) {
     if (acceptsDefault) componentsWithDefault++;
 
     for (const fw of FRAMEWORKS) {
-      const wrapper = path.join(root, 'packages', fw.name, 'src', tier, `${pascal(name)}.${fw.ext}`);
+      let wrapper = path.join(root, 'packages', fw.name, 'src', tier, `${pascal(name)}.${fw.ext}`);
+      if (!fs.existsSync(wrapper) && fw.name === 'angular') {
+        wrapper = path.join(root, 'packages', 'angular', pascal(name), `${pascal(name)}.${fw.ext}`);
+      }
       if (!fs.existsSync(wrapper)) continue; // not every component has every wrapper
       const text = fs.readFileSync(wrapper, 'utf-8');
       checked++;
@@ -225,7 +228,7 @@ for (const [label, rows] of groups) {
   console.error('');
 }
 console.error(
-  'Slots are generated, never hand-written: fix this in the prism repo\n' +
-    '(/Users/nickd/work/arclight/prism) and regenerate — do not edit the wrappers.',
+  'Slots are generated, never hand-written: fix this in @arclux/prism\n' +
+    'and regenerate — do not edit the wrappers.',
 );
 process.exit(1);

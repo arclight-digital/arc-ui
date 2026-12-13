@@ -163,6 +163,24 @@ export class ArcThemeToggle extends DeclaredPropsMixin(LitElement) {
     this.theme = next;
   }
 
+  _readStoredTheme() {
+    try {
+      return localStorage.getItem('arc-theme');
+    } catch {
+      return null;
+    }
+  }
+
+  _writeStoredTheme(value) {
+    try {
+      if (localStorage.getItem('arc-theme') !== value) {
+        localStorage.setItem('arc-theme', value);
+      }
+    } catch {
+      // Storage may be unavailable in private browsing or sandboxed iframes.
+    }
+  }
+
   connectedCallback() {
     super.connectedCallback();
     // Whatever the component connects with is already in effect as far as it is
@@ -176,11 +194,15 @@ export class ArcThemeToggle extends DeclaredPropsMixin(LitElement) {
       this._appliedTheme = this.theme;
       return;
     }
-    const stored = localStorage.getItem('arc-theme');
+    const stored = this._readStoredTheme();
     if (stored && ArcThemeToggle._themeOrder.includes(stored)) {
       this.theme = stored;
+      if (document.documentElement.getAttribute('data-theme') !== stored) {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
     } else {
-      this.theme = document.documentElement.getAttribute('data-theme') || 'auto';
+      const rootTheme = document.documentElement.getAttribute('data-theme');
+      this.theme = ArcThemeToggle._themeOrder.includes(rootTheme) ? rootTheme : 'auto';
     }
     this._appliedTheme = this.theme;
   }
@@ -211,9 +233,7 @@ export class ArcThemeToggle extends DeclaredPropsMixin(LitElement) {
     if (document.documentElement.getAttribute('data-theme') !== this.theme) {
       document.documentElement.setAttribute('data-theme', this.theme);
     }
-    if (localStorage.getItem('arc-theme') !== this.theme) {
-      localStorage.setItem('arc-theme', this.theme);
-    }
+    this._writeStoredTheme(this.theme);
   }
 
   _cycle() {

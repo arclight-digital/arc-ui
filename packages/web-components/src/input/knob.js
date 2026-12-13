@@ -1,7 +1,7 @@
 import { LitElement, html, css, svg } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { FormControlMixin } from '../shared/form-control-mixin.js';
-import { DeclaredPropsMixin, flag, list, oneOf, num } from '../shared/props.js';
+import { DeclaredPropsMixin, list, oneOf, num } from '../shared/props.js';
 
 /**
  * Rotary knob input for continuous parameters: the control a slider can't be when the panel
@@ -191,6 +191,12 @@ export class ArcKnob extends DeclaredPropsMixin(FormControlMixin(LitElement)) {
     this._dragging = false;
     this._dragStartY = 0;
     this._dragStartValue = 0;
+    this._dragShift = false;
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._dragging = false;
   }
 
   _formValue() {
@@ -219,8 +225,8 @@ export class ArcKnob extends DeclaredPropsMixin(FormControlMixin(LitElement)) {
 
   get _fillPercent() {
     const range = this.max - this.min;
-    if (range === 0) return 0;
-    return ((this.value - this.min) / range) * 100;
+    if (!Number.isFinite(range) || range <= 0) return 0;
+    return this._clamp(((this.value - this.min) / range) * 100, 0, 100);
   }
 
   _clamp(value, lo, hi) {
@@ -276,7 +282,7 @@ export class ArcKnob extends DeclaredPropsMixin(FormControlMixin(LitElement)) {
 
   /** A discrete gesture (wheel notch, key step) is edit and commit at once. */
   _applyDiscrete(next) {
-    next = this._snap(this._clamp(next, this.min, this.max));
+    next = this._clamp(this._snap(this._clamp(next, this.min, this.max)), this.min, this.max);
     if (next === this.value) return;
     this.value = next;
     this._fireInput();
@@ -289,7 +295,12 @@ export class ArcKnob extends DeclaredPropsMixin(FormControlMixin(LitElement)) {
     this._dragging = true;
     this._dragStartY = e.clientY;
     this._dragStartValue = this.value;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    this._dragShift = Boolean(e.shiftKey);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Synthetic pointer events in tests carry an unregistered pointerId.
+    }
     // preventDefault suppressed the focus that a pointerdown normally brings.
     e.currentTarget.focus();
   }
@@ -298,10 +309,22 @@ export class ArcKnob extends DeclaredPropsMixin(FormControlMixin(LitElement)) {
     if (!this._dragging) return;
     const range = this.max - this.min;
     if (range === 0) return;
-    const scale = e.shiftKey ? 0.1 : 1;
+    const shift = Boolean(e.shiftKey);
+    if (shift !== this._dragShift) {
+      // Rebase on Shift transitions so fine-adjustment toggles never jump.
+      this._dragStartY = e.clientY;
+      this._dragStartValue = this.value;
+      this._dragShift = shift;
+    }
+    const scale = shift ? 0.1 : 1;
     const raw =
       this._dragStartValue + ((this._dragStartY - e.clientY) / ArcKnob.DRAG_THROW) * range * scale;
-    const next = this._applyDetents(this._snap(this._clamp(raw, this.min, this.max)));
+    const snapped = this._clamp(
+      this._snap(this._clamp(raw, this.min, this.max)),
+      this.min,
+      this.max,
+    );
+    const next = this._clamp(this._applyDetents(snapped), this.min, this.max);
     if (next === this.value) return;
     this.value = next;
     this._fireInput();

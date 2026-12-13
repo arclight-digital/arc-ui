@@ -275,13 +275,31 @@ export class ArcTimePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
 
   _handleEscape(e) {
     if (this.open && e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
       this.open = false;
       this.shadowRoot.querySelector('input')?.focus();
     }
   }
 
+  _onInputKeydown(e) {
+    if (this.disabled || this.readonly) return;
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!this.open) this.open = true;
+    }
+  }
+
   _syncFromValue() {
-    if (!this.value) return;
+    if (!this.value) {
+      this._selectedHour = null;
+      this._selectedMinute = null;
+      this._selectedPeriod =
+        this.format === '12h' && this._isPeriodDisabled('AM') && !this._isPeriodDisabled('PM')
+          ? 'PM'
+          : 'AM';
+      return;
+    }
     const parts = this.value.split(':');
     if (parts.length !== 2) return;
     const h = parseInt(parts[0], 10);
@@ -318,9 +336,14 @@ export class ArcTimePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
    */
   willUpdate(changed) {
     super.willUpdate(changed);
-    if (changed.has('open') && this.open) {
+    if (changed.has('readonly') && this.readonly && this.open) {
+      this.open = false;
+    }
+    if ((changed.has('open') && this.open) || changed.has('value') || changed.has('format')) {
       this._syncFromValue();
-      this._focusedColumn = 'hour';
+      if (changed.has('open') && this.open) {
+        this._focusedColumn = 'hour';
+      }
     }
   }
 
@@ -359,21 +382,25 @@ export class ArcTimePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
   }
 
   _selectHour(hour) {
+    if (this.disabled || this.readonly) return;
     this._selectedHour = hour;
     this._emitIfComplete();
   }
 
   _selectMinute(minute) {
+    if (this.disabled || this.readonly) return;
     this._selectedMinute = minute;
     this._emitIfComplete();
   }
 
   _selectPeriod(period) {
+    if (this.disabled || this.readonly) return;
     this._selectedPeriod = period;
     this._emitIfComplete();
   }
 
   _emitIfComplete() {
+    if (this.disabled || this.readonly) return;
     if (this._selectedHour === null || this._selectedMinute === null) return;
 
     const newValue = this._to24h(this._selectedHour, this._selectedMinute, this._selectedPeriod);
@@ -382,6 +409,8 @@ export class ArcTimePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
 
     this.value = newValue;
     this.open = false;
+    this._updateFormValue();
+    this.shadowRoot?.querySelector('input')?.focus();
 
     this.dispatchEvent(
       new CustomEvent('arc-change', {
@@ -459,7 +488,7 @@ export class ArcTimePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
     return first !== undefined ? first : null;
   }
 
-  _handleColumnKeydown(e, column) {
+  _handleColumnKeydown(e, _column) {
     const { key } = e;
 
     if (key === 'Tab') {
@@ -545,6 +574,7 @@ export class ArcTimePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
             aria-expanded=${this.open ? 'true' : 'false'}
             aria-label=${this.label || 'Choose time'}
             @click=${this._toggleDropdown}
+            @keydown=${this._onInputKeydown}
           />
           <span class="clock-icon" aria-hidden="true">\u{1F552}</span>
         </div>

@@ -42,12 +42,14 @@ export class VirtualController {
    *   below rather than trusted: it is a divisor.
    * @param {() => number} [opts.getOverscan] - Rows rendered beyond each edge.
    *   Defaults to 5, which is what the two tables hardcoded.
+   * @param {() => number} [opts.getScrollTop] - Optional virtual scroll offset
+   *   (used when DOM spacer height is scaled below browser max CSS height).
    * @param {(range: {start: number, end: number, count: number}) => void} [opts.onChange]
    *   - Called only when the window actually moves.
    */
-  constructor(host, { getViewport, getTotal, getRowHeight, getOverscan, onChange }) {
+  constructor(host, { getViewport, getTotal, getRowHeight, getOverscan, getScrollTop, onChange }) {
     this.host = host;
-    this.opts = { getViewport, getTotal, getRowHeight, getOverscan, onChange };
+    this.opts = { getViewport, getTotal, getRowHeight, getOverscan, getScrollTop, onChange };
     /** First rendered row index. */
     this.start = 0;
     /** How many rows are rendered. Never negative; see (1) above. */
@@ -95,9 +97,12 @@ export class VirtualController {
 
     const rowHeight = this._rowHeight();
     const total = Math.max(0, this.opts.getTotal() || 0);
-    const overscan = Math.max(0, this.opts.getOverscan?.() ?? 5);
+    const rawOverscan = this.opts.getOverscan?.();
+    const overscan = Number.isFinite(rawOverscan) && rawOverscan >= 0 ? Math.floor(rawOverscan) : 5;
 
-    const rawStart = Math.floor(viewport.scrollTop / rowHeight);
+    const rawScrollTop = this.opts.getScrollTop ? this.opts.getScrollTop() : viewport.scrollTop;
+    const scrollTop = Number.isFinite(rawScrollTop) && rawScrollTop > 0 ? rawScrollTop : 0;
+    const rawStart = Math.floor(scrollTop / rowHeight);
     const rawVisible = Math.ceil(viewport.clientHeight / rowHeight);
 
     const start = Math.max(0, Math.min(total, rawStart - overscan));
@@ -133,7 +138,12 @@ export class VirtualController {
    * table inside a re-parented panel) would come back with no pending frame and
    * no way to schedule one. See HANDOFF.
    */
-  hostConnected() {}
+  hostConnected() {
+    // Reparenting resets scrollTop to 0 and hostDisconnected cancelled any
+    // pending frame; schedule a fresh measure if the viewport already exists
+    // so a previously scrolled list/grid does not stay stuck on a blank spacer.
+    if (this.opts.getViewport()) this.schedule();
+  }
 
   hostDisconnected() {
     if (this._rafId !== undefined) {

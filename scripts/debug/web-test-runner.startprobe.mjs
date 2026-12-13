@@ -13,16 +13,14 @@
  * at 0.4s look identical. So squeeze the limit until files fail, and the failures
  * name the slowest files and how slow they are. Run it as a ratchet:
  *
- *   STARTUP_MS=1500 npx web-test-runner --config web-test-runner.startprobe.mjs
+ *   STARTUP_MS=1500 npx web-test-runner --config scripts/debug/web-test-runner.startprobe.mjs
  *
  * If nothing fails at a value far below 10000, the flake is not here.
  */
-import { playwrightLauncher } from '@web/test-runner-playwright';
+import baseConfig from '../../web-test-runner.config.mjs';
 
 export default {
-  files: 'packages/web-components/test/**/*.test.js',
-  nodeResolve: true,
-  browsers: [playwrightLauncher({ product: 'chromium' })],
+  ...baseConfig,
   concurrency: Number(process.env.PROBE_CONCURRENCY ?? 12),
   testsStartTimeout: Number(process.env.STARTUP_MS ?? 1500),
 };

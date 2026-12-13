@@ -1,8 +1,9 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
-import { statusVars } from '../status-styles.js';
+import { statusVars, accentStatusVars } from '../status-styles.js';
 import { warnLowContrast } from '../shared/contrast.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
+import { sanitizeRgbTriplet } from '../shared/sanitize-markup.js';
 
 /**
  * Compact pill-shaped label with color variants, custom color support, and an optional remove
@@ -46,6 +47,7 @@ export class ArcTag extends DeclaredPropsMixin(LitElement) {
   static styles = [
     tokenStyles,
     statusVars,
+    accentStatusVars,
     css`
       :host { display: inline-flex; }
       :host([disabled]) { pointer-events: none; opacity: 0.5; }
@@ -71,41 +73,42 @@ export class ArcTag extends DeclaredPropsMixin(LitElement) {
 
       :host([variant="primary"]) .tag {
         border-color: var(--accent-primary-border);
-        color: color-mix(in srgb, var(--accent-primary), var(--text-primary) var(--accent-text-mix, 0%));
+        color: var(--accent-primary);
         background: var(--accent-primary-subtle);
       }
 
       :host([variant="secondary"]) .tag {
         border-color: var(--accent-secondary-border);
-        color: color-mix(in srgb, var(--accent-secondary), var(--text-primary) var(--accent-text-mix, 0%));
+        color: var(--accent-secondary);
         background: var(--accent-secondary-subtle);
       }
 
       :host([variant="success"]) .tag {
         border-color: rgba(var(--color-success-rgb), 0.2);
-        color: color-mix(in srgb, var(--color-success), var(--text-primary) var(--accent-text-mix, 0%));
+        color: var(--color-success);
         background: rgba(var(--color-success-rgb), 0.06);
       }
 
       :host([variant="warning"]) .tag {
         border-color: rgba(var(--color-warning-rgb), 0.2);
-        color: color-mix(in srgb, var(--color-warning), var(--text-primary) var(--accent-text-mix, 0%));
+        color: var(--color-warning);
         background: rgba(var(--color-warning-rgb), 0.06);
       }
 
       :host([variant="error"]) .tag {
         border-color: rgba(var(--color-error-rgb), 0.2);
-        color: color-mix(in srgb, var(--color-error), var(--text-primary) var(--accent-text-mix, 0%));
+        color: var(--color-error);
         background: rgba(var(--color-error-rgb), 0.06);
       }
 
-      /* Absorbed from arc-badge, and copied from it verbatim including the flat
-         color: the other five mix toward --text-primary, info does not, and
-         a merge is the wrong moment to quietly restyle the thing being merged. */
+      :host([variant="info"]) {
+        --_status-rgb: var(--accent-primary-rgb);
+      }
+
       :host([variant="info"]) .tag {
-        border-color: rgba(var(--color-info-rgb), 0.2);
-        color: var(--color-info);
-        background: rgba(var(--color-info-rgb), 0.06);
+        border-color: var(--accent-primary-border);
+        color: var(--accent-primary);
+        background: var(--accent-primary-subtle);
       }
 
       /* One hover rule for every variant; see arc-badge. */
@@ -170,40 +173,28 @@ export class ArcTag extends DeclaredPropsMixin(LitElement) {
    * solved for our own accents, and a grey passed for a category chip is
    * exactly the case it does not cover.
    */
-  updated() {
-    if (this.color) {
+  updated(changed) {
+    if (changed.has('color') && this.color) {
       warnLowContrast(this, this.renderRoot?.querySelector('.tag'), `color="${this.color}"`);
     }
   }
 
   render() {
-    const colorStyle = this.color
-      ? `border-color: rgba(${this.color}, 0.2); color: color-mix(in srgb, rgb(${this.color}), var(--text-primary) var(--accent-text-mix, 0%)); background: rgba(${this.color}, 0.06);`
-      : '';
+    const safeColor = sanitizeRgbTriplet(this.color);
+    const colorStyle = safeColor
+      ? `--_status-rgb: ${safeColor}; border-color: rgba(${safeColor}, 0.2); color: color-mix(in srgb, rgb(${safeColor}), var(--text-primary) var(--accent-text-mix, 0%)); background: rgba(${safeColor}, 0.06);`
+      : nothing;
 
     return html`
-      <span class="tag" part="base tag" style=${colorStyle}
-        @mouseenter=${
-          this.color
-            ? (e) => {
-                e.currentTarget.style.boxShadow = `0 0 12px rgba(${this.color}, 0.15)`;
-              }
-            : null
-        }
-        @mouseleave=${
-          this.color
-            ? (e) => {
-                e.currentTarget.style.boxShadow = '';
-              }
-            : null
-        }
-      >
+      <span class="tag" part="base tag" style=${colorStyle}>
         <span class="tag__label" part="label"><slot></slot></span>
         ${
           this.removable
             ? html`
           <button
             class="tag__remove"
+            type="button"
+            ?disabled=${this.disabled}
             @click=${this._remove}
             aria-label="Remove tag"
             tabindex=${this.disabled ? '-1' : '0'}

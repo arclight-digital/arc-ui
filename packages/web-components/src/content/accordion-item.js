@@ -1,4 +1,5 @@
 import { LitElement, html, css } from 'lit';
+import { requestOwnerUpdate } from '../shared/hydrate-slots.js';
 
 /**
  * An individual collapsible section inside an Accordion. The question attribute supplies the
@@ -23,12 +24,24 @@ export class ArcAccordionItem extends LitElement {
     this.question = '';
   }
 
-  /** Answer content from slotted children */
+  /**
+   * Answer content from slotted children.
+   *
+   * @returns {string}
+   */
   get answer() {
     return this.textContent.trim();
   }
 
+  updated() {
+    requestOwnerUpdate(this, 'arc-accordion');
+  }
+
+  _onSlotChange() {
+    requestOwnerUpdate(this, 'arc-accordion');
+  }
+
   render() {
-    return html`<slot></slot>`;
+    return html`<slot @slotchange=${this._onSlotChange}></slot>`;
   }
 }

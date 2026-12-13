@@ -39,8 +39,8 @@
 /** Marker for the metadata key, so the conformance sweep can find declarations. */
 export const ARC = 'arc';
 
-/** Set between connecting a server-rendered element and its first update. */
-const HYDRATING = Symbol('arc-hydrating');
+/** Tracks server-rendered elements between connectedCallback and first update (WeakSet avoids leaking a Symbol into generated .d.ts). */
+const hydrating = new WeakSet();
 
 /**
  * The value a server rendered a `list()` prop from: its attribute, parsed by
@@ -324,7 +324,7 @@ export function list({
     reflect,
     ...(attribute ? { attribute } : {}),
     converter: {
-      fromAttribute: (v, type) => {
+      fromAttribute: (v) => {
         if (v === null) return factory();
         let parsed = null;
         try {
@@ -360,7 +360,19 @@ export function list({
  * falls back to the declared default.
  */
 function numericMembers(values) {
-  return values.map(Number).filter(Number.isFinite);
+  const out = [];
+  for (const v of values) {
+    if (typeof v === 'number') {
+      if (Number.isFinite(v)) out.push(v);
+    } else if (typeof v === 'string') {
+      const trimmed = v.trim();
+      if (trimmed !== '') {
+        const n = Number(trimmed);
+        if (Number.isFinite(n)) out.push(n);
+      }
+    }
+  }
+  return out;
 }
 
 /** Whether a list is already exactly its numeric normalisation. */
@@ -438,7 +450,8 @@ export function normalizeValue(el, meta, value) {
     // converter-less path sees it, and `[1,5].includes('5')` is false, so the
     // value is coerced before the membership test rather than after, or every
     // attribute-set numeric enum would silently fall back to its default.
-    const candidate = meta.numeric && typeof value === 'string' ? Number(value) : value;
+    const candidate =
+      meta.numeric && typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
     return meta.values.includes(candidate) ? candidate : defaultOf(el, meta);
   }
   if (meta.kind === 'list') {
@@ -456,6 +469,12 @@ export function normalizeValue(el, meta, value) {
   }
 
   if (meta.kind === 'number') {
+    if (value === null || value === undefined || typeof value === 'boolean') {
+      return defaultOf(el, meta);
+    }
+    if (typeof value === 'string' && value.trim() === '') {
+      return defaultOf(el, meta);
+    }
     let next = typeof value === 'number' ? value : Number(value);
     if (!Number.isFinite(next)) return defaultOf(el, meta);
     if (meta.int) next = Math.trunc(next);
@@ -478,6 +497,42 @@ export function declaredProps(Ctor) {
     if (decl?.[ARC]) out.push([name, decl[ARC]]);
   }
   return out;
+}
+
+/**
+ * Apply DeclaredPropsMixin's negative-flag attributes (`no-*`) and value
+ * normalisation during SSR, where `@lit-labs/ssr` invokes neither
+ * `connectedCallback()` nor reactive-controller `hostUpdate()`.
+ *
+ * Safe to invoke both before and after slot readers run (before so readers see
+ * normalised flags/enums, and after so dynamic bounds like `_maxIndex` clamp
+ * against populated slots).
+ *
+ * @param {object} el
+ * @returns {boolean} True when any declared property changed.
+ */
+export function normalizeServerProps(el) {
+  const props = declaredProps(el.constructor);
+  if (!props.length) return false;
+  let changed = false;
+  for (const [name, meta] of props) {
+    if (meta.kind === 'flag' && meta.negative && el.hasAttribute?.(meta.negative)) {
+      const next = !meta.default;
+      if (el[name] !== next) {
+        el[name] = next;
+        changed = true;
+      }
+    }
+  }
+  for (const [name, meta] of props) {
+    const current = el[name];
+    const next = normalizeValue(el, meta, current);
+    if (next !== current && !Number.isNaN(next)) {
+      el[name] = next;
+      changed = true;
+    }
+  }
+  return changed;
 }
 
 /** The nearest descriptor for `name` on a prototype chain. */
@@ -532,6 +587,16 @@ function installBlockedAccessors(Ctor) {
     // already-patched one was inherited from a base class and still applies.
     if (!desc?.set || !desc?.get || desc.get[PATCHED]) continue;
 
+    const decl = Ctor.elementProperties?.get(name);
+    const reflectedAttr =
+      decl?.reflect === true
+        ? typeof decl.attribute === 'string'
+          ? decl.attribute
+          : decl.attribute === false
+            ? null
+            : name.toLowerCase()
+        : null;
+
     const get = function () {
       return desc.get.call(this);
     };
@@ -545,7 +610,16 @@ function installBlockedAccessors(Ctor) {
         // Assigning the default is always allowed: it is the value blocking
         // would produce anyway, and refusing it would make `el.open = false`
         // fail on a disabled element, which is nonsense.
-        if (this[meta.blockedBy] && value !== meta.default) return;
+        const fallback = defaultOf(this, meta);
+        if (this[meta.blockedBy] && value !== fallback) {
+          // If a reflected attribute triggered this blocked write (e.g.
+          // `el.setAttribute('open', '')` while disabled), strip the attribute
+          // so `:host([open])` CSS does not desync from the property value.
+          if (reflectedAttr && this.hasAttribute?.(reflectedAttr)) {
+            this.removeAttribute(reflectedAttr);
+          }
+          return;
+        }
         desc.set.call(this, value);
       },
     });
@@ -566,10 +640,35 @@ function installBlockedAccessors(Ctor) {
  * host overrides; the only requirement is the `super()` call every class makes
  * anyway.
  */
+/** Safe structural comparison for list() hydration hold (handles circular/BigInt values). */
+function sameListValue(a, b) {
+  if (a === b) return true;
+  if (!Array.isArray(a) || !Array.isArray(b)) return false;
+  if (a.length !== b.length) return false;
+  if (a.length === 0) return true;
+  try {
+    return JSON.stringify(a) === JSON.stringify(b);
+  } catch {
+    return false;
+  }
+}
+
 export const DeclaredPropsMixin = (superClass) =>
   class extends superClass {
+    static get observedAttributes() {
+      const base = super.observedAttributes;
+      const extra = [];
+      for (const [, meta] of declaredProps(this)) {
+        if (meta.kind === 'flag' && meta.negative && !base.includes(meta.negative)) {
+          extra.push(meta.negative);
+        }
+      }
+      return extra.length ? [...base, ...extra] : base;
+    }
+
     constructor(...args) {
       super(...args);
+      this.__syncingNegative = false;
       // Idempotent and per-class: everything after the first construction of a
       // given component is one hasOwnProperty check.
       installBlockedAccessors(this.constructor);
@@ -616,11 +715,32 @@ export const DeclaredPropsMixin = (superClass) =>
         hostUpdated: () => {
           for (const [name, meta] of declaredProps(this.constructor)) {
             if (meta.kind !== 'flag' || !meta.negative) continue;
-            if (this[name] === meta.default) this.removeAttribute(meta.negative);
-            else this.setAttribute(meta.negative, '');
+            const wantNegative = this[name] !== meta.default;
+            const hasNegative = this.hasAttribute(meta.negative);
+            if (wantNegative === hasNegative) continue;
+            this.__syncingNegative = true;
+            try {
+              if (wantNegative) this.setAttribute(meta.negative, '');
+              else this.removeAttribute(meta.negative);
+            } finally {
+              this.__syncingNegative = false;
+            }
           }
         },
       });
+    }
+
+    attributeChangedCallback(name, old, value) {
+      if (!this.__syncingNegative) {
+        for (const [prop, meta] of declaredProps(this.constructor)) {
+          if (meta.kind === 'flag' && meta.negative === name) {
+            const next = value !== null ? !meta.default : meta.default;
+            if (this[prop] !== next) this[prop] = next;
+            return;
+          }
+        }
+      }
+      super.attributeChangedCallback(name, old, value);
     }
 
     /**
@@ -630,7 +750,7 @@ export const DeclaredPropsMixin = (superClass) =>
     connectedCallback() {
       // Before super: ReactiveElement attaches the render root there, so a
       // shadow root that already exists is the server's declarative one.
-      if (!this.hasUpdated && this.shadowRoot !== null) this[HYDRATING] = true;
+      if (!this.hasUpdated && this.shadowRoot !== null) hydrating.add(this);
       super.connectedCallback();
       for (const [name, meta] of declaredProps(this.constructor)) {
         if (meta.kind === 'flag' && meta.negative && this.hasAttribute(meta.negative)) {
@@ -661,20 +781,29 @@ export const DeclaredPropsMixin = (superClass) =>
      * component overrides it. Values set here join this update.
      */
     shouldUpdate(changed) {
-      if (this[HYDRATING]) {
-        this[HYDRATING] = false;
-        const held = {};
+      if (hydrating.has(this)) {
+        hydrating.delete(this);
+        const held = [];
         for (const [name, meta] of declaredProps(this.constructor)) {
           if (meta.kind !== 'list') continue;
           const server = serverValue(this, name, meta);
-          if (JSON.stringify(this[name]) === JSON.stringify(server)) continue;
-          held[name] = this[name];
+          if (sameListValue(this[name], server)) continue;
+          held.push([name, server, this[name]]);
           this[name] = server;
         }
-        if (Object.keys(held).length) {
+        if (held.length) {
           // After this update completes, and outside it, so the hand-over is
           // an ordinary second update rather than Lit's change-in-update.
-          this.updateComplete.then(() => queueMicrotask(() => Object.assign(this, held)));
+          // Only apply each held value if the element is still connected and
+          // nothing wrote a newer value while hydration was in flight.
+          this.updateComplete.then(() =>
+            queueMicrotask(() => {
+              if (!this.isConnected) return;
+              for (const [name, server, value] of held) {
+                if (this[name] === server) this[name] = value;
+              }
+            }),
+          );
         }
       }
       return super.shouldUpdate(changed);

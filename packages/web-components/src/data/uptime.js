@@ -201,6 +201,12 @@ export class ArcUptime extends DeclaredPropsMixin(LitElement) {
     });
   }
 
+  willUpdate(changed) {
+    if (changed.has('data')) {
+      this._activeIndex = null;
+    }
+  }
+
   updated(changed) {
     // Re-run on every step, not just on open: the anchor is a different tick
     // each time the pointer or the arrow keys move.
@@ -209,7 +215,12 @@ export class ArcUptime extends DeclaredPropsMixin(LitElement) {
     }
   }
 
-  /** Map an uptime fraction to a status name; anything non-finite is none. */
+  /**
+   * Map an uptime fraction to a status name; anything non-finite is none.
+   *
+   * @param {number} value
+   * @returns {'up' | 'degraded' | 'down' | 'none'}
+   */
   static statusOf(value) {
     if (typeof value !== 'number' || !Number.isFinite(value)) return 'none';
     if (value >= ArcUptime.thresholds.up) return 'up';
@@ -238,7 +249,7 @@ export class ArcUptime extends DeclaredPropsMixin(LitElement) {
       let status;
       let label = '';
       if (typeof entry === 'number') {
-        value = entry;
+        if (Number.isFinite(entry)) value = entry;
       } else if (entry && typeof entry === 'object') {
         if (typeof entry.value === 'number' && Number.isFinite(entry.value)) value = entry.value;
         if (ArcUptime.#STATUSES.has(entry.status)) status = entry.status;

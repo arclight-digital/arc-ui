@@ -1,6 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
+import { isEditingTarget } from '../shared/editing-target.js';
 import { DeclaredPropsMixin, flag, num } from '../shared/props.js';
 
 /**
@@ -15,7 +16,8 @@ import { DeclaredPropsMixin, flag, num } from '../shared/props.js';
  * @prop {boolean} loop - Enables wrapping at the edges so the last slide connects to the first and vice versa.
  * @prop {boolean} showDots - Shows dot indicators below the viewport for direct slide navigation.
  * @prop {boolean} showArrows - Shows previous/next arrow buttons on the left and right edges of the viewport.
- * @fires arc-change - Fired when the active slide changes
+ * @prop {string} label - Accessible label for the carousel region. Defaults to `"Carousel"`.
+ * @fires {CustomEvent<{ value: number, index: number }>} arc-change - Fired when the active slide changes
  * @slot - Default content.
  * @csspart base - The root element.
  * @csspart carousel
@@ -38,6 +40,7 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
     loop: flag(true, { negative: 'no-loop' }),
     showDots: flag(true, { attribute: 'show-dots', negative: 'no-dots' }),
     showArrows: flag(true, { attribute: 'show-arrows', negative: 'no-arrows' }),
+    label: { type: String },
     _current: { state: true },
     _total: { state: true },
   };
@@ -162,10 +165,18 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
 
   constructor() {
     super();
+    this.label = '';
     this._current = 0;
     this._total = 0;
     this._autoPlayTimer = null;
-    this._paused = false;
+    this._scrollTimer = null;
+    this._hovered = false;
+    this._focused = false;
+    this._programmaticUntil = 0;
+  }
+
+  get _paused() {
+    return this._hovered || this._focused;
   }
 
   connectedCallback() {
@@ -176,6 +187,8 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
   disconnectedCallback() {
     super.disconnectedCallback();
     this._stopAutoPlay();
+    clearTimeout(this._scrollTimer);
+    this._scrollTimer = null;
   }
 
   /* ---- Slide management ---- */
@@ -217,9 +230,18 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
     if (next === this._current) return;
     this._current = next;
 
-    const viewport = this.shadowRoot.querySelector('.carousel__viewport');
+    const viewport = this.shadowRoot?.querySelector('.carousel__viewport');
     if (viewport && slides[next]) {
-      slides[next].scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'smooth' });
+      const reducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const delta =
+        slides[next].getBoundingClientRect().left - viewport.getBoundingClientRect().left;
+      this._programmaticUntil = performance.now() + (reducedMotion ? 50 : 600);
+      viewport.scrollTo({
+        left: viewport.scrollLeft + delta,
+        behavior: reducedMotion ? 'instant' : 'smooth',
+      });
     }
 
     this.dispatchEvent(
@@ -229,6 +251,48 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
         composed: true,
       }),
     );
+  }
+
+  _onViewportScroll() {
+    clearTimeout(this._scrollTimer);
+    this._scrollTimer = setTimeout(() => {
+      this._scrollTimer = null;
+      this._syncFromScroll();
+    }, 120);
+  }
+
+  _onViewportScrollEnd() {
+    clearTimeout(this._scrollTimer);
+    this._scrollTimer = null;
+    this._programmaticUntil = 0;
+    this._syncFromScroll();
+  }
+
+  _syncFromScroll() {
+    if (performance.now() < this._programmaticUntil) return;
+    const viewport = this.shadowRoot?.querySelector('.carousel__viewport');
+    const slides = this._slides();
+    if (!viewport || slides.length === 0 || viewport.clientWidth === 0) return;
+    const vpLeft = viewport.getBoundingClientRect().left;
+    let closest = this._current;
+    let bestDist = Infinity;
+    for (let i = 0; i < slides.length; i++) {
+      const dist = Math.abs(slides[i].getBoundingClientRect().left - vpLeft);
+      if (dist < bestDist) {
+        bestDist = dist;
+        closest = i;
+      }
+    }
+    if (closest !== this._current) {
+      this._current = closest;
+      this.dispatchEvent(
+        new CustomEvent('arc-change', {
+          detail: { value: this._current, index: this._current },
+          bubbles: true,
+          composed: true,
+        }),
+      );
+    }
   }
 
   _prev() {
@@ -242,16 +306,19 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
 
   _startAutoPlay() {
     this._stopAutoPlay();
-    if (!this.autoPlay) return;
+    if (!this.autoPlay || !Number.isFinite(this.interval) || this.interval <= 0) return;
     // Respect prefers-reduced-motion
     if (
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     )
       return;
-    this._autoPlayTimer = setInterval(() => {
-      if (!this._paused) this._next();
-    }, this.interval);
+    this._autoPlayTimer = setInterval(
+      () => {
+        if (!this._paused) this._next();
+      },
+      Math.max(16, this.interval),
+    );
   }
 
   _stopAutoPlay() {
@@ -262,16 +329,18 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
   }
 
   _onMouseEnter() {
-    this._paused = true;
+    this._hovered = true;
   }
   _onMouseLeave() {
-    this._paused = false;
+    this._hovered = false;
   }
   _onFocusIn() {
-    this._paused = true;
+    this._focused = true;
   }
-  _onFocusOut() {
-    this._paused = false;
+  _onFocusOut(e) {
+    const next = e.relatedTarget;
+    if (next && (e.currentTarget?.contains(next) || this.contains(next))) return;
+    this._focused = false;
   }
 
   updated(changed) {
@@ -283,6 +352,7 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
   /* ---- Keyboard ---- */
 
   _onKeydown(e) {
+    if (isEditingTarget(e)) return;
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
       this._prev();
@@ -310,14 +380,20 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
         part="base carousel"
         role="region"
         aria-roledescription="carousel"
-        aria-label="Carousel"
+        aria-label=${this.label || 'Carousel'}
         @keydown=${this._onKeydown}
         @mouseenter=${this._onMouseEnter}
         @mouseleave=${this._onMouseLeave}
         @focusin=${this._onFocusIn}
         @focusout=${this._onFocusOut}
       >
-        <div class="carousel__viewport" part="viewport" tabindex="0">
+        <div
+          class="carousel__viewport"
+          part="viewport"
+          tabindex="0"
+          @scroll=${this._onViewportScroll}
+          @scrollend=${this._onViewportScrollEnd}
+        >
           <slot @slotchange=${this._onSlotChange}></slot>
         </div>
 
@@ -325,6 +401,7 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
           this.showArrows
             ? html`
           <button
+            type="button"
             class="carousel__arrow carousel__arrow--prev"
             part="arrow-prev"
             aria-label="Previous slide"
@@ -332,6 +409,7 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
             @click=${this._prev}
           >&#8249;</button>
           <button
+            type="button"
             class="carousel__arrow carousel__arrow--next"
             part="arrow-next"
             aria-label="Next slide"
@@ -349,6 +427,7 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
             ${dots.map(
               (i) => html`
               <button
+                type="button"
                 class="carousel__dot ${i === this._current ? 'carousel__dot--active' : ''}"
                 part="dot"
                 role="tab"

@@ -88,15 +88,35 @@ const SATURDAY_FIRST = new Set([
   'YE',
 ]);
 
-/** Memoised formatters: constructing an Intl.DateTimeFormat is not cheap. */
+/** Bounded memoised caches: constructing Intl.DateTimeFormat and formatting arrays are not cheap. */
+const MAX_CACHE = 256;
 const cache = new Map();
+const monthCache = new Map();
+const weekdayCache = new Map();
+
+/** Normalise legacy underscore locales (e.g. `en_US`) to BCP-47 hyphen tags. */
+function normalizeLocaleTag(locale) {
+  if (typeof locale !== 'string') return 'en';
+  const trimmed = locale.trim().replace(/_/g, '-');
+  return trimmed || 'en';
+}
+
+function boundedSet(map, key, value) {
+  if (map.size >= MAX_CACHE) map.clear();
+  map.set(key, value);
+}
 
 function formatter(locale, options) {
-  const key = `${locale}|${JSON.stringify(options)}`;
+  const tag = normalizeLocaleTag(locale);
+  const key = `${tag}|${JSON.stringify(options)}`;
   let f = cache.get(key);
   if (!f) {
-    f = new Intl.DateTimeFormat(locale, options);
-    cache.set(key, f);
+    try {
+      f = new Intl.DateTimeFormat(tag, options);
+    } catch {
+      f = new Intl.DateTimeFormat('en', options);
+    }
+    boundedSet(cache, key, f);
   }
   return f;
 }
@@ -118,12 +138,19 @@ export function defaultLocale() {
  *   index by month number, so the order is calendrical rather than presentational.
  */
 export function monthNames(style = 'long', locale = defaultLocale()) {
-  const f = formatter(locale, { month: style, timeZone: 'UTC' });
-  return Array.from({ length: 12 }, (_, m) =>
-    // Day 15 in UTC: far enough from either boundary that no time zone or
-    // calendar rounding can push the date into an adjacent month.
-    f.format(new Date(Date.UTC(2021, m, 15))),
-  );
+  const tag = normalizeLocaleTag(locale);
+  const key = `${tag}|${style}`;
+  let names = monthCache.get(key);
+  if (!names) {
+    const f = formatter(tag, { month: style, timeZone: 'UTC' });
+    names = Array.from({ length: 12 }, (_, m) =>
+      // Day 15 in UTC: far enough from either boundary that no time zone or
+      // calendar rounding can push the date into an adjacent month.
+      f.format(new Date(Date.UTC(2021, m, 15))),
+    );
+    boundedSet(monthCache, key, names);
+  }
+  return [...names];
 }
 
 /**
@@ -139,14 +166,21 @@ export function weekdayNames(
   locale = defaultLocale(),
   firstDay = firstDayOfWeek(locale),
 ) {
-  const f = formatter(locale, { weekday: style, timeZone: 'UTC' });
-  // 2021-08-01 was a Sunday, so adding n gives a clean run through one week.
-  const sundayFirst = Array.from({ length: 7 }, (_, d) =>
-    f.format(new Date(Date.UTC(2021, 7, 1 + d))),
-  );
-  // firstDay is 1..7 with Monday=1; the array above is Sunday-first (index 0).
-  const offset = firstDay % 7;
-  return [...sundayFirst.slice(offset), ...sundayFirst.slice(0, offset)];
+  const tag = normalizeLocaleTag(locale);
+  // firstDay is 1..7 with Monday=1; sundayFirst is Sunday-first (index 0).
+  const offset = ((firstDay % 7) + 7) % 7;
+  const key = `${tag}|${style}|${offset}`;
+  let names = weekdayCache.get(key);
+  if (!names) {
+    const f = formatter(tag, { weekday: style, timeZone: 'UTC' });
+    // 2021-08-01 was a Sunday, so adding n gives a clean run through one week.
+    const sundayFirst = Array.from({ length: 7 }, (_, d) =>
+      f.format(new Date(Date.UTC(2021, 7, 1 + d))),
+    );
+    names = [...sundayFirst.slice(offset), ...sundayFirst.slice(0, offset)];
+    boundedSet(weekdayCache, key, names);
+  }
+  return [...names];
 }
 
 /**
@@ -156,7 +190,7 @@ export function weekdayNames(
  */
 export function firstDayOfWeek(locale = defaultLocale()) {
   try {
-    const l = new Intl.Locale(locale);
+    const l = new Intl.Locale(normalizeLocaleTag(locale));
     // getWeekInfo is the standard answer where it exists; the property spelling
     // differed during standardisation, so accept either.
     const info = l.getWeekInfo?.() ?? l.weekInfo;

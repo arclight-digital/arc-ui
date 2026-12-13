@@ -1,8 +1,9 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { serverHostStyle } from '../shared/server-host-style.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
+import { sanitizeCssValue, sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
  * Collapsible navigation sidebar with grouped sections, heading labels, and active link
@@ -20,7 +21,8 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @prop {boolean} collapsed - When true, collapses the sidebar away entirely: width 0 with its contents clipped, which is the right behaviour for a rail that slides out of the way but is not an icon-only mode. For a persistent icon rail (the VS Code activity-bar shape), use `arc-rail`, which is a different component with its own labels and tooltips.
  * @prop {string} width - Width of the sidebar. Accepts any CSS length value. Unset by default, which lets the rail fill whatever container it is placed in, including `arc-app-shell`, whose own rail is 280px wide and reads `--sidebar-width`. Set this only for a standalone sidebar; inside the shell the wrapper wins, and the token is the way to move both together.
  * @prop {boolean} glow - Enables an accent glow effect on the active sidebar link for enhanced visual emphasis.
- * @fires arc-navigate - Fired when a sidebar link is clicked
+ * @prop {string} label - Accessible name for the sidebar navigation landmark.
+ * @fires {CustomEvent<{ href: string }>} arc-navigate - Fired when a sidebar link is clicked
  * @slot - `arc-sidebar-section` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.
  * @csspart base - The root element.
  * @csspart sidebar
@@ -76,6 +78,7 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
       }
 
       :host([collapsed]) { width: 0; overflow: hidden; }
+      :host([collapsed]) .sidebar { visibility: hidden; }
 
       .sidebar {
         display: flex;
@@ -86,24 +89,26 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
         box-sizing: border-box;
       }
 
-      /* Ambient glow: faint accent bleed from the right edge */
+      /* Ambient glow: faint accent bleed from the inner edge */
       :host([glow]) .sidebar::before {
         content: '';
         position: absolute;
         top: 0;
-        inset-inline-end: 0;
+        right: 0;
+        left: auto;
         width: 80%;
         height: 50%;
         background: var(--lobe-ambient);
         pointer-events: none;
       }
 
-      /* Border line: solid default (right edge) */
+      /* Border line: solid default (right edge for left-docked sidebar) */
       .sidebar::after {
         content: '';
         position: absolute;
         top: 0;
-        inset-inline-end: 0;
+        right: 0;
+        left: auto;
         bottom: 0;
         width: 1px;
         background: var(--divider);
@@ -204,6 +209,15 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
+      }
+
+      @media (forced-colors: active) {
+        .sidebar__heading-text,
+        .sidebar__toggle-label {
+          background: none;
+          -webkit-text-fill-color: CanvasText;
+          color: CanvasText;
+        }
       }
 
       .sidebar__toggle-count {
@@ -367,6 +381,18 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
       }
 
       .sidebar__slot-host { display: none; }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
     `,
   ];
 
@@ -393,15 +419,16 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
 
   _handleClick(e, href) {
     this.active = href;
-    const nav = new CustomEvent('arc-navigate', {
-      detail: { href },
-      bubbles: true,
-      composed: true,
-      cancelable: true,
-    });
-    this.dispatchEvent(nav);
+    const allowed = this.dispatchEvent(
+      new CustomEvent('arc-navigate', {
+        detail: { href },
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      }),
+    );
     // If a listener handled navigation (e.g. SPA router), prevent the <a> default
-    if (nav.defaultPrevented) {
+    if (!allowed) {
       e.preventDefault();
     }
   }
@@ -413,12 +440,16 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
 
   /** The same custom property on the server, which never runs updated(). */
   willUpdate(changed) {
-    if (changed.has('width') && this.width) serverHostStyle(this, { '--_width': this.width });
+    if (changed.has('width') && this.width) {
+      const safeWidth = sanitizeCssValue(this.width);
+      if (safeWidth) serverHostStyle(this, { '--_width': safeWidth });
+    }
   }
 
   updated(changed) {
     if (changed.has('width')) {
-      this.style.setProperty('--_width', this.width || 'auto');
+      const safeWidth = this.width ? sanitizeCssValue(this.width) : '';
+      this.style.setProperty('--_width', safeWidth || 'auto');
     }
   }
 
@@ -429,14 +460,21 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
 
   render() {
     return html`
-      <div part="base" class="sidebar__slot-host">
+      <div class="sidebar__slot-host">
         <slot @slotchange=${this._onSlotChange}></slot>
       </div>
-      <nav class="sidebar" part="sidebar" aria-label=${this.label}>
-        ${this._sections.map((section) => {
+      <nav
+        class="sidebar"
+        part="base sidebar"
+        aria-label=${this.label}
+        ?inert=${this.collapsed}
+        aria-hidden=${this.collapsed ? 'true' : nothing}
+      >
+        ${this._sections.map((section, idx) => {
           const links = section.links;
           const isCollapsible = section.collapsible;
           const isOpen = section.open;
+          const sectionId = `sidebar-sec-${idx}`;
 
           return html`
             <div class="sidebar__section" part="section">
@@ -445,9 +483,11 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
                   ? isCollapsible
                     ? html`
                     <button
+                      type="button"
                       class="sidebar__toggle"
                       @click=${() => this._toggleSection(section)}
                       aria-expanded=${String(isOpen)}
+                      aria-controls=${sectionId}
                       part="toggle"
                     >
                       ${
@@ -472,20 +512,27 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
                     </div>`
                   : ''
               }
-              <div class="sidebar__links ${!isOpen && isCollapsible ? 'sidebar__links--hidden' : ''}" part="links">
+              <div id=${sectionId} class="sidebar__links ${!isOpen && isCollapsible ? 'sidebar__links--hidden' : ''}" part="links">
                 ${links.map((link) => {
                   const level = link.level || 0;
+                  const href = link.resolvedHref || '';
+                  const safeHref = href ? sanitizeUrl(href) : '';
+                  const isCurrent = Boolean(
+                    (this.active && href && this.active === href) || link.active,
+                  );
                   return html`
                   <a
                     class="sidebar__link ${level > 0 ? 'sidebar__link--nested' : ''}"
-                    href=${link.resolvedHref}
-                    aria-current=${this.active === link.resolvedHref || link.active ? 'page' : 'false'}
-                    @click=${(e) => this._handleClick(e, link.resolvedHref)}
+                    href=${safeHref || nothing}
+                    target=${link.external ? '_blank' : nothing}
+                    rel=${link.external ? 'noopener noreferrer' : nothing}
+                    aria-current=${isCurrent ? 'page' : nothing}
+                    @click=${(e) => this._handleClick(e, href)}
                     part="link"
                     style=${
                       level > 0
                         ? `padding-inline-start: calc(var(--nav-row-inset) + ${level * 12}px)`
-                        : ''
+                        : nothing
                     }
                   >
                     <span class="sidebar__link-body">
@@ -499,6 +546,7 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
                     ${
                       link.external
                         ? html`
+                        <span class="sr-only"> (opens in new tab)</span>
                         <svg class="sidebar__link-arrow sidebar__link-arrow--external" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
                           <path d="M6.5 3H3.5A0.5 0.5 0 003 3.5v9a0.5 0.5 0 00.5.5h9a0.5 0.5 0 00.5-.5v-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                           <path d="M9.5 2.5H13.5V6.5M13.5 2.5L7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>

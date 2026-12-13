@@ -106,7 +106,7 @@ const POLICY = {
   'arc-dropdown-menu': { escape: true, outside: true },
   'arc-popover': { escape: true, outside: true },
   'arc-hotspot': { escape: true, outside: true },
-  'arc-notification-panel': { escape: 'BUG', outside: true, bug: '#86' },
+  'arc-notification-panel': { escape: true, outside: true },
 
   // ── Field-with-a-panel: the panel dismisses, the field keeps focus ────────
   'arc-select': {

@@ -28,6 +28,13 @@
 import { isEditingNode, setEditingMarker } from './editing-target.js';
 import { flag } from './props.js';
 
+const VALIDATION_ANCHOR_SELECTOR =
+  'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled), button:not(:disabled), [tabindex]:not([tabindex="-1"]), [role="combobox"], [role="listbox"], [role="slider"], [role="checkbox"], [role="switch"], [role="radio"]';
+
+/**
+ * @template {new (...args: any[]) => HTMLElement} T
+ * @param {T} superClass
+ */
 export const FormControlMixin = (superClass) =>
   class extends superClass {
     static formAssociated = true;
@@ -54,14 +61,125 @@ export const FormControlMixin = (superClass) =>
       readonly: flag(false),
     };
 
+    /**
+     * Intercept `disabled` property declarations so reflection is controlled
+     * by the mixin rather than Lit's generic `reflect: true`. That lets an
+     * ancestor `<fieldset disabled>` make `this.disabled === true` via
+     * `formDisabledCallback(true)` WITHOUT writing a `disabled=""` content
+     * attribute onto the host (which per HTML §4.10.18.5 would make the
+     * element self-disabled and prevent `formDisabledCallback(false)` when
+     * the fieldset is re-enabled).
+     */
+    static createProperty(name, options) {
+      if (name === 'disabled') {
+        super.createProperty(name, {
+          ...options,
+          type: Boolean,
+          converter: undefined,
+          reflect: false,
+          noAccessor: true,
+        });
+        return;
+      }
+      super.createProperty(name, options);
+    }
+
     constructor() {
       super();
       this._internals = this.attachInternals();
+      this.__ownDisabled = false;
+      this.__fieldsetDisabled = false;
+      this.__reflectOwnDisabled = false;
+      this.__reflectingDisabled = false;
+      this.__anchorSynced = false;
+      // Sync own `disabled` attribute reflection before render, and bind a
+      // real validation anchor as soon as the shadow root renders once.
+      this.addController({
+        hostUpdate: () => {
+          if (this.__reflectOwnDisabled) {
+            this.__reflectOwnDisabled = false;
+            this._syncDisabledAttribute();
+          }
+        },
+        hostUpdated: () => {
+          if (!this.__anchorSynced) {
+            this.__anchorSynced = true;
+            if (this.constructor.autoValidates !== false && !this._internals.validity.valid) {
+              this._syncRequiredValidity();
+            }
+          }
+        },
+      });
       // Bound once so the same reference removes cleanly on disconnect.
       this.__onEditingFocusIn = (e) => {
         setEditingMarker(this, isEditingNode(e.composedPath()[0]));
       };
       this.__onEditingFocusOut = () => setEditingMarker(this, false);
+    }
+
+    /** Effective disabled state: own `disabled` attribute/property OR disabled `<fieldset>`. */
+    get disabled() {
+      return Boolean(this.__ownDisabled || this.__fieldsetDisabled);
+    }
+
+    set disabled(value) {
+      const next = Boolean(value);
+      const old = this.disabled;
+      this.__ownDisabled = next;
+      this.__reflectOwnDisabled = true;
+      if (!next && this.__fieldsetDisabled && !this.hasAttribute?.('disabled')) {
+        try {
+          if (typeof this.matches === 'function' && !this.matches(':disabled')) {
+            this.__fieldsetDisabled = false;
+          }
+        } catch {
+          // Non-DOM / SSR environments.
+        }
+      }
+      this.requestUpdate('disabled', old);
+    }
+
+    attributeChangedCallback(name, old, value) {
+      if (name === 'disabled' && this.__reflectingDisabled) return;
+      super.attributeChangedCallback(name, old, value);
+    }
+
+    _syncDisabledAttribute() {
+      if (typeof this.setAttribute !== 'function') return;
+      if (this.__ownDisabled) {
+        if (!this.hasAttribute('disabled')) {
+          this.__reflectingDisabled = true;
+          try {
+            this.setAttribute('disabled', '');
+          } finally {
+            this.__reflectingDisabled = false;
+          }
+        }
+      } else {
+        if (this.hasAttribute('disabled')) {
+          this.__reflectingDisabled = true;
+          try {
+            this.removeAttribute('disabled');
+          } finally {
+            this.__reflectingDisabled = false;
+          }
+        }
+        // If our own `disabled` attribute was just removed while still inside
+        // a disabled `<fieldset>`, `:disabled` remains true even though the
+        // platform does not fire `formDisabledCallback` on a no-op transition.
+        if (typeof this.matches === 'function') {
+          try {
+            const stillDisabled = this.matches(':disabled');
+            if (stillDisabled !== this.__fieldsetDisabled) {
+              const old = this.disabled;
+              this.__fieldsetDisabled = stillDisabled;
+              if (this.disabled !== old) this.requestUpdate('disabled', old);
+            }
+          } catch {
+            // Non-DOM / SSR environments.
+          }
+        }
+      }
     }
 
     connectedCallback() {
@@ -87,6 +205,36 @@ export const FormControlMixin = (superClass) =>
       this.removeEventListener('focusin', this.__onEditingFocusIn);
       this.removeEventListener('focusout', this.__onEditingFocusOut);
       setEditingMarker(this, false);
+    }
+
+    /**
+     * Focusable shadow-DOM element passed as the 3rd `anchor` argument to
+     * `ElementInternals.setValidity()` so native `reportValidity()` and form
+     * submission can focus the control and position the validation bubble.
+     * Override to target a specific internal control.
+     *
+     * @returns {HTMLElement | undefined}
+     */
+    _validationAnchor() {
+      return /** @type {HTMLElement | undefined} */ (
+        this.shadowRoot?.querySelector(VALIDATION_ANCHOR_SELECTOR) ?? undefined
+      );
+    }
+
+    /**
+     * Forward programmatic `focus()` calls to the primary interactive element
+     * inside the shadow root.
+     *
+     * @param {FocusOptions} [options]
+     * @returns {void}
+     */
+    focus(options) {
+      const target = this._validationAnchor();
+      if (target && typeof target.focus === 'function') {
+        target.focus(options);
+        return;
+      }
+      super.focus(options);
     }
 
     /** State captured for form.reset(). Override for non-`value` controls. */
@@ -121,10 +269,14 @@ export const FormControlMixin = (superClass) =>
       return false;
     }
 
-    /** valueMissing tracks required + emptiness; everything else stays clear. */
+    /** valueMissing tracks required + emptiness; readonly controls are barred per HTML §4.10.21.2. */
     _syncRequiredValidity() {
-      if (this.required && this._formValueIsEmpty(this._formValue())) {
-        this._setValidity({ valueMissing: true }, 'Please fill out this field.');
+      if (this.required && !this.readonly && this._formValueIsEmpty(this._formValue())) {
+        this._setValidity(
+          { valueMissing: true },
+          'Please fill out this field.',
+          this._validationAnchor(),
+        );
       } else {
         this._setValidity({});
       }
@@ -136,34 +288,42 @@ export const FormControlMixin = (superClass) =>
       if (this.constructor.autoValidates !== false) this._syncRequiredValidity();
     }
 
-    /** Constraint-validation passthrough with a stable signature. */
+    /**
+     * Constraint-validation passthrough with a stable signature.
+     *
+     * @param {ValidityStateFlags} [flags]
+     * @param {string} [message]
+     * @param {HTMLElement} [anchor]
+     */
     _setValidity(flags = {}, message = '', anchor = undefined) {
-      this._internals.setValidity(flags, message, anchor);
+      const invalid = Object.values(flags).some(Boolean);
+      const resolvedAnchor = invalid ? (anchor ?? this._validationAnchor()) : undefined;
+      this._internals.setValidity(flags, message, resolvedAnchor);
     }
 
     updated(changed) {
       super.updated?.(changed);
-      // Programmatic value changes must reach the form: most controls only call
-      // _updateFormValue() from their interaction handlers, so `el.value = x`
-      // from script used to leave the submitted value and validity stale.
-      // Double-calling after an interaction handler is harmless: it's
-      // idempotent, and serialization always goes through the subclass's own
-      // _formValue(). Subclasses that override updated() MUST call
-      // super.updated(changed) first or they lose these hooks. Controls whose
-      // submitted state lives outside `value`/`checked` (range-slider's
-      // low/high, date-range-picker's start/end) must additionally watch their
-      // own props and call _updateFormValue() themselves.
-      if (changed.has('value') || changed.has('checked')) {
+      // Programmatic value/name changes must reach the form: most controls only
+      // call _updateFormValue() from their interaction handlers, and FormData
+      // controls key their entries by `this.name`.
+      if (changed.has('value') || changed.has('checked') || changed.has('name')) {
         this._updateFormValue();
       }
-      // Toggling `required` after mount must resync without a value change.
-      if (changed.has('required') && this.constructor.autoValidates !== false) {
+      // Toggling `required` or `readonly` after mount must resync without a value change.
+      if (
+        (changed.has('required') || changed.has('readonly')) &&
+        this.constructor.autoValidates !== false
+      ) {
         this._syncRequiredValidity();
       }
     }
 
     formDisabledCallback(disabled) {
-      this.disabled = disabled;
+      const old = this.disabled;
+      this.__fieldsetDisabled = Boolean(disabled) && !this.hasAttribute('disabled');
+      if (this.disabled !== old) {
+        this.requestUpdate('disabled', old);
+      }
     }
 
     /**
@@ -187,19 +347,51 @@ export const FormControlMixin = (superClass) =>
       }
     }
 
-    formStateRestoreCallback(state) {
+    /**
+     * Restore control state from bfcache or autofill. Override for controls
+     * whose state is not a plain string `value`, boolean `checked`, or string
+     * array `value`.
+     *
+     * @param {string | File | FormData | Array<[string, FormDataEntryValue]> | null} state
+     * @param {'restore' | 'autocomplete'} [_mode]
+     * @returns {boolean} True when state was applied and form value should resync.
+     */
+    _restoreFormState(state, _mode) {
       if (typeof state === 'string') {
-        this.value = state;
+        if (typeof this.checked === 'boolean') {
+          this.checked = state !== '' && state !== 'false';
+        } else {
+          this.value = state;
+        }
+        return true;
+      }
+      const entries = Array.isArray(state)
+        ? state
+        : typeof FormData !== 'undefined' && state instanceof FormData
+          ? [...state.entries()]
+          : null;
+      if (entries && entries.length && Array.isArray(this.value)) {
+        this.value = entries.map(([, v]) => (typeof v === 'string' ? v : String(v)));
+        return true;
+      }
+      return false;
+    }
+
+    formStateRestoreCallback(state, mode) {
+      if (this._restoreFormState(state, mode)) {
         this._updateFormValue();
       }
     }
 
+    /** @returns {HTMLFormElement | null} */
     get form() {
       return this._internals.form;
     }
+    /** @returns {ValidityState} */
     get validity() {
       return this._internals.validity;
     }
+    /** @returns {string} */
     get validationMessage() {
       return this._internals.validationMessage;
     }

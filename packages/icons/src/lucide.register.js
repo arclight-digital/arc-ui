@@ -24,6 +24,15 @@ export default new Proxy(
   {},
   {
     get(_target, prop) {
+      if (
+        typeof prop === 'symbol' ||
+        prop === 'then' ||
+        prop === '__esModule' ||
+        prop === 'toJSON' ||
+        prop === 'valueOf'
+      ) {
+        return undefined;
+      }
       throw new Error(
         `@arclux/arc-ui-icons/lucide registers the Lucide pack; it has no icon map to read ` +
           `"${String(prop)}" from. For the whole library as one object, import ` +

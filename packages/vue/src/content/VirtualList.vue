@@ -33,6 +33,7 @@ defineSlots<{
 type ListElement = HTMLElement & {
   items?: unknown[];
   visibleRange?: { start: number; end: number };
+  scrollToIndex(index: number): void;
 };
 
 const el = shallowRef<ListElement>();

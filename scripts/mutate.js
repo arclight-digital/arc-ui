@@ -59,19 +59,149 @@ const OPERATORS = [
   ['max-to-min', /Math\.max/g, 'Math.min'],
   ['min-to-max', /Math\.min/g, 'Math.max'],
   ['trunc-to-round', /Math\.trunc/g, 'Math.round'],
-  ['negate-not', /!([A-Za-z_$][\w$.]*)/g, '$1'],
+  ['negate-not', /!(\(?[A-Za-z_$][\w$.]*)/g, '$1'],
 ];
 
 const original = readFileSync(SOURCE, 'utf8');
 
-/** Blank out comments and string literals so matches land on real code only. */
+/**
+ * Single-pass JS masker: blanks comments, string literals, regex literals, and
+ * template-literal static chunks while preserving `${...}` expressions and all
+ * character offsets (and newlines).
+ */
 function maskable(src) {
-  return src
-    .replace(/\/\*[\s\S]*?\*\//g, (m) => ' '.repeat(m.length))
-    .replace(/\/\/[^\n]*/g, (m) => ' '.repeat(m.length))
-    .replace(/'(?:[^'\\\n]|\\.)*'/g, (m) => ' '.repeat(m.length))
-    .replace(/"(?:[^"\\\n]|\\.)*"/g, (m) => ' '.repeat(m.length))
-    .replace(/`(?:[^`\\]|\\.)*`/g, (m) => ' '.repeat(m.length));
+  const out = [];
+  const templateBraceStack = [];
+  let i = 0;
+  let lastNonWs = '';
+
+  const blank = (text) => text.replace(/[^\n]/g, ' ');
+  const canStartRegex = (ch) =>
+    !ch || '([{=,:;!?&|+-*%^~<>'.includes(ch);
+
+  while (i < src.length) {
+    const ch = src[i];
+    const next = src[i + 1];
+
+    // Block comment
+    if (ch === '/' && next === '*') {
+      const end = src.indexOf('*/', i + 2);
+      const stop = end === -1 ? src.length : end + 2;
+      out.push(blank(src.slice(i, stop)));
+      i = stop;
+      continue;
+    }
+    // Line comment
+    if (ch === '/' && next === '/') {
+      const end = src.indexOf('\n', i);
+      const stop = end === -1 ? src.length : end;
+      out.push(' '.repeat(stop - i));
+      i = stop;
+      continue;
+    }
+    // Single or double quoted string
+    if (ch === "'" || ch === '"') {
+      let j = i + 1;
+      while (j < src.length && src[j] !== ch) {
+        if (src[j] === '\\') j += 2;
+        else j += 1;
+      }
+      const stop = j < src.length ? j + 1 : src.length;
+      out.push(blank(src.slice(i, stop)));
+      lastNonWs = ch;
+      i = stop;
+      continue;
+    }
+    // Template literal (blank static text, keep `${...}` code live)
+    if (ch === '`') {
+      out.push(' ');
+      i += 1;
+      while (i < src.length) {
+        if (src[i] === '\\') {
+          out.push(blank(src.slice(i, Math.min(i + 2, src.length))));
+          i += 2;
+        } else if (src[i] === '`') {
+          out.push(' ');
+          lastNonWs = '`';
+          i += 1;
+          break;
+        } else if (src[i] === '$' && src[i + 1] === '{') {
+          out.push('  ');
+          templateBraceStack.push(0);
+          lastNonWs = '{';
+          i += 2;
+          break;
+        } else {
+          out.push(src[i] === '\n' ? '\n' : ' ');
+          i += 1;
+        }
+      }
+      continue;
+    }
+    // Returning from a template `${...}` back into template static text
+    if (ch === '}' && templateBraceStack.length > 0 && templateBraceStack[templateBraceStack.length - 1] === 0) {
+      templateBraceStack.pop();
+      out.push(' ');
+      i += 1;
+      while (i < src.length) {
+        if (src[i] === '\\') {
+          out.push(blank(src.slice(i, Math.min(i + 2, src.length))));
+          i += 2;
+        } else if (src[i] === '`') {
+          out.push(' ');
+          lastNonWs = '`';
+          i += 1;
+          break;
+        } else if (src[i] === '$' && src[i + 1] === '{') {
+          out.push('  ');
+          templateBraceStack.push(0);
+          lastNonWs = '{';
+          i += 2;
+          break;
+        } else {
+          out.push(src[i] === '\n' ? '\n' : ' ');
+          i += 1;
+        }
+      }
+      continue;
+    }
+    // Regex literal
+    if (ch === '/' && canStartRegex(lastNonWs)) {
+      let j = i + 1;
+      let inClass = false;
+      let closed = false;
+      while (j < src.length && src[j] !== '\n') {
+        if (src[j] === '\\') {
+          j += 2;
+          continue;
+        }
+        if (src[j] === '[') inClass = true;
+        else if (src[j] === ']') inClass = false;
+        else if (src[j] === '/' && !inClass) {
+          j += 1;
+          while (j < src.length && /[a-z]/i.test(src[j])) j += 1;
+          closed = true;
+          break;
+        }
+        j += 1;
+      }
+      if (closed) {
+        out.push(blank(src.slice(i, j)));
+        lastNonWs = '/';
+        i = j;
+        continue;
+      }
+    }
+
+    if (templateBraceStack.length > 0) {
+      if (ch === '{') templateBraceStack[templateBraceStack.length - 1] += 1;
+      else if (ch === '}') templateBraceStack[templateBraceStack.length - 1] -= 1;
+    }
+    out.push(ch);
+    if (!/\s/.test(ch)) lastNonWs = ch;
+    i += 1;
+  }
+  return out.join('');
 }
 
 const masked = maskable(original);
@@ -101,18 +231,48 @@ let killed = 0;
 const survivors = [];
 
 const restore = () => writeFileSync(SOURCE, original);
-process.on('SIGINT', () => {
-  restore();
-  exit(130);
-});
+for (const [sig, code] of [
+  ['SIGINT', 130],
+  ['SIGTERM', 143],
+  ['SIGHUP', 129],
+]) {
+  process.on(sig, () => {
+    restore();
+    exit(code);
+  });
+}
+
+const RUNNER_ERROR_RE =
+  /browserType\.launch|Executable doesn't exist|Cannot find module|Error while starting|ERR_MODULE_NOT_FOUND|ECONNREFUSED/;
+
+function runSuite() {
+  execFileSync('npx', ['web-test-runner', '--files', TESTS], {
+    stdio: 'pipe',
+    encoding: 'utf-8',
+  });
+}
+
+// Baseline check: if the unmutated suite cannot run or already fails, every
+// mutant would look "killed" and falsely report 100%.
+try {
+  runSuite();
+} catch (err) {
+  const detail = `${err.stdout ?? ''}${err.stderr ?? ''}`.trim() || err.message;
+  console.error(`Baseline test run failed before mutation — aborting.\n${detail}`);
+  exit(2);
+}
 
 try {
   for (const [i, mutant] of mutants.entries()) {
     writeFileSync(SOURCE, mutant.source);
     let died = false;
     try {
-      execFileSync('npx', ['web-test-runner', '--files', TESTS], { stdio: 'pipe' });
-    } catch {
+      runSuite();
+    } catch (err) {
+      const out = `${err.stdout ?? ''}${err.stderr ?? ''}`;
+      if (err.code === 'ENOENT' || RUNNER_ERROR_RE.test(out)) {
+        throw new Error(`Runner error while testing mutant ${i + 1}:\n${out.trim() || err.message}`);
+      }
       died = true;
     }
     if (died) killed += 1;

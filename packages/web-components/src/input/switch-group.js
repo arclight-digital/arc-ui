@@ -76,6 +76,21 @@ export class ArcSwitchGroup extends DeclaredPropsMixin(LitElement) {
   constructor() {
     super();
     this.label = '';
+    this._disabledToggles = new WeakSet();
+  }
+
+  _syncToggleDisabled(toggle) {
+    if (this.disabled) {
+      if (toggle.hasAttribute('disabled')) return;
+      this._disabledToggles.add(toggle);
+      toggle.setAttribute('disabled', '');
+    } else if (
+      this._disabledToggles.has(toggle) &&
+      !toggle.parentElement?.closest('arc-fieldset[disabled], arc-form[disabled]')
+    ) {
+      this._disabledToggles.delete(toggle);
+      toggle.removeAttribute('disabled');
+    }
   }
 
   _onSlotChange(e) {
@@ -85,17 +100,25 @@ export class ArcSwitchGroup extends DeclaredPropsMixin(LitElement) {
 
     for (const toggle of children) {
       if (this.size) toggle.setAttribute('size', this.size);
-      if (this.disabled) toggle.setAttribute('disabled', '');
+      if (this.disabled) this._syncToggleDisabled(toggle);
     }
   }
 
   updated(changed) {
-    if (changed.has('size') || changed.has('disabled')) {
-      const toggles = this.querySelectorAll('arc-toggle');
+    super.updated?.(changed);
+    const toggles =
+      changed.has('size') || changed.has('disabled') ? this.querySelectorAll('arc-toggle') : null;
+    if (!toggles) return;
+
+    if (changed.has('size') && this.size) {
       for (const toggle of toggles) {
-        if (this.size) toggle.setAttribute('size', this.size);
-        if (this.disabled) toggle.setAttribute('disabled', '');
-        else toggle.removeAttribute('disabled');
+        toggle.setAttribute('size', this.size);
+      }
+    }
+
+    if (changed.has('disabled')) {
+      for (const toggle of toggles) {
+        this._syncToggleDisabled(toggle);
       }
     }
   }

@@ -67,11 +67,48 @@ export function balanced(source, from = 0, open = '{', close = '}') {
   const at = source.indexOf(open, from);
   if (at === -1) return null;
   let depth = 0;
-  for (let i = at; i < source.length; i++) {
-    if (source[i] === open) depth++;
-    else if (source[i] === close && --depth === 0) {
+  let i = at;
+  while (i < source.length) {
+    const ch = source[i];
+    const next = source[i + 1];
+    if (ch === '/' && next === '*') {
+      const end = source.indexOf('*/', i + 2);
+      i = end === -1 ? source.length : end + 2;
+      continue;
+    }
+    if (ch === '/' && next === '/' && source[i - 1] !== ':') {
+      const end = source.indexOf('\n', i);
+      i = end === -1 ? source.length : end + 1;
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      i += 1;
+      while (i < source.length && source[i] !== ch) {
+        if (source[i] === '\\') i += 2;
+        else i += 1;
+      }
+      i += 1;
+      continue;
+    }
+    if (ch === '`') {
+      i += 1;
+      while (i < source.length && source[i] !== '`') {
+        if (source[i] === '\\') i += 2;
+        else if (source[i] === '$' && source[i + 1] === '{') {
+          const inner = balanced(source, i + 1, '{', '}');
+          i = inner ? inner.end + 1 : source.length;
+        } else {
+          i += 1;
+        }
+      }
+      i += 1;
+      continue;
+    }
+    if (ch === open) depth++;
+    else if (ch === close && --depth === 0) {
       return { body: source.slice(at + 1, i), start: at, end: i };
     }
+    i += 1;
   }
   return null;
 }
@@ -85,26 +122,95 @@ export function balanced(source, from = 0, open = '{', close = '}') {
  * keeps every offset and line number valid, so a finding can be reported
  * against the original text.
  *
- * Strings are left alone: a rule that cares about `'transparent'` in a value
- * wants to see it.
+ * Strings and template literals are left intact (comments inside string
+ * literals like `'a // b'` or `content: "/*"` are never stripped).
  */
 export function withoutComments(source) {
   let out = '';
+  const tplBraces = [];
   let i = 0;
+
+  const scanTemplateStatic = () => {
+    while (i < source.length) {
+      const ch = source[i];
+      if (ch === '\\') {
+        out += source.slice(i, Math.min(i + 2, source.length));
+        i += 2;
+      } else if (ch === "'" || ch === '"') {
+        const start = i;
+        i += 1;
+        while (i < source.length && source[i] !== ch && source[i] !== '`') {
+          if (source[i] === '\\') i += 2;
+          else i += 1;
+        }
+        if (i < source.length && source[i] === ch) i += 1;
+        out += source.slice(start, i);
+      } else if (ch === '/' && source[i + 1] === '*') {
+        // Strip CSS block comments inside css`...` templates too while preserving newlines.
+        const end = source.indexOf('*/', i + 2);
+        const stop = end === -1 ? source.length : end + 2;
+        out += source.slice(i, stop).replace(/[^\n]/g, ' ');
+        i = stop;
+      } else if (ch === '`') {
+        out += '`';
+        i += 1;
+        break;
+      } else if (ch === '$' && source[i + 1] === '{') {
+        out += '${';
+        tplBraces.push(0);
+        i += 2;
+        break;
+      } else {
+        out += ch;
+        i += 1;
+      }
+    }
+  };
+
   while (i < source.length) {
-    if (source[i] === '/' && source[i + 1] === '*') {
+    const ch = source[i];
+    const next = source[i + 1];
+    if (ch === "'" || ch === '"') {
+      const start = i;
+      i += 1;
+      while (i < source.length && source[i] !== ch) {
+        if (source[i] === '\\') i += 2;
+        else i += 1;
+      }
+      if (i < source.length) i += 1;
+      out += source.slice(start, i);
+      continue;
+    }
+    if (ch === '`') {
+      out += '`';
+      i += 1;
+      scanTemplateStatic();
+      continue;
+    }
+    if (ch === '}' && tplBraces.length > 0 && tplBraces[tplBraces.length - 1] === 0) {
+      tplBraces.pop();
+      out += '}';
+      i += 1;
+      scanTemplateStatic();
+      continue;
+    }
+    if (ch === '/' && next === '*') {
       const end = source.indexOf('*/', i + 2);
       const stop = end === -1 ? source.length : end + 2;
       // Newlines survive so line numbers do not move.
       out += source.slice(i, stop).replace(/[^\n]/g, ' ');
       i = stop;
-    } else if (source[i] === '/' && source[i + 1] === '/' && source[i - 1] !== ':') {
+    } else if (ch === '/' && next === '/' && source[i - 1] !== ':') {
       const end = source.indexOf('\n', i);
       const stop = end === -1 ? source.length : end;
       out += ' '.repeat(stop - i);
       i = stop;
     } else {
-      out += source[i];
+      if (tplBraces.length > 0) {
+        if (ch === '{') tplBraces[tplBraces.length - 1] += 1;
+        else if (ch === '}') tplBraces[tplBraces.length - 1] -= 1;
+      }
+      out += ch;
       i += 1;
     }
   }
@@ -304,7 +410,22 @@ class ComponentSource {
       let m;
       while ((m = opener.exec(this.code))) {
         const from = m.index + m[0].length;
-        const close = this.code.indexOf('`', from);
+        let close = -1;
+        let i = from;
+        while (i < this.code.length) {
+          const ch = this.code[i];
+          if (ch === '\\') {
+            i += 2;
+          } else if (ch === '$' && this.code[i + 1] === '{') {
+            const expr = balanced(this.code, i + 1, '{', '}');
+            i = expr ? expr.end + 1 : this.code.length;
+          } else if (ch === '`') {
+            close = i;
+            break;
+          } else {
+            i += 1;
+          }
+        }
         if (close === -1) break;
         out.push({ text: this.source.slice(from, close), start: from });
         opener.lastIndex = close + 1;
@@ -327,11 +448,20 @@ class ComponentSource {
     return this._memo('cssRules', () => {
       const out = [];
       for (const block of this.styleBlocks) {
-        for (const rule of block.text.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+        // Match boundaries on the comment-blanked slice so `{ ... }` inside a
+        // CSS comment never splits a rule, then read selector/body from the
+        // raw source at identical offsets so opt-out comments (e.g.
+        // `/* focus-ring-exempt */`) stay visible to rules that inspect them.
+        const clean = this.code.slice(block.start, block.start + block.text.length);
+        for (const rule of clean.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+          const selStart = block.start + rule.index;
+          const selEnd = selStart + rule[1].length;
+          const bodyStart = selEnd + 1;
+          const bodyEnd = bodyStart + rule[2].length;
           out.push({
-            selector: rule[1].trim().replace(/\s+/g, ' '),
-            body: rule[2].trim(),
-            line: lineAt(this.source, block.start + rule.index),
+            selector: this.source.slice(selStart, selEnd).trim().replace(/\s+/g, ' '),
+            body: this.source.slice(bodyStart, bodyEnd).trim(),
+            line: lineAt(this.source, selStart),
           });
         }
       }
@@ -347,7 +477,7 @@ class ComponentSource {
    */
   method(name) {
     return this._memo(`method:${name}`, () => {
-      const m = new RegExp(`^\\s{2}(?:async\\s+)?${name}\\s*\\(`, 'm').exec(this.code);
+      const m = new RegExp(`^[ \\t]+(?:async\\s+)?${name}\\s*\\(`, 'm').exec(this.code);
       if (!m) return null;
       const body = balanced(this.code, m.index);
       return body ? { body: body.body, line: lineAt(this.code, m.index) } : null;

@@ -233,6 +233,8 @@ const KEY_IDS = {
   minus: 'minus',
   '=': 'equal',
   equal: 'equal',
+  '+': 'equal',
+  plus: 'equal',
   '[': 'bracketleft',
   ']': 'bracketright',
   '\\': 'backslash',
@@ -252,7 +254,7 @@ const KEY_IDS = {
 
 /** Board key id, or null when the name is not a key this board knows. */
 function normalizeKey(name) {
-  if (KEY_IDS[name]) return KEY_IDS[name];
+  if (Object.hasOwn(KEY_IDS, name)) return KEY_IDS[name];
   if (/^[a-z0-9]$/.test(name)) return name;
   if (/^f([1-9]|1[0-2])$/.test(name)) return name;
   return null;
@@ -262,9 +264,16 @@ function normalizeKey(name) {
 function parseChord(chord, platform) {
   const mods = [];
   let key = null;
-  for (const raw of chord.toLowerCase().split('+').filter(Boolean)) {
+  const lowered = chord.toLowerCase();
+  const tokens =
+    lowered === '+'
+      ? ['+']
+      : lowered.endsWith('++')
+        ? [...lowered.slice(0, -2).split('+').filter(Boolean), '+']
+        : lowered.split('+').filter(Boolean);
+  for (const raw of tokens) {
     const part = raw === 'mod' ? (platform === 'mac' ? 'meta' : 'ctrl') : raw;
-    const mod = MODIFIER_IDS[part];
+    const mod = Object.hasOwn(MODIFIER_IDS, part) ? MODIFIER_IDS[part] : null;
     if (mod) {
       if (!mods.includes(mod)) mods.push(mod);
     } else {
@@ -320,8 +329,8 @@ const BASE_LEGENDS = {
 
 function legendFor(id, platform) {
   const mods = platform === 'mac' ? MOD_LEGENDS.mac : MOD_LEGENDS.win;
-  if (mods[id]) return mods[id];
-  if (id in BASE_LEGENDS) return BASE_LEGENDS[id];
+  if (Object.hasOwn(mods, id)) return mods[id];
+  if (Object.hasOwn(BASE_LEGENDS, id)) return BASE_LEGENDS[id];
   return id.toUpperCase();
 }
 
@@ -369,7 +378,7 @@ const KEY_NAMES = {
 function chordName({ mods, key }, platform) {
   const names = platform === 'mac' ? MOD_NAMES.mac : MOD_NAMES.win;
   const parts = MOD_ORDER.filter((m) => mods.includes(m)).map((m) => names[m]);
-  if (key) parts.push(KEY_NAMES[key] ?? key.toUpperCase());
+  if (key) parts.push(Object.hasOwn(KEY_NAMES, key) ? KEY_NAMES[key] : key.toUpperCase());
   return parts.join('+');
 }
 

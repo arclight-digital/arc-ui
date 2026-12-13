@@ -10,20 +10,58 @@
  */
 export const DOCUMENT_STYLES_ATTR = 'data-arc-document-styles';
 
+/** Cached constructable CSSStyleSheets keyed by component tag name. */
+const sheetCache = new Map();
+/** Per-root set of already-adopted tag names to avoid repeated scans. */
+const adoptedByRoot = new WeakMap();
+
 export function adoptDocumentStyles(element) {
   const css = element.constructor.documentStyles;
-  if (!css) return;
+  if (!css || !element.isConnected) return;
   const root = element.getRootNode();
-  const target = root instanceof ShadowRoot ? root : document.head;
-  if (!target) return;
+  const isShadow = typeof ShadowRoot !== 'undefined' && root instanceof ShadowRoot;
+  if (!isShadow && root !== document) return;
+
   const tag = element.localName;
-  if (target.querySelector(`style[${DOCUMENT_STYLES_ATTR}="${tag}"]`)) return;
-  // A server-rendered page puts it in <head>; a component inside a shadow
-  // root still finds it there only if the root is the document.
-  if (root === document && document.querySelector(`style[${DOCUMENT_STYLES_ATTR}="${tag}"]`))
+  let adopted = adoptedByRoot.get(root);
+  if (adopted?.has(tag)) return;
+
+  // A server-rendered page puts it in <head>; a component inside a shadow root
+  // still needs its own adoption because document styles don't pierce it.
+  if (root === document && document.querySelector(`style[${DOCUMENT_STYLES_ATTR}="${tag}"]`)) {
+    if (!adopted) adoptedByRoot.set(root, (adopted = new Set()));
+    adopted.add(tag);
     return;
+  }
+
+  // Prefer constructable CSSStyleSheet via adoptedStyleSheets so strict CSP
+  // (`style-src 'self'`) succeeds and enclosing shadow roots are not mutated.
+  if (typeof CSSStyleSheet !== 'undefined' && 'adoptedStyleSheets' in root) {
+    try {
+      let sheet = sheetCache.get(tag);
+      if (!sheet) {
+        sheet = new CSSStyleSheet();
+        sheet.replaceSync(css);
+        sheetCache.set(tag, sheet);
+      }
+      if (!root.adoptedStyleSheets.includes(sheet)) {
+        root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+      }
+      if (!adopted) adoptedByRoot.set(root, (adopted = new Set()));
+      adopted.add(tag);
+      return;
+    } catch {
+      // Fall back to <style> injection below if constructable sheets fail.
+    }
+  }
+
+  const target = isShadow ? root : document.head;
+  if (!target) return;
+  if (target.querySelector(`style[${DOCUMENT_STYLES_ATTR}="${tag}"]`)) return;
   const style = document.createElement('style');
   style.setAttribute(DOCUMENT_STYLES_ATTR, tag);
   style.textContent = css;
   target.append(style);
+  if (!adopted) adoptedByRoot.set(root, (adopted = new Set()));
+  adopted.add(tag);
 }

@@ -75,6 +75,15 @@ export function isEditingNode(node) {
   }
 }
 
+/** Descend through open shadow roots via `activeElement` to reach the real focused control. */
+function unwrapShadowFocus(node) {
+  let current = node;
+  while (current?.shadowRoot?.activeElement) {
+    current = current.shadowRoot.activeElement;
+  }
+  return current;
+}
+
 /**
  * True when a keyboard event originated in a text-entry element, looking through
  * shadow boundaries.
@@ -89,17 +98,17 @@ export function isEditingTarget(eventOrNode) {
   if (!eventOrNode) return false;
 
   // An event: the composed path's first entry is the pre-retargeting node.
-  // Fall back to `target` for synthetic events built without a path.
+  // Fall back to `target` (unwrapping shadow focus) for synthetic events built without a path.
   if (typeof eventOrNode.composedPath === 'function') {
     const path = eventOrNode.composedPath();
     if (path.length) return isEditingNode(path[0]);
-    return isEditingNode(eventOrNode.target);
+    return isEditingNode(unwrapShadowFocus(eventOrNode.target));
   }
   if ('target' in eventOrNode && 'type' in eventOrNode && !eventOrNode.tagName) {
-    return isEditingNode(eventOrNode.target);
+    return isEditingNode(unwrapShadowFocus(eventOrNode.target));
   }
 
-  return isEditingNode(eventOrNode);
+  return isEditingNode(unwrapShadowFocus(eventOrNode));
 }
 
 /**

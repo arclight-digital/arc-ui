@@ -2,16 +2,16 @@
 // (it only replaces files carrying its header). See the React wrapper for the
 // reasoning: virtualization is the one case where the wrapper has to own the
 // rows, because only Preact can create a Preact row.
-import { h, type ComponentChildren } from 'preact';
+import { h, type ComponentChildren, type Ref, type VNode } from 'preact';
 import { forwardRef } from 'preact/compat';
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'preact/hooks';
 import '@arclux/arc-ui/virtual-list';
 
-export interface VirtualListProps {
+export interface VirtualListProps<T = unknown> {
   /** The full data array. Only the visible slice is rendered. */
-  items: unknown[];
+  items: T[];
   /** Renders one row. Called only for rows currently on screen. */
-  renderItem: (item: never, index: number) => ComponentChildren;
+  renderItem: (item: T, index: number) => ComponentChildren;
   /** Row height in pixels. Must match what actually renders. */
   itemHeight?: number;
   /** Rows rendered above and below the viewport, to cover fast scrolling. */
@@ -23,20 +23,24 @@ export interface VirtualListProps {
   id?: string;
 }
 
-type ListElement = HTMLElement & {
+export type VirtualListElement = HTMLElement & {
   items?: unknown[];
   visibleRange?: { start: number; end: number };
+  scrollToIndex(index: number): void;
 };
+type ListElement = VirtualListElement;
 
-/** A ref on VirtualList holds the element, for scrollToIndex(), as on every generated wrapper. */
-export const VirtualList = forwardRef<ListElement, VirtualListProps>(({
-  items,
-  renderItem,
-  itemHeight = 40,
-  overscan = 5,
-  onRangeChange,
-  ...rest
-}, forwarded) => {
+function VirtualListImpl<T>(
+  {
+    items,
+    renderItem,
+    itemHeight = 40,
+    overscan = 5,
+    onRangeChange,
+    ...rest
+  }: VirtualListProps<T>,
+  forwarded: Ref<VirtualListElement>,
+) {
   const ref = useRef<ListElement>(null);
   useImperativeHandle(forwarded, () => ref.current as ListElement, []);
   const [range, setRange] = useState({ start: 0, end: 0 });
@@ -57,16 +61,21 @@ export const VirtualList = forwardRef<ListElement, VirtualListProps>(({
     const el = ref.current;
     if (!el) return;
     el.addEventListener('arc-range-change', onRange);
-    // The element may have measured before this effect ran, in which case its
-    // first range event is already spent.
+    // The element may have measured before this ran, in which case its first
+    // range event is already spent.
     if (el.visibleRange) setRange({ ...el.visibleRange });
     return () => el.removeEventListener('arc-range-change', onRange);
   }, [onRange]);
 
   const rows: ComponentChildren[] = [];
   for (let i = range.start; i < Math.min(range.end, items.length); i++) {
-    rows.push(h('div', { key: i, slot: `item-${i}` }, renderItem(items[i] as never, i)));
+    rows.push(h('div', { key: i, slot: `item-${i}` }, renderItem(items[i], i)));
   }
 
   return h('arc-virtual-list', { ref, 'item-height': itemHeight, overscan, ...rest }, rows);
-});
+}
+
+/** A ref on VirtualList holds the element, for scrollToIndex(), as on every generated wrapper. */
+export const VirtualList = forwardRef(VirtualListImpl) as <T = unknown>(
+  props: VirtualListProps<T> & { ref?: Ref<VirtualListElement> },
+) => VNode | null;

@@ -51,7 +51,6 @@ export class ArcDrawer extends DeclaredPropsMixin(LitElement) {
         margin: 0;
         padding: 0;
         border: none;
-        border-inline-end: 1px solid var(--border-subtle);
         max-height: none;
         height: 100%;
         width: 300px;
@@ -60,8 +59,9 @@ export class ArcDrawer extends DeclaredPropsMixin(LitElement) {
         flex-direction: column;
         transition:
           transform var(--duration-base) var(--ease-out-expo),
-          overlay var(--transition-base) allow-discrete,
-          display var(--transition-base) allow-discrete;
+          overlay var(--transition-base),
+          display var(--transition-base);
+        transition-behavior: allow-discrete;
       }
 
       /* display goes on the open rule, not the base one: a closed dialog is
@@ -74,8 +74,9 @@ export class ArcDrawer extends DeclaredPropsMixin(LitElement) {
         opacity: 0;
         transition:
           opacity var(--transition-base),
-          overlay var(--transition-base) allow-discrete,
-          display var(--transition-base) allow-discrete;
+          overlay var(--transition-base),
+          display var(--transition-base);
+        transition-behavior: allow-discrete;
       }
 
       .drawer__panel:is([open], :popover-open)::backdrop { opacity: 1; }
@@ -88,6 +89,7 @@ export class ArcDrawer extends DeclaredPropsMixin(LitElement) {
       :host([position="left"]) .drawer__panel {
         left: 0;
         right: auto;
+        border-right: 1px solid var(--border-subtle);
       }
 
       /* The slide-in start position, expressed once per edge. @starting-style

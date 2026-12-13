@@ -314,6 +314,8 @@ export class ArcMaskedInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
     this._hasSuffix = false;
     /** Baseline for blur/Enter commits; snapshotted on focus. */
     this._committed = '';
+    /** Caret position to restore after Lit commits `.value` in updated(). */
+    this._pendingCaret = null;
   }
 
   /**
@@ -341,12 +343,30 @@ export class ArcMaskedInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
 
   updated(changed) {
     super.updated(changed);
-    if (changed.has('value') || changed.has('required') || changed.has('mask')) {
+    if (this._pendingCaret !== null) {
+      const caret = this._pendingCaret;
+      this._pendingCaret = null;
+      const field = this._field;
+      if (field && this.shadowRoot?.activeElement === field) {
+        field.setSelectionRange(caret, caret);
+      }
+    }
+    if (
+      changed.has('value') ||
+      changed.has('required') ||
+      changed.has('mask') ||
+      changed.has('readonly') ||
+      changed.has('disabled')
+    ) {
       this._syncValidity();
     }
   }
 
   _syncValidity() {
+    if (this.readonly || this.disabled) {
+      this._setValidity({});
+      return;
+    }
     const control = this._field;
     const raw = this.value || '';
     const total = slotsOf(this.mask || '').length;
@@ -369,10 +389,11 @@ export class ArcMaskedInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
     if (newRaw === (this.value || '')) return;
     this.value = newRaw;
     const { text } = format(mask, newRaw, this.placeholderChar);
+    const caret = caretForRaw(mask, text.length, caretRaw);
+    this._pendingCaret = caret;
     const field = this._field;
     if (field) {
       field.value = text;
-      const caret = caretForRaw(mask, text.length, caretRaw);
       field.setSelectionRange(caret, caret);
     }
     this._updateFormValue();
@@ -435,8 +456,17 @@ export class ArcMaskedInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
     this._applyEdit(conform(mask, raw.slice(0, rawStart) + raw.slice(rawEnd)), rawStart);
   }
 
+  _onPaste(e) {
+    if (this.disabled || this.readonly) return;
+    const text = e.clipboardData?.getData('text') ?? '';
+    if (!text) return;
+    e.preventDefault();
+    this._insert(text);
+  }
+
   _onBeforeInput(e) {
     const type = e.inputType || '';
+    if (e.isComposing || type.includes('Composition')) return;
     if (type.startsWith('delete')) {
       e.preventDefault();
       this._delete(type.includes('Forward'));
@@ -444,8 +474,9 @@ export class ArcMaskedInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
     }
     if (type.startsWith('insert')) {
       if (type === 'insertLineBreak' || type === 'insertParagraph') return;
-      e.preventDefault();
       const text = e.data ?? e.dataTransfer?.getData('text') ?? '';
+      if (type === 'insertFromPaste' && !text) return;
+      e.preventDefault();
       if (text) this._insert(text);
     }
   }
@@ -455,18 +486,21 @@ export class ArcMaskedInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
    * history undo): reconform whatever the native field now holds.
    */
   _onInput(e) {
+    if (e.isComposing) return;
     const field = e.target;
-    const expected = format(this.mask || '', this.value || '', this.placeholderChar).text;
+    const prevRaw = this.value || '';
+    const expected = format(this.mask || '', prevRaw, this.placeholderChar).text;
     if (field.value === expected) return;
     const newRaw = conform(this.mask || '', field.value);
+    if (newRaw === prevRaw) {
+      // Every character was rejected: put the field text back.
+      field.value = expected;
+      return;
+    }
     this._applyEdit(
       newRaw,
       rawIndexAt(this.mask || '', field.selectionStart ?? field.value.length),
     );
-    if (field.value !== expected && newRaw === (this.value || '')) {
-      // Every character was rejected: put the field text back.
-      field.value = expected;
-    }
   }
 
   _onFocus() {
@@ -536,6 +570,7 @@ export class ArcMaskedInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
               .value=${text}
               @beforeinput=${this._onBeforeInput}
               @input=${this._onInput}
+              @paste=${this._onPaste}
               @keydown=${this._onKeydown}
               @focus=${this._onFocus}
               @blur=${this._onBlur}

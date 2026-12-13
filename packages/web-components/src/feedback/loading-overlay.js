@@ -79,6 +79,11 @@ export class ArcLoadingOverlay extends DeclaredPropsMixin(LitElement) {
         max-height: none;
         overflow: visible;
         color: inherit;
+        transition:
+          opacity var(--transition-base),
+          visibility var(--transition-base),
+          overlay var(--transition-base);
+        transition-behavior: allow-discrete;
       }
 
       dialog.loading-overlay::backdrop { background: transparent; }
@@ -91,8 +96,17 @@ export class ArcLoadingOverlay extends DeclaredPropsMixin(LitElement) {
         color: var(--text-muted);
       }
 
+      .loading-overlay__sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
       @media (prefers-reduced-motion: reduce) {
-        .loading-overlay { transition: none; }
+        .loading-overlay { transition-duration: 0s; }
       }
     `,
   ];
@@ -123,10 +137,16 @@ export class ArcLoadingOverlay extends DeclaredPropsMixin(LitElement) {
   }
 
   render() {
-    const content = html`
-      <arc-spinner size="lg" part="spinner"></arc-spinner>
-      ${this.message ? html`<span class="loading-overlay__message" part="message">${this.message}</span>` : ''}
-    `;
+    const content = this.active
+      ? html`
+          <arc-spinner size="lg" aria-hidden="true" part="spinner"></arc-spinner>
+          ${
+            this.message
+              ? html`<span class="loading-overlay__message" part="message">${this.message}</span>`
+              : html`<span class="loading-overlay__sr">Loading</span>`
+          }
+        `
+      : '';
     if (this.global) {
       return html`
         <dialog class="loading-overlay" aria-label=${this.message || 'Loading'} part="base overlay">

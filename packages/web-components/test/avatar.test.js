@@ -9,8 +9,10 @@ import { expect } from '@esm-bundle/chai';
 import '../src/content/avatar.register.js';
 import { mount, cleanup } from './helpers.js';
 
-// Never finishes loading: the state a first paint catches it in.
-const PENDING = 'data:image/svg+xml,';
+// Allowed raster image (1×1 transparent PNG): never errors and always renders
+// painted above the shimmer layer on initial render.
+const PENDING =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
 describe('arc-avatar', () => {
   afterEach(cleanup);

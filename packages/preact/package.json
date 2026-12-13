@@ -1,8 +1,10 @@
 {
   "name": "@arclux/arc-ui-preact",
-  "version": "4.9.2",
+  "version": "5.0.0",
   "description": "Preact wrappers for ARC UI Web Components.",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/*/[A-Z]*.js"
+  ],
   "type": "module",
   "main": "dist/index.js",
   "module": "dist/index.js",
@@ -826,7 +828,7 @@
     "src/"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node -e \"import('node:fs').then(f=>f.rmSync('dist',{recursive:true,force:true}))\" && tsc -p tsconfig.json",
     "prepack": "pnpm run build",
     "prepublishOnly": "node ../../scripts/publish-guard.js"
   },

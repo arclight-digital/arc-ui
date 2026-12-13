@@ -38,7 +38,6 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -73,7 +72,7 @@ const TARGETS = [
     file: 'solid-jsx.d.ts',
     pkg: 'packages/solid',
     jsx: 'preserve',
-    jsxImportSource: 'solid-js',
+    jsxImportSource: '@solidjs/web',
   },
 ];
 
@@ -84,7 +83,7 @@ function probeCase(declaration) {
   // Each tag's block, bounded — a pattern allowed to run past `};` matches an
   // attribute belonging to a later tag, which is how the first version of this
   // asked arc-accordion about a date picker's weekStart.
-  for (const block of declaration.matchAll(/'(arc-[\w-]+)': ArcBaseAttributes & \{\n([^}]*)\n {6}\};/g)) {
+  for (const block of declaration.matchAll(/'(arc-[\w-]+)': (?:ArcBaseAttributes|Omit<ArcBaseAttributes, [^>]+>) & \{\n([\s\S]*?)\n {6}\};/g)) {
     const [, tag, body] = block;
     const attr = /^ {8}(\w+)\?: ('[^;]*'(?: \| '[^;]*')+);$/m.exec(body);
     if (!attr) continue;
@@ -109,80 +108,75 @@ for (const target of TARGETS) {
      the framework's own types resolve by walking up from the *file*, so a
      fixture in /tmp finds neither. Removed in the finally below. */
   const pkgDir = path.join(ROOT, target.pkg);
-  const dir = fs.mkdtempSync(path.join(pkgDir, '.arc-jsx-probe-'));
-
-  /* Reached through the package's own node_modules link, which is the path a
-     consumer writes — and the only one that works. A `files` entry pointing
-     *outside* the project (../../web-components/types/…) is accepted, loads
-     nothing, and reports nothing: the tags stay untyped exactly as they do
-     under the wrong `types` instruction. Two ways to silently not apply an
-     augmentation is why this check compiles rather than reads. */
   const installed = path.join(pkgDir, 'node_modules', '@arclux', 'arc-ui', 'types', target.file);
   if (!fs.existsSync(installed)) {
     failures.push({
       file: target.file,
       msg: `not reachable at ${target.pkg}/node_modules/@arclux/arc-ui/types/ — run pnpm install`,
     });
-    fs.rmSync(dir, { recursive: true, force: true });
     continue;
   }
-  const relTypes = path.relative(dir, installed).split(path.sep).join('/');
 
-  const write = (name, body) => {
-    fs.writeFileSync(path.join(dir, name), body);
-    return `./${name}`;
-  };
+  const dir = fs.mkdtempSync(path.join(pkgDir, '.arc-jsx-probe-'));
+  try {
+    const relTypes = path.relative(dir, installed).split(path.sep).join('/');
 
-  const good = write('good.tsx', `export const Ok = () => <${probe.tag} ${probe.attr}="${probe.valid}" />;\n`);
-  const bad = write('bad.tsx', `export const No = () => <${probe.tag} ${probe.attr}="not-a-member" />;\n`);
+    const write = (name, body) => {
+      fs.writeFileSync(path.join(dir, name), body);
+      return `./${name}`;
+    };
 
-  const config = (entry) => ({
-    compilerOptions: {
-      target: 'es2022',
-      module: 'esnext',
-      moduleResolution: 'bundler',
-      jsx: target.jsx,
-      ...(target.jsxImportSource ? { jsxImportSource: target.jsxImportSource } : {}),
-      strict: true,
-      skipLibCheck: true,
-      noEmit: true,
-      types: [],
-    },
-    // The documented instruction: the .d.ts joins the program as a file.
-    files: [relTypes, entry],
-  });
+    const good = write('good.tsx', `export const Ok = () => <${probe.tag} ${probe.attr}="${probe.valid}" />;\n`);
+    const bad = write('bad.tsx', `export const No = () => <${probe.tag} ${probe.attr}="not-a-member" />;\n`);
 
-  const run = (entry, label) => {
-    const cfg = path.join(dir, `tsconfig.${label}.json`);
-    fs.writeFileSync(cfg, JSON.stringify(config(entry), null, 2));
-    try {
-      execFileSync(TSC, ['-p', cfg], { cwd: dir, stdio: 'pipe' });
-      return null;
-    } catch (e) {
-      return `${e.stdout ?? ''}${e.stderr ?? ''}`.trim();
+    const config = (entry) => ({
+      compilerOptions: {
+        target: 'es2022',
+        module: 'esnext',
+        moduleResolution: 'bundler',
+        jsx: target.jsx,
+        ...(target.jsxImportSource ? { jsxImportSource: target.jsxImportSource } : {}),
+        strict: true,
+        skipLibCheck: true,
+        noEmit: true,
+        types: [],
+      },
+      // The documented instruction: the .d.ts joins the program as a file.
+      files: [relTypes, entry],
+    });
+
+    const run = (entry, label) => {
+      const cfg = path.join(dir, `tsconfig.${label}.json`);
+      fs.writeFileSync(cfg, JSON.stringify(config(entry), null, 2));
+      try {
+        execFileSync(TSC, ['-p', cfg], { cwd: dir, stdio: 'pipe' });
+        return null;
+      } catch (e) {
+        return `${e.stdout ?? ''}${e.stderr ?? ''}`.trim();
+      }
+    };
+
+    const goodErr = run(good, 'good');
+    if (goodErr) {
+      failures.push({
+        file: target.file,
+        msg: `<${probe.tag} ${probe.attr}="${probe.valid}"> should compile`,
+        detail: goodErr.split('\n').slice(0, 4).join('\n'),
+      });
     }
-  };
 
-  const goodErr = run(good, 'good');
-  if (goodErr) {
-    failures.push({
-      file: target.file,
-      msg: `<${probe.tag} ${probe.attr}="${probe.valid}"> should compile`,
-      detail: goodErr.split('\n').slice(0, 4).join('\n'),
-    });
+    const badErr = run(bad, 'bad');
+    if (!badErr) {
+      failures.push({
+        file: target.file,
+        msg:
+          `<${probe.tag} ${probe.attr}="not-a-member"> compiled, so the augmentation is not ` +
+          `reaching the tag — it is typed as any`,
+      });
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
-
-  const badErr = run(bad, 'bad');
-  if (!badErr) {
-    failures.push({
-      file: target.file,
-      msg:
-        `<${probe.tag} ${probe.attr}="not-a-member"> compiled, so the augmentation is not ` +
-        `reaching the tag — it is typed as any`,
-    });
-  }
-
-  fs.rmSync(dir, { recursive: true, force: true });
 }
 
 if (failures.length > 0) {

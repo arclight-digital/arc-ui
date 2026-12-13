@@ -2,7 +2,13 @@ import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, flag, num, list, int, oneOf } from '../shared/props.js';
 import { VirtualController } from '../shared/virtual-controller.js';
-import { listen } from '../shared/subscriptions.js';
+import { listen, observeResize } from '../shared/subscriptions.js';
+import { sanitizeCssValue } from '../shared/sanitize-markup.js';
+
+const _gridCollator =
+  typeof Intl !== 'undefined'
+    ? new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+    : null;
 
 /**
  * A spreadsheet-grade grid for working with tabular data: inline cell editing, multi-column
@@ -22,9 +28,10 @@ import { listen } from '../shared/subscriptions.js';
  * @prop {number} overscan - Rows rendered above and below the visible window when `virtual` is on, to cover fast scrolling. Raising it trades DOM nodes for fewer blank rows on a fling; lowering it does the reverse. Never negative.
  * @prop {'default' | 'compact'} density - Row density. `compact` reduces cell padding for dense data displays. Absorbed from `arc-table`.
  * @prop {boolean} striped - Alternating row backgrounds. On by default, which is what this grid has always drawn; `no-striped` turns them off, which is what an unstriped `arc-table` looked like.
- * @fires arc-sort - Fired when the user changes sorting. detail: { sort } with the full multi-sort array in priority order
- * @fires arc-cell-change - Fired when an inline cell edit is committed. detail: { rowIndex, key, value, row }; rowIndex refers to the original rows array
- * @fires arc-select - Fired when row selection changes. detail: { value, selectedIndices }, where selectedIndices are sorted indices into the original rows array
+ * @prop {string} label - Accessible name for the data grid table (`aria-label`).
+ * @fires {CustomEvent<{ sort: Array<{ key: string, direction: 'asc' | 'desc' }> }>} arc-sort - Fired when the user changes sorting. detail: { sort } with the full multi-sort array in priority order
+ * @fires {CustomEvent<{ rowIndex: number, key: string, value: unknown, row: Record<string, unknown> }>} arc-cell-change - Fired when an inline cell edit is committed. detail: { rowIndex, key, value, row }; rowIndex refers to the original rows array
+ * @fires {CustomEvent<{ value: number[], selectedIndices: number[] }>} arc-select - Fired when row selection changes. detail: { value, selectedIndices }, where selectedIndices are sorted indices into the original rows array
  * @slot none
  * @csspart base - The root element.
  * @csspart header-cell
@@ -56,6 +63,7 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
     // for a plain arc-table.
     density: oneOf(['default', 'compact']),
     striped: flag(true, { negative: 'no-striped' }),
+    label: { type: String },
     _rows: { state: true },
     _selected: { state: true },
     _startIndex: { state: true },
@@ -157,8 +165,8 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
 
       tbody tr:last-child td { border-bottom: none; }
 
-      :host([striped]) tbody tr:nth-child(odd)  { background: var(--surface-primary); }
-      :host([striped]) tbody tr:nth-child(even) { background: var(--surface-raised); }
+      :host([striped]) tbody tr.row--odd  { background: var(--surface-primary); }
+      :host([striped]) tbody tr.row--even { background: var(--surface-raised); }
       :host(:not([striped])) tbody tr { background: var(--surface-primary); }
 
       /* Absorbed from arc-table. Header and body together, or a compact grid
@@ -292,6 +300,7 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
 
   constructor() {
     super();
+    this.label = 'Data grid';
     this._rows = [];
     this._selected = new Set();
     this._window = new VirtualController(this, {
@@ -310,8 +319,14 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
     this._editing = null;
     this._scrolledX = false;
     this._rafId = null;
+    this._orderMemo = null;
     this._onScroll = this._onScroll.bind(this);
     listen(this, '.grid-wrapper', 'scroll', this._onScroll, { passive: true });
+    observeResize(
+      this,
+      () => (this.virtual ? this.shadowRoot?.querySelector('.grid-wrapper') : null),
+      () => this._recalcVirtual(),
+    );
   }
 
   willUpdate(changed) {
@@ -321,14 +336,31 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
       this._selected = new Set();
       this._editing = null;
     }
+    if (changed.has('rows') || changed.has('columns') || changed.has('selectable')) {
+      const colCount = this._orderedColumns.length + (this.selectable ? 1 : 0);
+      const maxRow = this._rows.length;
+      const maxCol = Math.max(0, colCount - 1);
+      if (this._focusRow > maxRow) this._focusRow = maxRow;
+      if (this._focusCol > maxCol) this._focusCol = maxCol;
+    }
   }
 
   firstUpdated() {
-    if (this.virtual) this._recalcVirtual();
+    if (this.virtual) {
+      queueMicrotask(() => {
+        if (this.isConnected && this.virtual) this._recalcVirtual();
+      });
+    }
   }
 
   updated(changed) {
-    if (this.virtual && (changed.has('virtual') || changed.has('_rows'))) {
+    if (
+      this.virtual &&
+      (changed.has('virtual') ||
+        changed.has('_rows') ||
+        changed.has('rowHeight') ||
+        changed.has('overscan'))
+    ) {
       this._recalcVirtual();
     }
     const selectAll = this.shadowRoot.querySelector('.select-all');
@@ -389,8 +421,17 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
   }
 
   _colWidth(col) {
-    const n = parseFloat(col.width);
-    return Number.isFinite(n) ? n : 120;
+    if (typeof col.width === 'number') {
+      return Number.isFinite(col.width) && col.width > 0 ? col.width : 120;
+    }
+    if (typeof col.width === 'string') {
+      const m = col.width.trim().match(/^(\d+(?:\.\d+)?)(?:px)?$/i);
+      if (m) {
+        const n = parseFloat(m[1]);
+        if (Number.isFinite(n) && n > 0) return n;
+      }
+    }
+    return 120;
   }
 
   _pinnedInfo(cols) {
@@ -411,9 +452,27 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
   }
 
   get _orderedIndices() {
-    const idx = this._rows.map((_, i) => i);
     const sorts = Array.isArray(this.sort) ? this.sort : [];
-    if (this.manualSort || sorts.length === 0) return idx;
+    const memo = this._orderMemo;
+    if (
+      memo &&
+      memo.rows === this._rows &&
+      memo.sort === sorts &&
+      memo.manualSort === this.manualSort
+    ) {
+      return memo.indices;
+    }
+
+    const idx = this._rows.map((_, i) => i);
+    if (this.manualSort || sorts.length === 0) {
+      this._orderMemo = {
+        rows: this._rows,
+        sort: sorts,
+        manualSort: this.manualSort,
+        indices: idx,
+      };
+      return idx;
+    }
 
     // Decide each key's comparison mode once for the whole column. A per-pair
     // typeof check makes mixed number/"number" columns non-transitive, letting
@@ -423,17 +482,15 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
         key,
         this._rows.every((r) => {
           const v = r[key];
-          return (
-            v == null ||
-            v === '' ||
-            (typeof v === 'number' ? Number.isFinite(v) : !Number.isNaN(Number(v)))
-          );
+          if (v == null || v === '') return true;
+          if (typeof v === 'number') return Number.isFinite(v);
+          if (typeof v === 'string') return v.trim() !== '' && Number.isFinite(Number(v));
+          return false;
         }),
       ]),
     );
-    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
-    return idx.sort((ia, ib) => {
+    idx.sort((ia, ib) => {
       for (const { key, direction } of sorts) {
         const a = this._rows[ia][key];
         const b = this._rows[ib][key];
@@ -444,11 +501,16 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
         if (bEmpty) return -1;
         const cmp = numericByKey.get(key)
           ? Number(a) - Number(b)
-          : collator.compare(String(a), String(b));
+          : _gridCollator
+            ? _gridCollator.compare(String(a), String(b))
+            : String(a).localeCompare(String(b));
         if (cmp !== 0) return direction === 'desc' ? -cmp : cmp;
       }
       return ia - ib; // original-order tiebreak keeps equal rows stable
     });
+
+    this._orderMemo = { rows: this._rows, sort: sorts, manualSort: this.manualSort, indices: idx };
+    return idx;
   }
 
   _cycleSort(col, additive) {
@@ -516,8 +578,17 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
 
   /* ---------- Roving cell focus (APG grid) ---------- */
 
+  _effectiveFocusRow() {
+    if (!this.virtual || this._focusRow === 0) return this._focusRow;
+    const total = this._rows.length;
+    const endIndex = Math.min(total, this._startIndex + this._visibleCount);
+    const bodyIdx = this._focusRow - 1;
+    if (bodyIdx < this._startIndex || bodyIdx >= endIndex) return 0;
+    return this._focusRow;
+  }
+
   _tabindex(r, c) {
-    return this._focusRow === r && this._focusCol === c ? '0' : '-1';
+    return this._effectiveFocusRow() === r && this._focusCol === c ? '0' : '-1';
   }
 
   _setFocusCoords(r, c) {
@@ -694,8 +765,9 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
         `min-width:${w}px`,
         `max-width:${w}px`,
       );
-    } else if (col.width) {
-      styles.push(`width:${col.width}`);
+    } else if (col.width != null && col.width !== '') {
+      const safeWidth = sanitizeCssValue(String(col.width));
+      if (safeWidth) styles.push(`width:${safeWidth}`);
     }
     // `left`/`right` stay the public spelling, but they resolve to the inline
     // axis: the cells they align sit in columns that mirror, so text that kept
@@ -703,7 +775,7 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
     // rendering in LTR, where start is left. `left` is the CSS default (`start`
     // on th, inherited by td), so it needs no declaration.
     const ALIGN = { left: 'start', right: 'end', start: 'start', end: 'end', center: 'center' };
-    const align = ALIGN[col.align] ?? col.align;
+    const align = ALIGN[col.align];
     if (align && align !== 'start') styles.push(`text-align:${align}`);
     return styles.join(';');
   }
@@ -786,12 +858,13 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
     const row = this._rows[sourceIndex];
     const r = displayIndex + 1;
     const selected = this._selected.has(sourceIndex);
+    const parity = displayIndex % 2 === 0 ? 'row--odd' : 'row--even';
 
     return html`
       <tr
         role="row"
         part="row"
-        class=${selected ? 'selected' : ''}
+        class="${parity} ${selected ? 'selected' : ''}"
         style=${this.virtual ? `height:${this.rowHeight}px` : nothing}
         aria-rowindex=${r + 1}
         aria-selected=${this.selectable ? String(selected) : nothing}
@@ -862,7 +935,7 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
         <table
           part="table"
           role="grid"
-          aria-label="Data grid"
+          aria-label=${this.label}
           aria-rowcount=${this._rows.length + 1}
           aria-colcount=${colCount}
           aria-multiselectable=${this.selectable ? 'true' : nothing}

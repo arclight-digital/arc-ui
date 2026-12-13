@@ -4,7 +4,7 @@ import { tokenStyles } from '../shared-styles.js';
 import { serverHostStyle } from '../shared/server-host-style.js';
 import { iconRegistry } from './icon-registry.js';
 import { sanitizeSvg } from './sanitize-svg.js';
-import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
+import { DeclaredPropsMixin } from '../shared/props.js';
 
 /**
  * Warn about an unknown icon name. Rendering an empty box in silence is how
@@ -20,9 +20,10 @@ import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
  * wrong way. The registry says the useful thing once instead; see
  * `iconRegistry.hasLibrary()`.
  */
+const MAX_WARNED_ICONS = 200;
 const _warnedIcons = new Set();
 function warnUnknownIcon(name) {
-  if (_warnedIcons.has(name)) return;
+  if (_warnedIcons.has(name) || _warnedIcons.size >= MAX_WARNED_ICONS) return;
   _warnedIcons.add(name);
   console.warn(
     `[arc-icon] No icon named "${name}" in the active library. ` +
@@ -41,7 +42,7 @@ function warnUnknownIcon(name) {
  * @tag arc-icon
  * @status stable
  * @prop {string} name - Icon name to look up in the icon registry. When provided, renders the matching SVG. When empty, falls back to slotted content.
- * @prop {'xs' | 'sm' | 'md' | 'lg' | 'xl'} size - Icon dimensions: `xs` (12px), `sm` (16px), `md` (20px), `lg` (24px), `xl` (32px).
+ * @prop {'xs' | 'sm' | 'md' | 'lg' | 'xl' | (string & {})} size - Icon dimensions: `xs` (12px), `sm` (16px), `md` (20px), `lg` (24px), `xl` (32px), or any positive pixel number as a string (e.g. `"20"`).
  * @prop {string} label - Accessibility label. When provided, sets `role="img"` and `aria-label`. When empty, sets `role="presentation"` and `aria-hidden="true"`.
  * @slot - Default content.
  * @csspart base - The root element.
@@ -105,10 +106,37 @@ export class ArcIcon extends DeclaredPropsMixin(LitElement) {
     this.size = 'sm';
     this.label = '';
     this._svgContent = null;
+    this._loadSeq = 0;
+    this._loadedLibrary = undefined;
+    this._unsubRegistry = null;
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this._unsubRegistry ??= iconRegistry.subscribe(() => {
+      if (this.name) this._loadIcon();
+    });
+    if (
+      this.hasUpdated &&
+      this.name &&
+      (this._svgContent === null || this._loadedLibrary !== iconRegistry.activeLibraryName())
+    ) {
+      this._loadIcon();
+    }
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._unsubRegistry?.();
+    this._unsubRegistry = null;
+    this._loadSeq++;
   }
 
   /** A numeric size on the server, as updated() sets it in the browser. */
   willUpdate(changed) {
+    if (changed.has('name')) {
+      this._svgContent = this.name ? iconRegistry.getSync(this.name) : null;
+    }
     const px = Number(this.size);
     if (changed.has('size') && this.size !== '' && Number.isFinite(px) && px > 0) {
       serverHostStyle(this, { width: `${px}px`, height: `${px}px` });
@@ -130,6 +158,7 @@ export class ArcIcon extends DeclaredPropsMixin(LitElement) {
   }
 
   async _loadIcon() {
+    const seq = ++this._loadSeq;
     if (!this.name) {
       this._svgContent = null;
       return;
@@ -137,16 +166,19 @@ export class ArcIcon extends DeclaredPropsMixin(LitElement) {
     // Already in memory: resolved earlier, registered by hand, or inlined into
     // the page by a server-side build. Taking the sync path keeps the first
     // client render identical to the server's, which is what hydration needs.
+    const activeLib = iconRegistry.activeLibraryName();
     const cached = iconRegistry.getSync(this.name);
     if (cached !== null) {
       this._svgContent = cached;
+      this._loadedLibrary = activeLib;
       return;
     }
     const currentName = this.name;
-    const svg = await iconRegistry.get(this.name);
-    // Guard against stale responses (name changed while loading)
-    if (this.name === currentName) {
+    const svg = await iconRegistry.get(currentName);
+    // Guard against stale responses (name/library changed or element disconnected)
+    if (this._loadSeq === seq && this.isConnected && this.name === currentName) {
       this._svgContent = svg;
+      this._loadedLibrary = iconRegistry.activeLibraryName();
       if (svg === null && iconRegistry.hasLibrary()) warnUnknownIcon(currentName);
     }
   }

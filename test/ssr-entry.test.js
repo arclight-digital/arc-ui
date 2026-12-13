@@ -26,6 +26,8 @@ const { renderDeclarativeShadowDOM } = await import(
 const render = async (markup) =>
   (await renderDeclarativeShadowDOM(markup, { lift: false, inlineIcons: false })).html;
 
+const stripStyles = (html) => html.replace(/<style>[\s\S]*?<\/style>/g, '');
+
 test('every component outside the barrel gets a shadow root', async () => {
   const tags = findExcludedTags();
   assert.ok(tags.includes('arc-code-block'), 'the list is the real one');
@@ -101,4 +103,164 @@ test('host styles set from props are in the server HTML, beside the page’s own
   assert.match(html, /<arc-icon\s+size="12" style="width: 12px; height: 12px"/);
   assert.match(html, /<arc-center\s+max-width="40ch" style="color: red; --_max-width: 40ch"/);
   assert.match(html, /<arc-sticky\s+offset="64px" style="--_offset: 64px"/);
+});
+
+test('arc-sortable-list keeps all items and slots in SSR output', async () => {
+  const html = await render(
+    '<arc-sortable-list><div>Alpha</div><div>Beta</div></arc-sortable-list>',
+  );
+  assert.match(html, /slot="item-0"/);
+  assert.match(html, /slot="item-1"/);
+  assert.match(html, /name="item-0"/);
+  assert.match(html, /name="item-1"/);
+  assert.equal((html.match(/class="sortable__item/g) || []).length, 2);
+});
+
+test('DeclaredPropsMixin negative flags, enums, clamping, and blockedBy run on SSR', async () => {
+  const carousel = stripStyles(
+    await render('<arc-carousel no-dots><div>A</div><div>B</div></arc-carousel>'),
+  );
+  assert.doesNotMatch(carousel, /carousel__dots/);
+
+  const dl = stripStyles(
+    await render(
+      '<arc-description-list no-dividers><arc-description-item term="A">1</arc-description-item><arc-description-item term="B">2</arc-description-item></arc-description-list>',
+    ),
+  );
+  assert.doesNotMatch(dl, /border-bottom/);
+
+  const tabs = stripStyles(
+    await render(
+      '<arc-tabs selected="99" orientation="diagonal"><arc-tab label="One">1</arc-tab><arc-tab label="Two">2</arc-tab></arc-tabs>',
+    ),
+  );
+  assert.match(tabs, /aria-orientation="horizontal"/);
+  const tabTags = tabs.match(/<arc-tab\b[^>]*>/g);
+  assert.match(tabTags[0], /\bhidden\b/);
+  assert.doesNotMatch(tabTags[1], /\bhidden\b/);
+
+  const select = stripStyles(
+    await render('<arc-select open disabled><arc-option value="a">A</arc-option></arc-select>'),
+  );
+  assert.doesNotMatch(select, /<arc-select\b[^>]*\bopen\b/);
+  assert.match(select, /aria-expanded="false"/);
+});
+
+test('arc-page-header and arc-command-palette slotReaders run cleanly in Node SSR', async () => {
+  const header = stripStyles(
+    await render(
+      '<arc-page-header heading="Title"><span slot="above">Crumb</span><p>Body</p></arc-page-header>',
+    ),
+  );
+  assert.doesNotMatch(header, /page-header__above--empty/);
+  assert.doesNotMatch(header, /page-header__content--empty/);
+  assert.match(header, /page-header__below--empty/);
+
+  const palette = stripStyles(
+    (
+      await renderDeclarativeShadowDOM(
+        '<arc-command-palette><arc-command-item>Open File</arc-command-item></arc-command-palette>',
+        { lift: false, inlineIcons: false, closedOverlays: [] },
+      )
+    ).html,
+  );
+  assert.match(palette, /palette__item-label[\s\S]*Open File/);
+});
+
+test('closeOverlays preserves open overlays and ignores comments, scripts, and prefix-colliding tags', async () => {
+  const openDialog = await render('<arc-dialog open heading="Hi">Body</arc-dialog>');
+  assert.doesNotMatch(openDialog, /data-arc-closed/);
+  assert.match(openDialog, /<template shadowroot/);
+
+  const mixed = await render(
+    '<!-- <arc-dialog> --><arc-dialog><arc-dialog-body>x</arc-dialog-body></arc-dialog><arc-button>Visible</arc-button><arc-dialog>Second</arc-dialog>',
+  );
+  assert.match(mixed, /<arc-button\b[^>]*><template shadowroot/);
+  assert.doesNotMatch(mixed, /<arc-button\b[^>]*data-arc-closed/);
+});
+
+test('hoistTextContent handles < in plain markdown and ignores script/attribute strings', async () => {
+  const md = stripStyles(await render('<arc-markdown>a < b</arc-markdown>'));
+  assert.match(md, /content="a &lt; b"/);
+  assert.match(md, /<p>a &lt; b<\/p>/);
+
+  const scripted = await render(
+    '<script>const s = "<arc-markdown>hi</arc-markdown>";</script><arc-button>Ok</arc-button>',
+  );
+  assert.ok(scripted.includes('const s = "<arc-markdown>hi</arc-markdown>";'));
+});
+
+test('AST passes handle uppercase HTML, leading comments, doctype safety, trailing slashes, and $-patterns', async () => {
+  const { iconRegistry } = await import(
+    pathToFileURL(path.join(WC, 'src/content/icon-registry.js')).href
+  );
+  iconRegistry.set({ 'dollar-test': '<svg viewBox="0 0 24 24"><path d="M0 0"/><!-- $& $$ $\' --></svg>' });
+
+  const upper = await renderDeclarativeShadowDOM(
+    '<!-- <html> --><!DOCTYPE HTML><HTML><HEAD></HEAD><BODY><ARC-ICON name=dollar-test data-name="wrong"></ARC-ICON></BODY></HTML>',
+    { lift: true, stylesheetPath: '/_arc/', inlineIcons: true },
+  );
+  assert.match(upper.html, /^<!-- <html> --><!DOCTYPE HTML><HTML data-arc-ssr>/);
+  assert.doesNotMatch(upper.html, /\/_arc\/\//);
+  assert.match(upper.html, /id="arc-icon-payload"/);
+  // Ensure $& did not duplicate </body> inside the JSON payload
+  assert.equal((upper.html.match(/<\/BODY>/gi) || []).length, 1);
+
+  const noHead = await renderDeclarativeShadowDOM(
+    '<!doctype html><html><arc-prose><p>Hi</p></arc-prose></html>',
+    { lift: false, inlineIcons: false },
+  );
+  assert.match(noHead.html, /^<!doctype html>/i);
+});
+
+test('defineUsed refuses utility subpaths like hydrate/dev', async () => {
+  const html = await render('<arc-hydrate></arc-hydrate><arc-dev></arc-dev>');
+  assert.equal(globalThis.litElementHydrateSupport, undefined);
+  assert.equal(html, '<arc-hydrate></arc-hydrate><arc-dev></arc-dev>');
+});
+
+test('trimLists works with >200-char attributes and inlineStyle preserves data URIs', async () => {
+  const longHref = '/' + 'a'.repeat(240);
+  const links = Array.from({ length: 27 }, (_, i) => `<arc-sidebar-link href="${longHref}-${i}">L${i}</arc-sidebar-link>`).join('');
+  const trimmed = await renderDeclarativeShadowDOM(links, { lift: false, inlineIcons: false });
+  assert.equal(trimmed.deferred, 2);
+
+  const avatars = await render(
+    `<arc-avatar-group max="2"><arc-avatar name="A B" style="background-image: url('data:image/png;base64,AAAA'); color: red"></arc-avatar><arc-avatar name="C D"></arc-avatar></arc-avatar-group>`,
+  );
+  assert.match(avatars, /data:image\/png;base64,AAAA/);
+});
+
+test('concurrent renders isolate SLOT_SNAPSHOTS and strip spoofed slot attrs', async () => {
+  const [a, b] = await Promise.all([
+    render(
+      '<arc-tabs data-arc-ssr-slots="0"><arc-tab label="Alpha">A1</arc-tab><arc-tab label="Beta">A2</arc-tab></arc-tabs>',
+    ),
+    render(
+      '<arc-tabs><arc-tab label="Gamma">B1</arc-tab><arc-tab label="Delta">B2</arc-tab></arc-tabs>',
+    ),
+  ]);
+  assert.match(a, /Alpha/);
+  assert.doesNotMatch(a, /Gamma/);
+  assert.match(b, /Gamma/);
+  assert.doesNotMatch(b, /Alpha/);
+  assert.doesNotMatch(a, /data-arc-ssr-slots/);
+  assert.doesNotMatch(b, /data-arc-ssr-slots/);
+});
+
+test('declarative <arc-icon-library> scopes icons per request without mutating global library', async () => {
+  const { iconRegistry } = await import(
+    pathToFileURL(path.join(WC, 'src/content/icon-registry.js')).href
+  );
+  iconRegistry.register('ssr-lib-a', { icons: { sample: '<svg viewBox="0 0 1 1"><circle r="1"/></svg>' } });
+  iconRegistry.register('ssr-lib-b', { icons: { sample: '<svg viewBox="0 0 1 1"><rect width="1" height="1"/></svg>' } });
+  iconRegistry.use('ssr-lib-a');
+
+  const resB = await renderDeclarativeShadowDOM(
+    '<arc-icon-library name="ssr-lib-b"></arc-icon-library><arc-icon name="sample"></arc-icon>',
+    { lift: false, inlineIcons: true },
+  );
+  assert.match(resB.html, /<rect width="1" height="1"/);
+  assert.match(resB.html, /"library":"ssr-lib-b"/);
+  assert.equal(iconRegistry.activeLibraryName(), 'ssr-lib-a');
 });

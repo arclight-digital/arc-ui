@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { tokenStyles } from '../shared-styles.js';
 import './tag.js';
@@ -15,8 +15,8 @@ import { DeclaredPropsMixin, flag, list } from '../shared/props.js';
  * @requires arc-tag
  * @prop {Array<{id:string,title?:string,limit?:number,items:Array<{id:string,label:string,description?:string,tag?:string,variant?:string}>}>} columns - The data array that drives the board. Each entry becomes a column with a header (title plus count badge) and a list of cards. `limit` renders the count as `count/limit` and turns it error-colored when exceeded. Each card needs a unique `id` and a `label`; `description` renders below the label with a two-line clamp, and `tag` renders an arc-tag chip styled by `variant`. Set as a property, or as a JSON attribute for a board that is static. The component works on an internal copy for immediate drag feedback; sync your source of truth from `arc-card-move` and assign a new array to re-render.
  * @prop {boolean} disabled - Disables all pointer and keyboard interaction and dims the board.
- * @fires arc-card-move - Fired when a card is dropped in a new position (pointer or keyboard). detail: { cardId, fromColumn, toColumn, index } where index is the final position in the target column.
- * @fires arc-card-click - Fired when a card is clicked without being dragged. detail: { cardId, columnId }.
+ * @fires {CustomEvent<{ cardId: string, fromColumn: string, toColumn: string, index: number }>} arc-card-move - Fired when a card is dropped in a new position (pointer or keyboard). detail: { cardId, fromColumn, toColumn, index } where index is the final position in the target column.
+ * @fires {CustomEvent<{ cardId: string, columnId: string }>} arc-card-click - Fired when a card is clicked without being dragged. detail: { cardId, columnId }.
  * @slot none
  * @csspart base - The root element.
  * @csspart card-label
@@ -201,7 +201,7 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
       .kanban__ghost {
         position: fixed;
         top: 0;
-        inset-inline-start: 0;
+        left: 0;
         z-index: var(--z-max);
         display: flex;
         flex-direction: column;
@@ -247,6 +247,7 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
     this._ghostY = 0;
     this._scrollDir = 0;
     this._scrollRaf = null;
+    this._internalFocusMove = false;
   }
 
   willUpdate(changed) {
@@ -321,7 +322,11 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
   _onCardPointerDown(e, card, col) {
     if (this.disabled || e.button !== 0) return;
     const el = e.currentTarget;
-    el.setPointerCapture(e.pointerId);
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch {
+      // Synthetic PointerEvents without an active pointer may throw.
+    }
     this._pd = {
       id: card.id,
       colId: col.id,
@@ -382,7 +387,7 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
       const found = this._findCard(drag.cardId);
       if (found) {
         this._announce(
-          `${found.item.label} dropped. Position ${found.index + 1} of ${found.col.items.length} in ${found.col.title}.`,
+          `${found.item.label} dropped. Position ${found.index + 1} of ${found.col.items.length} in ${found.col.title || ''}.`,
         );
       }
     }
@@ -466,6 +471,22 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
 
   /* ---- Keyboard move protocol ---- */
 
+  get _isRtl() {
+    return typeof getComputedStyle === 'function' && getComputedStyle(this).direction === 'rtl';
+  }
+
+  _onBoardFocusOut(e) {
+    if (!this._kbCard || this._internalFocusMove) return;
+    const rt = e.relatedTarget;
+    if (rt && (this.contains(rt) || this.shadowRoot?.contains(rt))) return;
+    const found = this._findCard(this._kbCard.cardId);
+    if (found) {
+      this._kbCancel(found.item, false);
+    } else {
+      this._kbCard = null;
+    }
+  }
+
   _onCardKeydown(e, card, col, colIndex, index) {
     if (this.disabled) return;
     const grabbed = this._kbCard && this._kbCard.cardId === card.id;
@@ -477,12 +498,16 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
       return;
     }
     if (e.key === 'Escape') {
-      if (grabbed) {
+      if (this._kbCard) {
         e.preventDefault();
-        this._kbCancel(card);
+        const active = grabbed ? card : this._findCard(this._kbCard.cardId)?.item;
+        if (active) this._kbCancel(active);
+        else this._kbCard = null;
       }
       return;
     }
+
+    const dirX = this._isRtl ? -1 : 1;
 
     switch (e.key) {
       case 'ArrowUp':
@@ -497,13 +522,13 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
         break;
       case 'ArrowLeft':
         e.preventDefault();
-        if (grabbed) this._kbMoveAcross(card, colIndex, -1, index);
-        else this._focusColumn(colIndex, -1, index);
+        if (grabbed) this._kbMoveAcross(card, colIndex, -dirX, index);
+        else this._focusColumn(colIndex, -dirX, index);
         break;
       case 'ArrowRight':
         e.preventDefault();
-        if (grabbed) this._kbMoveAcross(card, colIndex, 1, index);
-        else this._focusColumn(colIndex, 1, index);
+        if (grabbed) this._kbMoveAcross(card, colIndex, dirX, index);
+        else this._focusColumn(colIndex, dirX, index);
         break;
       case 'Home':
         e.preventDefault();
@@ -523,7 +548,7 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
   _kbGrab(card, col, index) {
     this._kbCard = { cardId: card.id, originColumn: col.id, originIndex: index };
     this._announce(
-      `${card.label} grabbed. Position ${index + 1} of ${col.items.length} in ${col.title}. ` +
+      `${card.label} grabbed. Position ${index + 1} of ${col.items.length} in ${col.title || ''}. ` +
         `Use arrow keys to move, Enter to drop, Escape to cancel.`,
     );
   }
@@ -534,22 +559,22 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
     const found = this._findCard(card.id);
     if (!found) return;
     this._announce(
-      `${card.label} dropped. Position ${found.index + 1} of ${found.col.items.length} in ${found.col.title}.`,
+      `${card.label} dropped. Position ${found.index + 1} of ${found.col.items.length} in ${found.col.title || ''}.`,
     );
     if (found.col.id !== kb.originColumn || found.index !== kb.originIndex) {
       this._fireMove(card.id, kb.originColumn, found.col.id, found.index);
     }
   }
 
-  _kbCancel(card) {
+  _kbCancel(card, restoreFocus = true) {
     const kb = this._kbCard;
     this._kbCard = null;
     this._moveCard(card.id, kb.originColumn, kb.originIndex);
     this._setActive(kb.originColumn, kb.originIndex);
-    this._focusCard(card.id);
+    if (restoreFocus) this._focusCard(card.id);
     const origin = this._cols.find((c) => c.id === kb.originColumn);
     this._announce(
-      `Move canceled. ${card.label} returned to position ${kb.originIndex + 1} in ${origin ? origin.title : ''}.`,
+      `Move canceled. ${card.label} returned to position ${kb.originIndex + 1} in ${origin?.title || ''}.`,
     );
   }
 
@@ -562,7 +587,7 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
     this._setActive(col.id, clamped);
     this._focusCard(card.id);
     this._announce(
-      `${card.label}, position ${clamped + 1} of ${col.items.length} in ${col.title}.`,
+      `${card.label}, position ${clamped + 1} of ${col.items.length} in ${col.title || ''}.`,
     );
   }
 
@@ -575,7 +600,7 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
     this._setActive(target.id, insertAt);
     this._focusCard(card.id);
     this._announce(
-      `${card.label}, position ${insertAt + 1} of ${target.items.length + 1} in ${target.title}.`,
+      `${card.label}, position ${insertAt + 1} of ${target.items.length + 1} in ${target.title || ''}.`,
     );
   }
 
@@ -607,14 +632,16 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
   }
 
   _focusCard(cardId) {
+    this._internalFocusMove = true;
     this.updateComplete.then(() => {
-      const el = this.shadowRoot.querySelector(
+      const el = this.shadowRoot?.querySelector(
         `.kanban__card[data-card-id="${CSS.escape(String(cardId))}"]`,
       );
       if (el) {
         el.focus();
         el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }
+      this._internalFocusMove = false;
     });
   }
 
@@ -653,7 +680,8 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
         class=${classes}
         part="card"
         role="listitem"
-        tabindex=${index === ctx.activeIdx ? '0' : '-1'}
+        tabindex=${this.disabled ? '-1' : index === ctx.activeIdx ? '0' : '-1'}
+        aria-disabled=${this.disabled ? 'true' : nothing}
         data-card-id=${card.id}
         aria-roledescription="draggable card"
         aria-describedby="kb-instructions"
@@ -661,6 +689,7 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
         @pointermove=${(e) => this._onCardPointerMove(e)}
         @pointerup=${(e) => this._onCardPointerUp(e)}
         @pointercancel=${() => this._onCardPointerCancel()}
+        @lostpointercapture=${() => this._onCardPointerCancel()}
         @keydown=${(e) => this._onCardKeydown(e, card, col, colIndex, index)}
         @focus=${() => this._setActive(col.id, index)}
       >
@@ -696,17 +725,17 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
         class="kanban__column"
         part="column"
         role="group"
-        aria-label=${col.title}
+        aria-label=${col.title || ''}
         data-column-id=${col.id}
       >
         <div class="kanban__column-header" part="column-header">
-          <span class="kanban__column-title" part="column-title">${col.title}</span>
+          <span class="kanban__column-title" part="column-title">${col.title || ''}</span>
           <span
             class="kanban__count ${over ? 'kanban__count--over' : ''}"
             part="column-count"
           >${col.limit != null ? `${count}/${col.limit}` : count}</span>
         </div>
-        <div class="kanban__list" part="list" role="list" aria-label=${col.title}>
+        <div class="kanban__list" part="list" role="list" aria-label=${col.title || ''}>
           ${
             count === 0
               ? html`<div
@@ -744,7 +773,7 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
 
   render() {
     return html`
-      <div class="kanban" part="base board">
+      <div class="kanban" part="base board" @focusout=${this._onBoardFocusOut}>
         ${repeat(
           this._cols,
           (c) => c.id,

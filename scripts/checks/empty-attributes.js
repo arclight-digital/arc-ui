@@ -90,24 +90,40 @@ const BASELINE = [];
  */
 function attributeBindings(code, source) {
   const out = [];
-  const start = /(^|[\s"'`])([a-zA-Z][\w-]*)=\$\{/g;
+  // Matches both unquoted `attr=${...}` and whole-attribute quoted `attr="${...}"`.
+  const start = /(^|[\s"'`])([a-zA-Z][\w-]*)=(["']?)\$\{/g;
   let m;
   while ((m = start.exec(code))) {
     // `balanced` from the `{` of the `${`, which is the last character matched.
     const expr = balanced(code, start.lastIndex - 1);
     if (!expr) break;
-    out.push({ name: m[2], expr: expr.body, line: lineAt(source, expr.start) });
+    const quote = m[3];
+    // For quoted attributes (`class="foo ${expr}"`), only treat as a whole-attr
+    // binding when the closing quote immediately follows `}`.
+    if (!quote || code[expr.end + 1] === quote) {
+      out.push({ name: m[2], expr: expr.body, line: lineAt(source, expr.start) });
+    }
     start.lastIndex = expr.end + 1;
   }
   return out;
 }
 
-/** Whether an expression hands lit-html `undefined`/`null` in place of `nothing`. */
+/** Whether an expression hands lit-html `undefined`/`null` (or `false` via `&&`) in place of `nothing`. */
 function fallsBackToNullish(expr) {
-  // Only the plain ternary and the bare literal are analysed; an expression
-  // carrying braces of its own is left alone rather than half-parsed.
+  // Only plain expressions are analysed; an expression carrying braces of its
+  // own (arrow bodies, object literals) is left alone rather than half-parsed.
   if (/[{}]/.test(expr)) return false;
-  return /:\s*(undefined|null)\s*$/.test(expr.trim()) || /^\s*(undefined|null)\s*$/.test(expr);
+  const trimmed = expr.trim();
+  // Explicit `ifDefined(...)` safely converts `undefined` to `nothing`.
+  if (/^ifDefined\s*\(/.test(trimmed)) return false;
+  return (
+    /:\s*(undefined|null)\s*$/.test(trimmed) ||
+    /\?\s*(undefined|null)\s*:/.test(trimmed) ||
+    /(?:\|\||\?\?)\s*(undefined|null)\s*$/.test(trimmed) ||
+    /^\s*(undefined|null)\s*$/.test(trimmed) ||
+    // `cond && 'val'` renders `attr="false"` when `cond` is falsy.
+    (!trimmed.includes('?') && /&&\s*['"`]/.test(trimmed))
+  );
 }
 
 const REMEDY =
