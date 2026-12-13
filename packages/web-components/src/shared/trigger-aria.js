@@ -10,8 +10,32 @@
 /** Tracks the last attributed trigger element + attribute names per slot so replacements stay clean. */
 const slotState = new WeakMap();
 
+const INTERACTIVE_TRIGGER =
+  'button, a[href], input, select, textarea, summary, [role="button"], [role="combobox"], [role="menuitem"], [tabindex]:not([tabindex="-1"]), arc-button, arc-icon-button';
+
 /**
- * Sets (or removes) attributes on the first assigned element of a slot.
+ * When a consumer wraps a trigger control inside a generic `<div>` or `<span>`
+ * (for example to position an unread badge dot over an `<arc-icon-button>`),
+ * forward ARIA state onto the inner interactive control rather than the
+ * generic wrapper, which forbids `aria-expanded` under ARIA 1.2.
+ */
+function resolveTriggerTarget(assigned) {
+  if (!assigned) return null;
+  const tag = assigned.localName;
+  if (
+    (tag === 'div' || tag === 'span') &&
+    !assigned.hasAttribute?.('role') &&
+    !assigned.hasAttribute?.('tabindex') &&
+    typeof assigned.querySelector === 'function'
+  ) {
+    const inner = assigned.querySelector(INTERACTIVE_TRIGGER);
+    if (inner) return inner;
+  }
+  return assigned;
+}
+
+/**
+ * Sets (or removes) attributes on the first assigned trigger element of a slot.
  * Call on `slotchange` and whenever the forwarded state changes.
  *
  * @param {HTMLSlotElement|null} slotEl - The trigger slot
@@ -19,7 +43,7 @@ const slotState = new WeakMap();
  */
 export function setTriggerAria(slotEl, attrs) {
   if (!slotEl) return;
-  const target = slotEl.assignedElements({ flatten: true })[0] ?? null;
+  const target = resolveTriggerTarget(slotEl.assignedElements({ flatten: true })[0] ?? null);
   const prev = slotState.get(slotEl);
 
   // Strip attributes we wrote onto a previously slotted trigger when the

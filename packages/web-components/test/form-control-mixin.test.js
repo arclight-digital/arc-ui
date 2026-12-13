@@ -38,7 +38,7 @@ class FormProbe extends DeclaredPropsMixin(FormControlMixin(LitElement)) {
   }
 
   render() {
-    return html`<input class="native" type="text" .value=${this.value} />`;
+    return html`<input class="native" type="text" .value=${this.value} ?disabled=${this.disabled} />`;
   }
 }
 if (!customElements.get('arc-form-probe')) customElements.define('arc-form-probe', FormProbe);
@@ -463,17 +463,42 @@ describe('FormControlMixin: the data-arc-editing marker', () => {
 // ---------------------------------------------------------------------------
 
 describe('FormControlMixin: disabled reflection & fieldset interaction', () => {
-  it('reflects programmatic disabled = true/false on the host attribute', async () => {
+  it('starts enabled synchronously at construction and reflects disabled = true/false', async () => {
+    expect(document.createElement('arc-form-probe').disabled).to.equal(false);
+
     const { el } = await inForm();
     el.disabled = true;
     await settle(el);
     expect(el.disabled).to.equal(true);
     expect(el.hasAttribute('disabled')).to.equal(true);
+    expect(el.shadowRoot.querySelector('.native').disabled).to.equal(true);
 
     el.disabled = false;
     await settle(el);
     expect(el.disabled).to.equal(false);
     expect(el.hasAttribute('disabled')).to.equal(false);
+    expect(el.shadowRoot.querySelector('.native').disabled).to.equal(false);
+  });
+
+  it('re-renders shadow DOM when an enclosing fieldset toggles disabled', async () => {
+    const form = mount(`
+      <form>
+        <fieldset>
+          <arc-form-probe name="f"></arc-form-probe>
+        </fieldset>
+      </form>`);
+    const fieldset = form.querySelector('fieldset');
+    const el = form.querySelector('arc-form-probe');
+    await settle(el);
+    expect(el.shadowRoot.querySelector('.native').disabled).to.equal(false);
+
+    fieldset.disabled = true;
+    await settle(el);
+    expect(el.shadowRoot.querySelector('.native').disabled).to.equal(true);
+
+    fieldset.disabled = false;
+    await settle(el);
+    expect(el.shadowRoot.querySelector('.native').disabled).to.equal(false);
   });
 
   it('stays disabled while inside a disabled fieldset even after clearing own disabled', async () => {
@@ -564,35 +589,53 @@ describe('FormControlMixin: focus, validation anchor, name sync, and state resto
         super();
         this.checked = false;
       }
+      _formValue() {
+        return this.checked ? 'yes' : null;
+      }
     }
     if (!customElements.get('arc-form-toggle-probe')) {
       customElements.define('arc-form-toggle-probe', ToggleProbe);
     }
-    const { el: toggle } = await inForm('<arc-form-toggle-probe name="t"></arc-form-toggle-probe>');
-    toggle.formStateRestoreCallback('on');
-    expect(toggle.checked).to.equal(true);
+    const { form: toggleForm, el: toggle } = await inForm(
+      '<arc-form-toggle-probe name="t"></arc-form-toggle-probe>',
+    );
+    toggle.checked = true;
+    await settle(toggle);
+    expect(submitted(toggleForm).get('t'), 'checked change syncs to form').to.equal('yes');
+
     toggle.formStateRestoreCallback('false');
     expect(toggle.checked).to.equal(false);
+    expect(submitted(toggleForm).get('t'), 'syncs immediately on string restore').to.equal(null);
+
     toggle.formStateRestoreCallback('on');
+    expect(toggle.checked).to.equal(true);
     toggle.formStateRestoreCallback('');
     expect(toggle.checked).to.equal(false);
 
     const { form, el: multi } = await inForm(
       '<arc-form-multi-probe name="m"></arc-form-multi-probe>',
     );
-    multi.value = [];
+    multi.value = ['kept'];
     await settle(multi);
+
+    // Null, primitive, and empty FormData do not overwrite an array value
+    expect(multi._restoreFormState(null)).to.equal(false);
+    expect(multi._restoreFormState(123)).to.equal(false);
+    expect(multi._restoreFormState(new FormData())).to.equal(false);
+    expect(multi.value).to.deep.equal(['kept']);
 
     const fd = new FormData();
     fd.append('m', 'one');
     fd.append('m', 'two');
     multi.formStateRestoreCallback(fd);
-    await settle(multi);
     expect(multi.value).to.deep.equal(['one', 'two']);
-    expect(submitted(form).getAll('m')).to.deep.equal(['one', 'two']);
+    expect(submitted(form).getAll('m'), 'syncs immediately on FormData restore').to.deep.equal([
+      'one',
+      'two',
+    ]);
 
     multi.formStateRestoreCallback([['m', 'three']]);
-    await settle(multi);
     expect(multi.value).to.deep.equal(['three']);
+    expect(submitted(form).getAll('m')).to.deep.equal(['three']);
   });
 });

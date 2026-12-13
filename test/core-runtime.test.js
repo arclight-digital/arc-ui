@@ -226,4 +226,19 @@ test('trigger-aria: strips stale ARIA attributes from previously slotted trigger
   assert.equal(el1.attrs.has('aria-expanded'), false, 'old trigger cleaned up');
   assert.equal(el1.attrs.has('aria-haspopup'), false, 'old trigger cleaned up');
   assert.equal(el2.attrs.get('aria-expanded'), 'false');
+
+  // Generic div wrapper descends to inner interactive trigger so aria-expanded
+  // never lands on a generic container
+  const innerBtn = makeEl();
+  const wrapper = {
+    ...makeEl(),
+    localName: 'div',
+    hasAttribute: () => false,
+    querySelector: () => innerBtn,
+  };
+  assigned = [wrapper];
+  setTriggerAria(slot, { 'aria-expanded': 'false', 'aria-haspopup': 'dialog' });
+  assert.equal(wrapper.attrs.has('aria-expanded'), false, 'generic div does not receive aria-expanded');
+  assert.equal(innerBtn.attrs.get('aria-expanded'), 'false');
+  assert.equal(innerBtn.attrs.get('aria-haspopup'), 'dialog');
 });

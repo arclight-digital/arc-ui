@@ -399,6 +399,9 @@ describe('PositionController: the opt-outs', () => {
     el.controller.show();
     const panel = el.shadowRoot.querySelector('.panel');
     expect(panel.style.maxHeight).to.equal('284px');
+    // Unconstrained 80px panel sits flush above anchor (300 - 80 - 8 = 212),
+    // not pushed to the top edge using maxH.
+    expect(Math.round(box(el).top)).to.equal(212);
   });
 });
 
@@ -774,6 +777,85 @@ describe('PositionController: v5 reconnect, shadow scroll, RTL, and constrainSiz
     await el.updateComplete;
     await tick();
     expect(panel.matches(':popover-open'), 'explicit hide cancels reshow').to.equal(false);
+
+    // Reconnecting and immediately disconnecting before updateComplete stays hidden
+    el.controller.show();
+    el.remove();
+    target.appendChild(el);
+    el.remove();
+    await el.updateComplete;
+    await tick();
+    expect(panel.matches(':popover-open'), 'disconnected before reshow stays hidden').to.equal(false);
+    expect(el.controller._shown, 'must not re-arm listeners while disconnected').to.equal(false);
+  });
+
+  it('does not clear an author maxHeight on hide() when constrainSize is false', async () => {
+    const el = await probe({ constrainSize: false });
+    const panel = el.shadowRoot.querySelector('.panel');
+    panel.style.maxHeight = '200px';
+    el.placeAnchor({ top: 50, left: 100 });
+    el.controller.show();
+    el.controller.hide();
+    expect(panel.style.maxHeight).to.equal('200px');
+  });
+
+  it('flips to the opposite side when the opposite side fits by exact 0px margin', async () => {
+    const el = await probe({ placement: () => 'bottom', offset: 8, padding: 8 });
+    const panel = el.shadowRoot.querySelector('.panel');
+    const h = window.innerHeight - 160;
+    panel.style.height = `${h}px`;
+    el.placeAnchor({ top: h + 16, left: 100 });
+    el.controller.show();
+    expect(el.controller.placement, 'exact 0px fit on opposite side still flips').to.equal('top');
+  });
+
+  it('rebinds ResizeObserver and shadow scroll roots when anchor changes while shown', async () => {
+    class InnerScrollHost extends LitElement {
+      static styles = css`
+        .scroller { overflow-y: auto; height: 120px; }
+        .spacer { height: 600px; padding-top: 80px; }
+        .a2 { width: 60px; height: 20px; }
+      `;
+      render() {
+        return html`<div class="scroller"><div class="spacer"><div class="a2"></div></div></div>`;
+      }
+    }
+    if (!customElements.get('inner-scroll-probe')) {
+      customElements.define('inner-scroll-probe', InnerScrollHost);
+    }
+
+    const lightAnchor = mount('<div style="position:fixed;top:40px;left:40px;width:60px;height:20px"></div>');
+    const innerHost = mount('<inner-scroll-probe></inner-scroll-probe>');
+    const el = mount('<position-probe></position-probe>');
+    await innerHost.updateComplete;
+    await el.updateComplete;
+
+    const scroller = innerHost.shadowRoot.querySelector('.scroller');
+    const a2 = innerHost.shadowRoot.querySelector('.a2');
+    const panel = el.shadowRoot.querySelector('.panel');
+    let activeAnchor = lightAnchor;
+    const ctrl = new PositionController(el, {
+      anchor: () => activeAnchor,
+      floating: () => panel,
+      offset: 4,
+      flip: false,
+      shift: false,
+    });
+    ctrl.show();
+    // Switch from light-DOM anchor to an anchor inside a separate ShadowRoot
+    activeAnchor = a2;
+    ctrl.show();
+    const beforeScroll = Math.round(panel.getBoundingClientRect().top);
+    scroller.scrollTop = 30;
+    scroller.dispatchEvent(new Event('scroll'));
+    const afterScroll = Math.round(panel.getBoundingClientRect().top);
+    expect(afterScroll, 'tracks scroll in the new anchor shadow root').to.be.lessThan(beforeScroll);
+
+    // Resizing the new anchor triggers ResizeObserver repositioning
+    a2.style.height = '60px';
+    await observed();
+    expect(Math.round(panel.getBoundingClientRect().top)).to.be.greaterThan(afterScroll);
+    ctrl.hide();
   });
 
   it('clears constrained maxHeight on hide() and picks the larger side when constrainSize cannot fit either side', async () => {

@@ -89,21 +89,13 @@ export const FormControlMixin = (superClass) =>
       this._internals = this.attachInternals();
       this.__ownDisabled = false;
       this.__fieldsetDisabled = false;
-      this.__anchorSynced = false;
-      // Sync own `disabled` attribute reflection before render, and bind a
-      // real validation anchor as soon as the shadow root renders once.
+      // Sync own `disabled` attribute reflection before render without
+      // reflecting ancestor `<fieldset disabled>` onto the host attribute.
       this.addController({
         hostUpdate: () => {
           this.toggleAttribute?.('disabled', this.__ownDisabled);
           if (!this.__ownDisabled) {
             this.__fieldsetDisabled = Boolean(this.matches?.(':disabled'));
-          }
-        },
-        hostUpdated: () => {
-          if (this.__anchorSynced) return;
-          this.__anchorSynced = true;
-          if (this.constructor.autoValidates !== false) {
-            this._syncRequiredValidity();
           }
         },
       });

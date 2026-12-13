@@ -384,20 +384,31 @@ describe('MenuKeyboardController: LIFO stack, guards, and dialog nesting', () =>
     const outer = await fixture();
     const inner = await fixture();
 
-    // Double-attach keeps a single entry at the top of the stack
-    inner.kb.attach();
-
     pressKey('ArrowDown');
     expect(inner.kb.focusedIndex).to.equal(0);
     expect(outer.kb.focusedIndex).to.equal(-1);
 
+    // Re-attaching outer promotes it without leaving a duplicate entry
+    outer.kb.attach();
+    pressKey('ArrowDown');
+    expect(outer.kb.focusedIndex).to.equal(0);
+
+    // Detaching outer hands control back to inner
+    outer.kb.detach();
     pressKey('Escape');
     expect(inner.el.closed).to.equal(1);
     expect(outer.el.closed).to.equal(0);
 
+    // Detaching while disconnected cancels re-attachment on reconnect
+    const holder = document.createElement('div');
+    document.body.appendChild(holder);
+    inner.el.remove();
     inner.kb.detach();
-    pressKey('ArrowDown');
-    expect(outer.kb.focusedIndex).to.equal(0);
+    holder.appendChild(inner.el);
+    await settle(inner.el);
+    pressKey('Escape');
+    expect(inner.el.closed, 'detached while disconnected stays off').to.equal(1);
+    holder.remove();
   });
 
   it('ignores prevented, composing, and modified key events', async () => {
@@ -493,5 +504,17 @@ describe('MenuKeyboardController: LIFO stack, guards, and dialog nesting', () =>
     // Reset clears the typeahead buffer cleanly
     kb.reset();
     expect(kb.focusedIndex).to.equal(-1);
+
+    // Multi-char prefix keeps focus on the current matching item rather than
+    // jumping ahead or resetting to index 0
+    const prefix = await fixture({
+      items: 3,
+      opts: { getItemLabel: (i) => ['Ba', 'Bar', 'Baz'][i] },
+    });
+    prefix.kb.focusedIndex = 1;
+    pressKey('b');
+    expect(prefix.kb.focusedIndex, 'single char advances to Baz').to.equal(2);
+    pressKey('a');
+    expect(prefix.kb.focusedIndex, 'multi-char prefix stays on Baz').to.equal(2);
   });
 });

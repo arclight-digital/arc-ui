@@ -175,7 +175,6 @@ export class OverlayController {
   hostDisconnected() {
     if (this._bound) this._unbind(this._bound);
     this._bound = null;
-    this._innerPointerDown = false;
     this._unlock();
   }
 
@@ -330,14 +329,13 @@ export class OverlayController {
    * `open` true would make the property lie until the next unrelated render.
    */
   _onClose() {
-    this._innerPointerDown = false;
     this._unlock();
     if (this.opts.isOpen()) {
       this.opts.onRequestClose();
       // If the host vetoed the close (e.g. dismissible=false or canceled
       // arc-close), reconcile so hostUpdated() re-opens the dialog instead of
       // leaving host.open === true with a closed native <dialog>.
-      if (this.opts.isOpen() && this.host.isConnected) {
+      if (this.opts.isOpen()) {
         this.host.requestUpdate();
       }
     }

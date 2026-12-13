@@ -162,7 +162,6 @@ export class PositionController {
     this._adoptedEl = null;
     this._observedAnchor = null;
     this._scrollRoots = [];
-    this._constrainedMaxHeight = false;
     this._update = this._update.bind(this);
     host.addController(this);
   }
@@ -182,8 +181,6 @@ export class PositionController {
   show() {
     const floating = this.opts.floating();
     if (!floating) return;
-
-    this._reshow = false;
 
     // Unconditionally, not just on the first show: the panel element can change
     // identity while the controller stays shown, as it does when breadcrumb-menu
@@ -240,9 +237,8 @@ export class PositionController {
     this._resizeObserver?.disconnect();
 
     const floating = this.opts.floating();
-    if (floating && this._constrainedMaxHeight) {
+    if (floating && this.opts.constrainSize) {
       floating.style.maxHeight = '';
-      this._constrainedMaxHeight = false;
     }
     if (floating?.isConnected && this._isOpenPopover(floating)) {
       try {
@@ -251,16 +247,13 @@ export class PositionController {
         /* Popover may already have been dismissed or detached during teardown. */
       }
     }
-    if (this._adoptedEl && !this._adoptedEl.isConnected) {
-      this._adoptedEl = null;
-    }
+    this._adoptedEl = this._adoptedEl?.isConnected ? this._adoptedEl : null;
   }
 
   hostConnected() {
     if (!this._reshow) return;
     this.host.updateComplete?.then(() => {
       if (this.host.isConnected && this._reshow) {
-        this._reshow = false;
         this.show();
       }
     });
@@ -277,7 +270,7 @@ export class PositionController {
     const roots = new Set();
     let node = anchor instanceof Node ? anchor : this.host;
     while (node) {
-      if (globalThis.ShadowRoot && node instanceof globalThis.ShadowRoot) {
+      if (node.host instanceof Element) {
         roots.add(node);
       }
       node = node.assignedSlot ?? node.parentNode ?? node.host;
@@ -349,8 +342,8 @@ export class PositionController {
     const { padding = 8, offset = 8, crossOffset = 0 } = this.opts;
     // clientWidth/clientHeight exclude classic OS scrollbars (~15px) so clamped
     // panels do not paint underneath a viewport scrollbar.
-    const vw = document.documentElement?.clientWidth || window.innerWidth;
-    const vh = document.documentElement?.clientHeight || window.innerHeight;
+    const vw = document.documentElement.clientWidth;
+    const vh = document.documentElement.clientHeight;
 
     if (this.opts.matchWidth || this.opts.matchMinWidth) {
       // border-box, or the anchor's width would be applied to the panel's
@@ -363,9 +356,8 @@ export class PositionController {
 
     // Clear any maxHeight we previously imposed so offsetHeight reflects the
     // panel's natural size before deciding which side to flip to.
-    if (this.opts.constrainSize && this._constrainedMaxHeight) {
+    if (this.opts.constrainSize) {
       floating.style.maxHeight = '';
-      this._constrainedMaxHeight = false;
     }
 
     // offsetWidth/offsetHeight rather than a rect: panels animate `transform`
@@ -397,7 +389,6 @@ export class PositionController {
         : vh - 2 * padding;
       const maxH = Math.max(room, 0);
       floating.style.maxHeight = `${maxH}px`;
-      this._constrainedMaxHeight = true;
       effectiveH = Math.min(h, maxH);
     }
 

@@ -326,10 +326,17 @@ describe('OverlayController: backdrop drag, close veto, nested overlays, teardow
     dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(el.closed, 'drag release on backdrop must not close').to.equal(0);
 
-    // Direct backdrop click closes normally
+    // A subsequent click on the backdrop without a new inner pointerdown closes
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(el.closed, 'cleared inner pointer flag lets next backdrop click close').to.equal(1);
+
+    // lightDismiss: false blocks backdrop clicks
+    el.open = true;
+    await settle(el);
+    el._overlay.opts.lightDismiss = false;
     dialog.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
     dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    expect(el.closed, 'direct backdrop click closes').to.equal(1);
+    expect(el.closed, 'lightDismiss: false ignores backdrop click').to.equal(1);
   });
 
   it('re-opens a modal dialog when native close fires but the host vetoes closing', async () => {
@@ -410,10 +417,17 @@ describe('OverlayController: backdrop drag, close veto, nested overlays, teardow
     expect(el.closed, 'yielded to nested arc-popover[open]').to.equal(0);
     arcPop.removeAttribute('open');
 
-    // 4. With no nested overlay open, Escape closes the non-modal panel
-    el.shadowRoot.querySelector('.panel').dispatchEvent(
+    // 4. Escape from a closed nested <dialog> or closed [popover] still closes the panel
+    innerDlg.querySelector('button').dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }),
     );
-    expect(el.closed, 'closes when no inner overlay is open').to.equal(1);
+    expect(el.closed, 'closed nested <dialog> does not block Escape').to.equal(1);
+
+    el.open = true;
+    await settle(el);
+    innerPop.querySelector('button').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }),
+    );
+    expect(el.closed, 'closed nested [popover] does not block Escape').to.equal(2);
   });
 });

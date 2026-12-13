@@ -927,10 +927,15 @@ describe('DeclaredPropsMixin hydration hold', () => {
     expect(overwritten.items).to.deep.equal([9, 9]);
   });
 
-  it('handles circular values and non-arrays safely in hydration list comparison', async () => {
+  it('handles circular values safely in hydration list comparison', async () => {
     class CycleHoldProbe extends DeclaredPropsMixin(LitElement) {
       static properties = { items: list() };
+      constructor() {
+        super();
+        this.seenLengths = [];
+      }
       render() {
+        this.seenLengths.push(this.items.length);
         return html`${this.items.length}`;
       }
     }
@@ -946,6 +951,7 @@ describe('DeclaredPropsMixin hydration hold', () => {
     await el.updateComplete;
     await new Promise((r) => setTimeout(r, 0));
     await el.updateComplete;
+    expect(el.seenLengths, 'held [] first, then handed over [cyc]').to.deep.equal([0, 1]);
     expect(el.items[0] === cyc).to.equal(true);
   });
 });
@@ -959,6 +965,12 @@ describe('v5.0.0 props hardening: num/oneOf/list coercion, no-* observation, blo
     expect(normalizeValue({}, n, false)).to.equal(7);
     expect(normalizeValue({}, n, '')).to.equal(7);
     expect(normalizeValue({}, n, '   ')).to.equal(7);
+
+    const nullable = meta(num({ nullable: true, default: 5 }));
+    expect(normalizeValue({}, nullable, null)).to.equal(null);
+    expect(normalizeValue({}, nullable, undefined)).to.equal(null);
+    expect(normalizeValue({}, nullable, '')).to.equal(null);
+    expect(normalizeValue({}, nullable, '9')).to.equal(9);
   });
 
   it('numeric oneOf rejects blank strings instead of coercing to 0', () => {
@@ -968,14 +980,20 @@ describe('v5.0.0 props hardening: num/oneOf/list coercion, no-* observation, blo
     expect(normalizeValue({}, m, '0')).to.equal(0);
   });
 
-  it('list({ of: Number }) filters blank strings, booleans, and null while preserving 0', () => {
+  it('list({ of: Number }) filters blank strings, booleans, NaN, and null while preserving 0', () => {
     const m = meta(list({ of: Number }));
-    expect(normalizeValue({}, m, [0, ' 42 ', '', '   ', null, true, false, 'bad', 3])).to.deep.equal(
-      [0, 42, 3],
-    );
+    expect(
+      normalizeValue({}, m, [0, ' 42 ', '', '   ', null, true, false, 'bad', NaN, 3]),
+    ).to.deep.equal([0, 42, 3]);
+    expect(normalizeValue({}, m, [NaN])).to.deep.equal([]);
   });
 
   it('observes dynamic no-* attribute toggles and reflects without loops', async () => {
+    const obs = customElements.get('arc-props-probe').observedAttributes;
+    expect(obs).to.include('no-dots');
+    expect(obs).to.not.include(undefined);
+    expect(obs.filter((a) => a === 'no-dots').length).to.equal(1);
+
     const el = mount('<arc-props-probe></arc-props-probe>');
     await settle(el);
     expect(el.dots).to.equal(true);
@@ -1008,19 +1026,40 @@ describe('v5.0.0 props hardening: num/oneOf/list coercion, no-* observation, blo
     expect(el.hasAttribute('open')).to.equal(false);
   });
 
-  it('normalizeServerProps applies negative flags and normalizes declared props', () => {
+  it('normalizeServerProps applies negative flags and normalizes declared props independently', () => {
     expect(normalizeServerProps({ constructor: class {} })).to.equal(false);
 
-    const el = document.createElement('arc-props-probe');
-    el.setAttribute('no-dots', '');
-    el.tone = 'invalid-tone';
-    el.limit = 5;
-    el.count = 99;
+    // Clean element with no negative attribute is untouched
+    const clean = document.createElement('arc-props-probe');
+    expect(normalizeServerProps(clean)).to.equal(false);
+    expect(clean.dots).to.equal(true);
+    expect(clean.open).to.equal(false);
 
-    expect(normalizeServerProps(el)).to.equal(true);
-    expect(el.dots).to.equal(false);
-    expect(el.tone).to.equal('neutral');
-    expect(el.count).to.equal(5);
-    expect(normalizeServerProps(el), 'second pass is a no-op').to.equal(false);
+    // Negative flag alone on an SSR-shaped element (where attributeChangedCallback
+    // has not run) flips the prop and reports changed = true
+    const ProbeCtor = customElements.get('arc-props-probe');
+    const negOnly = {
+      constructor: ProbeCtor,
+      dots: true,
+      tone: 'neutral',
+      open: false,
+      disabled: false,
+      count: 0,
+      limit: 10,
+      hasAttribute: (a) => a === 'no-dots',
+    };
+    expect(normalizeServerProps(negOnly)).to.equal(true);
+    expect(negOnly.dots).to.equal(false);
+    expect(normalizeServerProps(negOnly), 'second pass is a no-op').to.equal(false);
+
+    // Invalid enum / out-of-range number normalized independently
+    const dirty = document.createElement('arc-props-probe');
+    dirty.tone = 'invalid-tone';
+    dirty.limit = 5;
+    dirty.count = 99;
+    expect(normalizeServerProps(dirty)).to.equal(true);
+    expect(dirty.tone).to.equal('neutral');
+    expect(dirty.count).to.equal(5);
+    expect(normalizeServerProps(dirty)).to.equal(false);
   });
 });

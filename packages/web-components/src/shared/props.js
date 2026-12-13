@@ -516,7 +516,7 @@ export function normalizeServerProps(el) {
   if (!props.length) return false;
   let changed = false;
   for (const [name, meta] of props) {
-    if (meta.kind === 'flag' && meta.negative && el.hasAttribute?.(meta.negative)) {
+    if (meta.negative && el.hasAttribute?.(meta.negative)) {
       const next = !meta.default;
       if (el[name] !== next) {
         el[name] = next;
@@ -615,8 +615,8 @@ function installBlockedAccessors(Ctor) {
           // If a reflected attribute triggered this blocked write (e.g.
           // `el.setAttribute('open', '')` while disabled), strip the attribute
           // so `:host([open])` CSS does not desync from the property value.
-          if (reflectedAttr && this.hasAttribute?.(reflectedAttr)) {
-            this.removeAttribute(reflectedAttr);
+          if (reflectedAttr) {
+            this.removeAttribute?.(reflectedAttr);
           }
           return;
         }
@@ -643,9 +643,6 @@ function installBlockedAccessors(Ctor) {
 /** Safe structural comparison for list() hydration hold (handles circular/BigInt values). */
 function sameListValue(a, b) {
   if (a === b) return true;
-  if (!Array.isArray(a) || !Array.isArray(b)) return false;
-  if (a.length !== b.length) return false;
-  if (a.length === 0) return true;
   try {
     return JSON.stringify(a) === JSON.stringify(b);
   } catch {
@@ -659,7 +656,7 @@ export const DeclaredPropsMixin = (superClass) =>
       const base = super.observedAttributes;
       const extra = [];
       for (const [, meta] of declaredProps(this)) {
-        if (meta.kind === 'flag' && meta.negative && !base.includes(meta.negative)) {
+        if (meta.negative && !base.includes(meta.negative)) {
           extra.push(meta.negative);
         }
       }
@@ -668,7 +665,6 @@ export const DeclaredPropsMixin = (superClass) =>
 
     constructor(...args) {
       super(...args);
-      this.__syncingNegative = false;
       // Idempotent and per-class: everything after the first construction of a
       // given component is one hasOwnProperty check.
       installBlockedAccessors(this.constructor);
@@ -714,30 +710,23 @@ export const DeclaredPropsMixin = (superClass) =>
         // attribute names.
         hostUpdated: () => {
           for (const [name, meta] of declaredProps(this.constructor)) {
-            if (meta.kind !== 'flag' || !meta.negative) continue;
+            if (!meta.negative) continue;
             const wantNegative = this[name] !== meta.default;
             const hasNegative = this.hasAttribute(meta.negative);
             if (wantNegative === hasNegative) continue;
-            this.__syncingNegative = true;
-            try {
-              if (wantNegative) this.setAttribute(meta.negative, '');
-              else this.removeAttribute(meta.negative);
-            } finally {
-              this.__syncingNegative = false;
-            }
+            if (wantNegative) this.setAttribute(meta.negative, '');
+            else this.removeAttribute(meta.negative);
           }
         },
       });
     }
 
     attributeChangedCallback(name, old, value) {
-      if (!this.__syncingNegative) {
-        for (const [prop, meta] of declaredProps(this.constructor)) {
-          if (meta.kind === 'flag' && meta.negative === name) {
-            const next = value !== null ? !meta.default : meta.default;
-            if (this[prop] !== next) this[prop] = next;
-            return;
-          }
+      for (const [prop, meta] of declaredProps(this.constructor)) {
+        if (meta.negative === name) {
+          const next = value !== null ? !meta.default : meta.default;
+          if (this[prop] !== next) this[prop] = next;
+          return;
         }
       }
       super.attributeChangedCallback(name, old, value);
@@ -753,7 +742,7 @@ export const DeclaredPropsMixin = (superClass) =>
       if (!this.hasUpdated && this.shadowRoot !== null) hydrating.add(this);
       super.connectedCallback();
       for (const [name, meta] of declaredProps(this.constructor)) {
-        if (meta.kind === 'flag' && meta.negative && this.hasAttribute(meta.negative)) {
+        if (meta.negative && this.hasAttribute(meta.negative)) {
           this[name] = !meta.default;
         }
       }

@@ -39247,7 +39247,7 @@
               }
             }
           ],
-          "description": "Sets (or removes) attributes on the first assigned element of a slot.\nCall on `slotchange` and whenever the forwarded state changes."
+          "description": "Sets (or removes) attributes on the first assigned trigger element of a slot.\nCall on `slotchange` and whenever the forwarded state changes."
         }
       ],
       "exports": [

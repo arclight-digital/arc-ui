@@ -106,7 +106,6 @@ export class DismissController {
   }
 
   activate() {
-    this._reactivate = false;
     if (this._active) return;
     this._active = true;
     if (this._pointer) document.addEventListener('pointerdown', this._onPointerDown, true);

@@ -978,7 +978,8 @@ describe('ListboxController: v5 guards, clamping, and case-insensitive typeahead
       },
       onSelect: () => {},
       getItemLabel: (i) => labels[i] ?? '',
-      isDisabled: (i) => disabled.has(i),
+      isItemDisabled: (i) => disabled.has(i),
+      typeahead: true,
     });
     return {
       ctrl,
@@ -1003,23 +1004,25 @@ describe('ListboxController: v5 guards, clamping, and case-insensitive typeahead
 
   it('clampToCount skips disabled items when shrinking or when active item becomes disabled', () => {
     const disabled = new Set([1, 2]);
-    const { ctrl } = standIn({ labels: ['A', 'B', 'C', 'D'], disabled });
+    const { ctrl, setCount } = standIn({ labels: ['A', 'B', 'C', 'D'], disabled });
     ctrl.setActive(3);
     // Shrink to 3 items (0..2); indices 1 and 2 are disabled -> lands on 0
-    ctrl.clampToCount(3);
+    setCount(3);
+    ctrl.clampToCount();
     expect(ctrl.activeIndex).to.equal(0);
 
     // If all remaining items are disabled on shrink -> resets to -1
     disabled.add(0);
     ctrl.setActive(3);
-    ctrl.clampToCount(3);
+    ctrl.clampToCount();
     expect(ctrl.activeIndex).to.equal(-1);
 
     // When active index stays in range but becomes disabled -> seeks forward to enabled
     disabled.clear();
     disabled.add(1);
+    setCount(4);
     ctrl.setActive(1);
-    ctrl.clampToCount(4);
+    ctrl.clampToCount();
     expect(ctrl.activeIndex).to.equal(2);
 
     // When active index becomes disabled and all items are disabled -> resets to -1
@@ -1027,7 +1030,7 @@ describe('ListboxController: v5 guards, clamping, and case-insensitive typeahead
     disabled.add(2);
     disabled.add(3);
     ctrl.setActive(1);
-    ctrl.clampToCount(4);
+    ctrl.clampToCount();
     expect(ctrl.activeIndex).to.equal(-1);
   });
 

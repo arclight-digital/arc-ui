@@ -32,7 +32,6 @@ export class MenuKeyboardController {
   }
 
   attach() {
-    this._reattach = false;
     if (!this._attached) {
       this._attached = true;
       document.addEventListener('keydown', this._onKeyDown);

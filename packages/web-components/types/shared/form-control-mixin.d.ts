@@ -7,7 +7,6 @@ export declare const FormControlMixin: <T extends new (...args: any[]) => HTMLEl
         _internals: ElementInternals;
         __ownDisabled: boolean;
         __fieldsetDisabled: boolean;
-        __anchorSynced: boolean;
         __onEditingFocusIn: (e: any) => void;
         __onEditingFocusOut: () => void;
         /** Effective disabled state: own `disabled` attribute/property OR disabled `<fieldset>`. */
