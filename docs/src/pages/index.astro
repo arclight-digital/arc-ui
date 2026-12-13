@@ -144,15 +144,24 @@ const appLoad = appPeople
   .map((who) => ({
     label: who.split(' ')[0],
     value: appIssues.filter((i) => i.who === who && i.status !== 'done').reduce((n, i) => n + i.points, 0),
+    href: `#who-${who.split(' ')[0].toLowerCase()}`,
   }))
   .sort((a, b) => b.value - a.value);
 const appDone = appIssues.filter((i) => i.status === 'done').length;
+const appOpenPoints = appIssues.filter((i) => i.status !== 'done').reduce((n, i) => n + i.points, 0);
+const appBurndownLabels = ['22', '23', '24', '25', '26', '29', '30'];
+const appBurndownBase = [25, 25, 22, 19, 19, 14];
+const appBurndownIdeal = [25, 21.4, 17.9, 14.3, 10.7, 7.1, 3.6];
+const appBurndownSeries = [
+  { label: 'Remaining', data: [...appBurndownBase, appOpenPoints] },
+  { label: 'Ideal', data: appBurndownIdeal },
+];
 // Each tag links to its component's page, so "built from" is a list of
 // places to go, not a boast
 const appParts = [
   'sidebar', 'page-header', 'breadcrumb', 'search', 'segmented-control', 'list', 'avatar', 'tag',
-  'kanban', 'chart', 'bar-list', 'progress', 'sheet', 'description-list', 'timeline', 'dialog',
-  'input', 'select', 'textarea', 'button', 'toast',
+  'kanban', 'chart', 'bar-list', 'progress', 'sheet', 'timeline', 'dialog',
+  'input', 'select', 'textarea', 'button', 'icon-button', 'toast',
 ];
 
 const jsonLd = {
@@ -456,10 +465,10 @@ const jsonLd = {
                    sidebar's arc-navigate instead of letting the page follow it -->
               <arc-sidebar id="app-side" active="#all">
                 <arc-sidebar-section heading="Views">
-                  <arc-sidebar-link href="#all">All issues</arc-sidebar-link>
-                  <arc-sidebar-link href="#mine">Assigned to me</arc-sidebar-link>
-                  <arc-sidebar-link href="#review">In review</arc-sidebar-link>
-                  <arc-sidebar-link href="#done">Done</arc-sidebar-link>
+                  <arc-sidebar-link href="#all" icon="list-bullets">All issues</arc-sidebar-link>
+                  <arc-sidebar-link href="#mine" icon="user">My issues</arc-sidebar-link>
+                  <arc-sidebar-link href="#review" icon="eye">In review</arc-sidebar-link>
+                  <arc-sidebar-link href="#done" icon="check-circle">Done</arc-sidebar-link>
                 </arc-sidebar-section>
                 <arc-sidebar-section heading="People">
                   {appPeople.map((who) => (
@@ -474,9 +483,9 @@ const jsonLd = {
             </aside>
 
             <div class="app__main">
-              <arc-page-header id="app-heading" heading="All issues" description="Cycle 42, Sep 22 to Oct 5. You are signed in as Nina.">
-                <arc-breadcrumb slot="above">
-                  <arc-breadcrumb-item>Platform</arc-breadcrumb-item>
+              <arc-page-header id="app-heading" heading="All issues" description={`${appIssues.length} issues · Cycle 42, Sep 22 to Oct 5 · Signed in as Nina.`}>
+                <arc-breadcrumb id="app-crumb" slot="above">
+                  <arc-breadcrumb-item href="#all">Platform</arc-breadcrumb-item>
                   <arc-breadcrumb-item>Cycle 42</arc-breadcrumb-item>
                 </arc-breadcrumb>
                 <arc-button slot="aside" id="app-new-open" variant="primary" size="sm">
@@ -487,7 +496,23 @@ const jsonLd = {
 
               <div class="app__tools">
                 <arc-search id="app-search" class="app__search" placeholder="Filter issues" aria-label="Filter issues"></arc-search>
-                <arc-segmented-control id="app-view" value="list" aria-label="View">
+                <arc-select id="app-view-mobile" class="app__view-mobile" placeholder="View" value="all">
+                  <arc-option value="all">All issues</arc-option>
+                  <arc-option value="mine">My issues</arc-option>
+                  <arc-option value="review">In review</arc-option>
+                  <arc-option value="done">Done</arc-option>
+                  {appPeople.map((who) => (
+                    <arc-option value={`who-${who.split(' ')[0].toLowerCase()}`}>{who}</arc-option>
+                  ))}
+                </arc-select>
+                <arc-select id="app-priority" class="app__priority" placeholder="Priority" value="all">
+                  <arc-option value="all">All priorities</arc-option>
+                  <arc-option value="Urgent">Urgent</arc-option>
+                  <arc-option value="High">High</arc-option>
+                  <arc-option value="Medium">Medium</arc-option>
+                  <arc-option value="Low">Low</arc-option>
+                </arc-select>
+                <arc-segmented-control id="app-view" class="app__mode" value="list" aria-label="View">
                   <arc-option value="list">List</arc-option>
                   <arc-option value="board">Board</arc-option>
                 </arc-segmented-control>
@@ -500,15 +525,23 @@ const jsonLd = {
                       <arc-list-item value={issue.id}>
                         <arc-avatar slot="prefix" name={issue.who} size="sm"></arc-avatar>
                         {issue.title}
-                        <span slot="description">{issue.id} · {issue.who.split(' ')[0]} · {issue.priority}<span class="app__desc-status"> · <span data-status-text>{statusOf(issue.status).label}</span></span></span>
+                        <span slot="description"><span data-meta-text>{issue.id} · {issue.who.split(' ')[0]} · {issue.priority}</span><span class="app__desc-status"> · <span data-status-text>{statusOf(issue.status).label}</span></span></span>
                         <arc-tag slot="suffix" size="sm" variant={statusOf(issue.status).variant}>{statusOf(issue.status).label}</arc-tag>
-                        <arc-icon-button slot="actions" size="xs" label={`Mark ${issue.id} as done`} data-done={issue.id} disabled={issue.status === 'done'}>
-                          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13.5 4.5L6 12 2.5 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        </arc-icon-button>
+                        <arc-icon-button
+                          slot="actions"
+                          size="xs"
+                          name={issue.status === 'done' ? 'arrow-counter-clockwise' : 'check'}
+                          label={issue.status === 'done' ? `Reopen ${issue.id}` : `Mark ${issue.id} as done`}
+                          title={issue.status === 'done' ? `Reopen ${issue.id}` : `Mark ${issue.id} as done`}
+                          data-toggle-done={issue.id}
+                        ></arc-icon-button>
                       </arc-list-item>
                     ))}
                   </arc-list>
-                  <p class="app__empty" id="app-empty" hidden>No issues match that filter.</p>
+                  <div class="app__empty" id="app-empty" hidden>
+                    <p>No issues match these filters.</p>
+                    <arc-button id="app-clear-filters" variant="secondary" size="sm">Clear filters</arc-button>
+                  </div>
                   <arc-kanban id="app-board" class="app__board" hidden></arc-kanban>
                 </div>
 
@@ -516,16 +549,17 @@ const jsonLd = {
                   <div class="app__panel">
                     <span class="app__panel-title">Points remaining</span>
                     <arc-chart
+                      id="app-burndown"
                       type="area"
                       height="120"
                       hide-legend
-                      labels='["22","23","24","25","26","29","30"]'
-                      series='[{"label":"Remaining","data":[25,25,22,19,19,14,11]},{"label":"Ideal","data":[25,21.4,17.9,14.3,10.7,7.1,3.6]}]'
+                      labels={JSON.stringify(appBurndownLabels)}
+                      series={JSON.stringify(appBurndownSeries)}
                     ></arc-chart>
                   </div>
                   <div class="app__panel">
                     <span class="app__panel-title">Open points by person</span>
-                    <arc-bar-list id="app-load" label="Open points by person" items={JSON.stringify(appLoad)}></arc-bar-list>
+                    <arc-bar-list id="app-load" label="Open points by person" unit=" pts" items={JSON.stringify(appLoad)}></arc-bar-list>
                   </div>
                 </aside>
               </div>
@@ -547,13 +581,31 @@ const jsonLd = {
          containment would trap position: fixed on arc-toast inside the section. -->
     <arc-sheet id="app-sheet" side="right" no-modal heading="Issue">
       <div class="app-sheet">
-        <p class="app-sheet__id" id="app-sheet-id"></p>
-        <arc-description-list columns="2" layout="stacked">
-          <arc-description-item term="Status"><span id="app-sheet-status"></span></arc-description-item>
-          <arc-description-item term="Assignee"><span id="app-sheet-who"></span></arc-description-item>
-          <arc-description-item term="Priority"><span id="app-sheet-priority"></span></arc-description-item>
-          <arc-description-item term="Estimate"><span id="app-sheet-points"></span></arc-description-item>
-        </arc-description-list>
+        <div class="app-sheet__meta">
+          <span class="app-sheet__id" id="app-sheet-id"></span>
+          <arc-tag id="app-sheet-tag" size="sm" variant="default"></arc-tag>
+        </div>
+        <div class="app-sheet__fields">
+          <arc-select id="app-sheet-status" label="Status" size="sm">
+            {appStatuses.map((s) => <arc-option value={s.id}>{s.label}</arc-option>)}
+          </arc-select>
+          <arc-select id="app-sheet-who" label="Assignee" size="sm">
+            {appPeople.map((p) => <arc-option value={p}>{p}</arc-option>)}
+          </arc-select>
+          <arc-select id="app-sheet-priority" label="Priority" size="sm">
+            <arc-option value="Urgent">Urgent</arc-option>
+            <arc-option value="High">High</arc-option>
+            <arc-option value="Medium">Medium</arc-option>
+            <arc-option value="Low">Low</arc-option>
+          </arc-select>
+          <arc-select id="app-sheet-points" label="Estimate" size="sm">
+            <arc-option value="1">1 point</arc-option>
+            <arc-option value="2">2 points</arc-option>
+            <arc-option value="3">3 points</arc-option>
+            <arc-option value="5">5 points</arc-option>
+            <arc-option value="8">8 points</arc-option>
+          </arc-select>
+        </div>
         <p class="app-sheet__body" id="app-sheet-body"></p>
         <arc-timeline id="app-sheet-timeline"></arc-timeline>
       </div>
@@ -575,6 +627,13 @@ const jsonLd = {
           <arc-option value="Medium">Medium</arc-option>
           <arc-option value="Low">Low</arc-option>
         </arc-select>
+        <arc-select id="app-new-points" label="Estimate" value="2">
+          <arc-option value="1">1 point</arc-option>
+          <arc-option value="2">2 points</arc-option>
+          <arc-option value="3">3 points</arc-option>
+          <arc-option value="5">5 points</arc-option>
+          <arc-option value="8">8 points</arc-option>
+        </arc-select>
         <arc-textarea id="app-new-body" label="Description" rows="3" placeholder="Optional"></arc-textarea>
       </form>
       <div slot="footer" class="app-new__foot">
@@ -584,7 +643,7 @@ const jsonLd = {
     </arc-dialog>
 
     <arc-toast id="app-toast" position="bottom-right" duration="3200"></arc-toast>
-    <script is:inline type="application/json" id="app-data" set:html={JSON.stringify({ statuses: appStatuses, issues: appIssues })} />
+    <script is:inline type="application/json" id="app-data" set:html={JSON.stringify({ statuses: appStatuses, issues: appIssues, burndownBase: appBurndownBase, burndownIdeal: appBurndownIdeal })} />
 
     <!-- Yours: the server's render and your tokens, both live -->
     <section class="yours">
@@ -1167,24 +1226,53 @@ const jsonLd = {
      One array is the source of truth. The list was rendered by the server;
      everything after load (the board, the sheet, a moved card, a new issue,
      the cycle's progress and the rail's load chart) is written from it. */
-  type Issue = { id: string; title: string; who: string; status: string; priority: string; points: number; body: string };
+  type Issue = { id: string; title: string; who: string; status: string; priority: string; points: number; body: string; activity?: { heading: string; date: string }[] };
   type Status = { id: string; label: string; variant: string };
   function initApp() {
     const dataEl = document.getElementById('app-data');
     const list = document.getElementById('app-list') as any;
     if (!dataEl || !list || list.dataset.init) return;
     list.dataset.init = '1';
-    const { statuses, issues } = JSON.parse(dataEl.textContent!) as { statuses: Status[]; issues: Issue[] };
+    const { statuses, issues, burndownBase, burndownIdeal } = JSON.parse(dataEl.textContent!) as {
+      statuses: Status[];
+      issues: Issue[];
+      burndownBase: number[];
+      burndownIdeal: number[];
+    };
     const $ = <T extends HTMLElement = any>(id: string) => document.getElementById(id) as T & any;
     const board = $('app-board');
     const sheet = $('app-sheet');
     const dialog = $('app-new');
     const toast = $('app-toast');
+    const side = $('app-side');
+    const search = $('app-search');
+    const prioritySelect = $('app-priority');
+    const mobileView = $('app-view-mobile');
+    const viewMode = $('app-view');
+    const crumb = $('app-crumb');
     const statusOf = (id: string) => statuses.find((s) => s.id === id)!;
+    const ME = 'Nina Park';
+    const titles: Record<string, string> = { all: 'All issues', mine: 'My issues', review: 'In review', done: 'Done' };
+    const peopleOrder = [...new Set(issues.map((i) => i.who))];
+
+    issues.forEach((i) => {
+      i.activity = [{ heading: `Opened by ${i.who.split(' ')[0]}`, date: 'Sep 22' }];
+      if (i.status !== 'todo') i.activity.push({ heading: `Moved to ${statusOf(i.status).label}`, date: 'Sep 26' });
+    });
+
     let query = '';
     let view = 'all';
+    let priorityFilter = 'all';
     let openId = '';
-    const ME = 'Nina Park';
+    let syncingSheet = false;
+
+    const personForView = (v: string) =>
+      v === 'mine' ? ME
+      : v.startsWith('who-') ? peopleOrder.find((p) => p.split(' ')[0].toLowerCase() === v.slice(4)) ?? null
+      : null;
+
+    const titleForView = (v: string) =>
+      titles[v] ?? personForView(v) ?? 'Issues';
 
     const inView = (i: Issue) =>
       view === 'all' ? true
@@ -1192,8 +1280,11 @@ const jsonLd = {
       : view === 'review' || view === 'done' ? i.status === view
       : view.startsWith('who-') ? i.who.split(' ')[0].toLowerCase() === view.slice(4)
       : true;
+
     const matches = (i: Issue) =>
-      inView(i) && (!query || `${i.id} ${i.title} ${i.who}`.toLowerCase().includes(query));
+      inView(i) &&
+      (priorityFilter === 'all' || i.priority === priorityFilter) &&
+      (!query || `${i.id} ${i.title} ${i.who} ${i.priority} ${statusOf(i.status).label} ${i.body}`.toLowerCase().includes(query));
 
     const renderBoard = () => {
       board.columns = statuses.map((s) => ({
@@ -1218,21 +1309,21 @@ const jsonLd = {
       avatar.setAttribute('size', 'sm');
       const desc = document.createElement('span');
       desc.slot = 'description';
-      desc.textContent = `${i.id} · ${i.who.split(' ')[0]} · ${i.priority}`;
+      const meta = document.createElement('span');
+      meta.dataset.metaText = '';
+      meta.textContent = `${i.id} · ${i.who.split(' ')[0]} · ${i.priority}`;
       const st = document.createElement('span');
       st.className = 'app__desc-status';
       st.innerHTML = ' · <span data-status-text></span>';
-      desc.append(st);
+      desc.append(meta, st);
       const tag = document.createElement('arc-tag');
       tag.slot = 'suffix';
       tag.setAttribute('size', 'sm');
-      const done = document.createElement('arc-icon-button') as any;
-      done.slot = 'actions';
-      done.setAttribute('size', 'xs');
-      done.setAttribute('label', `Mark ${i.id} as done`);
-      done.dataset.done = i.id;
-      done.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13.5 4.5L6 12 2.5 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      item.append(avatar, document.createTextNode(i.title), desc, tag, done);
+      const toggle = document.createElement('arc-icon-button') as any;
+      toggle.slot = 'actions';
+      toggle.setAttribute('size', 'xs');
+      toggle.dataset.toggleDone = i.id;
+      item.append(avatar, document.createTextNode(i.title), desc, tag, toggle);
       return item;
     };
 
@@ -1240,24 +1331,63 @@ const jsonLd = {
       const el = itemFor(i.id);
       const tag = el?.querySelector('arc-tag');
       if (!el || !tag) return;
-      tag.setAttribute('variant', statusOf(i.status).variant);
-      tag.textContent = statusOf(i.status).label;
+      const st = statusOf(i.status);
+      const isDone = i.status === 'done';
+      const avatar = el.querySelector('arc-avatar') as any;
+      if (avatar) avatar.name = i.who;
+      const meta = el.querySelector('[data-meta-text]');
+      if (meta) meta.textContent = `${i.id} · ${i.who.split(' ')[0]} · ${i.priority}`;
+      tag.setAttribute('variant', st.variant);
+      tag.textContent = st.label;
       const txt = el.querySelector('[data-status-text]');
-      if (txt) txt.textContent = statusOf(i.status).label;
-      (el.querySelector('[data-done]') as any).disabled = i.status === 'done';
+      if (txt) txt.textContent = st.label;
+      const toggle = el.querySelector('[data-toggle-done]') as any;
+      if (toggle) {
+        const label = isDone ? `Reopen ${i.id}` : `Mark ${i.id} as done`;
+        toggle.name = isDone ? 'arrow-counter-clockwise' : 'check';
+        toggle.label = label;
+        toggle.title = label;
+      }
+    };
+
+    const syncBreadcrumb = () => {
+      const makeCrumb = (text: string, href?: string) => {
+        const c = document.createElement('arc-breadcrumb-item');
+        if (href) c.setAttribute('href', href);
+        c.textContent = text;
+        return c;
+      };
+      const items = [makeCrumb('Platform', '#all')];
+      if (view === 'all') {
+        items.push(makeCrumb('Cycle 42'));
+      } else {
+        items.push(makeCrumb('Cycle 42', '#all'));
+        items.push(makeCrumb(titleForView(view)));
+      }
+      crumb.replaceChildren(...items);
     };
 
     const syncSummary = () => {
       const done = issues.filter((i) => i.status === 'done').length;
+      const openPoints = issues.filter((i) => i.status !== 'done').reduce((n, i) => n + i.points, 0);
       $('app-cycle-count').textContent = `${done} of ${issues.length} done`;
-      $('app-cycle-bar').value = Math.round((done / issues.length) * 100);
-      const people = [...new Set(issues.map((i) => i.who))];
-      $('app-load').items = people
+      $('app-cycle-bar').value = issues.length ? Math.round((done / issues.length) * 100) : 0;
+      const activePerson = personForView(view);
+      $('app-load').items = peopleOrder
         .map((who) => ({
           label: who.split(' ')[0],
           value: issues.filter((i) => i.who === who && i.status !== 'done').reduce((n, i) => n + i.points, 0),
+          href: `#who-${who.split(' ')[0].toLowerCase()}`,
+          highlight: activePerson === who,
         }))
         .sort((a, b) => b.value - a.value);
+      const burndown = $('app-burndown');
+      if (burndown) {
+        burndown.series = [
+          { label: 'Remaining', data: [...burndownBase, openPoints] },
+          { label: 'Ideal', data: burndownIdeal },
+        ];
+      }
     };
 
     const filter = () => {
@@ -1268,30 +1398,59 @@ const jsonLd = {
         el?.toggleAttribute('hidden', !on);
         if (on) shown++;
       });
+      const filtered = view !== 'all' || priorityFilter !== 'all' || !!query;
+      const countLabel = filtered
+        ? `Showing ${shown} of ${issues.length} issues`
+        : `${issues.length} issues`;
+      $('app-heading').description = `${countLabel} · Cycle 42, Sep 22 to Oct 5 · Signed in as Nina.`;
       $('app-empty').hidden = shown > 0 || !board.hidden;
       renderBoard();
     };
 
+    const setView = (nextView: string) => {
+      view = nextView;
+      side.active = `#${nextView}`;
+      if (mobileView) mobileView.value = nextView;
+      $('app-heading').heading = titleForView(nextView);
+      syncBreadcrumb();
+      syncSummary();
+      filter();
+    };
+
+    const clearFilters = () => {
+      query = '';
+      priorityFilter = 'all';
+      if (search) search.value = '';
+      if (prioritySelect) prioritySelect.value = 'all';
+      setView('all');
+    };
+
     const fillSheet = (i: Issue) => {
       openId = i.id;
+      syncingSheet = true;
       sheet.heading = i.title;
       $('app-sheet-id').textContent = i.id;
-      $('app-sheet-status').textContent = statusOf(i.status).label;
-      $('app-sheet-who').textContent = i.who;
-      $('app-sheet-priority').textContent = i.priority;
-      $('app-sheet-points').textContent = `${i.points} ${i.points === 1 ? 'point' : 'points'}`;
+      const st = statusOf(i.status);
+      const tag = $('app-sheet-tag');
+      tag.setAttribute('variant', st.variant);
+      tag.textContent = st.label;
+      $('app-sheet-status').value = i.status;
+      $('app-sheet-who').value = i.who;
+      $('app-sheet-priority').value = i.priority;
+      $('app-sheet-points').value = String(i.points);
       $('app-sheet-body').textContent = i.body;
       const tl = $('app-sheet-timeline');
       tl.replaceChildren();
-      const add = (heading: string, date: string) => {
+      for (const entry of i.activity ?? []) {
         const t = document.createElement('arc-timeline-item');
-        t.setAttribute('heading', heading);
-        t.setAttribute('date', date);
+        t.setAttribute('heading', entry.heading);
+        t.setAttribute('date', entry.date);
         tl.append(t);
-      };
-      add(`Opened by ${i.who.split(' ')[0]}`, 'Sep 22');
-      if (i.status !== 'todo') add(`Moved to ${statusOf(i.status).label}`, 'Sep 26');
-      $('app-sheet-done').disabled = i.status === 'done';
+      }
+      const doneBtn = $('app-sheet-done');
+      doneBtn.textContent = i.status === 'done' ? 'Reopen issue' : 'Mark as done';
+      doneBtn.variant = i.status === 'done' ? 'secondary' : 'primary';
+      syncingSheet = false;
     };
 
     const openIssue = (id: string) => {
@@ -1311,9 +1470,10 @@ const jsonLd = {
       if (!i || i.status === status) return;
       const was = i.status;
       i.status = status;
+      i.activity = [...(i.activity ?? []), { heading: `Moved to ${statusOf(status).label}`, date: 'Just now' }];
       syncItem(i);
       syncSummary();
-      renderBoard();
+      filter();
       if (openId === id && sheet.open) fillSheet(i);
       if (!undoable) return;
       toast.show({
@@ -1324,18 +1484,41 @@ const jsonLd = {
       });
     };
 
+    const updateIssue = (id: string, patch: Partial<Pick<Issue, 'who' | 'priority' | 'points'>>, note: string) => {
+      const i = issues.find((x) => x.id === id);
+      if (!i) return;
+      Object.assign(i, patch);
+      i.activity = [...(i.activity ?? []), { heading: note, date: 'Just now' }];
+      syncItem(i);
+      syncSummary();
+      filter();
+      if (openId === id && sheet.open) fillSheet(i);
+    };
+
     // The sidebar's links are this app's views. Cancelling arc-navigate
     // keeps the anchor from firing; stopping it keeps the page's own
     // soft-navigation listener from following the href.
-    const side = $('app-side');
-    const titles: Record<string, string> = { all: 'All issues', mine: 'Assigned to me', review: 'In review', done: 'Done' };
     side.addEventListener('arc-navigate', (e: any) => {
       e.preventDefault();
       e.stopPropagation();
-      view = String(e.detail?.href ?? '#all').slice(1);
-      const who = issues.find((i) => `who-${i.who.split(' ')[0].toLowerCase()}` === view)?.who;
-      $('app-heading').heading = titles[view] ?? who ?? 'Issues';
-      filter();
+      setView(String(e.detail?.href ?? '#all').slice(1));
+    });
+    crumb?.addEventListener('arc-navigate', (e: any) => {
+      e.preventDefault();
+      e.stopPropagation();
+      clearFilters();
+    });
+    mobileView?.addEventListener('arc-change', (e: any) => {
+      if (e.detail?.value) setView(e.detail.value);
+    });
+    $('app-load')?.addEventListener('click', (e: Event) => {
+      const link = e.composedPath().find(
+        (n): n is HTMLAnchorElement => n instanceof HTMLAnchorElement && !!n.getAttribute('href')?.startsWith('#who-'),
+      );
+      if (!link) return;
+      e.preventDefault();
+      const target = link.getAttribute('href')!.slice(1);
+      setView(view === target ? 'all' : target);
     });
 
     list.addEventListener('arc-select', (e: any) => {
@@ -1346,49 +1529,92 @@ const jsonLd = {
     board.addEventListener('arc-card-move', (e: any) => {
       setStatus(e.detail.cardId, e.detail.toColumn);
     });
-    // Row actions: the check on a hovered or focused row. Stopping the click
-    // keeps it from also opening the issue.
+    // Row quick action: toggle done <-> todo without opening the sheet.
     list.addEventListener('click', (e: Event) => {
-      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-done]');
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-toggle-done]');
       if (!btn) return;
       e.stopPropagation();
-      setStatus(btn.dataset.done!, 'done');
+      const id = btn.dataset.toggleDone!;
+      const cur = issues.find((x) => x.id === id);
+      if (!cur) return;
+      setStatus(id, cur.status === 'done' ? 'todo' : 'done');
     }, true);
 
-    $('app-view').addEventListener('arc-change', (e: any) => {
-      const board_ = e.detail.value === 'board';
+    const setMode = (mode: 'list' | 'board') => {
+      const board_ = mode === 'board';
+      if (viewMode.value !== mode) viewMode.value = mode;
       board.hidden = !board_;
       list.hidden = board_;
       $('app-body').classList.toggle('is-board', board_);
       filter();
-    });
-    $('app-search').addEventListener('arc-input', (e: any) => {
+    };
+    viewMode.addEventListener('arc-change', (e: any) => setMode(e.detail.value === 'board' ? 'board' : 'list'));
+
+    search.addEventListener('arc-input', (e: any) => {
       query = (e.detail?.value ?? '').trim().toLowerCase();
       filter();
     });
-    $('app-search').addEventListener('arc-clear', () => {
+    search.addEventListener('arc-clear', () => {
       query = '';
       filter();
     });
+    prioritySelect?.addEventListener('arc-change', (e: any) => {
+      priorityFilter = e.detail?.value ?? 'all';
+      filter();
+    });
+    $('app-clear-filters')?.addEventListener('click', clearFilters);
 
     $('app-sheet-close').addEventListener('click', () => { sheet.open = false; });
     $('app-sheet-done').addEventListener('click', () => {
-      setStatus(openId, 'done');
-      sheet.open = false;
+      const cur = issues.find((x) => x.id === openId);
+      if (!cur) return;
+      setStatus(openId, cur.status === 'done' ? 'todo' : 'done');
+    });
+    $('app-sheet-status').addEventListener('arc-change', (e: any) => {
+      if (syncingSheet || !openId) return;
+      setStatus(openId, e.detail.value);
+    });
+    $('app-sheet-who').addEventListener('arc-change', (e: any) => {
+      if (syncingSheet || !openId) return;
+      const who = e.detail.value;
+      updateIssue(openId, { who }, `Assigned to ${who.split(' ')[0]}`);
+      toast.show({ message: `${openId} assigned to ${who.split(' ')[0]}`, variant: 'info' });
+    });
+    $('app-sheet-priority').addEventListener('arc-change', (e: any) => {
+      if (syncingSheet || !openId) return;
+      const priority = e.detail.value;
+      updateIssue(openId, { priority }, `Priority set to ${priority}`);
+    });
+    $('app-sheet-points').addEventListener('arc-change', (e: any) => {
+      if (syncingSheet || !openId) return;
+      const points = Number(e.detail.value);
+      if (!Number.isFinite(points)) return;
+      updateIssue(openId, { points }, `Estimate set to ${points} ${points === 1 ? 'point' : 'points'}`);
     });
 
     const title = $('app-new-title');
     const resetForm = () => {
       title.value = '';
       title.error = '';
+      $('app-new-who').value = personForView(view) ?? peopleOrder[0];
+      $('app-new-priority').value = priorityFilter !== 'all' ? priorityFilter : 'Medium';
+      $('app-new-points').value = '2';
       $('app-new-body').value = '';
     };
-    $('app-new-open').addEventListener('click', () => {
+    const openNewDialog = () => {
       resetForm();
       dialog.open = true;
-    });
+      requestAnimationFrame(() => title.focus());
+    };
+    $('app-new-open').addEventListener('click', openNewDialog);
     $('app-new-cancel').addEventListener('click', () => { dialog.open = false; });
     title.addEventListener('arc-input', () => { if (title.error) title.error = ''; });
+    title.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        create();
+      }
+    });
     const create = () => {
       const text = (title.value ?? '').trim();
       if (!text) {
@@ -1397,43 +1623,89 @@ const jsonLd = {
         return;
       }
       const next = Math.max(...issues.map((i) => +i.id.split('-')[1])) + 1;
+      const who = $('app-new-who').value || peopleOrder[0];
+      const priority = $('app-new-priority').value || 'Medium';
+      const points = Number($('app-new-points').value) || 2;
       const issue: Issue = {
         id: `ARC-${next}`,
         title: text,
-        who: $('app-new-who').value,
+        who,
         status: 'todo',
-        priority: $('app-new-priority').value,
-        points: 1,
+        priority,
+        points,
         body: ($('app-new-body').value ?? '').trim() || 'No description yet.',
+        activity: [{ heading: `Opened by ${who.split(' ')[0]}`, date: 'Just now' }],
       };
       issues.unshift(issue);
       const item = makeItem(issue);
       list.prepend(item);
       syncItem(issue);
+      // If active filters would hide the issue just filed, reset to All issues so
+      // it appears immediately instead of vanishing behind a stale filter.
+      if (!matches(issue)) {
+        query = '';
+        priorityFilter = 'all';
+        if (search) search.value = '';
+        if (prioritySelect) prioritySelect.value = 'all';
+        view = 'all';
+        side.active = '#all';
+        if (mobileView) mobileView.value = 'all';
+        $('app-heading').heading = titleForView('all');
+        syncBreadcrumb();
+      }
       syncSummary();
       filter();
       dialog.open = false;
-      toast.show({ message: `${issue.id} created`, variant: 'success' });
+      toast.show({
+        message: `${issue.id} created`,
+        variant: 'success',
+        actionLabel: 'Open',
+        action: () => openIssue(issue.id),
+      });
     };
     $('app-new-create').addEventListener('click', create);
     $('app-new-form').addEventListener('submit', (e: Event) => { e.preventDefault(); create(); });
 
     const wideBtn = $('app-wide');
     const appSection = wideBtn?.closest<HTMLElement>('.app');
-    if (wideBtn && appSection) {
-      wideBtn.addEventListener('click', () => {
-        // Widening or narrowing the window reflows the page vertically; anchor
-        // the toggle button's viewport Y so the chrome doesn't jump away.
-        const before = wideBtn.getBoundingClientRect().top;
-        const wide = appSection.toggleAttribute('data-wide');
-        wideBtn.name = wide ? 'arrows-in-simple' : 'arrows-out-simple';
-        const label = wide ? 'Collapse tracker to container width' : 'Expand tracker to full width';
-        wideBtn.label = label;
-        wideBtn.title = label;
-        const delta = wideBtn.getBoundingClientRect().top - before;
-        if (delta) window.scrollBy({ top: delta, behavior: 'instant' });
-      });
-    }
+    const toggleWide = () => {
+      if (!wideBtn || !appSection || getComputedStyle(wideBtn).display === 'none') return;
+      // Widening or narrowing the window reflows the page vertically; anchor
+      // the toggle button's viewport Y so the chrome doesn't jump away.
+      const before = wideBtn.getBoundingClientRect().top;
+      const wide = appSection.toggleAttribute('data-wide');
+      wideBtn.name = wide ? 'arrows-in-simple' : 'arrows-out-simple';
+      const label = wide ? 'Collapse tracker to container width' : 'Expand tracker to full width';
+      wideBtn.label = label;
+      wideBtn.title = label;
+      const delta = wideBtn.getBoundingClientRect().top - before;
+      if (delta) window.scrollBy({ top: delta, behavior: 'instant' });
+    };
+    wideBtn?.addEventListener('click', toggleWide);
+
+    // Scoped shortcuts when focus is inside the tracker window (never global)
+    const appWindow = list.closest<HTMLElement>('.app__window');
+    appWindow?.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || dialog.open) return;
+      const path = e.composedPath();
+      const editing = path.some(
+        (n) => n instanceof HTMLInputElement || n instanceof HTMLTextAreaElement || (n instanceof HTMLElement && n.isContentEditable),
+      );
+      if (editing) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        search?.shadowRoot?.querySelector('input')?.focus();
+      } else if (e.key === 'n') {
+        e.preventDefault();
+        openNewDialog();
+      } else if (e.key === 'b') {
+        setMode('board');
+      } else if (e.key === 'l') {
+        setMode('list');
+      } else if (e.key === 'w') {
+        toggleWide();
+      }
+    });
 
     renderBoard();
 
@@ -2413,6 +2685,12 @@ const jsonLd = {
     margin-inline: calc((100% - 100cqi) / 2 + var(--space-lg));
   }
 
+  .app[data-wide] .app__board::part(column) {
+    flex: 1 1 220px;
+    width: auto;
+    min-width: 220px;
+  }
+
   .app__window {
     border-radius: var(--radius-xl);
     border: 1px solid var(--border-subtle);
@@ -2467,6 +2745,13 @@ const jsonLd = {
     min-width: 0;
   }
 
+  /* Inside the embedded window, arc-sidebar should size to its links rather
+     than claiming the full viewport height via its default sticky rule. */
+  .app__side arc-sidebar {
+    position: static;
+    height: auto;
+  }
+
   .app__cycle {
     display: flex;
     flex-direction: column;
@@ -2497,13 +2782,28 @@ const jsonLd = {
   .app__tools {
     display: flex;
     align-items: center;
-    gap: var(--space-md);
+    gap: var(--space-sm);
     flex-wrap: wrap;
   }
 
   .app__search {
     flex: 1 1 220px;
-    max-width: 360px;
+    max-width: 340px;
+  }
+
+  .app__view-mobile {
+    display: none;
+    flex: 0 1 160px;
+    min-width: 140px;
+  }
+
+  .app__priority {
+    flex: 0 0 auto;
+    min-width: 144px;
+  }
+
+  .app__mode {
+    margin-inline-start: auto;
   }
 
   .app__body {
@@ -2536,10 +2836,18 @@ const jsonLd = {
   }
 
   .app__empty {
-    padding: var(--space-xl) 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-2xl) var(--space-md);
     text-align: center;
     color: var(--text-muted);
     font-size: var(--text-sm);
+  }
+
+  .app__empty[hidden] {
+    display: none;
   }
 
   .app__rail {
@@ -2599,10 +2907,23 @@ const jsonLd = {
     gap: var(--space-lg);
   }
 
+  .app-sheet__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
   .app-sheet__id {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--text-muted);
+  }
+
+  .app-sheet__fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-sm) var(--space-md);
   }
 
   .app-sheet__body {
@@ -2620,7 +2941,7 @@ const jsonLd = {
 
   .app-new {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-md);
   }
 
@@ -3130,6 +3451,12 @@ const jsonLd = {
     }
     .app__side {
       display: none;
+    }
+    .app__view-mobile {
+      display: block;
+    }
+    .app__mode {
+      margin-inline-start: 0;
     }
     .app__main {
       padding: var(--space-md);
