@@ -5,6 +5,11 @@ import searchIndex from './integrations/search-index.mjs';
 
 export default defineConfig({
   site: 'https://arcui.dev',
+  // Astro 7 defaults compressHTML to "jsx", which deletes newlines and
+  // indentation immediately before/after tags (JSX rules) instead of collapsing
+  // them to a space (HTML rules), gluing multiline prose directly onto inline
+  // <a>, <code>, <strong>, and <em> elements. Use standard HTML compression.
+  compressHTML: true,
   markdown: {
     // The releases collection is hand-written prose; keep quotes/apostrophes
     // exactly as typed rather than SmartyPants-curling them.
