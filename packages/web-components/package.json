@@ -1,6 +1,6 @@
 {
   "name": "@arclux/arc-ui",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "description": "ARC UI's Lit web components, the source every ARC UI framework package is generated from.",
   "type": "module",
   "main": "src/index.js",

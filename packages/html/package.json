@@ -1,6 +1,6 @@
 {
   "name": "@arclux/arc-ui-html",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "description": "ARC UI components as standalone CSS and copy-paste HTML, with no JavaScript.",
   "sideEffects": [
     "**/*.css"
