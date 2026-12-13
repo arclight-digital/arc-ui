@@ -206,10 +206,7 @@ const jsonLd = {
           <span class="lit__rest">from within.</span>
         </h1>
         <p class="hero__body">
-          {components.length} dark-first <a class="chapter-link" href="https://lit.dev">Lit&nbsp;↗</a> Web Components for the screens you end up building:
-          tables, forms, settings, the fourth modal. Two accent colors set the glow, focus rings and
-          gradients on all of them. Every one renders on the server, and Prism generates native packages
-          for {`${frameworks.filter((f) => f !== 'HTML').join(', ')} and plain HTML`}.
+          {components.length} dark-first <a class="chapter-link" href="https://lit.dev">Lit&nbsp;↗</a> Web Components, with packages for {`${frameworks.filter((f) => f !== 'HTML').join(', ')} and plain HTML`}.
         </p>
         <arc-code-block variant="basic" language="bash" code="npm install @arclux/arc-ui lit"></arc-code-block>
         <div class="hero__actions">
@@ -281,8 +278,9 @@ const jsonLd = {
           <span class="statement__lit">Hard to break.</span>
         </h2>
         <p class="intro__blurb">
-          Every component works from the keyboard, renders on the server and follows the same two
-          color tokens. There are {testCount.toLocaleString('en-US')} tests, so you don't find out the hard way.
+          Every component renders on the server and pulls from the same two color tokens, so a theme
+          change actually reaches the whole app. CI runs all {testCount.toLocaleString('en-US')} tests
+          on every pull request because the edge cases are where UI libraries usually fall apart.
         </p>
       </div>
       <div class="rivers" data-reveal="fade-up">
@@ -442,6 +440,15 @@ const jsonLd = {
           <div class="app__chrome">
             <span class="window-orbs" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="app__title">tracker / platform</span>
+            <arc-icon-button
+              id="app-wide"
+              class="app__wide"
+              name="arrows-out-simple"
+              variant="ghost"
+              size="xs"
+              label="Expand tracker to full width"
+              title="Expand tracker to full width"
+            ></arc-icon-button>
           </div>
           <div class="app__frame">
             <aside class="app__side">
@@ -532,51 +539,52 @@ const jsonLd = {
             <a class="app__part" href={`/docs/components/${p}`}>&lt;arc-{p}&gt;</a>
           ))}
         </p>
-
-        <!-- Overlays live outside the window: they are the page's, not the
-             frame's, exactly as they would be in a real app. -->
-        <arc-sheet id="app-sheet" side="right" no-modal heading="Issue">
-          <div class="app-sheet">
-            <p class="app-sheet__id" id="app-sheet-id"></p>
-            <arc-description-list columns="2" layout="stacked">
-              <arc-description-item term="Status"><span id="app-sheet-status"></span></arc-description-item>
-              <arc-description-item term="Assignee"><span id="app-sheet-who"></span></arc-description-item>
-              <arc-description-item term="Priority"><span id="app-sheet-priority"></span></arc-description-item>
-              <arc-description-item term="Estimate"><span id="app-sheet-points"></span></arc-description-item>
-            </arc-description-list>
-            <p class="app-sheet__body" id="app-sheet-body"></p>
-            <arc-timeline id="app-sheet-timeline"></arc-timeline>
-          </div>
-          <div slot="footer" class="app-sheet__foot">
-            <arc-button id="app-sheet-close" variant="ghost" size="sm">Close</arc-button>
-            <arc-button id="app-sheet-done" variant="primary" size="sm">Mark as done</arc-button>
-          </div>
-        </arc-sheet>
-
-        <arc-dialog id="app-new" heading="New issue" size="md">
-          <form class="app-new" id="app-new-form" novalidate>
-            <arc-input id="app-new-title" label="Title" placeholder="What needs doing?" required></arc-input>
-            <arc-select id="app-new-who" label="Assignee" value={appPeople[0]}>
-              {appPeople.map((p) => <arc-option value={p}>{p}</arc-option>)}
-            </arc-select>
-            <arc-select id="app-new-priority" label="Priority" value="Medium">
-              <arc-option value="Urgent">Urgent</arc-option>
-              <arc-option value="High">High</arc-option>
-              <arc-option value="Medium">Medium</arc-option>
-              <arc-option value="Low">Low</arc-option>
-            </arc-select>
-            <arc-textarea id="app-new-body" label="Description" rows="3" placeholder="Optional"></arc-textarea>
-          </form>
-          <div slot="footer" class="app-new__foot">
-            <arc-button id="app-new-cancel" variant="ghost" size="sm">Cancel</arc-button>
-            <arc-button id="app-new-create" variant="primary" size="sm">Create issue</arc-button>
-          </div>
-        </arc-dialog>
-
-        <arc-toast id="app-toast" position="bottom-right" duration="3200"></arc-toast>
-        <script is:inline type="application/json" id="app-data" set:html={JSON.stringify({ statuses: appStatuses, issues: appIssues })} />
       </div>
     </section>
+
+    <!-- Overlays live outside the section as well as the window: .app carries
+         container-type: inline-size for its full-width toggle, and layout
+         containment would trap position: fixed on arc-toast inside the section. -->
+    <arc-sheet id="app-sheet" side="right" no-modal heading="Issue">
+      <div class="app-sheet">
+        <p class="app-sheet__id" id="app-sheet-id"></p>
+        <arc-description-list columns="2" layout="stacked">
+          <arc-description-item term="Status"><span id="app-sheet-status"></span></arc-description-item>
+          <arc-description-item term="Assignee"><span id="app-sheet-who"></span></arc-description-item>
+          <arc-description-item term="Priority"><span id="app-sheet-priority"></span></arc-description-item>
+          <arc-description-item term="Estimate"><span id="app-sheet-points"></span></arc-description-item>
+        </arc-description-list>
+        <p class="app-sheet__body" id="app-sheet-body"></p>
+        <arc-timeline id="app-sheet-timeline"></arc-timeline>
+      </div>
+      <div slot="footer" class="app-sheet__foot">
+        <arc-button id="app-sheet-close" variant="ghost" size="sm">Close</arc-button>
+        <arc-button id="app-sheet-done" variant="primary" size="sm">Mark as done</arc-button>
+      </div>
+    </arc-sheet>
+
+    <arc-dialog id="app-new" heading="New issue" size="md">
+      <form class="app-new" id="app-new-form" novalidate>
+        <arc-input id="app-new-title" label="Title" placeholder="What needs doing?" required></arc-input>
+        <arc-select id="app-new-who" label="Assignee" value={appPeople[0]}>
+          {appPeople.map((p) => <arc-option value={p}>{p}</arc-option>)}
+        </arc-select>
+        <arc-select id="app-new-priority" label="Priority" value="Medium">
+          <arc-option value="Urgent">Urgent</arc-option>
+          <arc-option value="High">High</arc-option>
+          <arc-option value="Medium">Medium</arc-option>
+          <arc-option value="Low">Low</arc-option>
+        </arc-select>
+        <arc-textarea id="app-new-body" label="Description" rows="3" placeholder="Optional"></arc-textarea>
+      </form>
+      <div slot="footer" class="app-new__foot">
+        <arc-button id="app-new-cancel" variant="ghost" size="sm">Cancel</arc-button>
+        <arc-button id="app-new-create" variant="primary" size="sm">Create issue</arc-button>
+      </div>
+    </arc-dialog>
+
+    <arc-toast id="app-toast" position="bottom-right" duration="3200"></arc-toast>
+    <script is:inline type="application/json" id="app-data" set:html={JSON.stringify({ statuses: appStatuses, issues: appIssues })} />
 
     <!-- Yours: the server's render and your tokens, both live -->
     <section class="yours">
@@ -1409,6 +1417,23 @@ const jsonLd = {
     };
     $('app-new-create').addEventListener('click', create);
     $('app-new-form').addEventListener('submit', (e: Event) => { e.preventDefault(); create(); });
+
+    const wideBtn = $('app-wide');
+    const appSection = wideBtn?.closest<HTMLElement>('.app');
+    if (wideBtn && appSection) {
+      wideBtn.addEventListener('click', () => {
+        // Widening or narrowing the window reflows the page vertically; anchor
+        // the toggle button's viewport Y so the chrome doesn't jump away.
+        const before = wideBtn.getBoundingClientRect().top;
+        const wide = appSection.toggleAttribute('data-wide');
+        wideBtn.name = wide ? 'arrows-in-simple' : 'arrows-out-simple';
+        const label = wide ? 'Collapse tracker to container width' : 'Expand tracker to full width';
+        wideBtn.label = label;
+        wideBtn.title = label;
+        const delta = wideBtn.getBoundingClientRect().top - before;
+        if (delta) window.scrollBy({ top: delta, behavior: 'instant' });
+      });
+    }
 
     renderBoard();
 
@@ -2377,10 +2402,15 @@ const jsonLd = {
   /* ── App: the issue tracker ── */
   .app {
     position: relative;
+    container-type: inline-size;
     padding: var(--space-4xl) 0;
     overflow: clip;
     background:
       radial-gradient(ellipse 60% 40% at 70% 58%, rgba(var(--accent-primary-rgb), 0.07), rgba(var(--accent-primary-rgb), 0) 70%);
+  }
+
+  .app[data-wide] .app__window {
+    margin-inline: calc((100% - 100cqi) / 2 + var(--space-lg));
   }
 
   .app__window {
@@ -2415,6 +2445,10 @@ const jsonLd = {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--text-muted);
+  }
+
+  .app__wide {
+    margin-inline-start: auto;
   }
 
   .app__frame {
@@ -3054,6 +3088,14 @@ const jsonLd = {
     .mixer__row { justify-content: flex-start; }
     .hero__copy--center { max-width: 100%; }
     .hero__copy--center .hero__actions { align-self: center; }
+  }
+
+  /* At or below --max-width (1120px) the tracker already fills the container,
+     so the full-width toggle has no extra room to widen into. */
+  @media (max-width: 1120px) {
+    .app__wide {
+      display: none;
+    }
   }
 
   /* The tracker's rail drops under the work first, as a pair of panels */
