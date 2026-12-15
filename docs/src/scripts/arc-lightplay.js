@@ -19,11 +19,20 @@
  *     deepening, with zero configuration. No other colour appears.
  *   - Theme detection: html[data-theme="light"|"dark"], falling back to
  *     prefers-color-scheme.
- *   - Performance: the light renders at 0.75x into a texture (about twenty
- *     2D value-noise lookups per pixel, no raymarching); a second trivial
- *     pass draws it at native device pixels and adds the grain there, so the
- *     grain is crisp and the expensive pass costs about half. Paused when
- *     offscreen or tab-hidden; a static frame under prefers-reduced-motion.
+ *   - Performance:
+ *       * Pre-baked 256×256 tileable RG value-noise texture turns every 2D
+ *         value-noise lookup into a single hardware bilinear fetch (eliminating
+ *         ~84 procedural hashes/pixel and mobile mediump precision drift).
+ *       * Async shader compilation via KHR_parallel_shader_compile when
+ *         available (and parallel compile/link before status queries otherwise),
+ *         so WebGL startup never stalls page hydration or first paint.
+ *       * Pass 1 draws the light field at reduced resolution (with adaptive
+ *         downscaling on slow GPUs); Pass 2 composites at native device pixels
+ *         with crisp film grain and no redundant clear/blend pass.
+ *       * Scroll/resize DOM reads are coalesced into the rAF loop and skipped
+ *         while offscreen; theme uniforms upload only while easing.
+ *       * Paused when offscreen or tab-hidden; one static frame under
+ *         prefers-reduced-motion.
  *   - `quiet`: up to four elements (the copy, the top bar, a panel); the
  *     field defocuses behind them, re-measured on resize and scroll.
  *
@@ -31,77 +40,81 @@
  *   <canvas class="lightplay" data-lightplay></canvas>
  *   <script>
  *     import { initLightplay } from '../scripts/arc-lightplay.js';
- *     const dispose = initLightplay(document.querySelector('[data-lightplay]'));
- *     // call dispose() on teardown if the hero ever unmounts (SPA transitions)
+ *     const dispose = initLightplay(document.querySelector('[data-lightplay]'), {
+ *       onReady: () => hero.classList.add('hero--live'),
+ *     });
  *   </script>
  */
 
 const DEFAULTS = {
   quiet: [],           // up to four elements the field defocuses behind
-  igniteDur: 2.6,      // seconds for the light to come up on load
+  igniteDur: 2.2,      // seconds for the light to come up on load
   dprCap: 2,           // devicePixelRatio ceiling for the grain pass
-  lightScale: 0.75,    // light pass resolution relative to the grain pass
+  lightScale: 0.65,    // Pass 1 resolution relative to Pass 2
+  minLightScale: 0.42, // adaptive floor if sustained frame times exceed budget
+  maxLightWidth: 1440, // cap Pass 1 width so 4K/5K displays stay fast
+  onReady: null,       // called once the first compiled frame is painted
 };
+
+// Deterministic 256×256 RGBA value-noise tile (cached across SPA navigations).
+// Two independent channels (R, G) let domain-warp lookups read both axes in a
+// single hardware bilinear sample.
+let cachedNoiseData = null;
+function getNoiseData() {
+  if (cachedNoiseData) return cachedNoiseData;
+  const size = 256;
+  const data = new Uint8Array(size * size * 4);
+  // SplitMix32: fast, reproducible, artifact-free 8-bit uniform noise.
+  let s = 0x9e3779b9;
+  const next = () => {
+    s = (s + 0x9e3779b9) | 0;
+    let t = Math.imul(s ^ (s >>> 16), 0x85ebca6b);
+    t = Math.imul(t ^ (t >>> 13), 0xc2b2ae35);
+    return ((t ^ (t >>> 16)) >>> 24) & 255;
+  };
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] = next();
+    data[i + 1] = next();
+    data[i + 2] = next();
+    data[i + 3] = 255;
+  }
+  cachedNoiseData = data;
+  return data;
+}
 
 export function initLightplay(canvas, options = {}) {
   const o = { ...DEFAULTS, ...options };
-  const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true });
-  if (!gl) return () => {};
+  const gl = canvas.getContext('webgl', {
+    alpha: true,
+    antialias: false,
+    depth: false,
+    stencil: false,
+    premultipliedAlpha: true,
+    preserveDrawingBuffer: false,
+    powerPreference: 'default',
+  });
+  if (!gl) {
+    o.onReady?.();
+    return () => {};
+  }
+
+  const parallelExt = gl.getExtension('KHR_parallel_shader_compile');
 
   const VERT = `
     attribute vec2 a;
     void main(){ gl_Position = vec4(a, 0.0, 1.0); }
   `;
 
-  // The field itself. Reads q (aspect-corrected position), uv, aspect, t,
-  // igE (0 -> 1 load-in) and blur (0 -> 1 behind the copy); writes em.
-  const BODY = `
-      vec2 P = q * 1.25 + vec2(-t * 0.018, t * 0.011 - u_scroll * 0.4);
-      vec2 w = (vec2(n2(P * 0.7 + t * 0.028), n2(P * 0.7 + vec2(5.2, 1.3) - t * 0.023)) - 0.5) * 2.2;
-      // Chromatic aberration: R and B read everything a hair apart,
-      // wider toward the edges
-      vec2 ca = normalize(vec2(1.0, 0.6)) * (0.008 + length(uv - 0.5) * 0.012) * (1.0 + blur * 1.5);
-
-      // ---- filaments: out of focus behind the copy, a sharp vein opens
-      // into a broad, dim glow ----
-      float vx = mix(16.0, 2.2, blur), va = mix(1.1, 0.16, blur);
-      vec3 vein;
-      for (int k = 0; k < 3; k++){
-        vec2 pp = P * 1.6 + w + ca * (float(k) - 1.0) * 1.6;
-        float n = n2(pp) * 0.6 + n2(pp * 2.2 + 7.1) * 0.4;
-        float r = 1.0 - abs(n * 2.0 - 1.0);
-        float v = pow(r, vx) * va + pow(r, 5.0) * 0.18 * (1.0 - blur * 0.5);
-        if (k == 0) vein.r = v; else if (k == 1) vein.g = v; else vein.b = v;
-      }
-
-      // ---- gas, and the caustic shimmer that lives in it ----
-      float gas = smoothstep(0.22, 0.9, n2(P * 0.9 + w * 0.5 + 3.0));
-      vec2 pc = q * 2.4 + w * 0.45;
-      float m2 = fbm(pc * 1.31 + vec2(-t * 0.041, t * 0.057) + 3.7);
-      vec2 tc = vec2(t * 0.050, t * 0.033);
-      vec3 cs = vec3(fbm(pc + ca * 1.4 + tc), fbm(pc + tc), fbm(pc - ca * 1.4 + tc));
-      vec3 caus = pow(clamp(cs * m2 * 2.9, 0.0, 1.0), vec3(3.0));
-      caus = caus / (1.0 + caus * 0.6);
-
-      float region = mix(0.55, 1.0, smoothstep(0.15, 1.0, uv.x * 0.9 + uv.y * 0.3));
-      vec3 cg = mix(u_c1, u_c2, gas);
-      vec3 cv = mix(u_c2, u_c1, gas);
-      vec3 pale = vec3(dot(cv, vec3(0.333)));
-      em = cg * gas * 0.16;
-      em += cg * caus * (0.4 + gas * 0.8) * (1.0 - blur * 0.9);
-      em += (cv * 0.8 + pale * 0.45) * vein * (0.3 + gas * 1.1);
-      em *= region * igE * 1.5;
-      // Soft shoulder: highlights roll off instead of clipping to white
-      em = em / (1.0 + em * 0.55);
-      em += mix(u_c1, u_c2, uv.x) * (0.03 + blur * 0.02) * igE;
-  `;
-
+  // Pass 1: reduced-resolution plasma filaments + caustic shimmer + depth of field.
+  // Quiet boxes arrive pre-transformed as vec4(centerX, centerY, invHalfW, invHalfH)
+  // in UV space (invHalfW == 0 marks an unused slot), avoiding per-pixel divisions.
   const FRAG = `
     #ifdef GL_FRAGMENT_PRECISION_HIGH
     precision highp float;
     #else
     precision mediump float;
     #endif
+    uniform sampler2D u_noise;
     uniform vec2  u_res;
     uniform float u_time;
     uniform vec3  u_c1;
@@ -109,61 +122,110 @@ export function initLightplay(canvas, options = {}) {
     uniform float u_light;
     uniform float u_ignite;
     uniform float u_scroll;
-    uniform vec4  u_quiet[4]; // uv boxes the field defocuses behind (x0, y0, x1, y1)
+    uniform vec4  u_quiet[4];
 
-    float h2(vec2 p){
-      p = fract(p * vec2(123.34, 456.21));
-      p += dot(p, p + 45.32);
-      return fract(p.x * p.y);
+    const float INV_256 = 1.0 / 256.0;
+    const vec2  CA_DIR  = vec2(0.8574929, 0.5144958); // normalize(vec2(1.0, 0.6))
+
+    // Hardware-accelerated smoothstepped 2D value noise via 256x256 REPEAT tile.
+    // Returns two independent noise channels (.r and .g) in one bilinear fetch.
+    vec2 n2rg(vec2 p){
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return texture2D(u_noise, (i + u + 0.5) * INV_256).rg;
     }
     float n2(vec2 p){
-      vec2 i = floor(p), f = fract(p);
-      vec2 u = f * f * (3.0 - 2.0 * f);
-      return mix(mix(h2(i),             h2(i + vec2(1,0)), u.x),
-                 mix(h2(i + vec2(0,1)), h2(i + vec2(1,1)), u.x), u.y);
+      return n2rg(p).r;
     }
     float fbm(vec2 p){
-      float v = 0.0, a = 0.5;
-      for (int i = 0; i < 3; i++){ v += a * n2(p); p = p * 2.07 + vec2(13.7, 5.1); a *= 0.5; }
+      float v = 0.5 * n2(p);
+      p = p * 2.07 + vec2(13.7, 5.1);
+      v += 0.25 * n2(p);
+      p = p * 2.07 + vec2(13.7, 5.1);
+      v += 0.125 * n2(p);
       return v;
     }
 
     void main(){
-      vec2 frag = gl_FragCoord.xy;
-      vec2 uv = frag / u_res;
+      vec2 uv = gl_FragCoord.xy / u_res;
       float aspect = u_res.x / u_res.y;
       vec2 q = vec2(uv.x * aspect, uv.y);
       float t = u_time;
       float igE = u_ignite * u_ignite * (3.0 - 2.0 * u_ignite);
-      // ---- depth of field: behind the copy the field is out of focus.
-      // The body reads this to soften its sharp detail rather than darken,
-      // so the light stays alive around the text with nothing hard to
-      // fight the letters.
-      // The zone is a superellipse around each box, not the box: a flat
-      // rectangle with a feathered rim showed its straight edges wherever
-      // the copy was wide. Distance is normalized to the box plus a fixed
-      // pad, so a big box gets a long falloff and a thin one (the top bar)
-      // still fades out over a real distance instead of a hard line.
+
+      // ---- depth of field behind quiet boxes (superellipse p=3) ----
+      // Pre-scaled inverse radii arrive in b.zw; comparing n^3 against 0.6^3
+      // (0.216) and 1.3^3 (2.197) avoids pow(..., 1/3) for most of the screen.
       float blur = 0.0;
       for (int i = 0; i < 4; i++){
         vec4 b = u_quiet[i];
-        vec2 qc = (b.xy + b.zw) * 0.5;
-        vec2 hs = abs(b.zw - b.xy) * 0.5 * vec2(aspect, 1.0);
-        vec2 n = abs(uv - qc) * vec2(aspect, 1.0) / (hs + 0.12);
-        float d = pow(pow(n.x, 3.0) + pow(n.y, 3.0), 1.0 / 3.0);
-        blur = max(blur, (1.0 - smoothstep(0.6, 1.3, d)) * step(0.0001, hs.x));
+        if (b.z > 0.0){
+          vec2 n = abs(uv - b.xy) * b.zw;
+          float n3 = n.x * n.x * n.x + n.y * n.y * n.y;
+          if (n3 < 2.197){
+            float bval = n3 <= 0.216 ? 1.0 : 1.0 - smoothstep(0.6, 1.3, pow(n3, 0.3333333));
+            blur = max(blur, bval);
+          }
+        }
       }
 
-      vec3 em = vec3(0.0);
-      ${BODY}
+      vec2 P = q * 1.25 + vec2(-t * 0.018, t * 0.011 - u_scroll * 0.4);
+      // Two independent warp axes in two fetches (different drift velocities)
+      vec2 w = (vec2(n2rg(P * 0.7 + t * 0.028).r, n2rg(P * 0.7 - t * 0.023).g) - 0.5) * 2.2;
+      vec2 ca = CA_DIR * (0.008 + length(uv - 0.5) * 0.012) * (1.0 + blur * 1.5);
 
-      float vig = pow(16.0 * uv.x * uv.y * (1.0 - uv.x) * (1.0 - uv.y), 0.28);
+      // ---- filaments: sharp veins open into broad dim glows behind copy ----
+      float vx = mix(16.0, 2.2, blur);
+      float va = mix(1.1, 0.16, blur);
+      float baseAmp = 0.18 * (1.0 - blur * 0.5);
+      vec2 pBase = P * 1.6 + w;
+      vec2 caStep = ca * 1.6;
+      vec3 vein;
+      for (int k = 0; k < 3; k++){
+        vec2 pp = pBase + caStep * (float(k) - 1.0);
+        float n = n2(pp) * 0.6 + n2(pp * 2.2 + 7.1) * 0.4;
+        float r = max(1.0 - abs(n * 2.0 - 1.0), 1e-4);
+        float r2 = r * r;
+        float v = pow(r, vx) * va + (r2 * r2 * r) * baseAmp;
+        if (k == 0) vein.r = v; else if (k == 1) vein.g = v; else vein.b = v;
+      }
+
+      // ---- gas and caustic shimmer ----
+      float gas = smoothstep(0.22, 0.9, n2(P * 0.9 + w * 0.5 + 3.0));
+      float causWeight = (0.4 + gas * 0.8) * (1.0 - blur * 0.9);
+      vec3 caus = vec3(0.0);
+      if (causWeight > 0.01){
+        vec2 pc = q * 2.4 + w * 0.45;
+        float m2 = fbm(pc * 1.31 + vec2(-t * 0.041, t * 0.057) + 3.7);
+        vec2 tc = vec2(t * 0.050, t * 0.033);
+        vec2 caC = ca * 1.4;
+        vec3 cs = vec3(fbm(pc + caC + tc), fbm(pc + tc), fbm(pc - caC + tc));
+        vec3 c3 = clamp(cs * m2 * 2.9, 0.0, 1.0);
+        caus = c3 * c3 * c3;
+        caus = caus / (1.0 + caus * 0.6);
+      }
+
+      float region = mix(0.55, 1.0, smoothstep(0.15, 1.0, uv.x * 0.9 + uv.y * 0.3));
+      vec3 cg = mix(u_c1, u_c2, gas);
+      vec3 cv = mix(u_c2, u_c1, gas);
+      vec3 pale = vec3(dot(cv, vec3(0.3333333)));
+      vec3 em = cg * gas * 0.16;
+      em += cg * caus * causWeight;
+      em += (cv * 0.8 + pale * 0.45) * vein * (0.3 + gas * 1.1);
+      em *= region * igE * 1.5;
+      // Soft shoulder: highlights roll off instead of clipping to white
+      em = em / (1.0 + em * 0.55);
+      em += mix(u_c1, u_c2, uv.x) * (0.03 + blur * 0.02) * igE;
+
+      float vigRaw = 16.0 * uv.x * uv.y * (1.0 - uv.x) * (1.0 - uv.y);
+      float vig = vigRaw > 0.0 ? pow(vigRaw, 0.28) : 0.0;
       em *= mix(0.7, 1.0, vig) * (1.0 - u_scroll * 0.4);
-      // Edge fades. The bottom one is long and gentle, but must still reach
-      // zero at the edge or the hero shows a seam against the page. The top
-      // one is shorter and only dims, since nothing sits above the hero.
-      float feather = pow(smoothstep(0.0, 0.36, uv.y), 0.7)
-                    * mix(0.4, 1.0, pow(smoothstep(0.0, 0.22, 1.0 - uv.y), 0.7));
+      // Edge fades: bottom reaches zero cleanly so there is no seam against the page
+      float syBot = smoothstep(0.0, 0.36, uv.y);
+      float syTop = smoothstep(0.0, 0.22, 1.0 - uv.y);
+      float feather = (syBot > 0.0 ? pow(syBot, 0.7) : 0.0)
+                    * mix(0.4, 1.0, syTop > 0.0 ? pow(syTop, 0.7) : 0.0);
 
       float luma = dot(em, vec3(0.299, 0.587, 0.114));
       float a; vec3 rgb;
@@ -180,9 +242,8 @@ export function initLightplay(canvas, options = {}) {
     }
   `;
 
-  // Pass 2, at native device pixels: put the reduced-resolution light on the
-  // screen and add the grain one real pixel at a time. The grain also
-  // dithers away the 8-bit banding the smooth gradients would otherwise show.
+  // Pass 2, at native device pixels: upsample the light texture and apply
+  // crisp 1px film grain (which also dithers away 8-bit gradient banding).
   const GRAIN = `
     #ifdef GL_FRAGMENT_PRECISION_HIGH
     precision highp float;
@@ -190,12 +251,10 @@ export function initLightplay(canvas, options = {}) {
     precision mediump float;
     #endif
     uniform sampler2D u_tex;
-    uniform vec2  u_res;
-    uniform vec2  u_seed;     // new every 1/24 s, always small
+    uniform vec2  u_invRes;
+    uniform vec2  u_seed;
     uniform float u_light;
 
-    // Hash without sine (Dave Hoskins): stable over the whole screen, no
-    // lattice or banding at large coordinates
     float hash(vec2 p){
       vec3 p3 = fract(vec3(p.xyx) * 0.1031);
       p3 += dot(p3, p3.yzx + 33.33);
@@ -203,7 +262,7 @@ export function initLightplay(canvas, options = {}) {
     }
 
     void main(){
-      vec4 c = texture2D(u_tex, gl_FragCoord.xy / u_res);
+      vec4 c = texture2D(u_tex, gl_FragCoord.xy * u_invRes);
       float luma = dot(c.rgb, vec3(0.299, 0.587, 0.114));
       float gr = hash(gl_FragCoord.xy + u_seed) - 0.5;
       float amt = (0.010 + luma * 0.07) * (u_light > 0.5 ? 0.5 : 1.0);
@@ -211,112 +270,201 @@ export function initLightplay(canvas, options = {}) {
     }
   `;
 
-  // ---------------- GL setup ----------------
-  function compile(type, src){
+  // ---------------- GL setup (parallel compile/link) ----------------
+  function startShader(type, src){
     const sh = gl.createShader(type);
-    gl.shaderSource(sh, src); gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS))
-      throw new Error(gl.getShaderInfoLog(sh));
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
     return sh;
   }
-  const vs = compile(gl.VERTEX_SHADER, VERT);
-  function program(src){
+  function startProgram(vs, fs){
     const p = gl.createProgram();
     gl.attachShader(p, vs);
-    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, src));
+    gl.attachShader(p, fs);
     gl.bindAttribLocation(p, 0, 'a');
     gl.linkProgram(p);
-    const U = n => gl.getUniformLocation(p, n);
-    return { p, U };
+    return p;
   }
-  const L = program(FRAG), G = program(GRAIN);
+
+  // Kick off all compiles and links together without querying status yet, so
+  // ANGLE / driver threads compile both programs in parallel off the main thread.
+  const vs = startShader(gl.VERTEX_SHADER, VERT);
+  const fsL = startShader(gl.FRAGMENT_SHADER, FRAG);
+  const fsG = startShader(gl.FRAGMENT_SHADER, GRAIN);
+  const pL = startProgram(vs, fsL);
+  const pG = startProgram(vs, fsG);
 
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  gl.clearColor(0, 0, 0, 0);
+  gl.disable(gl.BLEND);
+  gl.disable(gl.DEPTH_TEST);
 
-  const u_res = L.U('u_res'), u_time = L.U('u_time'),
-        u_c1 = L.U('u_c1'), u_c2 = L.U('u_c2'), u_light = L.U('u_light'),
-        u_ignite = L.U('u_ignite'), u_scroll = L.U('u_scroll'), u_quiet = L.U('u_quiet[0]');
-  const g_tex = G.U('u_tex'), g_res = G.U('u_res'), g_seed = G.U('u_seed'), g_light = G.U('u_light');
+  // Tileable 256×256 value-noise texture bound permanently to TEXTURE1
+  const noiseTex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, noiseTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, getNoiseData());
 
-  // The reduced-resolution target the light pass draws into
+  // Reduced-resolution FBO texture bound permanently to TEXTURE0
   const tex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const fbo = gl.createFramebuffer();
+
+  let u_noise, u_res, u_time, u_c1, u_c2, u_light, u_ignite, u_scroll, u_quiet;
+  let g_tex, g_invRes, g_seed, g_light;
+  let programsReady = false;
+  let failed = false;
+  let readyFired = false;
+  let contextLost = false;
   let lw = 1, lh = 1;
+  let currentScale = o.lightScale;
+
+  function finishPrograms(){
+    if (programsReady) return true;
+    if (failed) return false;
+    if (parallelExt) {
+      const doneL = gl.getProgramParameter(pL, parallelExt.COMPLETION_STATUS_KHR);
+      const doneG = gl.getProgramParameter(pG, parallelExt.COMPLETION_STATUS_KHR);
+      if (!doneL || !doneG) return false;
+    }
+    if (!gl.getProgramParameter(pL, gl.LINK_STATUS)) {
+      console.error('arc-lightplay light program:', gl.getProgramInfoLog(pL), gl.getShaderInfoLog(fsL));
+      failed = true;
+      o.onReady?.();
+      return false;
+    }
+    if (!gl.getProgramParameter(pG, gl.LINK_STATUS)) {
+      console.error('arc-lightplay grain program:', gl.getProgramInfoLog(pG), gl.getShaderInfoLog(fsG));
+      failed = true;
+      o.onReady?.();
+      return false;
+    }
+    // Detach and delete shaders now that programs are linked
+    gl.detachShader(pL, vs); gl.detachShader(pL, fsL);
+    gl.detachShader(pG, vs); gl.detachShader(pG, fsG);
+    gl.deleteShader(vs); gl.deleteShader(fsL); gl.deleteShader(fsG);
+
+    u_noise = gl.getUniformLocation(pL, 'u_noise');
+    u_res = gl.getUniformLocation(pL, 'u_res');
+    u_time = gl.getUniformLocation(pL, 'u_time');
+    u_c1 = gl.getUniformLocation(pL, 'u_c1');
+    u_c2 = gl.getUniformLocation(pL, 'u_c2');
+    u_light = gl.getUniformLocation(pL, 'u_light');
+    u_ignite = gl.getUniformLocation(pL, 'u_ignite');
+    u_scroll = gl.getUniformLocation(pL, 'u_scroll');
+    u_quiet = gl.getUniformLocation(pL, 'u_quiet[0]');
+
+    g_tex = gl.getUniformLocation(pG, 'u_tex');
+    g_invRes = gl.getUniformLocation(pG, 'u_invRes');
+    g_seed = gl.getUniformLocation(pG, 'u_seed');
+    g_light = gl.getUniformLocation(pG, 'u_light');
+
+    // Bind static texture-unit assignments once
+    gl.useProgram(pL);
+    gl.uniform1i(u_noise, 1);
+    gl.useProgram(pG);
+    gl.uniform1i(g_tex, 0);
+
+    programsReady = true;
+    sizeDirty = true;
+    quietDirty = true;
+    themeDirty = true;
+    return true;
+  }
 
   // ---------------- theme ----------------
-  function parseColor(str){
+  function parseColor(str, out){
     str = str.trim();
     let m = str.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/);
-    if (m) return [m[1]/255, m[2]/255, m[3]/255];
+    if (m){ out[0] = m[1] / 255; out[1] = m[2] / 255; out[2] = m[3] / 255; return; }
     m = str.match(/^#([0-9a-f]{6})$/i);
     if (m){
       const n = parseInt(m[1], 16);
-      return [(n>>16 & 255)/255, (n>>8 & 255)/255, (n & 255)/255];
+      out[0] = ((n >> 16) & 255) / 255;
+      out[1] = ((n >> 8) & 255) / 255;
+      out[2] = (n & 255) / 255;
+      return;
     }
     m = str.match(/^#([0-9a-f]{3})$/i);
     if (m){
       const h = m[1];
-      return [parseInt(h[0]+h[0],16)/255, parseInt(h[1]+h[1],16)/255, parseInt(h[2]+h[2],16)/255];
+      out[0] = parseInt(h[0] + h[0], 16) / 255;
+      out[1] = parseInt(h[1] + h[1], 16) / 255;
+      out[2] = parseInt(h[2] + h[2], 16) / 255;
+      return;
     }
-    return [0.3, 0.5, 0.97];
+    out[0] = 0.3; out[1] = 0.5; out[2] = 0.97;
   }
-  // Theme changes are eased, not cut. The page's own CSS transitions its
-  // colors, and a shader that snapped to the new accents or scheme on the
-  // next frame read as a flicker against it: most of all while the hue
-  // dial streams values, and on a light/dark switch, where the whole field
-  // inverted in one frame. syncTheme sets targets; the frame loop chases
-  // them. The first read, and reduced motion, snap.
-  const cur = { c1: [0, 0, 0], c2: [0, 0, 0], light: 0 };
-  const tgt = { c1: [0, 0, 0], c2: [0, 0, 0], light: 0 };
+
+  // Pre-allocated typed buffers — zero per-frame JS array allocations.
+  const curC1 = new Float32Array(3);
+  const curC2 = new Float32Array(3);
+  const tgtC1 = new Float32Array(3);
+  const tgtC2 = new Float32Array(3);
+  let curLight = 0, tgtLight = 0;
   let themeSeeded = false;
+  let themeSettled = true;
+  let themeDirty = true;
+
   function syncTheme(){
     const cs = getComputedStyle(document.documentElement);
     const attr = document.documentElement.dataset.theme;
     const light = attr === 'light' || attr === 'dark' ? attr === 'light'
                 : !matchMedia('(prefers-color-scheme: dark)').matches;
-    tgt.c1 = parseColor(cs.getPropertyValue('--accent-primary'));
-    tgt.c2 = parseColor(cs.getPropertyValue('--accent-secondary'));
-    tgt.light = light ? 1 : 0;
+    parseColor(cs.getPropertyValue('--accent-primary'), tgtC1);
+    parseColor(cs.getPropertyValue('--accent-secondary'), tgtC2);
+    tgtLight = light ? 1 : 0;
     if (!themeSeeded || staticMode){
       themeSeeded = true;
-      cur.c1 = tgt.c1.slice(); cur.c2 = tgt.c2.slice(); cur.light = tgt.light;
+      curC1.set(tgtC1); curC2.set(tgtC2); curLight = tgtLight;
+      themeSettled = true;
+    } else {
+      themeSettled = false;
     }
-    uploadTheme();
+    themeDirty = true;
     kick();
   }
+
   function uploadTheme(){
-    gl.useProgram(L.p);
-    gl.uniform3fv(u_c1, cur.c1);
-    gl.uniform3fv(u_c2, cur.c2);
-    gl.uniform1f(u_light, cur.light);
-    gl.useProgram(G.p);
-    gl.uniform1f(g_light, cur.light);
+    if (!programsReady) return;
+    gl.useProgram(pL);
+    gl.uniform3fv(u_c1, curC1);
+    gl.uniform3fv(u_c2, curC2);
+    gl.uniform1f(u_light, curLight);
+    gl.useProgram(pG);
+    gl.uniform1f(g_light, curLight);
+    themeDirty = false;
   }
-  // One step toward the targets; dt in seconds, ~200ms to settle
+
+  // In-place exponential easing (~200ms to settle); stops uploading once settled.
   function stepTheme(dt){
+    if (themeSettled) return;
     const k = 1 - Math.exp(-dt / 0.07);
     let moving = false;
-    const mix = (a, b) => {
-      const v = a + (b - a) * k;
-      if (Math.abs(b - v) > 1e-3) { moving = true; return v; }
-      return b;
-    };
-    cur.c1 = cur.c1.map((v, i) => mix(v, tgt.c1[i]));
-    cur.c2 = cur.c2.map((v, i) => mix(v, tgt.c2[i]));
-    cur.light = mix(cur.light, tgt.light);
-    uploadTheme();
-    return moving;
+    for (let i = 0; i < 3; i++){
+      const v1 = curC1[i] + (tgtC1[i] - curC1[i]) * k;
+      if (Math.abs(tgtC1[i] - v1) > 1e-3){ curC1[i] = v1; moving = true; } else curC1[i] = tgtC1[i];
+      const v2 = curC2[i] + (tgtC2[i] - curC2[i]) * k;
+      if (Math.abs(tgtC2[i] - v2) > 1e-3){ curC2[i] = v2; moving = true; } else curC2[i] = tgtC2[i];
+    }
+    const vl = curLight + (tgtLight - curLight) * k;
+    if (Math.abs(tgtLight - vl) > 1e-3){ curLight = vl; moving = true; } else curLight = tgtLight;
+    themeSettled = !moving;
+    themeDirty = true;
   }
+
   const themeObs = new MutationObserver(() => { syncTheme(); if (staticMode) drawOnce(); });
   themeObs.observe(document.documentElement,
     { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
@@ -324,152 +472,252 @@ export function initLightplay(canvas, options = {}) {
   const onScheme = () => { syncTheme(); if (staticMode) drawOnce(); };
   schemeMQ.addEventListener('change', onScheme);
 
-  // ---------------- sizing / input / loop ----------------
-  // Returns whether the drawing buffer was reallocated. Reallocating clears
-  // it, so the caller redraws at once: waiting for the next animation frame
-  // put one empty frame on screen, a flash on every layout change.
-  function resize(){
+  // ---------------- sizing / coalesced layout reads / loop ----------------
+  let sizeDirty = true;
+  let quietDirty = true;
+  let scrollDirty = true;
+  let scroll = 0;
+
+  function applyResize(){
+    if (!programsReady) return false;
     const dpr = Math.min(devicePixelRatio || 1, o.dprCap);
-    const w = Math.max(1, Math.round(canvas.clientWidth  * dpr));
+    const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
     const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
-    if (canvas.width !== w || canvas.height !== h){
-      canvas.width = w; canvas.height = h;
-      lw = Math.max(1, Math.round(w * o.lightScale));
-      lh = Math.max(1, Math.round(h * o.lightScale));
+    const targetLw = Math.max(1, Math.min(o.maxLightWidth, Math.round(w * currentScale)));
+    const targetLh = Math.max(1, Math.round(h * (targetLw / w)));
+    sizeDirty = false;
+    if (canvas.width !== w || canvas.height !== h || lw !== targetLw || lh !== targetLh){
+      canvas.width = w;
+      canvas.height = h;
+      lw = targetLw;
+      lh = targetLh;
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, lw, lh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.useProgram(L.p);
+      gl.useProgram(pL);
       gl.uniform2f(u_res, lw, lh);
-      gl.useProgram(G.p);
-      gl.uniform2f(g_res, w, h);
-      gl.uniform1i(g_tex, 0);
+      gl.useProgram(pG);
+      gl.uniform2f(g_invRes, 1 / w, 1 / h);
       return true;
     }
     return false;
   }
-  // The focus boxes, in the canvas's uv space (y up). A missing or hidden
-  // element sends a zero-size box, which the shader reads as "nothing here".
+
+  // Quiet boxes precomputed on CPU as vec4(centerX, centerY, aspect/(hsX+0.12), 1/(hsY+0.12))
   const quietEls = [].concat(o.quiet ?? []).filter(Boolean).slice(0, 4);
   const quietBoxes = new Float32Array(16);
-  function measureQuiet(){
+  function applyMeasurements(){
+    if (!programsReady) return;
+    if (!scrollDirty && !quietDirty) return;
     const cr = canvas.getBoundingClientRect();
-    quietBoxes.fill(0);
-    if (cr.width >= 1) quietEls.forEach((el, i) => {
-      const r = el.getBoundingClientRect();
-      if (r.width < 1) return;
-      quietBoxes.set([(r.left - cr.left) / cr.width, 1 - (r.bottom - cr.top) / cr.height,
-                      (r.right - cr.left) / cr.width, 1 - (r.top - cr.top) / cr.height], i * 4);
-    });
-    gl.useProgram(L.p);
-    gl.uniform4fv(u_quiet, quietBoxes);
+    if (scrollDirty){
+      scroll = Math.min(Math.max(-cr.top / Math.max(cr.height, 1), 0), 1);
+      scrollDirty = false;
+    }
+    if (quietDirty){
+      quietBoxes.fill(0);
+      if (cr.width >= 1 && cr.height >= 1){
+        const aspect = cr.width / cr.height;
+        for (let i = 0; i < quietEls.length; i++){
+          const r = quietEls[i].getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) continue;
+          const x0 = (r.left - cr.left) / cr.width;
+          const y0 = 1 - (r.bottom - cr.top) / cr.height;
+          const x1 = (r.right - cr.left) / cr.width;
+          const y1 = 1 - (r.top - cr.top) / cr.height;
+          const hsX = Math.abs(x1 - x0) * 0.5 * aspect;
+          const hsY = Math.abs(y1 - y0) * 0.5;
+          if (hsX <= 0.0001) continue;
+          const off = i * 4;
+          quietBoxes[off] = (x0 + x1) * 0.5;
+          quietBoxes[off + 1] = (y0 + y1) * 0.5;
+          quietBoxes[off + 2] = aspect / (hsX + 0.12);
+          quietBoxes[off + 3] = 1 / (hsY + 0.12);
+        }
+      }
+      gl.useProgram(pL);
+      gl.uniform4fv(u_quiet, quietBoxes);
+      quietDirty = false;
+    }
   }
+
   const onResize = () => {
-    const realloc = resize();
-    measureQuiet();
-    if (staticMode || realloc) drawOnce();
+    sizeDirty = true;
+    quietDirty = true;
+    scrollDirty = true;
+    if (staticMode){
+      drawOnce();
+    } else if (visible && programsReady && !contextLost){
+      // If canvas backing store reallocates, redraw immediately so resize never flashes empty
+      if (applyResize()){
+        applyMeasurements();
+        draw(now());
+      }
+    }
   };
-  addEventListener('resize', onResize);
-  // The canvas's own box, not the window's: the hero changes size after init
-  // — custom elements upgrade, the code window hydrates, fonts land — and a
-  // window listener hears none of it.
+  addEventListener('resize', onResize, { passive: true });
   const ro = new ResizeObserver(onResize);
   ro.observe(canvas);
   quietEls.forEach((el) => ro.observe(el));
 
-  let scroll = 0;
   const onScroll = () => {
-    const r = canvas.getBoundingClientRect();
-    scroll = Math.min(Math.max(-r.top / Math.max(r.height, 1), 0), 1);
-    // A fixed top bar moves against the hero as the page scrolls
-    if (quietEls.length) measureQuiet();
+    scrollDirty = true;
+    if (quietEls.length) quietDirty = true;
+    if (staticMode && visible) drawOnce();
   };
   addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
 
-  const t0 = performance.now();
-  const now = () => (performance.now() - t0) / 1000;
+  const onContextLost = (e) => {
+    e.preventDefault();
+    contextLost = true;
+    if (raf){ cancelAnimationFrame(raf); raf = 0; }
+  };
+  canvas.addEventListener('webglcontextlost', onContextLost);
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let staticMode = reduced.matches;
-  const onReduced = e => { staticMode = e.matches; kick(); };
+  const onReduced = (e) => { staticMode = e.matches; kick(); };
   reduced.addEventListener('change', onReduced);
 
   let visible = true, raf = 0, disposed = false;
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; kick(); });
+  const io = new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible){ scrollDirty = true; quietDirty = true; }
+    kick();
+  });
   io.observe(canvas);
   const onVis = () => kick();
   document.addEventListener('visibilitychange', onVis);
 
-  // The load-in runs on the animation clock, so a hero that loads offscreen
-  // or in a background tab still gets it the first time it is seen.
+  const t0 = performance.now();
+  const now = () => (performance.now() - t0) / 1000;
+
+  // Ignition starts at exact 0 on the first rendered frame (never jumping ahead
+  // if shader compilation or page hydration took a moment before frame 1).
   let ignite = 0;
-  let lastT = 0;
+  let lastT = -1;
+  // Adaptive resolution guard: step down Pass 1 scale if sustained frame times
+  // exceed 24ms (~42fps) after load settles.
+  let slowFrames = 0;
+  let warmFrames = 0;
+
   function draw(t){
-    // Pass 1: the light, at reduced resolution, into the texture
+    if (!programsReady || contextLost) return;
+    if (sizeDirty) applyResize();
+    applyMeasurements();
+    if (themeDirty) uploadTheme();
+
+    // Pass 1: reduced-resolution light field into FBO
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.viewport(0, 0, lw, lh);
-    gl.disable(gl.BLEND);
-    gl.useProgram(L.p);
+    gl.useProgram(pL);
     gl.uniform1f(u_time, t);
     gl.uniform1f(u_ignite, staticMode ? 1 : ignite);
     gl.uniform1f(u_scroll, scroll);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    // Pass 2: onto the screen at native pixels, with the grain
+
+    // Pass 2: native-pixel composite + crisp film grain (fullscreen overwrite,
+    // no blend or clear needed)
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(G.p);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.useProgram(pG);
     const k = Math.floor(t * 24);
     gl.uniform2f(g_seed, (k * 37) % 997, (k * 61) % 991);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    if (!readyFired){
+      readyFired = true;
+      o.onReady?.();
+    }
   }
+
   function frame(){
     raf = 0;
-    if (disposed || !visible || document.hidden || staticMode) return;
+    if (disposed || failed || contextLost || !visible || document.hidden) return;
+    if (!programsReady){
+      if (!finishPrograms()){
+        if (!failed) raf = requestAnimationFrame(frame);
+        return;
+      }
+      if (staticMode){
+        draw(now());
+        return;
+      }
+    }
+    if (staticMode) return;
+
     const t = now();
-    // A looser step cap than a physics loop would use: at a low frame rate a
-    // 50ms cap would stretch the load-in into a crawl
-    const dt = Math.min(t - lastT, 0.25);
+    const dt = lastT < 0 ? 0 : Math.min(t - lastT, 0.1);
+    lastT = t;
+
+    // Adaptive downscale on slow GPUs after the first 20 warm-up frames
+    if (warmFrames < 20){
+      warmFrames++;
+    } else if (dt > 0.026 && currentScale > o.minLightScale){
+      if (++slowFrames >= 12){
+        currentScale = Math.max(o.minLightScale, +(currentScale - 0.12).toFixed(2));
+        sizeDirty = true;
+        slowFrames = 0;
+      }
+    } else {
+      slowFrames = Math.max(0, slowFrames - 1);
+    }
+
     ignite = Math.min(ignite + dt / o.igniteDur, 1);
     stepTheme(dt);
-    lastT = t;
     draw(t);
     raf = requestAnimationFrame(frame);
   }
+
   function drawOnce(){
-    if (disposed) return;
+    if (disposed || failed || contextLost) return;
+    if (!programsReady){
+      if (!raf) raf = requestAnimationFrame(frame);
+      return;
+    }
     draw(now());
   }
+
   function kick(){
-    if (disposed) return;
-    if (staticMode){ if (raf) cancelAnimationFrame(raf), raf = 0; drawOnce(); return; }
-    if (!raf && visible && !document.hidden){ lastT = now(); raf = requestAnimationFrame(frame); }
+    if (disposed || failed || contextLost) return;
+    if (staticMode){
+      if (raf){ cancelAnimationFrame(raf); raf = 0; }
+      drawOnce();
+      return;
+    }
+    if (!raf && visible && !document.hidden){
+      lastT = -1;
+      raf = requestAnimationFrame(frame);
+    }
   }
 
-  resize();
-  measureQuiet();
   syncTheme();
   kick();
 
   return function dispose(){
     disposed = true;
-    if (raf) cancelAnimationFrame(raf);
+    if (raf){ cancelAnimationFrame(raf); raf = 0; }
     removeEventListener('resize', onResize);
     removeEventListener('scroll', onScroll);
+    canvas.removeEventListener('webglcontextlost', onContextLost);
     reduced.removeEventListener('change', onReduced);
     schemeMQ.removeEventListener('change', onScheme);
     document.removeEventListener('visibilitychange', onVis);
     themeObs.disconnect();
     io.disconnect();
     ro.disconnect();
-    const ext = gl.getExtension('WEBGL_lose_context');
-    if (ext) ext.loseContext();
+    if (!contextLost){
+      gl.deleteTexture(tex);
+      gl.deleteTexture(noiseTex);
+      gl.deleteFramebuffer(fbo);
+      gl.deleteBuffer(buf);
+      gl.deleteProgram(pL);
+      gl.deleteProgram(pG);
+      const ext = gl.getExtension('WEBGL_lose_context');
+      if (ext) ext.loseContext();
+    }
   };
 }
