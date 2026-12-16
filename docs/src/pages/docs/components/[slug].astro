@@ -171,12 +171,13 @@ const headings = removed
 
 <DocsLayout
   title={component.name}
-  htmlTitle={`${component.name}: Web Component | ARC UI`}
+  htmlTitle={removed ? `${component.name} (Removed) | ARC UI` : `${component.name} — Lit, React, Vue & Svelte Component | ARC UI`}
   description={component.description}
   activeSlug={component.slug}
   headings={headings}
   breadcrumbs={[{ label: 'Components', href: '/docs/components' }, { label: component.name }]}
   articleSchema={false}
+  noindex={removed ? 'follow' : false}
 >
   <div class="component-page">
     <!-- Header -->
@@ -517,12 +518,12 @@ const headings = removed
     </nav>
   </div>
 
-  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  {!removed && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
 </DocsLayout>
 
 <!-- Client-side: register WCs and populate live previews -->
 <script>
-  import { iconRegistry } from '@arclux/arc-ui';
+  import { iconRegistry } from '@arclux/arc-ui/icon-registry';
   // Both icon packs are registered by BaseLayout; the shell shows named
   // glyphs on every page, not just this one.
 

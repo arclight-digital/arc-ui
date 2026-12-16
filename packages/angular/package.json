@@ -20,9 +20,14 @@
   },
   "license": "MIT",
   "keywords": [
+    "arc-ui",
     "angular",
+    "ui-components",
+    "component-library",
     "web-components",
+    "lit",
     "design-system",
+    "dark-mode",
     "arclight"
   ],
   "repository": {

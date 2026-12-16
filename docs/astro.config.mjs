@@ -1,7 +1,18 @@
+import fs from 'node:fs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import arcDsd from './integrations/arc-dsd.mjs';
+import arcLoaders from './integrations/arc-loaders.mjs';
 import searchIndex from './integrations/search-index.mjs';
+
+// Tombstone pages stay live for old bookmarks/links, but are marked
+// `noindex, follow` and excluded from the sitemap so removed names (Modal,
+// Table, Snackbar, …) don't dilute index quality or compete with replacements.
+const removedSlugs = new Set(
+  [...fs.readFileSync(new URL('./src/data/removed.ts', import.meta.url), 'utf-8').matchAll(/slug:\s*'([^']+)'/g)].map(
+    (m) => m[1],
+  ),
+);
 
 export default defineConfig({
   site: 'https://arcui.dev',
@@ -24,12 +35,20 @@ export default defineConfig({
       // /docs/ is a redirect stub — keep it out of the index. /dev/ is empty
       // right now; the guard stays so the next throwaway eyeballing page is
       // excluded by existing, rather than by someone remembering this.
-      filter: (page) =>
-        page !== 'https://arcui.dev/docs/' &&
-        !page.includes('/dev/') &&
-        // The synthesizer moved to /synth; this path is a noindex redirect stub
-        // kept for old links, and listing it would compete with the real page.
-        !page.startsWith('https://arcui.dev/docs/theme-synthesizer'),
+      filter: (page) => {
+        if (
+          page === 'https://arcui.dev/docs/' ||
+          page.includes('/dev/') ||
+          // The synthesizer moved to /synth; this path is a noindex redirect stub
+          // kept for old links, and listing it would compete with the real page.
+          page.startsWith('https://arcui.dev/docs/theme-synthesizer')
+        ) {
+          return false;
+        }
+        const compMatch = page.match(/^https:\/\/arcui\.dev\/docs\/components\/([^/]+)\/?$/);
+        if (compMatch && removedSlugs.has(compMatch[1])) return false;
+        return true;
+      },
       // Emit slash-less URLs to match canonical tags and internal links
       // (the CDN serves both forms; these tags pick the canonical one).
       serialize: (item) =>
@@ -37,6 +56,7 @@ export default defineConfig({
     }),
   ],
   vite: {
+    plugins: [arcLoaders()],
     build: {
       rollupOptions: {
         output: {

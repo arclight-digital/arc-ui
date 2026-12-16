@@ -20,6 +20,8 @@ interface Props {
   breadcrumbs?: Array<{ label: string; href?: string }>;
   /** Set false on pages that emit their own TechArticle JSON-LD. */
   articleSchema?: boolean;
+  /** Keep removed/tombstone pages out of search indexes. */
+  noindex?: boolean | 'follow';
 }
 
 const {
@@ -31,6 +33,7 @@ const {
   headings = [],
   breadcrumbs = [],
   articleSchema = true,
+  noindex = false,
 } = Astro.props;
 
 // Structured data for every docs page: breadcrumb trail (from the same prop
@@ -74,7 +77,7 @@ const docsJsonLd = {
 };
 ---
 
-<BaseLayout title={htmlTitle ?? `${title} | ARC UI`} description={description} ogImage={ogImage} ogType="article">
+<BaseLayout title={htmlTitle ?? `${title} | ARC UI`} description={description} ogImage={ogImage} ogType="article" noindex={noindex}>
   <nav aria-label="Skip link">
     <arc-skip-link target="#main-content">Skip to content</arc-skip-link>
   </nav>

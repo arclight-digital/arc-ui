@@ -838,9 +838,15 @@
   },
   "license": "MIT",
   "keywords": [
+    "arc-ui",
     "vue",
+    "vue3",
+    "ui-components",
+    "component-library",
     "web-components",
+    "lit",
     "design-system",
+    "dark-mode",
     "arclight"
   ],
   "repository": {

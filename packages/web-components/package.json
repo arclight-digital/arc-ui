@@ -918,9 +918,19 @@
   },
   "license": "MIT",
   "keywords": [
+    "arc-ui",
     "web-components",
     "lit",
+    "ui-components",
+    "component-library",
     "design-system",
+    "dark-mode",
+    "react",
+    "vue",
+    "svelte",
+    "angular",
+    "solid",
+    "preact",
     "arclight"
   ],
   "repository": {

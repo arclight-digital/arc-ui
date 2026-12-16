@@ -43,8 +43,14 @@
 
 *, *::before, *::after {
   margin: 0;
-  padding: 0;
   box-sizing: border-box;
+}
+
+/* Keep the padding reset off anchors adopted by <arc-button> / <arc-icon-button>:
+   document-level rules outrank Shadow DOM ::slotted(a), so an unscoped
+   `* { padding: 0 }` collapses adopted link buttons. */
+:where(*:not(arc-button > a):not(arc-icon-button > a), *::before, *::after) {
+  padding: 0;
 }
 
 html {
@@ -76,12 +82,12 @@ body::before {
   z-index: -1;
 }
 
-a {
+:where(a:not(arc-button > a):not(arc-icon-button > a)) {
   color: var(--accent-primary);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
-a:hover { color: var(--accent-secondary); }
+:where(a:not(arc-button > a):not(arc-icon-button > a):hover) { color: var(--accent-secondary); }
 
 h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary);

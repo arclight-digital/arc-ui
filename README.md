@@ -13,7 +13,7 @@
   <a href="https://arcui.dev">Documentation</a> &nbsp;&middot;&nbsp;
   <a href="https://arcui.dev/docs/getting-started">Getting started</a> &nbsp;&middot;&nbsp;
   <a href="https://arcui.dev/docs/components">Components</a> &nbsp;&middot;&nbsp;
-  <a href="https://arcui.dev/docs/theme-synthesizer">Theme Synthesizer</a>
+  <a href="https://arcui.dev/synth">Theme Synthesizer</a>
 </p>
 
 ---
@@ -237,8 +237,8 @@ These are the first versions with the Popover API, which overlays need. Entry an
 Every breaking change since v2 is written up in
 [MIGRATION.md](https://github.com/arclight-digital/arc-ui/blob/main/MIGRATION.md).
 One section per change, each with what changed, why, and the mechanical fix.
-Start with the [v5.0.0 release
-notes](https://arcui.dev/docs/changelog#v5-0-0) (hardened core, pure barrels,
+Start with the [v5.0.1 release
+notes](https://arcui.dev/docs/changelog#v5-0-1) (hardened core, pure barrels,
 Prism 4, Solid 2, and Angular secondary entry points), or the [v4 contents
 list](https://github.com/arclight-digital/arc-ui/blob/main/MIGRATION.md#v4-breaking-changes)
 if you are coming from v3. Only the current major (5.x) receives security fixes.

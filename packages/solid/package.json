@@ -1043,10 +1043,15 @@
   },
   "license": "MIT",
   "keywords": [
+    "arc-ui",
     "solid",
     "solidjs",
+    "ui-components",
+    "component-library",
     "web-components",
+    "lit",
     "design-system",
+    "dark-mode",
     "arclight"
   ],
   "repository": {
