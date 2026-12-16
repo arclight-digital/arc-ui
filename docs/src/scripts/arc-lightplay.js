@@ -20,67 +20,29 @@
  *   - Theme detection: html[data-theme="light"|"dark"], falling back to
  *     prefers-color-scheme.
  *   - Performance:
- *       * Pre-baked 256×256 tileable RG value-noise texture turns every 2D
- *         value-noise lookup into a single hardware bilinear fetch (eliminating
- *         ~84 procedural hashes/pixel and mobile mediump precision drift).
  *       * Async shader compilation via KHR_parallel_shader_compile when
  *         available (and parallel compile/link before status queries otherwise),
  *         so WebGL startup never stalls page hydration or first paint.
- *       * Pass 1 draws the light field at reduced resolution (with adaptive
- *         downscaling on slow GPUs); Pass 2 composites at native device pixels
- *         with crisp film grain and no redundant clear/blend pass.
+ *       * Full 32-bit float procedural value noise at 0.75x in Pass 1 (no
+ *         8-bit texture quantization artifacts on sharp pow(..., 16) ridges),
+ *         with CPU-precomputed quiet-box transforms and algebraic powers.
+ *       * Pass 2 composites at native device pixels with crisp film grain and
+ *         no redundant clear/blend pass; depth/stencil buffers disabled.
  *       * Scroll/resize DOM reads are coalesced into the rAF loop and skipped
  *         while offscreen; theme uniforms upload only while easing.
  *       * Paused when offscreen or tab-hidden; one static frame under
  *         prefers-reduced-motion.
  *   - `quiet`: up to four elements (the copy, the top bar, a panel); the
  *     field defocuses behind them, re-measured on resize and scroll.
- *
- * Usage (Astro):
- *   <canvas class="lightplay" data-lightplay></canvas>
- *   <script>
- *     import { initLightplay } from '../scripts/arc-lightplay.js';
- *     const dispose = initLightplay(document.querySelector('[data-lightplay]'), {
- *       onReady: () => hero.classList.add('hero--live'),
- *     });
- *   </script>
  */
 
 const DEFAULTS = {
-  quiet: [],           // up to four elements the field defocuses behind
-  igniteDur: 2.2,      // seconds for the light to come up on load
-  dprCap: 2,           // devicePixelRatio ceiling for the grain pass
-  lightScale: 0.65,    // Pass 1 resolution relative to Pass 2
-  minLightScale: 0.42, // adaptive floor if sustained frame times exceed budget
-  maxLightWidth: 1440, // cap Pass 1 width so 4K/5K displays stay fast
-  onReady: null,       // called once the first compiled frame is painted
+  quiet: [],         // up to four elements the field defocuses behind
+  igniteDur: 2.6,    // seconds for the light to come up on load
+  dprCap: 2,         // devicePixelRatio ceiling for the grain pass
+  lightScale: 0.75,  // Pass 1 resolution relative to Pass 2
+  onReady: null,     // called once the first compiled frame is painted
 };
-
-// Deterministic 256×256 RGBA value-noise tile (cached across SPA navigations).
-// Two independent channels (R, G) let domain-warp lookups read both axes in a
-// single hardware bilinear sample.
-let cachedNoiseData = null;
-function getNoiseData() {
-  if (cachedNoiseData) return cachedNoiseData;
-  const size = 256;
-  const data = new Uint8Array(size * size * 4);
-  // SplitMix32: fast, reproducible, artifact-free 8-bit uniform noise.
-  let s = 0x9e3779b9;
-  const next = () => {
-    s = (s + 0x9e3779b9) | 0;
-    let t = Math.imul(s ^ (s >>> 16), 0x85ebca6b);
-    t = Math.imul(t ^ (t >>> 13), 0xc2b2ae35);
-    return ((t ^ (t >>> 16)) >>> 24) & 255;
-  };
-  for (let i = 0; i < data.length; i += 4) {
-    data[i] = next();
-    data[i + 1] = next();
-    data[i + 2] = next();
-    data[i + 3] = 255;
-  }
-  cachedNoiseData = data;
-  return data;
-}
 
 export function initLightplay(canvas, options = {}) {
   const o = { ...DEFAULTS, ...options };
@@ -106,15 +68,14 @@ export function initLightplay(canvas, options = {}) {
   `;
 
   // Pass 1: reduced-resolution plasma filaments + caustic shimmer + depth of field.
-  // Quiet boxes arrive pre-transformed as vec4(centerX, centerY, invHalfW, invHalfH)
-  // in UV space (invHalfW == 0 marks an unused slot), avoiding per-pixel divisions.
+  // Quiet boxes arrive pre-transformed as vec4(centerX, centerY, aspect/(hsX+0.12), 1/(hsY+0.12))
+  // in UV space (z == 0 marks an unused slot), avoiding per-pixel divisions.
   const FRAG = `
     #ifdef GL_FRAGMENT_PRECISION_HIGH
     precision highp float;
     #else
     precision mediump float;
     #endif
-    uniform sampler2D u_noise;
     uniform vec2  u_res;
     uniform float u_time;
     uniform vec3  u_c1;
@@ -124,19 +85,18 @@ export function initLightplay(canvas, options = {}) {
     uniform float u_scroll;
     uniform vec4  u_quiet[4];
 
-    const float INV_256 = 1.0 / 256.0;
-    const vec2  CA_DIR  = vec2(0.8574929, 0.5144958); // normalize(vec2(1.0, 0.6))
+    const vec2 CA_DIR = vec2(0.8574929, 0.5144958); // normalize(vec2(1.0, 0.6))
 
-    // Hardware-accelerated smoothstepped 2D value noise via 256x256 REPEAT tile.
-    // Returns two independent noise channels (.r and .g) in one bilinear fetch.
-    vec2 n2rg(vec2 p){
-      vec2 i = floor(p);
-      vec2 f = fract(p);
-      vec2 u = f * f * (3.0 - 2.0 * f);
-      return texture2D(u_noise, (i + u + 0.5) * INV_256).rg;
+    float h2(vec2 p){
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
     }
     float n2(vec2 p){
-      return n2rg(p).r;
+      vec2 i = floor(p), f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(mix(h2(i),                  h2(i + vec2(1.0, 0.0)), u.x),
+                 mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), u.x), u.y);
     }
     float fbm(vec2 p){
       float v = 0.5 * n2(p);
@@ -155,8 +115,8 @@ export function initLightplay(canvas, options = {}) {
       float igE = u_ignite * u_ignite * (3.0 - 2.0 * u_ignite);
 
       // ---- depth of field behind quiet boxes (superellipse p=3) ----
-      // Pre-scaled inverse radii arrive in b.zw; comparing n^3 against 0.6^3
-      // (0.216) and 1.3^3 (2.197) avoids pow(..., 1/3) for most of the screen.
+      // Comparing n^3 against 0.6^3 (0.216) and 1.3^3 (2.197) skips pow(n3, 1/3)
+      // outside the narrow feathered rim with mathematically identical output.
       float blur = 0.0;
       for (int i = 0; i < 4; i++){
         vec4 b = u_quiet[i];
@@ -171,8 +131,7 @@ export function initLightplay(canvas, options = {}) {
       }
 
       vec2 P = q * 1.25 + vec2(-t * 0.018, t * 0.011 - u_scroll * 0.4);
-      // Two independent warp axes in two fetches (different drift velocities)
-      vec2 w = (vec2(n2rg(P * 0.7 + t * 0.028).r, n2rg(P * 0.7 - t * 0.023).g) - 0.5) * 2.2;
+      vec2 w = (vec2(n2(P * 0.7 + t * 0.028), n2(P * 0.7 + vec2(5.2, 1.3) - t * 0.023)) - 0.5) * 2.2;
       vec2 ca = CA_DIR * (0.008 + length(uv - 0.5) * 0.012) * (1.0 + blur * 1.5);
 
       // ---- filaments: sharp veins open into broad dim glows behind copy ----
@@ -302,16 +261,6 @@ export function initLightplay(canvas, options = {}) {
   gl.disable(gl.BLEND);
   gl.disable(gl.DEPTH_TEST);
 
-  // Tileable 256×256 value-noise texture bound permanently to TEXTURE1
-  const noiseTex = gl.createTexture();
-  gl.activeTexture(gl.TEXTURE1);
-  gl.bindTexture(gl.TEXTURE_2D, noiseTex);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, getNoiseData());
-
   // Reduced-resolution FBO texture bound permanently to TEXTURE0
   const tex = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
@@ -322,14 +271,13 @@ export function initLightplay(canvas, options = {}) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const fbo = gl.createFramebuffer();
 
-  let u_noise, u_res, u_time, u_c1, u_c2, u_light, u_ignite, u_scroll, u_quiet;
+  let u_res, u_time, u_c1, u_c2, u_light, u_ignite, u_scroll, u_quiet;
   let g_tex, g_invRes, g_seed, g_light;
   let programsReady = false;
   let failed = false;
   let readyFired = false;
   let contextLost = false;
   let lw = 1, lh = 1;
-  let currentScale = o.lightScale;
 
   function finishPrograms(){
     if (programsReady) return true;
@@ -351,12 +299,10 @@ export function initLightplay(canvas, options = {}) {
       o.onReady?.();
       return false;
     }
-    // Detach and delete shaders now that programs are linked
     gl.detachShader(pL, vs); gl.detachShader(pL, fsL);
     gl.detachShader(pG, vs); gl.detachShader(pG, fsG);
     gl.deleteShader(vs); gl.deleteShader(fsL); gl.deleteShader(fsG);
 
-    u_noise = gl.getUniformLocation(pL, 'u_noise');
     u_res = gl.getUniformLocation(pL, 'u_res');
     u_time = gl.getUniformLocation(pL, 'u_time');
     u_c1 = gl.getUniformLocation(pL, 'u_c1');
@@ -371,9 +317,6 @@ export function initLightplay(canvas, options = {}) {
     g_seed = gl.getUniformLocation(pG, 'u_seed');
     g_light = gl.getUniformLocation(pG, 'u_light');
 
-    // Bind static texture-unit assignments once
-    gl.useProgram(pL);
-    gl.uniform1i(u_noise, 1);
     gl.useProgram(pG);
     gl.uniform1i(g_tex, 0);
 
@@ -483,8 +426,8 @@ export function initLightplay(canvas, options = {}) {
     const dpr = Math.min(devicePixelRatio || 1, o.dprCap);
     const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
     const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
-    const targetLw = Math.max(1, Math.min(o.maxLightWidth, Math.round(w * currentScale)));
-    const targetLh = Math.max(1, Math.round(h * (targetLw / w)));
+    const targetLw = Math.max(1, Math.round(w * o.lightScale));
+    const targetLh = Math.max(1, Math.round(h * o.lightScale));
     sizeDirty = false;
     if (canvas.width !== w || canvas.height !== h || lw !== targetLw || lh !== targetLh){
       canvas.width = w;
@@ -599,10 +542,6 @@ export function initLightplay(canvas, options = {}) {
   // if shader compilation or page hydration took a moment before frame 1).
   let ignite = 0;
   let lastT = -1;
-  // Adaptive resolution guard: step down Pass 1 scale if sustained frame times
-  // exceed 24ms (~42fps) after load settles.
-  let slowFrames = 0;
-  let warmFrames = 0;
 
   function draw(t){
     if (!programsReady || contextLost) return;
@@ -650,21 +589,8 @@ export function initLightplay(canvas, options = {}) {
     if (staticMode) return;
 
     const t = now();
-    const dt = lastT < 0 ? 0 : Math.min(t - lastT, 0.1);
+    const dt = lastT < 0 ? 0 : Math.min(t - lastT, 0.25);
     lastT = t;
-
-    // Adaptive downscale on slow GPUs after the first 20 warm-up frames
-    if (warmFrames < 20){
-      warmFrames++;
-    } else if (dt > 0.026 && currentScale > o.minLightScale){
-      if (++slowFrames >= 12){
-        currentScale = Math.max(o.minLightScale, +(currentScale - 0.12).toFixed(2));
-        sizeDirty = true;
-        slowFrames = 0;
-      }
-    } else {
-      slowFrames = Math.max(0, slowFrames - 1);
-    }
 
     ignite = Math.min(ignite + dt / o.igniteDur, 1);
     stepTheme(dt);
@@ -711,7 +637,6 @@ export function initLightplay(canvas, options = {}) {
     ro.disconnect();
     if (!contextLost){
       gl.deleteTexture(tex);
-      gl.deleteTexture(noiseTex);
       gl.deleteFramebuffer(fbo);
       gl.deleteBuffer(buf);
       gl.deleteProgram(pL);

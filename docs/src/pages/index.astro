@@ -208,13 +208,16 @@ const jsonLd = {
       <div class="hero__copy hero__copy--center">
         <h1 class="hero__headline">
           <span class="lit">
-            <span class="lit__aura" aria-hidden="true"></span>
-            <span class="lit__rays" aria-hidden="true"><i></i><i></i></span>
-            <span class="lit__bloom" aria-hidden="true"><span class="lit__l">L</span><span class="lit__i">i</span>t</span>
+            <span class="lit__glow" aria-hidden="true">
+              <span class="lit__aura"></span>
+              <span class="lit__rays"><i></i><i></i></span>
+              <span class="lit__bloom"><span class="lit__l">L</span><span class="lit__i">i</span>t</span>
+            </span>
             <span class="lit__word"><span class="lit__l">L</span><span class="lit__i">i</span>t</span>
           </span>
           <span class="lit__rest">from within.</span>
         </h1>
+        <noscript><style is:inline>.hero .lit__glow { opacity: 1 !important; }</style></noscript>
         <p class="hero__body">
           {components.length} dark-first <a class="chapter-link" href="https://lit.dev">Lit&nbsp;↗</a> Web Components, with packages for {`${frameworks.filter((f) => f !== 'HTML').join(', ')} and plain HTML`}.
         </p>
@@ -1780,33 +1783,14 @@ const jsonLd = {
     --lit-blend: screen;
   }
 
-  /* Subtle CSS ambient floor: paints on frame 0 before WebGL compiles (and
-     acts as a graceful fallback if WebGL is unavailable), then fades out
-     smoothly once the live shader takes over. */
-  .hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse 68% 58% at 24% 34%, rgba(var(--accent-primary-rgb), calc(0.14 * var(--glow-a, 1))), rgba(var(--accent-primary-rgb), 0) 70%),
-      radial-gradient(ellipse 62% 54% at 76% 42%, rgba(var(--accent-secondary-rgb), calc(0.12 * var(--glow-a, 1))), rgba(var(--accent-secondary-rgb), 0) 70%);
-    transition: opacity 0.9s ease;
-  }
-
-  .hero--live::before {
-    opacity: 0;
-  }
-
   :global([data-theme='light']) .hero {
-    --glow-a: 0.42;
+    --glow-a: 0.36;
     --lit-blend: normal;
   }
 
   @media (prefers-color-scheme: light) {
     :global([data-theme='auto']) .hero {
-      --glow-a: 0.42;
+      --glow-a: 0.36;
       --lit-blend: normal;
     }
   }
@@ -1925,10 +1909,9 @@ const jsonLd = {
     background-image: linear-gradient(
       115deg,
       var(--accent-primary) 0%,
-      color-mix(in oklab, var(--accent-primary) 62%, white) 32%,
-      color-mix(in oklab, var(--accent-secondary) 48%, white) 58%,
-      var(--accent-secondary) 86%,
-      color-mix(in oklab, var(--accent-secondary) 75%, var(--accent-primary)) 100%
+      color-mix(in oklab, var(--accent-primary) 76%, white) 34%,
+      color-mix(in oklab, var(--accent-secondary) 70%, white) 60%,
+      var(--accent-secondary) 100%
     );
     -webkit-background-clip: text;
     background-clip: text;
@@ -1936,8 +1919,7 @@ const jsonLd = {
     color: transparent;
   }
 
-  /* Deeper fill on light grounds so the incandescent white core doesn't wash
-     out letter contrast against a bright page. */
+  /* Deeper fill on light grounds so letter contrast stays crisp against white. */
   :global([data-theme='light']) .lit__word,
   :global([data-theme='light']) .lit__bloom {
     background-image: linear-gradient(
@@ -1964,8 +1946,33 @@ const jsonLd = {
     position: relative;
     z-index: 2;
     filter:
-      drop-shadow(0 0 8px rgba(var(--accent-primary-rgb), calc(0.55 * var(--glow-a, 1))))
-      drop-shadow(0 0 26px rgba(var(--accent-secondary-rgb), calc(0.42 * var(--glow-a, 1))));
+      drop-shadow(0 0 10px rgba(var(--accent-primary-rgb), 0))
+      drop-shadow(0 0 28px rgba(var(--accent-secondary-rgb), 0));
+    transition: filter 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hero--live .lit__word {
+    filter:
+      drop-shadow(0 0 10px rgba(var(--accent-primary-rgb), calc(0.34 * var(--glow-a, 1))))
+      drop-shadow(0 0 28px rgba(var(--accent-secondary-rgb), calc(0.22 * var(--glow-a, 1))));
+  }
+
+  /* Unified glow envelope: starts dark at opacity 0 and fades in smoothly
+     alongside the WebGL shader once .hero--live activates, without fighting
+     the inner breathing animations. */
+  .lit__glow {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+    mix-blend-mode: var(--lit-blend);
+    opacity: 0;
+    transition: opacity 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hero--live .lit__glow {
+    opacity: 1;
   }
 
   /* Tight letterform bloom: static gradient blurred once and animated strictly
@@ -1973,19 +1980,15 @@ const jsonLd = {
   .lit__bloom {
     position: absolute;
     inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    user-select: none;
-    filter: blur(14px) saturate(1.85) brightness(1.32);
-    mix-blend-mode: var(--lit-blend);
-    opacity: calc(0.88 * var(--glow-a, 1));
+    z-index: 2;
+    filter: blur(16px) saturate(1.35) brightness(1.08);
+    opacity: calc(0.46 * var(--glow-a, 1));
     will-change: transform, opacity;
-    animation: lit-breathe 5.8s ease-in-out infinite alternate;
+    animation: lit-breathe 6s ease-in-out infinite alternate;
   }
 
-  /* Wide volumetric aura + subtle horizontal anamorphic optical sheen.
-     Every gradient lobe terminates to zero alpha well inside the 5.4em×3.6em
-     box (and the radial mask guarantees zero edge clip at any scale). */
+  /* Restrained volumetric aura: every gradient lobe terminates to zero alpha
+     well inside the 5.4em×3.6em box (radial mask guarantees zero edge clip). */
   .lit__aura {
     position: absolute;
     left: 50%;
@@ -1994,21 +1997,19 @@ const jsonLd = {
     height: 3.6em;
     translate: -50% -50%;
     z-index: 0;
-    pointer-events: none;
-    mix-blend-mode: var(--lit-blend);
     background:
-      radial-gradient(ellipse 38% 14% at 50% 50%, rgba(255, 255, 255, 0.14) 0%, rgba(var(--accent-secondary-rgb), 0.10) 42%, rgba(var(--accent-secondary-rgb), 0) 100%),
-      radial-gradient(ellipse 24% 26% at 51% 49%, rgba(255, 255, 255, 0.16) 0%, rgba(var(--accent-secondary-rgb), 0.24) 44%, rgba(var(--accent-secondary-rgb), 0) 100%),
-      radial-gradient(ellipse 34% 38% at 40% 51%, rgba(var(--accent-primary-rgb), 0.44) 0%, rgba(var(--accent-primary-rgb), 0.16) 52%, rgba(var(--accent-primary-rgb), 0) 100%),
-      radial-gradient(ellipse 34% 38% at 60% 49%, rgba(var(--accent-secondary-rgb), 0.42) 0%, rgba(var(--accent-secondary-rgb), 0.14) 52%, rgba(var(--accent-secondary-rgb), 0) 100%);
+      radial-gradient(ellipse 36% 14% at 50% 50%, rgba(255, 255, 255, 0.06) 0%, rgba(var(--accent-secondary-rgb), 0.05) 42%, rgba(var(--accent-secondary-rgb), 0) 100%),
+      radial-gradient(ellipse 24% 26% at 51% 49%, rgba(255, 255, 255, 0.07) 0%, rgba(var(--accent-secondary-rgb), 0.12) 44%, rgba(var(--accent-secondary-rgb), 0) 100%),
+      radial-gradient(ellipse 34% 38% at 40% 51%, rgba(var(--accent-primary-rgb), 0.24) 0%, rgba(var(--accent-primary-rgb), 0.09) 52%, rgba(var(--accent-primary-rgb), 0) 100%),
+      radial-gradient(ellipse 34% 38% at 60% 49%, rgba(var(--accent-secondary-rgb), 0.22) 0%, rgba(var(--accent-secondary-rgb), 0.08) 52%, rgba(var(--accent-secondary-rgb), 0) 100%);
     -webkit-mask-image: radial-gradient(closest-side, rgb(0 0 0 / 1) 0%, rgb(0 0 0 / 1) 58%, rgb(0 0 0 / 0) 100%);
     mask-image: radial-gradient(closest-side, rgb(0 0 0 / 1) 0%, rgb(0 0 0 / 1) 58%, rgb(0 0 0 / 0) 100%);
-    opacity: calc(0.95 * var(--glow-a, 1));
+    opacity: calc(0.68 * var(--glow-a, 1));
     will-change: transform, opacity;
     animation: lit-aura-pulse 7.5s ease-in-out infinite alternate;
   }
 
-  /* Soft volumetric light beams: wide smoothly feathered wedges require zero
+  /* Subtle volumetric light beams: wide softly feathered wedges require zero
      runtime blur filter and stay promoted to compositor layers. */
   .lit__rays {
     position: absolute;
@@ -2017,26 +2018,24 @@ const jsonLd = {
     width: 3.3em;
     height: 2.6em;
     translate: -50% -50%;
-    z-index: 0;
-    pointer-events: none;
+    z-index: 1;
     -webkit-mask-image: radial-gradient(
       closest-side,
-      rgb(0 0 0 / 0.9) 0%,
-      rgb(0 0 0 / 0.65) 26%,
-      rgb(0 0 0 / 0.28) 54%,
-      rgb(0 0 0 / 0.08) 78%,
+      rgb(0 0 0 / 0.85) 0%,
+      rgb(0 0 0 / 0.55) 28%,
+      rgb(0 0 0 / 0.22) 56%,
+      rgb(0 0 0 / 0.06) 80%,
       rgb(0 0 0 / 0) 100%
     );
     mask-image: radial-gradient(
       closest-side,
-      rgb(0 0 0 / 0.9) 0%,
-      rgb(0 0 0 / 0.65) 26%,
-      rgb(0 0 0 / 0.28) 54%,
-      rgb(0 0 0 / 0.08) 78%,
+      rgb(0 0 0 / 0.85) 0%,
+      rgb(0 0 0 / 0.55) 28%,
+      rgb(0 0 0 / 0.22) 56%,
+      rgb(0 0 0 / 0.06) 80%,
       rgb(0 0 0 / 0) 100%
     );
-    opacity: calc(0.72 * var(--glow-a, 1));
-    mix-blend-mode: var(--lit-blend);
+    opacity: calc(0.38 * var(--glow-a, 1));
   }
 
   .lit__rays i {
@@ -2050,16 +2049,16 @@ const jsonLd = {
     background: conic-gradient(
       from 14deg,
       rgba(var(--accent-primary-rgb), 0) 0deg,
-      rgba(var(--accent-primary-rgb), 0.34) 22deg,
+      rgba(var(--accent-primary-rgb), 0.22) 22deg,
       rgba(var(--accent-primary-rgb), 0) 48deg,
       rgba(var(--accent-secondary-rgb), 0) 74deg,
-      rgba(var(--accent-secondary-rgb), 0.30) 98deg,
+      rgba(var(--accent-secondary-rgb), 0.20) 98deg,
       rgba(var(--accent-secondary-rgb), 0) 128deg,
       rgba(var(--accent-primary-rgb), 0) 172deg,
-      rgba(var(--accent-primary-rgb), 0.28) 196deg,
+      rgba(var(--accent-primary-rgb), 0.18) 196deg,
       rgba(var(--accent-primary-rgb), 0) 226deg,
       rgba(var(--accent-secondary-rgb), 0) 262deg,
-      rgba(var(--accent-secondary-rgb), 0.32) 288deg,
+      rgba(var(--accent-secondary-rgb), 0.20) 288deg,
       rgba(var(--accent-secondary-rgb), 0) 322deg
     );
     animation: lit-rays-spin 80s linear infinite;
@@ -2069,16 +2068,16 @@ const jsonLd = {
     background: conic-gradient(
       from 52deg,
       rgba(var(--accent-secondary-rgb), 0) 0deg,
-      rgba(var(--accent-secondary-rgb), 0.28) 26deg,
+      rgba(var(--accent-secondary-rgb), 0.18) 26deg,
       rgba(var(--accent-secondary-rgb), 0) 58deg,
       rgba(255, 255, 255, 0) 108deg,
-      rgba(255, 255, 255, 0.16) 124deg,
+      rgba(255, 255, 255, 0.10) 124deg,
       rgba(255, 255, 255, 0) 144deg,
       rgba(var(--accent-primary-rgb), 0) 198deg,
-      rgba(var(--accent-primary-rgb), 0.30) 226deg,
+      rgba(var(--accent-primary-rgb), 0.18) 226deg,
       rgba(var(--accent-primary-rgb), 0) 260deg,
       rgba(var(--accent-secondary-rgb), 0) 304deg,
-      rgba(var(--accent-secondary-rgb), 0.24) 328deg,
+      rgba(var(--accent-secondary-rgb), 0.16) 328deg,
       rgba(var(--accent-secondary-rgb), 0) 354deg
     );
     animation:
@@ -2094,13 +2093,13 @@ const jsonLd = {
   }
 
   @keyframes lit-breathe {
-    from { opacity: calc(0.68 * var(--glow-a, 1)); transform: scale(0.99); }
-    to   { opacity: calc(1 * var(--glow-a, 1));    transform: scale(1.045); }
+    from { opacity: calc(0.32 * var(--glow-a, 1)); transform: scale(0.99); }
+    to   { opacity: calc(0.54 * var(--glow-a, 1)); transform: scale(1.035); }
   }
 
   @keyframes lit-aura-pulse {
-    from { opacity: calc(0.8 * var(--glow-a, 1)); transform: scale(0.97); }
-    to   { opacity: calc(1 * var(--glow-a, 1));   transform: scale(1.04); }
+    from { opacity: calc(0.54 * var(--glow-a, 1)); transform: scale(0.98); }
+    to   { opacity: calc(0.74 * var(--glow-a, 1)); transform: scale(1.03); }
   }
 
   @keyframes lit-rays-spin {
@@ -2113,6 +2112,12 @@ const jsonLd = {
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .lit__glow {
+      transition: opacity 0.6s ease;
+    }
+    .lit__word {
+      transition: filter 0.6s ease;
+    }
     .lit__aura,
     .lit__bloom,
     .lit__rays i {
