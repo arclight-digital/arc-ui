@@ -1,11 +1,8 @@
 {
   "name": "@arclux/arc-ui-solid",
-  "version": "5.0.2",
+  "version": "5.0.3",
   "description": "Solid wrappers for ARC UI Web Components.",
-  "sideEffects": [
-    "./dist/*/[A-Z]*.js",
-    "./src/*/*.tsx"
-  ],
+  "sideEffects": false,
   "type": "module",
   "main": "dist/index.js",
   "module": "dist/index.js",

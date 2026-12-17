@@ -122,8 +122,8 @@ const ANY_CUSTOM_ELEMENT = /<[a-z][a-z0-9]*-[a-z0-9-]*[\s/>]/i;
 /** Per-request `<arc-icon-library>` context so concurrent renders stay isolated. */
 const iconLibContext = new AsyncLocalStorage();
 
-/** Tags already checked by `defineUsed` (negative cache for unknown tags). */
-const attemptedTags = new Set();
+/** In-flight and completed dynamic imports by tag (null = known non-component tag). */
+const pendingImports = new Map();
 
 let lit;
 let componentTags;
@@ -192,6 +192,7 @@ async function init() {
   // before any component class is defined, which the order here guarantees.
   await import('./register.js');
   const { iconRegistry } = await import('./content/icon-registry.js');
+  const { rootDefaultsCSS } = await import('./generated/host-tokens.js');
   iconRegistry._setLibraryResolver(() => iconLibContext.getStore());
   componentTags = loadComponentTagAllowlist();
 
@@ -203,6 +204,7 @@ async function init() {
     parseFragment,
     lightDom,
     normalizeServerProps,
+    rootDefaultsCSS,
   };
   return iconRegistry;
 }
@@ -237,6 +239,11 @@ function prepare() {
  * @param {boolean} [options.inlineIcons=true] Embed the icons the page uses, so
  *   the client's first render matches the server's instead of falling back to
  *   an empty slot while a dynamic import resolves.
+ * @param {boolean} [options.rootDefaults=true] Inject the low-priority
+ *   `@layer arc-defaults` stylesheet before the first `<link>`/`<style>` in
+ *   `<head>` of full HTML documents so standalone SSR pages (without
+ *   `base.css`) have full defaults on first paint without outranking
+ *   Tailwind v4 or consumer `@layer`s.
  * @param {Map<string, string>} [options.stylesheets] Shared `css -> filename`
  *   map reused across renders to deduplicate lifted stylesheets across pages.
  * @returns {Promise<{html: string, stylesheets: Map<string, string>,
@@ -249,6 +256,7 @@ export async function renderDeclarativeShadowDOM(source, options = {}) {
     closedOverlays = CLOSED_OVERLAYS,
     listBudgets = LIST_BUDGETS,
     inlineIcons = true,
+    rootDefaults = true,
     stylesheets = new Map(),
   } = options;
 
@@ -318,19 +326,21 @@ export async function renderDeclarativeShadowDOM(source, options = {}) {
     const trimmed = trimLists(capped.html, listBudgets);
     out = trimmed.html;
 
+    const roots = countShadowRoots(out);
     if (lift) {
       const used = new Set();
       out = liftStylesheets(out, stylesheets, used, prefix);
       out = preloadStylesheets(out, used, prefix);
     }
     out = markServerRendered(out);
+    if (rootDefaults && roots > 0) out = embedRootDefaults(out, { lift, stylesheets, prefix });
     out = embedDocumentStyles(out);
     if (inlineIcons) out = embedIcons(out, iconRegistry);
 
     return {
       html: out,
       stylesheets,
-      roots: countShadowRoots(out),
+      roots,
       deferred: capped.deferred + trimmed.deferred,
     };
   };
@@ -494,8 +504,7 @@ function snapshotSlots(page, token, ownIds) {
       id,
       lit.lightDom.slottedNodes(page.slice(innerStart, innerEnd), lit.parseFragment),
     );
-    const openEnd = loc.startTag.endOffset - 1;
-    const at = page[openEnd - 1] === '/' ? openEnd - 1 : openEnd;
+    const at = loc.startTag.endOffset - 1;
     edits.push([at, at, ` ${SLOT_ATTR}="${id}"`]);
   });
 
@@ -593,8 +602,12 @@ function runReaders(element, snapshot) {
     return slots.get(name);
   };
   const querySlot = (selector) => {
-    if (/^slot:not\(\[name\]\)$|^slot$/.test(selector)) return slotNamed('');
-    const named = /^slot\[name=["']?([^"'\]]*)["']?\]$/.exec(selector);
+    const tail = String(selector ?? '')
+      .trim()
+      .split(/[\s>+~]+/)
+      .pop();
+    if (/^slot(?::not\(\[name\]\))?$/.test(tail ?? '')) return slotNamed('');
+    const named = /^slot\[name=["']?([^"'\]]*)["']?\]$/.exec(tail ?? '');
     return named ? slotNamed(named[1]) : null;
   };
 
@@ -657,23 +670,25 @@ function readServerSlots(element) {
  */
 async function defineUsed(source) {
   const registry = globalThis.customElements;
-  const missing = new Set();
+  const waits = [];
   walkAst(parseHtml(source), (node) => {
     const tag = node.tagName;
     if (!tag || !tag.startsWith('arc-')) return;
-    if (registry.get(tag) || attemptedTags.has(tag)) return;
-    if (componentTags.size > 0 && !componentTags.has(tag)) {
-      attemptedTags.add(tag);
+    if (registry.get(tag)) return;
+    if (pendingImports.has(tag)) {
+      const inflight = pendingImports.get(tag);
+      if (inflight) waits.push(inflight);
       return;
     }
-    attemptedTags.add(tag);
-    missing.add(tag);
+    if (componentTags.size > 0 && !componentTags.has(tag)) {
+      pendingImports.set(tag, null);
+      return;
+    }
+    const p = import(/* @vite-ignore */ `@arclux/arc-ui/${tag.slice(4)}`).catch(() => {});
+    pendingImports.set(tag, p);
+    waits.push(p);
   });
-  await Promise.all(
-    [...missing].map((tag) =>
-      import(/* @vite-ignore */ `@arclux/arc-ui/${tag.slice(4)}`).catch(() => {}),
-    ),
-  );
+  if (waits.length) await Promise.all(waits);
 }
 
 /**
@@ -699,8 +714,7 @@ function trimLists(page, budgets) {
     seen.set(node.tagName, count);
     if (count > budgetMap.get(node.tagName)) {
       edits.push([tpl.sourceCodeLocation.startOffset, tpl.sourceCodeLocation.endOffset, '']);
-      const openEnd = node.sourceCodeLocation.startTag.endOffset - 1;
-      const at = page[openEnd - 1] === '/' ? openEnd - 1 : openEnd;
+      const at = node.sourceCodeLocation.startTag.endOffset - 1;
       edits.push([at, at, ' data-arc-defer']);
       deferred++;
     }
@@ -725,11 +739,18 @@ function hoistTextContent(page) {
     const loc = node.sourceCodeLocation;
     if (!loc?.startTag || !loc?.endTag) return;
     const kids = node.childNodes ?? [];
-    if (kids.length === 0 || !kids.every((c) => c.nodeName === '#text')) return;
-    const text = kids.map((c) => c.value).join('');
+    if (
+      kids.length === 0 ||
+      !kids.every((c) => c.nodeName === '#text' || c.nodeName === '#comment')
+    ) {
+      return;
+    }
+    const text = kids
+      .filter((c) => c.nodeName === '#text')
+      .map((c) => c.value)
+      .join('');
     if (!text.trim()) return;
-    const openEnd = loc.startTag.endOffset - 1;
-    const at = page[openEnd - 1] === '/' ? openEnd - 1 : openEnd;
+    const at = loc.startTag.endOffset - 1;
     edits.push([at, at, ` ${attr}="${escapeAttr(text)}"`]);
   });
   return applyEdits(page, edits);
@@ -778,8 +799,7 @@ function closeOverlays(page, hosts) {
     if (!loc?.startTag) return;
     const dropped = dropSubtreeTemplates(node);
     if (dropped && !hasAttr(node, 'data-arc-closed')) {
-      const openEnd = loc.startTag.endOffset - 1;
-      const at = page[openEnd - 1] === '/' ? openEnd - 1 : openEnd;
+      const at = loc.startTag.endOffset - 1;
       edits.push([at, at, ' data-arc-closed']);
       deferred++;
     }
@@ -909,6 +929,71 @@ function embedIcons(page, iconRegistry) {
   // Slice directly instead of String.prototype.replace so `$&` / `$'` / `$$`
   // inside custom SVG payloads cannot expand or break out of the script tag.
   return bodyEnd !== -1 ? page.slice(0, bodyEnd) + tag + page.slice(bodyEnd) : page + tag;
+}
+
+/**
+ * Inject the low-priority `@layer arc-defaults` stylesheet before the first
+ * `<link rel="stylesheet">` or `<style>` in `<head>` of full HTML documents.
+ *
+ * Keeping it before every other stylesheet guarantees `@layer arc-defaults` is
+ * the earliest cascade layer (below Tailwind v4 / consumer `@layer`s and
+ * unlayered `base.css`), while placing it after `<meta charset>` keeps the
+ * charset declaration within the HTML5 1024-byte sniff window.
+ */
+function embedRootDefaults(page, { lift, stylesheets, prefix }) {
+  if (!isFullDocument(page) || page.includes('data-arc-defaults')) return page;
+
+  const root = parseHtml(page);
+  let headNode = null;
+  let headEnd = -1;
+  let firstSheetInHead = -1;
+  let htmlStart = -1;
+  let doctypeEnd = -1;
+
+  walkAst(root, (node) => {
+    if (node.nodeName === '#documentType' && node.sourceCodeLocation && doctypeEnd === -1) {
+      doctypeEnd = node.sourceCodeLocation.endOffset;
+    }
+    if (!node.tagName) return;
+    if (node.tagName === 'head' && node.sourceCodeLocation?.startTag && !headNode) {
+      headNode = node;
+      if (node.sourceCodeLocation.endTag) headEnd = node.sourceCodeLocation.endTag.startOffset;
+      for (const child of node.childNodes ?? []) {
+        if (!child.tagName || !child.sourceCodeLocation?.startTag) continue;
+        const isSheetLink =
+          child.tagName === 'link' &&
+          child.attrs?.some((a) => a.name === 'rel' && /\bstylesheet\b/i.test(a.value));
+        if (child.tagName === 'style' || isSheetLink) {
+          firstSheetInHead = child.sourceCodeLocation.startTag.startOffset;
+          break;
+        }
+      }
+      return false;
+    }
+    if (node.tagName === 'html' && node.sourceCodeLocation?.startTag && htmlStart === -1) {
+      htmlStart = node.sourceCodeLocation.startTag.endOffset;
+    }
+  });
+
+  let tag;
+  if (lift) {
+    let name = stylesheets.get(lit.rootDefaultsCSS);
+    if (!name) {
+      name = `defaults-${hash(lit.rootDefaultsCSS)}.css`;
+      stylesheets.set(lit.rootDefaultsCSS, name);
+    }
+    tag = `<link rel="stylesheet" href="${prefix}/${name}" data-arc-defaults>`;
+  } else {
+    tag = `<style data-arc-defaults>${lit.rootDefaultsCSS}</style>`;
+  }
+
+  if (firstSheetInHead !== -1) {
+    return page.slice(0, firstSheetInHead) + tag + page.slice(firstSheetInHead);
+  }
+  if (headEnd !== -1) return page.slice(0, headEnd) + tag + page.slice(headEnd);
+  if (htmlStart !== -1) return page.slice(0, htmlStart) + tag + page.slice(htmlStart);
+  if (doctypeEnd !== -1) return page.slice(0, doctypeEnd) + tag + page.slice(doctypeEnd);
+  return tag + page;
 }
 
 /**

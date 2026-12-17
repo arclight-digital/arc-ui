@@ -4,10 +4,11 @@ import fs from 'node:fs';
 // Generates two token layers from shared/tokens.js:
 //   1. `hostTokens`: only shadow-local compositions (`--font-*`, `--_text-*`,
 //      `--lobe-*`, `--glow-status`) adopted on `:host` inside each component.
-//   2. `rootDefaultsCSS`: `@layer arc-defaults` fallback `:root` tokens adopted
-//      once into `document.adoptedStyleSheets` by `shared-styles.js` so
-//      standalone components (used without base.css) still have static defaults
-//      while public tokens inherit natively through arbitrary Shadow DOM depth.
+//   2. `rootDefaultsCSS`: `@layer arc-defaults` fallback `:root` tokens
+//      prepended as `<style data-arc-defaults>` by `shared-styles.js` (and
+//      `ssr.js`) so standalone components (used without base.css) still have
+//      full defaults while staying below Tailwind / consumer `@layer`s and
+//      allowing native inheritance through arbitrary Shadow DOM depth.
 const decls = generateHostTokensCSS('    ');
 const rootDefaults = generateRootDefaultsCSS();
 
@@ -29,8 +30,8 @@ ${decls}
 
 /**
  * Low-priority \`@layer arc-defaults\` fallback stylesheet for standalone usage
- * when \`base.css\` is not loaded. Adopted once on \`document.adoptedStyleSheets\`
- * by \`shared-styles.js\`.
+ * when \`base.css\` is not loaded. Prepended once per document as
+ * \`<style data-arc-defaults>\` by \`shared-styles.js\` (and \`ssr.js\`).
  */
 export const rootDefaultsCSS = ${JSON.stringify(rootDefaults)};
 `;

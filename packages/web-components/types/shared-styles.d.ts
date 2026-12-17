@@ -1,4 +1,14 @@
 /**
+ * Inject the low-priority `@layer arc-defaults` `:root` fallback stylesheet
+ * once per document (main window, iframes, or popups), placed strictly before
+ * the first `<link rel="stylesheet">` or `<style>` in `<head>` so
+ * `@layer arc-defaults` is always the earliest cascade layer — strictly beneath
+ * Tailwind v4 / consumer `@layer`s, unlayered `base.css`, and theme presets.
+ *
+ * @param {Document | null} [doc]
+ */
+export declare function ensureRootDefaults(doc?: Document | null): void;
+/**
  * Just the box-sizing reset, for components an application writes itself.
  *
  * A shadow root does not see the document's global

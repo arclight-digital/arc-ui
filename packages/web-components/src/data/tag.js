@@ -111,7 +111,10 @@ export class ArcTag extends DeclaredPropsMixin(LitElement) {
         background: var(--accent-primary-subtle);
       }
 
-      /* One hover rule for every variant; see arc-badge. */
+      /* One hover rule for every variant and custom color="R, G, B"; see arc-badge. */
+      .tag {
+        --glow-status: var(--_arc-glow-status, 0 0 12px rgba(var(--_status-rgb), var(--glow-status-alpha, 0.15)));
+      }
       .tag:hover { box-shadow: var(--glow-status); }
 
       /* Sizes */

@@ -1,7 +1,6 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { FormControlMixin } from '../shared/form-control-mixin.js';
-import './icon-button.js';
 import { DeclaredPropsMixin, num } from '../shared/props.js';
 import { sanitizeCssValue } from '../shared/sanitize-markup.js';
 
@@ -259,7 +258,8 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
     this._pointerId = null;
     this._hasInk = false;
     this._drawnValue = '';
-    if (this.value !== '') {
+    const hadValue = this.value !== '';
+    if (hadValue) {
       this.value = '';
     }
     this._clearCanvas();
@@ -270,6 +270,15 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
         composed: true,
       }),
     );
+    if (hadValue) {
+      this.dispatchEvent(
+        new CustomEvent('arc-change', {
+          detail: { value: '' },
+          bubbles: true,
+          composed: true,
+        }),
+      );
+    }
   }
 
   /**

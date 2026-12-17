@@ -257,8 +257,8 @@ export class ArcChart extends DeclaredPropsMixin(LitElement) {
     observeResize(
       this,
       () => this,
-      (entries) => {
-        const w = entries[0]?.contentRect?.width;
+      (el) => {
+        const w = el.getBoundingClientRect().width;
         if (w && Math.abs(w - this._width) > 0.5) this._width = w;
       },
     );

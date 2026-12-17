@@ -101,7 +101,8 @@ export class ArcLink extends DeclaredPropsMixin(LitElement) {
 
       .link:focus-visible,
       .link-slot::slotted(a:focus-visible) {
-        outline: none;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
         box-shadow: var(--interactive-focus-ring);
         border-radius: var(--radius-xs);
       }

@@ -11,6 +11,9 @@
  */
 
 :root,
+[data-theme='dark'],
+[data-theme='light'],
+[data-theme='auto'],
 .theme-fixed-dark,
 .theme-fixed-light {
   --glow-primary: none;
@@ -27,20 +30,23 @@
   --glow-line-white: none;
   --glow-line-blue: none;
   --glow-line-gradient: none;
-  --accent-primary-glow: none;
-  --accent-secondary-glow: none;
+  --accent-primary-glow: transparent;
+  --accent-secondary-glow: transparent;
   --feedback-error-glow: none;
   --feedback-success-glow: none;
   --feedback-warning-glow: none;
   --feedback-info-glow: none;
-  --lobe-line: var(--divider);
-  --lobe-start: var(--divider);
-  --lobe-end: var(--divider);
+  --lobe-line: var(--border-default);
+  --lobe-start: var(--border-default);
+  --lobe-end: var(--border-default);
   --lobe-ambient: none;
-  --_arc-lobe-line: var(--divider);
-  --_arc-lobe-start: var(--divider);
-  --_arc-lobe-end: var(--divider);
+  --_arc-lobe-line: var(--border-default);
+  --_arc-lobe-start: var(--border-default);
+  --_arc-lobe-end: var(--border-default);
   --_arc-lobe-ambient: none;
+  --_arc-tab-indicator: var(--accent-primary);
+  --_arc-tab-indicator-shadow: none;
+  --_arc-tab-indicator-glow: none;
   --focus-ring: 0 0 0 2px var(--accent-primary);
   --focus-glow: 0 0 0 2px var(--accent-primary);
   --focus-error: 0 0 0 2px var(--color-error);

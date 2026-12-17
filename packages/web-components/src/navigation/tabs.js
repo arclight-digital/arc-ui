@@ -116,8 +116,8 @@ export class ArcTabs extends DeclaredPropsMixin(LitElement) {
         inset-inline: 0;
         bottom: 0;
         height: 2px;
-        background: var(--lobe-line);
-        box-shadow: 0 0 10px rgba(var(--interactive-rgb), 0.45);
+        background: var(--_arc-tab-indicator, var(--lobe-line));
+        box-shadow: var(--_arc-tab-indicator-shadow, 0 0 10px rgba(var(--interactive-rgb), 0.45));
       }
 
       /* …and the light that line throws back up into the tab it marks. Glow
@@ -126,10 +126,13 @@ export class ArcTabs extends DeclaredPropsMixin(LitElement) {
         content: '';
         position: absolute;
         inset: 0;
-        background: linear-gradient(
-          to top,
-          rgba(var(--interactive-rgb), 0.14),
-          rgba(var(--interactive-rgb), 0) 72%
+        background: var(
+          --_arc-tab-indicator-glow,
+          linear-gradient(
+            to top,
+            rgba(var(--interactive-rgb), 0.14),
+            rgba(var(--interactive-rgb), 0) 72%
+          )
         );
       }
 
@@ -262,7 +265,7 @@ export class ArcTabs extends DeclaredPropsMixin(LitElement) {
       :host([orientation="vertical"]) .tabs__ind::before {
         background: rgba(var(--interactive-rgb), 0.12);
         border-radius: var(--radius-sm);
-        box-shadow: inset 0 0 14px -6px rgba(var(--interactive-rgb), 0.9);
+        box-shadow: var(--_arc-tab-indicator-shadow, inset 0 0 14px -6px rgba(var(--interactive-rgb), 0.9));
       }
 
       :host([orientation="vertical"]) .tabs__panel {

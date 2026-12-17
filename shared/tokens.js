@@ -500,7 +500,7 @@ export const tokens = {
    * overlap. `check gradient-stops` fails the build on a bare keyword.
    */
   gradient: {
-    displayText: 'linear-gradient(135deg, rgb(232, 232, 236) 0%, rgb(124, 124, 137) 100%)',
+    displayText: 'linear-gradient(135deg, var(--text-primary) 0%, var(--text-muted) 100%)',
     accentText: 'linear-gradient(90deg, rgb(77, 126, 247), rgb(139, 92, 246))',
     divider:
       'linear-gradient(90deg, rgba(var(--border-default-rgb), 0), rgb(var(--border-default-rgb)), rgba(var(--border-default-rgb), 0))',
@@ -1422,7 +1422,7 @@ export const lightTokens = {
       'linear-gradient(90deg, rgba(var(--accent-primary-rgb),0), rgba(var(--accent-primary-rgb),0.6), rgba(var(--accent-primary-rgb),0))',
   },
   utility: {
-    bgHover: 'rgba(55, 105, 235, 0.04)',
+    bgHover: 'rgba(var(--accent-primary-rgb), 0.04)',
     overlayBackdrop: 'rgba(20, 20, 40, 0.25)',
     /* White, not the light ground. The near-white surface this theme would
        otherwise supply sits at 4.30:1 on the light accent — under AA for the
@@ -2247,6 +2247,7 @@ export function generateHighContrastCSS() {
   ];
 
   const pinnedStructural = renderDecls(structural.slice(0, 8), '  ');
+  const pinnedStructuralNested = renderDecls(structural.slice(0, 8), '    ');
 
   return `/* Generated from shared/tokens.js — do not edit by hand */
 
@@ -2262,7 +2263,8 @@ export function generateHighContrastCSS() {
  *   @import '@arclux/arc-ui/themes/high-contrast';
  */
 
-:root {
+:root,
+[data-theme='dark'] {
 ${scheme('dark', '  ')}
 
 ${renderDecls(structural, '  ')}
@@ -2276,11 +2278,20 @@ ${renderDecls(structural, '  ')}
 
 [data-theme='light'] {
 ${scheme('light', '  ')}
+${pinnedStructural}
 }
 
 @media (prefers-color-scheme: light) {
   [data-theme='auto'] {
 ${scheme('light', '    ')}
+${pinnedStructuralNested}
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='auto'] {
+${scheme('dark', '    ')}
+${pinnedStructuralNested}
   }
 }
 
@@ -2293,6 +2304,7 @@ ${pinnedStructural}
 @media (prefers-color-scheme: light) {
   [data-theme='auto'] .theme-fixed-dark {
 ${scheme('dark', '    ')}
+${pinnedStructuralNested}
   }
 }
 
@@ -2306,6 +2318,7 @@ ${pinnedStructural}
 @media (prefers-color-scheme: dark) {
   [data-theme='auto'] .theme-fixed-light {
 ${scheme('light', '    ')}
+${pinnedStructuralNested}
   }
 }
 `;
@@ -2334,8 +2347,8 @@ export function generateMinimalCSS() {
     ['--glow-line-white', 'none'],
     ['--glow-line-blue', 'none'],
     ['--glow-line-gradient', 'none'],
-    ['--accent-primary-glow', 'none'],
-    ['--accent-secondary-glow', 'none'],
+    ['--accent-primary-glow', 'transparent'],
+    ['--accent-secondary-glow', 'transparent'],
     ['--feedback-error-glow', 'none'],
     ['--feedback-success-glow', 'none'],
     ['--feedback-warning-glow', 'none'],
@@ -2343,14 +2356,18 @@ export function generateMinimalCSS() {
 
     /* Flatten lobes of light to solid subtle lines (both public tokens for
        standalone CSS and internal hooks that cross into Shadow DOM :host) */
-    ['--lobe-line', 'var(--divider)'],
-    ['--lobe-start', 'var(--divider)'],
-    ['--lobe-end', 'var(--divider)'],
+    ['--lobe-line', 'var(--border-default)'],
+    ['--lobe-start', 'var(--border-default)'],
+    ['--lobe-end', 'var(--border-default)'],
     ['--lobe-ambient', 'none'],
-    ['--_arc-lobe-line', 'var(--divider)'],
-    ['--_arc-lobe-start', 'var(--divider)'],
-    ['--_arc-lobe-end', 'var(--divider)'],
+    ['--_arc-lobe-line', 'var(--border-default)'],
+    ['--_arc-lobe-start', 'var(--border-default)'],
+    ['--_arc-lobe-end', 'var(--border-default)'],
     ['--_arc-lobe-ambient', 'none'],
+    /* Crisp solid active indicator for tabs without glow */
+    ['--_arc-tab-indicator', 'var(--accent-primary)'],
+    ['--_arc-tab-indicator-shadow', 'none'],
+    ['--_arc-tab-indicator-glow', 'none'],
 
     /* Flatten focus to simple solid rings */
     ['--focus-ring', '0 0 0 2px var(--accent-primary)'],
@@ -2401,6 +2418,9 @@ export function generateMinimalCSS() {
  */
 
 :root,
+[data-theme='dark'],
+[data-theme='light'],
+[data-theme='auto'],
 .theme-fixed-dark,
 .theme-fixed-light {
 ${renderDecls(decls, '  ')}
@@ -2433,41 +2453,10 @@ export function generateHostTokensCSS(indent = '    ') {
   const note = (text) => out.push(`${indent}/* ${text} */`);
 
   note('Generated from shared/tokens.js by scripts/generate/host-tokens.js.');
-  note('Shadow-local compositions only — all public tokens (incl. --font-*) inherit from :root.');
+  note('Shadow-local compositions only — all public tokens inherit natively from :root.');
   blank();
 
-  note('Private mirrors: components read these, consumers override --text-*.');
-  for (const step of ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl']) {
-    out.push(`${indent}--_text-${step}: var(--text-${step}, ${tokens.fontSize[step]});`);
-  }
-  blank();
-
-  note('Status glow (reads shadow-private --_status-rgb + inherited alpha / minimal hook)');
-  add('--glow-status', tokens.glowScale.status);
-  blank();
-
-  note('Lobes of light (read per-host --lobe-rgb / --lobe-alpha / --lobe-axis / minimal hook)');
-  for (const [k, v] of Object.entries(tokens.lobe)) add(`--lobe-${k}`, v);
-
-  return out.join('\n').replace(/\n+$/, '');
-}
-
-/**
- * Generate the `@layer arc-defaults` `:root` fallback stylesheet adopted once
- * into `document.adoptedStyleSheets` by `shared-styles.js`.
- *
- * Gives standalone components (used without importing `base.css`) every static
- * default token while staying strictly beneath unlayered `base.css`, theme
- * presets, and consumer `:root` rules — and allowing native inheritance across
- * arbitrary Shadow DOM depth.
- */
-export function generateRootDefaultsCSS() {
-  const out = [];
-  const add = (name, value) => out.push(`    ${name}: ${weightWithFallback(value)};`);
-
-  for (const step of ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl']) {
-    add(`--text-${step}`, tokens.fontSize[step]);
-  }
+  note('Font role compositions: re-evaluate inherited --font-*-family / --font-*-fallback slots.');
   add(
     '--font-body',
     `var(--font-body-family, ${tokens.font.body.family}), var(--font-body-fallback, ${tokens.font.body.fallback})`,
@@ -2489,76 +2478,40 @@ export function generateRootDefaultsCSS() {
     `var(--font-display-family, var(--font-body-family, ${tokens.font.body.family})), ` +
       `var(--font-display-fallback, var(--font-body-fallback, ${tokens.font.body.fallback}))`,
   );
-  add('--font-accent', 'var(--font-label)');
+  blank();
 
-  const contexts = [
-    ['display-xl', 'displayXl'],
-    ['heading', 'heading'],
-    ['body', 'body'],
-    ['wordmark', 'wordmark'],
-    ['glyph', 'glyph'],
-    ['ui', 'ui'],
-    ['numeral', 'numeral'],
-    ['label', 'label'],
-    ['section-title', 'sectionTitle'],
-    ['ui-accent', 'uiAccent'],
-    ['code', 'code'],
-    ['label-inline', 'labelInline'],
-  ];
-  for (const [cssName, key] of contexts) {
-    if (tokens.fontSize[key] !== undefined) add(`--${cssName}-size`, tokens.fontSize[key]);
-    if (key !== 'field' && tokens.fontWeight[key] !== undefined) {
-      add(`--${cssName}-weight`, tokens.fontWeight[key]);
-    }
-    if (tokens.letterSpacing[key] !== undefined)
-      add(`--${cssName}-spacing`, tokens.letterSpacing[key]);
-    if (tokens.lineHeight[key] !== undefined) add(`--${cssName}-lh`, tokens.lineHeight[key]);
+  note('Private mirrors: components read these, consumers override --text-*.');
+  for (const step of ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl']) {
+    out.push(`${indent}--_text-${step}: var(--text-${step}, ${tokens.fontSize[step]});`);
   }
+  blank();
 
-  for (const [k, v] of Object.entries(tokens.space)) add(`--space-${k}`, v);
-  for (const [k, v] of Object.entries(tokens.radius)) add(`--radius-${k}`, v);
-  for (const [k, v] of Object.entries(tokens.transition)) add(`--transition-${k}`, v);
-  for (const [k, v] of Object.entries(tokens.easing)) add(`--ease-${k}`, v);
-  for (const [k, v] of Object.entries(tokens.duration)) add(`--duration-${k}`, v);
-  add('--ease-out-expo', 'var(--ease-out)');
-  add('--ease-in-out', 'var(--ease-standard)');
-  for (const [k, v] of Object.entries(tokens.zIndex)) add(`--z-${k}`, v);
-  for (const [k, v] of Object.entries(tokens.glowScale)) {
-    if (k !== 'status') add(`--glow-${k}`, v);
+  note('Status glow (reads shadow-private --_status-rgb + inherited alpha / minimal hook)');
+  add('--glow-status', tokens.glowScale.status);
+  blank();
+
+  note('Lobes of light (read per-host --lobe-rgb / --lobe-alpha / --lobe-axis / minimal hook)');
+  for (const [k, v] of Object.entries(tokens.lobe)) add(`--lobe-${k}`, v);
+
+  return out.join('\n').replace(/\n+$/, '');
+}
+
+/**
+ * Generate the `@layer arc-defaults` `:root` fallback stylesheet prepended as
+ * `<style data-arc-defaults>` by `shared-styles.js` (and `ssr.js`).
+ *
+ * Mirrors every `:root` declaration from `base.css` (dark palette, shadows,
+ * glows, typography, spacing, layout, semantic aliases — everything except the
+ * shadow-private `--glow-status`) so standalone components used without
+ * `base.css` have zero IACVT tokens while staying strictly beneath Tailwind v4
+ * layers, unlayered `base.css`, theme presets, and consumer `:root` rules.
+ */
+export function generateRootDefaultsCSS() {
+  const out = [];
+  for (const [name, value] of rootDeclarations) {
+    if (name === '--glow-status') continue;
+    out.push(`    ${name}: ${value};`);
   }
-  add('--glow-status-alpha', tokens.glowStatusAlpha);
-  add('--glow-hover', tokens.glowHover);
-  add('--focus-ring', tokens.focus.ring);
-  add('--focus-glow', tokens.focus.glow);
-  add('--focus-error', tokens.focus.error);
-  add('--focus-inset', tokens.focus.inset);
-  add('--focus-thumb', tokens.focus.thumb);
-  add('--gradient-sunset', tokens.gradient.sunset);
-  add('--gradient-ocean', tokens.gradient.ocean);
-  for (const [k, v] of Object.entries(tokens.orb)) add(`--orb-${k}`, v);
-  add('--interactive', 'var(--accent-primary)');
-  add('--interactive-rgb', 'var(--accent-primary-rgb)');
-  add('--interactive-hover', 'var(--glow-hover)');
-  add('--interactive-active', 'var(--glow-primary)');
-  add('--interactive-focus', 'var(--focus-glow)');
-  add('--interactive-focus-ring', 'var(--focus-ring)');
-  add('--interactive-focus-error', 'var(--focus-error)');
-  add('--interactive-focus-inset', 'var(--focus-inset)');
-  add('--interactive-focus-thumb', 'var(--focus-thumb)');
-  add('--interactive-muted', 'var(--text-ghost)');
-  add('--surface-base', 'var(--bg-deep)');
-  add('--surface-primary', 'var(--bg-surface)');
-  add('--surface-raised', 'var(--bg-card)');
-  add('--surface-overlay', 'var(--bg-elevated)');
-  add('--surface-hover', 'var(--bg-hover)');
-  add('--divider', 'var(--border-subtle)');
-  add('--on-accent', 'var(--surface-base)');
-  add('--touch-min', tokens.touch.min);
-  add('--touch-pad', tokens.touch.pad);
-  add('--max-width', tokens.layout.maxWidth);
-  add('--max-width-sm', tokens.layout.maxWidthSm);
-  add('--nav-height', tokens.layout.navHeight);
-  add('--nav-row-inset', tokens.layout.navRowInset);
 
   return `@layer arc-defaults {
   :root {
@@ -2594,7 +2547,7 @@ export function generateTokensCSS({ tags = [] } = {}) {
       `  --nav-row-inset: var(--space-sm);`,
     ].join('\n');
 
-  const densityBlocks = Object.entries(tokens.density)
+  const densityBlocks = [['default', 1], ...Object.entries(tokens.density)]
     .map(([name, factor]) => `[data-density="${name}"] {\n${scaleAt(factor)}\n}`)
     .join('\n\n');
 
@@ -2606,6 +2559,11 @@ export function generateTokensCSS({ tags = [] } = {}) {
     '  }',
     '}',
   ].join('\n');
+
+  const darkOwn = schemeNames.map((name) => [name, rootDeclarations.get(name)]);
+  const darkOwnNames = new Set(darkOwn.map(([k]) => k));
+  const darkDependents = dependentDeclarations.filter(([k]) => !darkOwnNames.has(k));
+  const darkVars = renderDecls([...darkOwn, ...darkDependents], '  ');
 
   const lightOwn = collectOverrides(lightTokens, 'light theme');
   const lightOwnNames = new Set(lightOwn.map(([k]) => k));
@@ -2672,6 +2630,12 @@ ${touchBlock}
    move, because tightening a layout and shrinking text are different
    decisions and only one of them is reversible by the reader. */
 ${densityBlocks}
+
+/* Dark Theme Reset (for dark subtrees nested inside a light container) */
+[data-theme="dark"] {
+  color-scheme: dark;
+${darkVars}
+}
 
 /* Light Theme Overrides */
 [data-theme="light"] {

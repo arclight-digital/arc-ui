@@ -2,7 +2,7 @@ import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
-import { sanitizeCssValue } from '../shared/sanitize-markup.js';
+import { sanitizeCssLength, sanitizeCssValue } from '../shared/sanitize-markup.js';
 
 /**
  * Page footer with branding, link columns, and legal text. Provides a structured layout with slots
@@ -13,7 +13,7 @@ import { sanitizeCssValue } from '../shared/sanitize-markup.js';
  * @requires arc-container
  * @prop {'default' | 'compact'} density - Visual density. 'compact' reduces internal padding and spacing throughout the footer, for dashboard layouts or admin panels where vertical space is limited.
  * @prop {boolean} border - Renders a subtle top border on the footer to visually separate it from the page content above. Enabled by default; disable it only when the footer sits against a dark background where the border would be redundant.
- * @prop {string} contained - Sets a max-width containment on the footer content. Accepts any CSS length value or named size token.
+ * @prop {string | boolean | null} contained - Sets a max-width containment on the footer content. Accepts any CSS length value, named size token, or bare boolean shorthand (`md`).
  * @prop {'left' | 'center'} align - Controls footer content alignment.
  * @slot logo
  * @slot - Default content.
@@ -60,7 +60,8 @@ export class ArcFooter extends DeclaredPropsMixin(LitElement) {
         padding: var(--space-md);
       }
 
-      :host([contained]) .footer {
+      .footer.footer--contained,
+      :host([density="compact"]) .footer.footer--contained {
         padding-inline: 0;
       }
 
@@ -164,14 +165,31 @@ export class ArcFooter extends DeclaredPropsMixin(LitElement) {
   }
 
   get _containerSize() {
-    if (!this.contained && this.contained !== '') return null;
-    const size = this.contained || 'md';
+    if (
+      this.contained === null ||
+      this.contained === undefined ||
+      this.contained === false ||
+      this.contained === 'false'
+    ) {
+      return null;
+    }
+    const size =
+      this.contained === '' || this.contained === true || this.contained === 'true'
+        ? 'md'
+        : this.contained;
     return ['sm', 'md', 'lg', 'xl', 'full'].includes(size) ? size : 'md';
   }
 
   get _containerCustomWidth() {
     if (!this.contained || ['sm', 'md', 'lg', 'xl', 'full'].includes(this.contained)) return '';
-    return sanitizeCssValue(this.contained);
+    // Bare `contained` in Astro/JSX serializes to `contained="true"`, and any
+    // non-length string written to `--_container-max-width` makes
+    // `max-width: var(--_container-max-width, var(--max-width))` invalid at
+    // computed-value time (IACVT → `none`) instead of falling back to `md`.
+    const length = sanitizeCssLength(this.contained);
+    if (length) return length;
+    const safe = sanitizeCssValue(this.contained);
+    return /^(?:calc|min|max|clamp|var)\s*\(/i.test(safe) ? safe : '';
   }
 
   _renderContent() {
@@ -195,7 +213,7 @@ export class ArcFooter extends DeclaredPropsMixin(LitElement) {
     const size = this._containerSize;
     const customWidth = this._containerCustomWidth;
     return html`
-      <footer class="footer" part="base">
+      <footer class="footer ${size ? 'footer--contained' : ''}" part="base">
         ${
           size
             ? html`<arc-container

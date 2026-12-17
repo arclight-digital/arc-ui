@@ -1,10 +1,8 @@
 {
   "name": "@arclux/arc-ui-vue",
-  "version": "5.0.2",
+  "version": "5.0.3",
   "description": "Vue 3 wrappers for ARC UI Web Components.",
-  "sideEffects": [
-    "./dist/*/*.vue.js"
-  ],
+  "sideEffects": false,
   "type": "module",
   "main": "dist/index.js",
   "module": "dist/index.js",

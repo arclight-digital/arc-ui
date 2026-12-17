@@ -241,4 +241,65 @@ test('trigger-aria: strips stale ARIA attributes from previously slotted trigger
   assert.equal(wrapper.attrs.has('aria-expanded'), false, 'generic div does not receive aria-expanded');
   assert.equal(innerBtn.attrs.get('aria-expanded'), 'false');
   assert.equal(innerBtn.attrs.get('aria-haspopup'), 'dialog');
+
+  // Slotted <arc-button> forwards ARIA onto its inner shadow <button> rather than role-less host
+  const shadowBtn = makeEl();
+  const arcBtn = {
+    ...makeEl(),
+    localName: 'arc-button',
+    querySelector: () => null,
+    shadowRoot: { querySelector: () => shadowBtn },
+  };
+  assigned = [arcBtn];
+  setTriggerAria(slot, { 'aria-expanded': 'true', 'aria-haspopup': 'menu' });
+  assert.equal(arcBtn.attrs.has('aria-expanded'), false, 'arc-button host stays clean');
+  assert.equal(shadowBtn.attrs.get('aria-expanded'), 'true');
+  assert.equal(shadowBtn.attrs.get('aria-haspopup'), 'menu');
+});
+
+test('props: num()/int() fromAttribute avoids blank-to-0 and bound() ignores non-finite bounds', () => {
+  const nullableNum = num({ nullable: true });
+  assert.equal(nullableNum.converter.fromAttribute(''), null);
+  assert.equal(nullableNum.converter.fromAttribute('   '), null);
+  assert.equal(nullableNum.converter.fromAttribute(null), null);
+  assert.equal(nullableNum.converter.fromAttribute('42'), 42);
+
+  const clampedInt = int({ default: 5, min: 'minVal', max: 'maxVal', clamp: 'toRange' });
+  const fakeEl = { minVal: NaN, maxVal: Infinity };
+  assert.equal(normalizeValue(fakeEl, clampedInt.arc, 12), 12);
+});
+
+test('MenuKeyboardController: _isAncestorOfHost walks assignedSlot into enclosing modal dialog', async () => {
+  const { MenuKeyboardController } = await import(
+    '../packages/web-components/src/shared/menu-keyboard.js'
+  );
+  const dialog = { localName: 'dialog', open: true, parentNode: null };
+  const slot = { parentNode: dialog };
+  const host = {
+    assignedSlot: slot,
+    parentNode: { localName: 'arc-dialog' },
+    addController() {},
+    requestUpdate() {},
+  };
+  let closed = false;
+  const ctrl = new MenuKeyboardController(host, {
+    getItemCount: () => 2,
+    onSelect() {},
+    onClose() {
+      closed = true;
+    },
+  });
+  assert.equal(ctrl._isAncestorOfHost(dialog), true);
+  // Key event bubbling through enclosing dialog must still close the inner menu
+  ctrl._onKeyDown({
+    key: 'Escape',
+    defaultPrevented: false,
+    isComposing: false,
+    altKey: false,
+    ctrlKey: false,
+    metaKey: false,
+    composedPath: () => [dialog],
+    preventDefault() {},
+  });
+  assert.equal(closed, true);
 });

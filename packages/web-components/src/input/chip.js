@@ -1,6 +1,5 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
-import '../data/tag.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
 
 /**

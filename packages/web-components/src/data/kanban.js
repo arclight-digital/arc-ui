@@ -1,7 +1,6 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { tokenStyles } from '../shared-styles.js';
-import './tag.js';
 import { DeclaredPropsMixin, flag, list } from '../shared/props.js';
 
 /**

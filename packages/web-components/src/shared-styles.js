@@ -1,29 +1,43 @@
 import { css } from 'lit';
 import { hostTokens, rootDefaultsCSS } from './generated/host-tokens.js';
 
-// Adopt the low-priority `@layer arc-defaults` `:root` fallback sheet once per
-// document so standalone components (without base.css) still have static
-// defaults while public tokens inherit natively through arbitrary Shadow DOM
-// depth (with zero `:host` shadowing and zero light-DOM `:where(arc-*)` hack).
-if (
-  typeof document !== 'undefined' &&
-  typeof CSSStyleSheet !== 'undefined' &&
-  'adoptedStyleSheets' in document
-) {
+const defaultNodes = new WeakMap();
+
+/**
+ * Inject the low-priority `@layer arc-defaults` `:root` fallback stylesheet
+ * once per document (main window, iframes, or popups), placed strictly before
+ * the first `<link rel="stylesheet">` or `<style>` in `<head>` so
+ * `@layer arc-defaults` is always the earliest cascade layer — strictly beneath
+ * Tailwind v4 / consumer `@layer`s, unlayered `base.css`, and theme presets.
+ *
+ * @param {Document | null} [doc]
+ */
+export function ensureRootDefaults(doc = typeof document !== 'undefined' ? document : null) {
+  if (!doc || typeof doc.createElement !== 'function') return;
+  const existing = defaultNodes.get(doc);
+  if (existing?.isConnected) return;
+  const present = doc.querySelector?.('[data-arc-defaults]');
+  if (present) {
+    defaultNodes.set(doc, present);
+    return;
+  }
+  const target = doc.head || doc.documentElement;
+  if (!target) return;
   try {
-    let sheet = globalThis.__arcDefaultsSheet;
-    if (!sheet) {
-      sheet = new CSSStyleSheet();
-      sheet.replaceSync(rootDefaultsCSS);
-      globalThis.__arcDefaultsSheet = sheet;
-    }
-    if (!document.adoptedStyleSheets.includes(sheet)) {
-      document.adoptedStyleSheets = [sheet, ...document.adoptedStyleSheets];
-    }
+    const style = doc.createElement('style');
+    style.setAttribute('data-arc-defaults', '');
+    style.textContent = rootDefaultsCSS;
+    const firstSheet = target.querySelector?.('link[rel~="stylesheet"], style');
+    if (firstSheet) firstSheet.before(style);
+    else target.prepend(style);
+    defaultNodes.set(doc, style);
   } catch {
-    // Environments without constructable stylesheets rely on base.css.
+    // Non-DOM or read-only document environments rely on base.css / SSR.
   }
 }
+
+globalThis.__arcEnsureDefaults = ensureRootDefaults;
+ensureRootDefaults();
 
 /**
  * Just the box-sizing reset, for components an application writes itself.
@@ -80,13 +94,11 @@ export const tokenStyles = css`
   }
 
   /* The hidden attribute hides, on every component. A component's own
-     :host display (block, flex, inline-flex…) outranked the UA's
-     [hidden] { display: none }, so hiding an element the platform way did
-     nothing: a filtered arc-list-item stayed on screen. :host([hidden]) is
-     more specific than any bare :host, so it wins wherever it is declared,
-     and it lives here once rather than in every file. */
+     :host display (block, flex, inline-flex…) — or higher-specificity rules
+     like :host([orientation="vertical"]) — outranked the UA's [hidden] and
+     even plain :host([hidden]). !important guarantees [hidden] always wins. */
   :host([hidden]) {
-    display: none;
+    display: none !important;
   }
 
   /* Disabled via an ancestor <fieldset disabled> (no own [disabled] attribute):
@@ -102,7 +114,8 @@ export const tokenStyles = css`
      even where a component suppressed outline in favour of a focus glow. */
   @media (forced-colors: active) {
     :host :focus-visible,
-    :host(:focus-visible) {
+    :host(:focus-visible),
+    ::slotted(:focus-visible) {
       outline: 2px solid Highlight !important;
       outline-offset: 2px;
     }

@@ -12,7 +12,8 @@
  *   @import '@arclux/arc-ui/themes/high-contrast';
  */
 
-:root {
+:root,
+[data-theme='dark'] {
   --bg-deep: rgb(0, 0, 0);
   --bg-surface: rgb(5, 5, 8);
   --bg-base: rgb(5, 5, 8);
@@ -115,6 +116,14 @@
   --chart-6-rgb: 77, 124, 15;
   --bg-hover: rgba(0, 0, 0, 0.06);
   --on-accent: rgb(var(--white-rgb));
+  --focus-ring: 0 0 0 3px var(--accent-primary);
+  --focus-glow: 0 0 0 3px var(--accent-primary), 0 0 0 5px rgba(var(--accent-primary-rgb), 0.4);
+  --interactive-focus: 0 0 0 3px var(--interactive), 0 0 0 5px rgba(var(--interactive-rgb), 0.4);
+  --interactive-focus-ring: 0 0 0 3px var(--interactive);
+  --feedback-error-glow: 0 0 16px rgba(var(--color-error-rgb), 0.25);
+  --feedback-success-glow: 0 0 16px rgba(var(--color-success-rgb), 0.25);
+  --feedback-warning-glow: 0 0 16px rgba(var(--color-warning-rgb), 0.25);
+  --feedback-info-glow: 0 0 16px rgba(var(--color-info-rgb), 0.25);
 }
 
 @media (prefers-color-scheme: light) {
@@ -160,6 +169,68 @@
     --chart-6-rgb: 77, 124, 15;
     --bg-hover: rgba(0, 0, 0, 0.06);
     --on-accent: rgb(var(--white-rgb));
+    --focus-ring: 0 0 0 3px var(--accent-primary);
+    --focus-glow: 0 0 0 3px var(--accent-primary), 0 0 0 5px rgba(var(--accent-primary-rgb), 0.4);
+    --interactive-focus: 0 0 0 3px var(--interactive), 0 0 0 5px rgba(var(--interactive-rgb), 0.4);
+    --interactive-focus-ring: 0 0 0 3px var(--interactive);
+    --feedback-error-glow: 0 0 16px rgba(var(--color-error-rgb), 0.25);
+    --feedback-success-glow: 0 0 16px rgba(var(--color-success-rgb), 0.25);
+    --feedback-warning-glow: 0 0 16px rgba(var(--color-warning-rgb), 0.25);
+    --feedback-info-glow: 0 0 16px rgba(var(--color-info-rgb), 0.25);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='auto'] {
+    --bg-deep: rgb(0, 0, 0);
+    --bg-surface: rgb(5, 5, 8);
+    --bg-base: rgb(5, 5, 8);
+    --bg-card: rgb(10, 10, 14);
+    --bg-elevated: rgb(18, 18, 24);
+    --text-primary: rgb(254, 254, 255);
+    --text-secondary: rgb(166, 168, 178);
+    --text-muted: rgb(158, 158, 171);
+    --text-ghost: rgb(157, 157, 178);
+    --accent-primary: rgb(112, 156, 255);
+    --accent-secondary: rgb(169, 141, 255);
+    --color-success: rgb(52, 211, 153);
+    --color-error: rgb(255, 115, 109);
+    --color-warning: rgb(245, 158, 11);
+    --color-info: rgb(100, 159, 255);
+    --border-subtle: rgb(51, 51, 58);
+    --border-default: rgb(71, 71, 79);
+    --border-bright: rgb(101, 101, 116);
+    --chart-1: #4d7ef7;
+    --chart-2: #ea580c;
+    --chart-3: #0d9488;
+    --chart-4: #8b5cf6;
+    --chart-5: #db2777;
+    --chart-6: #65a30d;
+    --accent-primary-rgb: 112, 156, 255;
+    --accent-secondary-rgb: 169, 141, 255;
+    --text-primary-rgb: 254, 254, 255;
+    --text-muted-rgb: 158, 158, 171;
+    --border-default-rgb: 71, 71, 79;
+    --color-success-rgb: 52, 211, 153;
+    --color-error-rgb: 255, 115, 109;
+    --color-warning-rgb: 245, 158, 11;
+    --color-info-rgb: 100, 159, 255;
+    --chart-1-rgb: 77, 126, 247;
+    --chart-2-rgb: 234, 88, 12;
+    --chart-3-rgb: 13, 148, 136;
+    --chart-4-rgb: 139, 92, 246;
+    --chart-5-rgb: 219, 39, 119;
+    --chart-6-rgb: 101, 163, 13;
+    --bg-hover: rgba(255, 255, 255, 0.08);
+    --on-accent: var(--surface-base);
+    --focus-ring: 0 0 0 3px var(--accent-primary);
+    --focus-glow: 0 0 0 3px var(--accent-primary), 0 0 0 5px rgba(var(--accent-primary-rgb), 0.4);
+    --interactive-focus: 0 0 0 3px var(--interactive), 0 0 0 5px rgba(var(--interactive-rgb), 0.4);
+    --interactive-focus-ring: 0 0 0 3px var(--interactive);
+    --feedback-error-glow: 0 0 16px rgba(var(--color-error-rgb), 0.25);
+    --feedback-success-glow: 0 0 16px rgba(var(--color-success-rgb), 0.25);
+    --feedback-warning-glow: 0 0 16px rgba(var(--color-warning-rgb), 0.25);
+    --feedback-info-glow: 0 0 16px rgba(var(--color-info-rgb), 0.25);
   }
 }
 
@@ -259,6 +330,14 @@
     --chart-6-rgb: 101, 163, 13;
     --bg-hover: rgba(255, 255, 255, 0.08);
     --on-accent: var(--surface-base);
+    --focus-ring: 0 0 0 3px var(--accent-primary);
+    --focus-glow: 0 0 0 3px var(--accent-primary), 0 0 0 5px rgba(var(--accent-primary-rgb), 0.4);
+    --interactive-focus: 0 0 0 3px var(--interactive), 0 0 0 5px rgba(var(--interactive-rgb), 0.4);
+    --interactive-focus-ring: 0 0 0 3px var(--interactive);
+    --feedback-error-glow: 0 0 16px rgba(var(--color-error-rgb), 0.25);
+    --feedback-success-glow: 0 0 16px rgba(var(--color-success-rgb), 0.25);
+    --feedback-warning-glow: 0 0 16px rgba(var(--color-warning-rgb), 0.25);
+    --feedback-info-glow: 0 0 16px rgba(var(--color-info-rgb), 0.25);
   }
 }
 
@@ -359,5 +438,13 @@
     --chart-6-rgb: 77, 124, 15;
     --bg-hover: rgba(0, 0, 0, 0.06);
     --on-accent: rgb(var(--white-rgb));
+    --focus-ring: 0 0 0 3px var(--accent-primary);
+    --focus-glow: 0 0 0 3px var(--accent-primary), 0 0 0 5px rgba(var(--accent-primary-rgb), 0.4);
+    --interactive-focus: 0 0 0 3px var(--interactive), 0 0 0 5px rgba(var(--interactive-rgb), 0.4);
+    --interactive-focus-ring: 0 0 0 3px var(--interactive);
+    --feedback-error-glow: 0 0 16px rgba(var(--color-error-rgb), 0.25);
+    --feedback-success-glow: 0 0 16px rgba(var(--color-success-rgb), 0.25);
+    --feedback-warning-glow: 0 0 16px rgba(var(--color-warning-rgb), 0.25);
+    --feedback-info-glow: 0 0 16px rgba(var(--color-info-rgb), 0.25);
   }
 }

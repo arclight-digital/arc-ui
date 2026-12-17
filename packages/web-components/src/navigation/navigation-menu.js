@@ -643,7 +643,20 @@ export class ArcNavigationMenu extends LitElement {
     this._onPanelAnimEnd = this._onPanelAnimEnd.bind(this);
     this._dismiss = new DismissController(this, {
       onDismiss: () => this._close(),
+      onEscape: () => {
+        const index = this._openIndex;
+        this._close();
+        this.shadowRoot?.querySelectorAll('.nav__trigger')?.[index]?.focus();
+      },
       when: () => this._openIndex >= 0,
+      escape: true,
+    });
+    this._mobileDismiss = new DismissController(this, {
+      pointer: false,
+      focus: false,
+      escape: true,
+      when: () => this._mobileOpen,
+      onDismiss: () => this._closeMobile(),
     });
   }
 
@@ -731,12 +744,6 @@ export class ArcNavigationMenu extends LitElement {
 
   _onDocumentKeyDown(e) {
     if (!this._mobileOpen) return;
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      this._closeMobile();
-      return;
-    }
     if (e.key === 'Tab') {
       const panel = this._portalRoot?.querySelector('.mobile-panel');
       if (panel) trapTabKey(e, panel);
@@ -893,6 +900,7 @@ export class ArcNavigationMenu extends LitElement {
       this._mobileReturnFocus = deepActiveElement();
     }
     this._lockScroll();
+    this._mobileDismiss.activate();
     document.addEventListener('keydown', this._onDocumentKeyDown);
     if (this._mobileFocusRaf) cancelAnimationFrame(this._mobileFocusRaf);
     this._mobileFocusRaf = requestAnimationFrame(() => {
@@ -929,6 +937,7 @@ export class ArcNavigationMenu extends LitElement {
     }
     this._mobileOpen = false;
     this._mobileClosing = false;
+    this._mobileDismiss.deactivate();
     document.removeEventListener('keydown', this._onDocumentKeyDown);
     this._unlockScroll();
     if (this._mobileReturnFocus?.isConnected) {

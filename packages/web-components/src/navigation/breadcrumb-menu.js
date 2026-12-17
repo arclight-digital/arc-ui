@@ -156,11 +156,11 @@ export class ArcBreadcrumbMenu extends DeclaredPropsMixin(LitElement) {
     this.label = 'Breadcrumb';
     this.items = [];
     this._openIndex = -1;
-    this._onDocumentKeyDown = this._onDocumentKeyDown.bind(this);
     this._dismiss = new DismissController(this, {
-      onDismiss: () => {
-        this._openIndex = -1;
-      },
+      onDismiss: () => this._close(false),
+      onEscape: () => this._close(true),
+      when: () => this._openIndex >= 0,
+      escape: true,
     });
     this._position = new PositionController(this, {
       // Only one crumb's dropdown is rendered at a time, so "the dropdown" is
@@ -171,18 +171,6 @@ export class ArcBreadcrumbMenu extends DeclaredPropsMixin(LitElement) {
       offset: 4,
       constrainSize: true,
     });
-  }
-
-  connectedCallback() {
-    super.connectedCallback();
-    if (this._openIndex >= 0) {
-      document.addEventListener('keydown', this._onDocumentKeyDown);
-    }
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    document.removeEventListener('keydown', this._onDocumentKeyDown);
   }
 
   willUpdate(changed) {
@@ -197,11 +185,6 @@ export class ArcBreadcrumbMenu extends DeclaredPropsMixin(LitElement) {
       const open = this._openIndex >= 0;
       open ? this._position.show() : this._position.hide();
       open ? this._dismiss.activate() : this._dismiss.deactivate();
-      if (open) {
-        document.addEventListener('keydown', this._onDocumentKeyDown);
-      } else {
-        document.removeEventListener('keydown', this._onDocumentKeyDown);
-      }
     }
   }
 
@@ -211,15 +194,6 @@ export class ArcBreadcrumbMenu extends DeclaredPropsMixin(LitElement) {
     this._openIndex = -1;
     if (restoreFocus) {
       this.shadowRoot?.querySelectorAll('[part~="link"]')?.[idx]?.focus?.();
-    }
-  }
-
-  _onDocumentKeyDown(e) {
-    if (this._openIndex < 0 || e.defaultPrevented) return;
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      this._close(true);
     }
   }
 

@@ -2,8 +2,6 @@ import { LitElement, html, css, svg, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, flag, num } from '../shared/props.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
-import './field-row.js';
-import '../input/button.js';
 
 /**
  * A repeating set of form rows the user can add to, remove from and reorder, such
@@ -30,7 +28,7 @@ import '../input/button.js';
  * @prop {string} addLabel - Text of the Add button, exactly as given. The plus sign before it is an icon, not part of the text, so `add-label="Option"` reads "Option" with a + beside it.
  * @prop {boolean} readonly - Show the rows without their controls: no Add button, no handles, no Remove buttons. For a fixed set that should look like the editable one, such as a taught question's options.
  * @prop {number} min - The fewest rows allowed. Remove is disabled at this count.
- * @prop {number} max - The most rows allowed. Add is disabled at this count. Unset is unlimited.
+ * @prop {number | null} max - The most rows allowed. Add is disabled at this count. Unset is unlimited.
  * @fires {CustomEvent<void>} arc-add - The user asked for a new row. Append one to your array; focus moves into it when it renders.
  * @fires {CustomEvent<{ value: number, index: number }>} arc-remove - The user asked to remove the row at `index`. Remove it from your array.
  * @fires {CustomEvent<{ value: number, from: number, to: number }>} arc-move - The user moved the row at `from` to `to` (also `value`). Move it in your array; focus follows it.
@@ -43,8 +41,8 @@ export class ArcFieldList extends DeclaredPropsMixin(LitElement) {
   static properties = {
     label: { type: String },
     addLabel: { type: String, attribute: 'add-label' },
-    min: num({ default: 0, min: 0, int: true }),
-    max: num({ nullable: true, min: 0, int: true }),
+    min: num({ default: 0, min: 0, int: true, clamp: 'toRange' }),
+    max: num({ nullable: true, min: 0, int: true, clamp: 'toRange' }),
     readonly: flag(false),
     _rows: { state: true },
     _announcement: { state: true },
@@ -121,6 +119,7 @@ export class ArcFieldList extends DeclaredPropsMixin(LitElement) {
 
   firstUpdated() {
     hydrateSlots(this);
+    this._syncRows();
   }
 
   get _atMax() {
@@ -136,8 +135,13 @@ export class ArcFieldList extends DeclaredPropsMixin(LitElement) {
     this._rows = e.target
       .assignedElements({ flatten: true })
       .filter((el) => el.localName === 'arc-field-row');
-    this._syncRows();
-    this._restoreFocus(previous);
+    // Before first update (SSR and pre-hydration slotReaders), populate
+    // `_rows` without mutating child reactive state (`row._list`, etc.),
+    // which would cause Lit hydration mismatches on `<arc-field-row>`.
+    if (this.hasUpdated) {
+      this._syncRows();
+      this._restoreFocus(previous);
+    }
   }
 
   /** Each row learns its place, so its controls can name it and know their limits. */

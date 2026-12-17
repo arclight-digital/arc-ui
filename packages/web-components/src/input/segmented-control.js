@@ -84,10 +84,13 @@ export class ArcSegmentedControl extends DeclaredPropsMixin(FormControlMixin(Lit
       }
 
       /* The per-option disabled state (finding #6). The host rule above covers
-         the whole control; this covers one segment of an otherwise live one. */
+         the whole control; only dim individual segments when the host is live,
+         avoiding double-dimming to 0.25 when the whole control is disabled. */
       .segmented__option:disabled {
-        opacity: 0.5;
         cursor: not-allowed;
+      }
+      :host(:not([disabled]):not(:disabled)) .segmented__option:disabled {
+        opacity: 0.5;
       }
 
       .segmented__option.is-active {

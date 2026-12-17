@@ -52,9 +52,10 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
       converter: {
         fromAttribute: (v) => {
           if (v === null) return 1;
-          if (v === 'false') return 0;
-          if (v === '' || v === 'true') return true;
-          const n = Number(v);
+          const s = v.trim().toLowerCase();
+          if (s === 'false') return 0;
+          if (s === '' || s === 'true') return true;
+          const n = Number(s);
           return Number.isFinite(n) ? n : true;
         },
       },
@@ -275,6 +276,12 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
   /** Initial-expansion depth. `true` (bare attribute) means every level. */
   _depth() {
     if (this.expanded === true || this.expanded === Infinity) return Infinity;
+    if (this.expanded === false) return 0;
+    if (typeof this.expanded === 'string') {
+      const s = this.expanded.trim().toLowerCase();
+      if (s === '' || s === 'true') return Infinity;
+      if (s === 'false') return 0;
+    }
     const n = Number(this.expanded);
     return Number.isFinite(n) && n >= 0 ? n : 1;
   }

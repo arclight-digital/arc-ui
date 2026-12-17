@@ -221,6 +221,31 @@ export class ArcFileUpload extends DeclaredPropsMixin(FormControlMixin(LitElemen
     this._error = '';
   }
 
+  _restoreFormState(state) {
+    if (typeof File !== 'undefined' && state instanceof File) {
+      this.files = [state];
+      return true;
+    }
+    if (typeof FormData !== 'undefined' && state instanceof FormData) {
+      const entries = this.name ? state.getAll(this.name) : [...state.values()];
+      const files = entries.filter((v) => typeof File !== 'undefined' && v instanceof File);
+      if (files.length) {
+        this.files = this.multiple ? files : [files[0]];
+        return true;
+      }
+    }
+    if (Array.isArray(state)) {
+      const files = state
+        .map((entry) => (Array.isArray(entry) ? entry[1] : entry))
+        .filter((v) => typeof File !== 'undefined' && v instanceof File);
+      if (files.length) {
+        this.files = this.multiple ? files : [files[0]];
+        return true;
+      }
+    }
+    return false;
+  }
+
   _formatSize(bytes) {
     if (bytes === 0) return '0 B';
     const units = ['B', 'KB', 'MB', 'GB'];
@@ -232,11 +257,11 @@ export class ArcFileUpload extends DeclaredPropsMixin(FormControlMixin(LitElemen
     if (!this.accept || !this.accept.trim()) return true;
     const tokens = this.accept
       .split(',')
-      .map((t) => t.trim().toLowerCase())
+      .map((t) => t.split(';')[0].trim().toLowerCase())
       .filter(Boolean);
     if (tokens.length === 0) return true;
     const name = (file.name || '').toLowerCase();
-    const type = (file.type || '').toLowerCase();
+    const type = (file.type || '').split(';')[0].trim().toLowerCase();
     return tokens.some((tok) => {
       if (tok === '*' || tok === '*/*') return true;
       if (tok.startsWith('.')) return name.endsWith(tok);
@@ -409,6 +434,7 @@ export class ArcFileUpload extends DeclaredPropsMixin(FormControlMixin(LitElemen
           type="file"
           accept=${this.accept || nothing}
           ?multiple=${this.multiple}
+          ?disabled=${this.disabled}
           @change=${this._handleInputChange}
           aria-hidden="true"
           tabindex="-1"

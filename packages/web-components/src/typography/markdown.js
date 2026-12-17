@@ -183,7 +183,7 @@ function parseMarkdown(src, depth = 0) {
       if (headingIdx < lines.length) {
         const rest = lines.slice(headingIdx).join('\n');
         if (depth >= MAX_QUOTE_DEPTH) {
-          out += `<p>${inlineMarkdown(rest.replace(/\n/g, '<br>'))}</p>`;
+          out += `<p>${inlineMarkdown(rest).replace(/\n/g, '<br>')}</p>`;
         } else {
           out += parseMarkdown(rest, depth + 1);
         }

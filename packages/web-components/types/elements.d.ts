@@ -479,8 +479,8 @@ export declare class ArcCodeBlock extends LitElement {
   filename: string;
   /** The code to display. Copied as-is by the copy button: no prompts, no line numbers. @default '' */
   code: string;
-  /** Shows a prompt before each command line, never selectable and never copied. Set with no value for `$`, or give the character (`#`, `>`, `PS>`). Continuation lines after a trailing backslash and blank lines get none. @default null */
-  prompt: string;
+  /** Shows a prompt before each command line, never selectable and never copied. Set with no value (or `true`) for `$`, or give the character (`#`, `>`, `PS>`). Continuation lines after a trailing backslash and blank lines get none. @default null */
+  prompt: string | boolean | null;
   /** Lines to emphasize, 1-based: a comma-separated list of numbers and ranges such as `2,4-6`. @default '' */
   highlight: string;
   /** Visual variant. `default` shows the standard layout with an optional header and status bar. `window` adds a macOS-style title bar with colored orbs and a centered title. `basic` strips all chrome for a compact display. @default 'default' */
@@ -492,7 +492,7 @@ export declare class ArcCodeBlock extends LitElement {
   /** Soft-wraps long lines instead of scrolling them. Wrapped text stays aligned after the line number and prompt. @default false */
   wrap: boolean;
   /** Collapses a longer block to this many lines, with a fade and a button to show the rest. @default 0 */
-  maxLines: number;
+  maxLines: number | null;
 }
 
 /**
@@ -1043,7 +1043,7 @@ export declare class ArcFieldList extends LitElement {
   /** The fewest rows allowed. Remove is disabled at this count. @default 0 */
   min: number;
   /** The most rows allowed. Add is disabled at this count. Unset is unlimited. @default 0 */
-  max: number;
+  max: number | null;
 }
 
 /**
@@ -1123,8 +1123,8 @@ export declare class ArcFloatBar extends LitElement {
  * `<arc-footer>`
  */
 export declare class ArcFooter extends LitElement {
-  /** Sets a max-width containment on the footer content. Accepts any CSS length value or named size token. @default null */
-  contained: string;
+  /** Sets a max-width containment on the footer content. Accepts any CSS length value, named size token, or bare boolean shorthand (`md`). @default null */
+  contained: string | boolean | null;
   /** Visual density. 'compact' reduces internal padding and spacing throughout the footer, for dashboard layouts or admin panels where vertical space is limited. @default 'default' */
   density: 'default' | 'compact';
   /** Renders a subtle top border on the footer to visually separate it from the page content above. Enabled by default; disable it only when the footer sits against a dark background where the border would be redundant. @default true */
@@ -1959,9 +1959,9 @@ export declare class ArcNumberInput extends LitElement {
   /** Disables interaction, reducing opacity to 40% and blocking pointer events. @default false */
   disabled: boolean;
   /** Minimum allowed value. The decrement button is disabled when the value reaches this limit. @default 0 */
-  min: number;
+  min: number | null;
   /** Maximum allowed value. The increment button is disabled when the value reaches this limit. @default 0 */
-  max: number;
+  max: number | null;
   /** Prevents value changes from typing, stepper buttons, and arrow keys while keeping the field focusable and its value submitted. @default false */
   readonly: boolean;
   /** Control size. `md` is the default; `sm` and `lg` scale the field padding. @default 'md' */
@@ -2590,7 +2590,7 @@ export declare class ArcSidebarSection extends LitElement {
 
 /**
  * `<arc-signature-pad>`
- * Events: arc-clear, arc-input, arc-change
+ * Events: arc-clear, arc-change, arc-input
  */
 export declare class ArcSignaturePad extends LitElement {
   /** The signature as a PNG data-URL, empty string while the pad is blank. Updated after every completed stroke. Setting it from script draws the image onto the canvas (client-side only). Not reflected: a data-URL is far too large to live in an attribute. @default '' */
@@ -3207,8 +3207,8 @@ export declare class ArcTopBar extends LitElement {
   heading: string;
   /** Destination of the brand link. Defaults to `/`; set it when the app is mounted under a sub-path, or to an empty string to render the brand as plain text with no link at all. @default '/' */
   homeHref: string;
-  /** Sets a max-width containment on the top bar content area. Accepts any CSS length or named size. @default null */
-  contained: string;
+  /** Sets a max-width containment on the top bar content area. Accepts any CSS length, named size, or bare boolean shorthand (`md`). @default null */
+  contained: string | boolean | null;
   /** What the hamburger does below the nav-collapse breakpoint. `sidebar` (the default) fires `arc-sidebar-toggle` for an app shell's drawer; `nav` fires `arc-mobile-menu-toggle` for your own panel; `none` renders no hamburger, for a site with nothing to open. @default 'sidebar' */
   mobileMenu: 'sidebar' | 'nav' | 'none';
   /** Position of the mobile menu panel when mobile-menu is active. @default 'left' */

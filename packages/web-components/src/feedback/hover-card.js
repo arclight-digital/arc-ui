@@ -2,6 +2,7 @@ import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { positionStyles } from '../shared/position-styles.js';
 import { PositionController } from '../shared/position-controller.js';
+import { DismissController } from '../shared/dismiss-controller.js';
 import { setTriggerAria } from '../shared/trigger-aria.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
@@ -94,7 +95,13 @@ export class ArcHoverCard extends DeclaredPropsMixin(LitElement) {
     this._visible = false;
     this._openTimeout = null;
     this._closeTimeout = null;
-    this._onKeyDown = this._onKeyDown.bind(this);
+    this._dismiss = new DismissController(this, {
+      pointer: false,
+      focus: false,
+      escape: true,
+      when: () => this._visible,
+      onDismiss: () => this._hide(),
+    });
     this._position = new PositionController(this, {
       anchor: () => this.shadowRoot?.querySelector('.hovercard__trigger'),
       floating: () => this.shadowRoot?.querySelector('.hovercard__card'),
@@ -102,27 +109,12 @@ export class ArcHoverCard extends DeclaredPropsMixin(LitElement) {
     });
   }
 
-  connectedCallback() {
-    super.connectedCallback();
-    if (this._visible) document.addEventListener('keydown', this._onKeyDown);
-  }
-
   disconnectedCallback() {
     super.disconnectedCallback();
-    document.removeEventListener('keydown', this._onKeyDown);
     clearTimeout(this._openTimeout);
     clearTimeout(this._closeTimeout);
     this._openTimeout = null;
     this._closeTimeout = null;
-  }
-
-  _onKeyDown(e) {
-    if (e.defaultPrevented) return;
-    if (e.key === 'Escape' && this._visible) {
-      e.preventDefault();
-      e.stopPropagation();
-      this._hide();
-    }
   }
 
   updated(changed) {
@@ -130,10 +122,10 @@ export class ArcHoverCard extends DeclaredPropsMixin(LitElement) {
       this._syncTriggerAria();
       if (this._visible) {
         this._position.show();
-        document.addEventListener('keydown', this._onKeyDown);
+        this._dismiss.activate();
       } else {
         this._position.hide();
-        document.removeEventListener('keydown', this._onKeyDown);
+        this._dismiss.deactivate();
       }
     }
     if (changed.has('position') && this._visible) this._position.show();

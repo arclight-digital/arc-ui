@@ -106,10 +106,12 @@ export class ArcBadge extends DeclaredPropsMixin(LitElement) {
         background: rgba(var(--accent-primary-rgb), 0.06);
       }
 
-      /* One hover rule for every variant: --glow-status takes its color from
-         the --_status-rgb that statusVars sets on the host. This was six rules
-         saying the same thing in six colors. The border is left
-         alone, hover adds light, it does not move the edge. */
+      /* One hover rule for every variant — and custom color="R, G, B" on
+         .badge, so re-compute --glow-status here where inline --_status-rgb
+         takes effect. The border is left alone, hover adds light. */
+      .badge {
+        --glow-status: var(--_arc-glow-status, 0 0 12px rgba(var(--_status-rgb), var(--glow-status-alpha, 0.15)));
+      }
       :host(:hover) .badge { box-shadow: var(--glow-status); }
 
       /* Sizes */

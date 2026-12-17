@@ -92,24 +92,19 @@ export class ArcPopover extends DeclaredPropsMixin(LitElement) {
     this.label = '';
     this.trigger = '';
     this._openedFrom = null;
-    this._onKeyDown = this._onKeyDown.bind(this);
     this._dismiss = new DismissController(this, {
       // _close(false): the pointer chose a new target, so don't yank focus back
-      // to the trigger.
+      // to the trigger; Escape restores focus via onEscape.
       onDismiss: () => this._close(false),
+      onEscape: () => this._close(true),
+      when: () => this.open,
+      escape: true,
     });
     this._position = new PositionController(this, {
       anchor: () => this.shadowRoot?.querySelector('.popover__trigger'),
       floating: () => this.shadowRoot?.querySelector('.popover__panel'),
       placement: () => this.position,
     });
-  }
-
-  connectedCallback() {
-    super.connectedCallback();
-    if (this.open) {
-      document.addEventListener('keydown', this._onKeyDown);
-    }
   }
 
   updated(changed) {
@@ -121,7 +116,6 @@ export class ArcPopover extends DeclaredPropsMixin(LitElement) {
       if (this.open) {
         this._openedFrom = deepActiveElement();
         this._dismiss.activate();
-        document.addEventListener('keydown', this._onKeyDown);
         if (changed.get('open') === false) {
           this.dispatchEvent(
             new CustomEvent('arc-open', {
@@ -132,14 +126,8 @@ export class ArcPopover extends DeclaredPropsMixin(LitElement) {
         }
       } else {
         this._dismiss.deactivate();
-        document.removeEventListener('keydown', this._onKeyDown);
       }
     }
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    document.removeEventListener('keydown', this._onKeyDown);
   }
 
   _syncTriggerAria() {
@@ -147,15 +135,6 @@ export class ArcPopover extends DeclaredPropsMixin(LitElement) {
       'aria-haspopup': 'dialog',
       'aria-expanded': this.open ? 'true' : 'false',
     });
-  }
-
-  _onKeyDown(e) {
-    if (e.defaultPrevented) return;
-    if (e.key === 'Escape' && this.open) {
-      e.preventDefault();
-      e.stopPropagation();
-      this._close();
-    }
   }
 
   _toggle() {

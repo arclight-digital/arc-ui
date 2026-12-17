@@ -397,9 +397,13 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
       onDismiss: () => {
         this.open = false;
       },
+      onEscape: () => {
+        this.open = false;
+        this.shadowRoot.querySelector('input')?.focus();
+      },
       when: () => this.open,
+      escape: true,
     });
-    this._handleEscape = this._handleEscape.bind(this);
     this._position = new PositionController(this, {
       anchor: () => this.shadowRoot?.querySelector('.input-wrapper'),
       floating: () => this.shadowRoot?.querySelector('.dropdown'),
@@ -439,21 +443,6 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
       const today = new Date();
       this._viewMonth = today.getMonth();
       this._viewYear = today.getFullYear();
-    }
-    document.addEventListener('keydown', this._handleEscape);
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    document.removeEventListener('keydown', this._handleEscape);
-  }
-
-  _handleEscape(e) {
-    if (this.open && e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      this.open = false;
-      this.shadowRoot.querySelector('input')?.focus();
     }
   }
 

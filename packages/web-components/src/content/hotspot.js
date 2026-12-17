@@ -214,11 +214,13 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
     this._openedFrom = null;
     this._openDispatched = false;
     this._panelId = `hotspot-panel-${++ArcHotspot._idCounter}`;
-    this._onKeyDown = this._onKeyDown.bind(this);
     this._dismiss = new DismissController(this, {
       // close(false): the pointer chose a new target, so don't yank focus back
-      // to the pin.
+      // to the pin; Escape restores focus via onEscape.
       onDismiss: () => this.close(false),
+      onEscape: () => this.close(true),
+      when: () => this.open,
+      escape: true,
     });
     this._position = new PositionController(this, {
       anchor: () => this.shadowRoot?.querySelector('.hotspot__pin'),
@@ -228,21 +230,12 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
     });
   }
 
-  connectedCallback() {
-    super.connectedCallback();
-    if (this.open) {
-      this._dismiss.activate();
-      document.addEventListener('keydown', this._onKeyDown);
-    }
-  }
-
   updated(changed) {
     if (changed.has('open')) {
       this.open ? this._position.show() : this._position.hide();
       if (this.open) {
         this._openedFrom = deepActiveElement();
         this._dismiss.activate();
-        document.addEventListener('keydown', this._onKeyDown);
         if (changed.get('open') === false && !this._openDispatched) {
           this.dispatchEvent(
             new CustomEvent('arc-open', {
@@ -254,7 +247,6 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
         }
       } else {
         this._dismiss.deactivate();
-        document.removeEventListener('keydown', this._onKeyDown);
       }
       this._openDispatched = false;
     }
@@ -262,12 +254,6 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
     if ((changed.has('x') || changed.has('y')) && this.open) {
       this._position.show();
     }
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    this._dismiss.deactivate();
-    document.removeEventListener('keydown', this._onKeyDown);
   }
 
   /** Clamp a coordinate into 0-100; anything non-numeric centres. */
@@ -279,14 +265,6 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
   /** What arc-open and arc-close carry: the label, or the index without one. */
   get _value() {
     return this.label || this._index;
-  }
-
-  _onKeyDown(e) {
-    if (e.key === 'Escape' && !e.defaultPrevented && this.open) {
-      e.preventDefault();
-      e.stopPropagation();
-      this.close();
-    }
   }
 
   _toggle() {

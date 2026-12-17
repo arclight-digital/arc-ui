@@ -3,7 +3,25 @@ import { tokenStyles } from '../shared-styles.js';
 import { OverlayController } from '../shared/overlay-controller.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, num, oneOf } from '../shared/props.js';
-import { sanitizeCssValue } from '../shared/sanitize-markup.js';
+import { sanitizeCssSize } from '../shared/sanitize-markup.js';
+
+/** Split comma-separated snap points without breaking commas inside `clamp()` / `min()` / `max()`. */
+function splitSnapPoints(str) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    else if (ch === ',' && depth === 0) {
+      parts.push(str.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(str.slice(start));
+  return parts;
+}
 
 /**
  * A sliding overlay panel that emerges from the bottom or right edge of the viewport, with a
@@ -335,12 +353,12 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
     d.panel.classList.remove('is-dragging');
   }
 
-  /** The snap heights as sanitized CSS lengths, or none on a right sheet. */
+  /** The snap heights as sanitized CSS lengths/sizes, or none on a right sheet. */
   get _snaps() {
     if (this.side === 'right') return [];
     const v = this.snapPoints;
-    const all = Array.isArray(v) ? v : typeof v === 'string' ? v.split(',') : [];
-    return all.map((x) => sanitizeCssValue(x)).filter(Boolean);
+    const all = Array.isArray(v) ? v : typeof v === 'string' ? splitSnapPoints(v) : [];
+    return all.map((x) => sanitizeCssSize(x)).filter(Boolean);
   }
 
   /** `snap`, kept inside the list. */

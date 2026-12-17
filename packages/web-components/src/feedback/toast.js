@@ -82,7 +82,6 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
     css`
       :host {
         display: block;
-        --lobe-rgb: var(--_status-rgb);
       }
 
       .toast-container {
@@ -136,7 +135,8 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
         overflow: hidden;
       }
 
-      /* Bottom gradient indicator */
+      /* Bottom gradient indicator — reads per-toast --_status-rgb set inline
+         on .toast while still honoring minimal.css's --_arc-lobe-line hook. */
       .toast::after {
         content: '';
         position: absolute;
@@ -144,7 +144,15 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
         inset-inline-start: 0;
         inset-inline-end: 0;
         height: 2px;
-        background: var(--lobe-line);
+        background: var(
+          --_arc-lobe-line,
+          linear-gradient(
+            90deg,
+            rgba(var(--_status-rgb, var(--border-default-rgb)), 0),
+            rgba(var(--_status-rgb, var(--border-default-rgb)), 1),
+            rgba(var(--_status-rgb, var(--border-default-rgb)), 0)
+          )
+        );
       }
 
       .toast__icon {

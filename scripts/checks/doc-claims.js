@@ -59,7 +59,8 @@ function mixinProps() {
     const names = block ? [...block[1].matchAll(/^\s*([\w]+):/gm)].map((m) => m[1]) : [];
     // Accessors a mixin defines are equally real (`get form()`, `get validity()`).
     for (const m of src.matchAll(/^\s*(?:get|set)\s+([\w]+)\s*\(/gm)) names.push(m[1]);
-    const mixinName = src.match(/export const (\w+) = /)?.[1];
+    const mixinName =
+      src.match(/export const (\w+Mixin)\s*=/)?.[1] ?? src.match(/export const (\w+)\s*=/)?.[1];
     if (mixinName) out.set(mixinName, new Set(names));
   }
   return out;

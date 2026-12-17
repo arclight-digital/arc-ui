@@ -264,3 +264,39 @@ test('declarative <arc-icon-library> scopes icons per request without mutating g
   assert.match(resB.html, /"library":"ssr-lib-b"/);
   assert.equal(iconRegistry.activeLibraryName(), 'ssr-lib-a');
 });
+
+test('v5.0.3 SSR fixes: rootDefaults before stylesheets, negative flag reflection, SVG self-closing, comments in markdown, and custom-element sections', async () => {
+  const fullDoc = await renderDeclarativeShadowDOM(
+    '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/app.css"></head><body><arc-button>Go</arc-button></body></html>',
+    { lift: false, inlineIcons: false },
+  );
+  const charsetIdx = fullDoc.html.indexOf('<meta charset="utf-8">');
+  const defaultsIdx = fullDoc.html.indexOf('<style data-arc-defaults>');
+  const appCssIdx = fullDoc.html.indexOf('<link rel="stylesheet" href="/app.css">');
+  assert.ok(charsetIdx !== -1 && defaultsIdx > charsetIdx, 'rootDefaults stays after <meta charset>');
+  assert.ok(defaultsIdx < appCssIdx, 'rootDefaults precedes first stylesheet for layer order');
+  assert.match(fullDoc.html, /--bg-deep:/, 'rootDefaults includes base dark palette');
+
+  const negFlag = await render('<arc-dialog open="false" dismissible="false"></arc-dialog>');
+  assert.match(negFlag, /\bno-dismissible\b/, 'negative flag reflects onto SSR host');
+  assert.doesNotMatch(negFlag, /\bopen="false"/, 'falsey positive flag stripped in SSR');
+
+  const mdWithComment = stripStyles(await render('<arc-markdown><!-- note -->Hello **world**</arc-markdown>'));
+  assert.match(mdWithComment, /<strong>world<\/strong>/, 'comment inside arc-markdown still hoists markdown');
+
+  const unquotedSlash = await render(
+    '<!doctype html><html data-url=https://example.com/><body><arc-button>Go</arc-button></body></html>',
+  );
+  assert.match(unquotedSlash, /<html data-url=https:\/\/example\.com\/ data-arc-ssr>/, 'unquoted trailing slash not mangled');
+
+  const svgSelfClose = await render(
+    '<arc-button><svg viewBox="0 0 16 16"><path d="M0 0"/><circle r="1"/></svg>Go</arc-button>',
+  );
+  assert.match(svgSelfClose, /<path d="M0 0"\s*\/>/, 'SVG void elements keep self-closing syntax');
+
+  const customSection = await render(
+    '<arc-settings-layout sections><arc-settings-nav-item slot="nav" href="#sec-a">A</arc-settings-nav-item><arc-settings-nav-item slot="nav" href="#sec-b">B</arc-settings-nav-item><arc-section id="sec-a" class="panel" label="A">Body</arc-section><arc-section id="sec-b" class="panel" label="B">Body 2</arc-section></arc-settings-layout>',
+  );
+  assert.match(customSection, /id="sec-a"/);
+  assert.match(customSection, /<arc-section[^>]*id="sec-b"[^>]*hidden/);
+});

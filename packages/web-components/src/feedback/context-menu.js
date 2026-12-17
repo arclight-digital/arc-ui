@@ -3,11 +3,7 @@ import { tokenStyles } from '../shared-styles.js';
 import { deepActiveElement } from '../shared/trigger-aria.js';
 import { PositionController } from '../shared/position-controller.js';
 import { DismissController } from '../shared/dismiss-controller.js';
-import '../shared/menu-item.js';
-import '../shared/menu-divider.js';
 import { MENU_CHILD_TAGS, menuSections } from '../shared/menu-label.js';
-import '../content/icon.js';
-import '../content/divider.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
 

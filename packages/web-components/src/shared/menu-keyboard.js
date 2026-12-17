@@ -93,17 +93,21 @@ export class MenuKeyboardController {
     }
   }
 
-  /** True when `node` lives inside this controller's host (piercing shadow roots). */
+  /** True when `node` lives inside this controller's host (piercing slots & shadow roots). */
   _inHost(node) {
-    for (let n = node; n; n = n.parentNode ?? n.host) {
+    for (let n = node; n; n = n.assignedSlot ?? n.parentNode ?? n.host) {
       if (n === this.host) return true;
     }
     return false;
   }
 
-  /** True when `node` is an ancestor containing this controller's host (piercing shadow roots). */
+  /** True when `node` is an ancestor containing this controller's host (piercing slots & shadow roots). */
   _isAncestorOfHost(node) {
-    for (let n = this.host?.parentNode ?? this.host?.host; n; n = n.parentNode ?? n.host) {
+    for (
+      let n = this.host?.assignedSlot ?? this.host?.parentNode ?? this.host?.host;
+      n;
+      n = n.assignedSlot ?? n.parentNode ?? n.host
+    ) {
       if (n === node) return true;
     }
     return false;

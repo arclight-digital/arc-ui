@@ -2,7 +2,7 @@ import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
-import { sanitizeCssValue, sanitizeUrl } from '../shared/sanitize-markup.js';
+import { sanitizeCssLength, sanitizeCssValue, sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
  * Fixed header bar that anchors every page with a brand slot on the left, an optional center
@@ -19,7 +19,7 @@ import { sanitizeCssValue, sanitizeUrl } from '../shared/sanitize-markup.js';
  * @prop {boolean} fixed - When true, the bar uses position: fixed so it stays at the top of the viewport while content scrolls underneath. Automatically applied when TopBar is placed inside an AppShell. Be sure to add matching top padding to the content below to prevent overlap.
  * @prop {boolean} menuOpen - Reflects whether the mobile hamburger menu is open. Toggling this value updates the aria-expanded attribute on the menu button. Typically managed by AppShell in response to the arc-sidebar-toggle event rather than set directly.
  * @prop {'left' | 'center' | 'right'} navAlign - Controls the alignment of content in the center slot. Pulls nav toward the brand or actions without reordering DOM.
- * @prop {string} contained - Sets a max-width containment on the top bar content area. Accepts any CSS length or named size.
+ * @prop {string | boolean | null} contained - Sets a max-width containment on the top bar content area. Accepts any CSS length, named size, or bare boolean shorthand (`md`).
  * @prop {'sidebar' | 'nav' | 'none'} mobileMenu - What the hamburger does below the nav-collapse breakpoint. `sidebar` (the default) fires `arc-sidebar-toggle` for an app shell's drawer; `nav` fires `arc-mobile-menu-toggle` for your own panel; `none` renders no hamburger, for a site with nothing to open.
  * @prop {string} menuPosition - Position of the mobile menu panel when mobile-menu is active.
  * @prop {'center' | 'end' | 'hidden'} mobileCenter - Where the center slot goes below the nav-collapse breakpoint. `center` (the default) keeps it centered; `end` moves it to the right, next to the actions and the menu button; `hidden` removes it, for a center whose content the mobile menu already carries.
@@ -142,7 +142,7 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
       arc-container { height: 100%; }
       arc-container::part(container) { height: 100%; }
 
-      :host([contained]) .topbar__content {
+      .topbar--contained .topbar__content {
         padding-inline: 0;
       }
 
@@ -378,7 +378,7 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
       /* A phone gutter: 16px instead of 24px, contained or not. xs
          breakpoint, a literal for the same reason as the query above. */
       @media (max-width: 480px) {
-        :host(:not([contained])) .topbar__content { padding-inline: var(--space-md); }
+        .topbar:not(.topbar--contained) .topbar__content { padding-inline: var(--space-md); }
         arc-container::part(container) { padding-inline: var(--space-md); }
       }
     `,
@@ -572,14 +572,31 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
   }
 
   get _containerSize() {
-    if (!this.contained && this.contained !== '') return null;
-    const size = this.contained || 'md';
+    if (
+      this.contained === null ||
+      this.contained === undefined ||
+      this.contained === false ||
+      this.contained === 'false'
+    ) {
+      return null;
+    }
+    const size =
+      this.contained === '' || this.contained === true || this.contained === 'true'
+        ? 'md'
+        : this.contained;
     return ['sm', 'md', 'lg', 'xl', 'full'].includes(size) ? size : 'md';
   }
 
   get _containerCustomWidth() {
     if (!this.contained || ['sm', 'md', 'lg', 'xl', 'full'].includes(this.contained)) return '';
-    return sanitizeCssValue(this.contained);
+    // Bare `contained` in Astro/JSX serializes to `contained="true"`, and any
+    // non-length string written to `--_container-max-width` makes
+    // `max-width: var(--_container-max-width, var(--max-width))` invalid at
+    // computed-value time (IACVT → `none`) instead of falling back to `md`.
+    const length = sanitizeCssLength(this.contained);
+    if (length) return length;
+    const safe = sanitizeCssValue(this.contained);
+    return /^(?:calc|min|max|clamp|var)\s*\(/i.test(safe) ? safe : '';
   }
 
   /** Brand contents, shared by the linked and unlinked forms. */
@@ -621,7 +638,7 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
     const customWidth = this._containerCustomWidth;
 
     return html`
-      <header class="topbar" part="base topbar">
+      <header class="topbar ${size ? 'topbar--contained' : ''}" part="base topbar">
         ${
           size
             ? html`<arc-container

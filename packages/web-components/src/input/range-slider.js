@@ -37,7 +37,7 @@ export class ArcRangeSlider extends DeclaredPropsMixin(FormControlMixin(LitEleme
     size: oneOf(['sm', 'md', 'lg'], { default: 'md' }),
 
     min: num({ default: 0 }),
-    max: { type: Number },
+    max: num({ default: 100 }),
     step: num({ default: 1, min: 0, clamp: 'toRange' }),
     low: num({ default: 0, min: 'min', max: 'max', clamp: 'toRange', reflect: true }),
     high: num({ default: 100, min: 'min', max: 'max', clamp: 'toRange', reflect: true }),

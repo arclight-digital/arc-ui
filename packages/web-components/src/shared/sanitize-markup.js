@@ -254,7 +254,9 @@ export function sanitizeRgbTriplet(value) {
 }
 
 const CSS_LENGTH_RE =
-  /^\s*\d+(?:\.\d+)?(?:px|rem|em|ch|ex|vw|vh|vmin|vmax|dvw|dvh|svw|svh|lvw|lvh|cqi|cqw|cqb|cqh|cqmin|cqmax|%)\s*$/i;
+  /^\s*(?:0|(?:(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|ch|ex|vw|vh|vi|vb|lh|rlh|vmin|vmax|dvw|dvh|svw|svh|lvw|lvh|cqi|cqw|cqb|cqh|cqmin|cqmax|cm|mm|in|pt|%)))\s*$/i;
+
+const CSS_SIZE_FN_RE = /^(?:var|calc|min|max|clamp)\([^;{}]*\)$/i;
 
 /**
  * Validate a positive CSS length for container queries or layout bounds.
@@ -267,6 +269,31 @@ export function sanitizeCssLength(value, fallback = '') {
   if (typeof value !== 'string') return fallback;
   const trimmed = value.trim();
   return CSS_LENGTH_RE.test(trimmed) ? trimmed : fallback;
+}
+
+/**
+ * Validate a CSS length or sizing math/token expression (`var()`, `calc()`,
+ * `min()`, `max()`, `clamp()`), rejecting bare keywords like `"true"` or
+ * unbalanced parentheses.
+ *
+ * @param {string | null | undefined} value
+ * @param {string} [fallback='']
+ * @returns {string}
+ */
+export function sanitizeCssSize(value, fallback = '') {
+  if (typeof value !== 'string') return fallback;
+  const trimmed = sanitizeCssValue(value);
+  if (!trimmed) return fallback;
+  if (CSS_LENGTH_RE.test(trimmed)) return trimmed;
+  if (CSS_SIZE_FN_RE.test(trimmed)) {
+    let depth = 0;
+    for (let i = 0; i < trimmed.length; i++) {
+      if (trimmed[i] === '(') depth++;
+      else if (trimmed[i] === ')' && --depth < 0) return fallback;
+    }
+    if (depth === 0) return trimmed;
+  }
+  return fallback;
 }
 
 /**

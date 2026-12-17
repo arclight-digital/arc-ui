@@ -1,6 +1,7 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
+import { cascadedDisabled } from '../shared/form-control-mixin.js';
 import { sanitizeUrl } from '../shared/sanitize-markup.js';
 
 const DISABLEABLE_TAGS = new Set([
@@ -41,13 +42,7 @@ export class ArcForm extends DeclaredPropsMixin(LitElement) {
     method: { type: String },
     novalidate: flag(false),
     loading: flag(false),
-    // NOT flag(): a form-associated custom element whose `disabled` content
-    // attribute is merely *present* is "actually disabled" per the HTML spec,
-    // so the platform calls formDisabledCallback(true) and the mixin sets the
-    // property back. `disabled="false"` is a disabled control here for exactly
-    // the reason it is on a native <input>. Native semantics win; see
-    // shared/props.js.
-    disabled: { type: Boolean, reflect: true },
+    disabled: flag(false),
     errorSummary: flag(true, { attribute: 'error-summary', negative: 'no-error-summary' }),
     _errors: { state: true },
   };
@@ -118,16 +113,16 @@ export class ArcForm extends DeclaredPropsMixin(LitElement) {
     this.method = '';
     this.disabled = false;
     this._errors = [];
-    // Controls this form disabled via its own `disabled` prop, so initial mount
-    // and re-enabling leave individually disabled children (and controls inside
-    // a disabled arc-fieldset) untouched.
-    this._disabledControls = new WeakSet();
+    // Controls this form disabled via its own `disabled` prop, so removing a
+    // control or re-enabling leaves individually disabled children untouched
+    // while coordinating with nested <arc-fieldset> via shared cascadedDisabled.
+    this._ownCascaded = new Set();
     // Controls this form has written an error onto, so it can clear its own
     // messages without clobbering ones the consumer set.
     this._flagged = new WeakSet();
     // Submit buttons this form put in their loading state, so clearing
-    // `loading` releases only those and leaves a button's own state alone.
-    this._loadingButtons = new WeakSet();
+    // `loading` releases only those — even if a button's `type` changed.
+    this._loadingButtons = new Set();
     // The entries an action-mode submit validated, held for the `formdata`
     // event that follows it.
     this._pendingFormData = null;
@@ -202,30 +197,57 @@ export class ArcForm extends DeclaredPropsMixin(LitElement) {
 
   _syncDisabled() {
     for (const el of this.querySelectorAll('*')) {
-      if (!this._isDisableableControl(el)) continue;
-      if (el.shadowRoot && !el.hasUpdated) {
+      if (this._isDisableableControl(el)) {
+        if (el.shadowRoot && !el.hasUpdated) {
+          customElements
+            .whenDefined(el.localName)
+            .then(() => el.updateComplete)
+            .then(() => this._syncDisabledControl(el));
+        } else {
+          this._syncDisabledControl(el);
+        }
+      } else if (el.localName.includes('-') && !customElements.get(el.localName)) {
         customElements
           .whenDefined(el.localName)
           .then(() => el.updateComplete)
-          .then(() => this._syncDisabledControl(el));
-      } else {
-        this._syncDisabledControl(el);
+          .then(() => {
+            if (this._isDisableableControl(el)) this._syncDisabledControl(el);
+          });
       }
     }
+    this._releaseDetachedCascaded();
   }
 
   _syncDisabledControl(el) {
     if (!this.contains(el)) return;
     if (this.disabled) {
       if (el.hasAttribute('disabled')) return;
-      this._disabledControls.add(el);
+      cascadedDisabled.add(el);
+      this._ownCascaded.add(el);
       el.setAttribute('disabled', '');
     } else if (
-      this._disabledControls.has(el) &&
+      cascadedDisabled.has(el) &&
       !el.parentElement?.closest('arc-fieldset[disabled], arc-form[disabled]')
     ) {
-      this._disabledControls.delete(el);
+      cascadedDisabled.delete(el);
+      this._ownCascaded.delete(el);
       el.removeAttribute('disabled');
+    } else {
+      this._ownCascaded.delete(el);
+    }
+  }
+
+  _releaseDetachedCascaded() {
+    for (const el of [...this._ownCascaded]) {
+      if (this.contains(el) && this.disabled) continue;
+      this._ownCascaded.delete(el);
+      if (
+        cascadedDisabled.has(el) &&
+        !el.parentElement?.closest('arc-fieldset[disabled], arc-form[disabled]')
+      ) {
+        cascadedDisabled.delete(el);
+        el.removeAttribute('disabled');
+      }
     }
   }
 
@@ -235,6 +257,7 @@ export class ArcForm extends DeclaredPropsMixin(LitElement) {
 
   _onSlotChange() {
     if (this.disabled) this._syncDisabled();
+    else if (this._ownCascaded.size) this._releaseDetachedCascaded();
     if (this.loading) this._syncLoading();
   }
 
@@ -253,6 +276,13 @@ export class ArcForm extends DeclaredPropsMixin(LitElement) {
    * render matches the server's.
    */
   _syncLoading() {
+    if (!this.loading) {
+      for (const button of [...this._loadingButtons]) {
+        this._loadingButtons.delete(button);
+        button.removeAttribute('loading');
+      }
+      return;
+    }
     for (const button of this.querySelectorAll('arc-button')) {
       if ((button.type ?? button.getAttribute('type')) !== 'submit') continue;
       if (button.shadowRoot && !button.hasUpdated) {
@@ -268,6 +298,8 @@ export class ArcForm extends DeclaredPropsMixin(LitElement) {
 
   _syncLoadingButton(button) {
     if (this.loading) {
+      if (!this.contains(button)) return;
+      if ((button.type ?? button.getAttribute('type')) !== 'submit') return;
       if (button.hasAttribute('loading')) return;
       this._loadingButtons.add(button);
       button.setAttribute('loading', '');
@@ -312,7 +344,13 @@ export class ArcForm extends DeclaredPropsMixin(LitElement) {
           if (fv != null) formData.append(attrName, String(fv));
         }
       } else {
-        values[name] = control.value ?? '';
+        if (Array.isArray(control.files)) {
+          values[name] = [...control.files];
+        } else if (typeof control.low === 'number' && typeof control.high === 'number') {
+          values[name] = { low: control.low, high: control.high };
+        } else {
+          values[name] = control.value ?? '';
+        }
         if (attrName) {
           if (typeof control._formValue === 'function') {
             const fv = control._formValue();
@@ -379,7 +417,7 @@ export class ArcForm extends DeclaredPropsMixin(LitElement) {
     // Native form submission: dispatch cancelable arc-submit first so listeners
     // can call preventDefault() to veto navigation; otherwise _onFormData adds
     // these entries to what the browser sends.
-    if (this.action) {
+    if (sanitizeUrl(this.action)) {
       const ev = new CustomEvent('arc-submit', {
         detail: { values, formData, valid },
         bubbles: true,

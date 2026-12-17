@@ -177,9 +177,11 @@ export class ArcNotificationPanel extends DeclaredPropsMixin(LitElement) {
     this.maxHeight = '400px';
     this.label = '';
     this._openedFrom = null;
-    this._onKeyDown = this._onKeyDown.bind(this);
     this._dismiss = new DismissController(this, {
       onDismiss: () => this._close(false),
+      onEscape: () => this._close(true),
+      when: () => this.open,
+      escape: true,
     });
     this._position = new PositionController(this, {
       anchor: () => this.shadowRoot?.querySelector('.trigger'),
@@ -193,18 +195,6 @@ export class ArcNotificationPanel extends DeclaredPropsMixin(LitElement) {
     });
   }
 
-  connectedCallback() {
-    super.connectedCallback();
-    if (this.open) {
-      document.addEventListener('keydown', this._onKeyDown);
-    }
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    document.removeEventListener('keydown', this._onKeyDown);
-  }
-
   firstUpdated() {
     hydrateSlots(this);
   }
@@ -214,15 +204,6 @@ export class ArcNotificationPanel extends DeclaredPropsMixin(LitElement) {
       'aria-haspopup': 'dialog',
       'aria-expanded': this.open ? 'true' : 'false',
     });
-  }
-
-  _onKeyDown(e) {
-    if (e.defaultPrevented) return;
-    if (e.key === 'Escape' && this.open) {
-      e.preventDefault();
-      e.stopPropagation();
-      this._close(true);
-    }
   }
 
   _close(restoreFocus = true) {
@@ -254,11 +235,9 @@ export class ArcNotificationPanel extends DeclaredPropsMixin(LitElement) {
       if (this.open) {
         this._openedFrom = deepActiveElement();
         this._dismiss.activate();
-        document.addEventListener('keydown', this._onKeyDown);
         this.dispatchEvent(new CustomEvent('arc-open', { bubbles: true, composed: true }));
       } else {
         this._dismiss.deactivate();
-        document.removeEventListener('keydown', this._onKeyDown);
       }
     }
   }

@@ -96,6 +96,8 @@ export class ArcUptime extends DeclaredPropsMixin(LitElement) {
         min-width: 2px;
         border-radius: var(--radius-full);
         background: var(--surface-overlay);
+        /* Re-compute --glow-status at the tick so per-tick .status--* --_status-rgb applies. */
+        --glow-status: var(--_arc-glow-status, 0 0 12px rgba(var(--_status-rgb), var(--glow-status-alpha, 0.15)));
         transition:
           transform var(--transition-fast),
           box-shadow var(--transition-fast);

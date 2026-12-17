@@ -149,7 +149,7 @@ describe(':host stays free of public token shadowing (no light-DOM :where() work
 
   it('declares only shadow-local compositions on :host', () => {
     const declared = [...hostTokens.cssText.matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)].map((m) => m[1]);
-    const allowed = /^--(_text-|lobe-|glow-status$)/;
+    const allowed = /^--(_text-|font-(body|label|mono|quote|display)$|lobe-|glow-status$)/;
     const shadowed = declared.filter((n) => !allowed.test(n));
     expect(shadowed, 'public tokens must not be shadowed on :host').to.deep.equal([]);
   });

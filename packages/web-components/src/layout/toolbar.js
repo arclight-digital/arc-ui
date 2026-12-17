@@ -6,7 +6,6 @@ import { PositionController } from '../shared/position-controller.js';
 import { managedPanelStyles } from '../shared/position-styles.js';
 import { observeResize } from '../shared/subscriptions.js';
 import { isEditingTarget } from '../shared/editing-target.js';
-import '../content/icon.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
 

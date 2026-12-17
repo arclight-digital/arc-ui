@@ -12,8 +12,8 @@ let numberInputIdCounter = 0;
  * @tag arc-number-input
  * @status stable
  * @prop {number} value - Current numeric value. Reflected as an attribute and updated on user interaction.
- * @prop {number} min - Minimum allowed value. The decrement button is disabled when the value reaches this limit.
- * @prop {number} max - Maximum allowed value. The increment button is disabled when the value reaches this limit.
+ * @prop {number | null} min - Minimum allowed value. The decrement button is disabled when the value reaches this limit.
+ * @prop {number | null} max - Maximum allowed value. The increment button is disabled when the value reaches this limit.
  * @prop {number} step - Increment and decrement step size. Arrow keys use this value, Shift+Arrow uses 10x this value.
  * @prop {string} label - Label text displayed above the control in uppercase accent font.
  * @prop {boolean} disabled - Disables interaction, reducing opacity to 40% and blocking pointer events.

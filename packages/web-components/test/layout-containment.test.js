@@ -10,6 +10,7 @@ import { expect } from '@esm-bundle/chai';
 import { mount, cleanup, settle, until } from './helpers.js';
 
 import '../src/navigation/top-bar.register.js';
+import '../src/navigation/footer.register.js';
 import '../src/navigation/navigation-menu.register.js';
 import '../src/navigation/nav-item.register.js';
 import '../src/navigation/breadcrumb-menu.register.js';
@@ -111,6 +112,115 @@ describe('layout containment and overflow regressions', () => {
       expect(win.getComputedStyle(nav.shadowRoot.querySelector('.nav')).display).to.not.equal(
         'none',
       );
+    });
+  });
+
+  describe('arc-footer and arc-top-bar contained attribute', () => {
+    it('keeps contained="true" (Astro/JSX boolean shorthand) constrained to md width', async () => {
+      const win = await inFrame(
+        `<arc-top-bar contained="true" mobile-menu="none">
+          <span slot="logo">Logo</span>
+        </arc-top-bar>
+        <arc-footer contained="true">
+          <div>Column</div>
+        </arc-footer>`,
+        [`${SRC}/navigation/top-bar.register.js`, `${SRC}/navigation/footer.register.js`],
+        1600,
+      );
+      const bar = win.document.querySelector('arc-top-bar');
+      const footer = win.document.querySelector('arc-footer');
+      await until(
+        () =>
+          bar.shadowRoot?.querySelector('arc-container')?.shadowRoot?.querySelector('.container') &&
+          footer.shadowRoot
+            ?.querySelector('arc-container')
+            ?.shadowRoot?.querySelector('.container'),
+      );
+      const barBox = bar.shadowRoot
+        .querySelector('arc-container')
+        .shadowRoot.querySelector('.container')
+        .getBoundingClientRect();
+      const footerBox = footer.shadowRoot
+        .querySelector('arc-container')
+        .shadowRoot.querySelector('.container')
+        .getBoundingClientRect();
+      expect(barBox.width, 'top-bar contained="true" stays at md max-width').to.be.at.most(1122);
+      expect(footerBox.width, 'footer contained="true" stays at md max-width').to.be.at.most(1122);
+    });
+
+    it('honors custom CSS lengths and ignores invalid strings on contained', async () => {
+      const win = await inFrame(
+        `<arc-footer id="custom" contained="720px"><div>Custom</div></arc-footer>
+        <arc-footer id="bogus" contained="not-a-width"><div>Bogus</div></arc-footer>`,
+        [`${SRC}/navigation/footer.register.js`],
+        1600,
+      );
+      const custom = win.document.getElementById('custom');
+      const bogus = win.document.getElementById('bogus');
+      await until(
+        () =>
+          custom.shadowRoot
+            ?.querySelector('arc-container')
+            ?.shadowRoot?.querySelector('.container') &&
+          bogus.shadowRoot?.querySelector('arc-container')?.shadowRoot?.querySelector('.container'),
+      );
+      const customW = custom.shadowRoot
+        .querySelector('arc-container')
+        .shadowRoot.querySelector('.container')
+        .getBoundingClientRect().width;
+      const bogusW = bogus.shadowRoot
+        .querySelector('arc-container')
+        .shadowRoot.querySelector('.container')
+        .getBoundingClientRect().width;
+      expect(customW, 'custom 720px length applies').to.be.closeTo(720, 2);
+      expect(bogusW, 'invalid string falls back to md rather than IACVT none').to.be.at.most(1122);
+    });
+
+    it('treats contained="false" as uncontained while preserving inline padding', async () => {
+      const win = await inFrame(
+        `<arc-top-bar contained="false" mobile-menu="none">
+          <span slot="logo">Logo</span>
+        </arc-top-bar>
+        <arc-footer contained="false">
+          <div>Column</div>
+        </arc-footer>`,
+        [`${SRC}/navigation/top-bar.register.js`, `${SRC}/navigation/footer.register.js`],
+        1600,
+      );
+      const bar = win.document.querySelector('arc-top-bar');
+      const footer = win.document.querySelector('arc-footer');
+      await until(
+        () =>
+          bar.shadowRoot?.querySelector('.topbar__content') &&
+          footer.shadowRoot?.querySelector('.footer'),
+      );
+      expect(bar.shadowRoot.querySelector('arc-container')).to.equal(null);
+      expect(footer.shadowRoot.querySelector('arc-container')).to.equal(null);
+      expect(
+        parseFloat(
+          win.getComputedStyle(bar.shadowRoot.querySelector('.topbar__content')).paddingLeft,
+        ),
+        'top-bar keeps inline padding when contained="false"',
+      ).to.be.greaterThan(0);
+      expect(
+        parseFloat(win.getComputedStyle(footer.shadowRoot.querySelector('.footer')).paddingLeft),
+        'footer keeps inline padding when contained="false"',
+      ).to.be.greaterThan(0);
+    });
+
+    it('treats arc-code-block prompt="true" as "$" and prompt="false" as no prompt', async () => {
+      const wrap = mount(`
+        <div>
+          <arc-code-block id="t" prompt="true" code="pnpm test"></arc-code-block>
+          <arc-code-block id="f" prompt="false" code="pnpm test"></arc-code-block>
+        </div>
+      `);
+      const t = wrap.querySelector('#t');
+      const f = wrap.querySelector('#f');
+      await settle(t);
+      await settle(f);
+      expect(t.shadowRoot.querySelector('[part="prompt"]')?.dataset.prompt).to.equal('$');
+      expect(f.shadowRoot.querySelector('[part="prompt"]')).to.equal(null);
     });
   });
 

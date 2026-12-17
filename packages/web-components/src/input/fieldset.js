@@ -2,13 +2,7 @@ import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
-
-/**
- * Controls some arc-fieldset disabled, as opposed to controls disabled on
- * their own. Shared across instances so nested fieldsets agree: the one that
- * re-enables last is the one that releases, whichever disabled first.
- */
-const cascaded = new WeakSet();
+import { cascadedDisabled } from '../shared/form-control-mixin.js';
 
 const NATIVE_CONTROLS = new Set(['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON']);
 const EXTRA_ARC_CONTROLS = new Set(['ARC-BUTTON', 'ARC-ICON-BUTTON', 'ARC-SEARCH']);
@@ -133,7 +127,7 @@ export class ArcFieldset extends DeclaredPropsMixin(LitElement) {
       .fieldset__error {
         font-family: var(--font-body);
         font-size: var(--_text-sm);
-        color: var(--status-error, #ef4444);
+        color: var(--color-error);
         margin-top: var(--space-sm);
         padding: 0 var(--space-xs);
       }
@@ -150,6 +144,7 @@ export class ArcFieldset extends DeclaredPropsMixin(LitElement) {
     this.error = '';
     this._hasLegend = false;
     this._hasActions = false;
+    this._ownCascaded = new Set();
   }
 
   _onLegendSlotChange(e) {
@@ -173,6 +168,7 @@ export class ArcFieldset extends DeclaredPropsMixin(LitElement) {
   /** A control slotted in while the fieldset is disabled joins the rest. */
   _onDefaultSlotChange() {
     if (this.disabled) this._cascadeDisabled();
+    else if (this._ownCascaded.size) this._releaseDetachedCascaded();
   }
 
   /**
@@ -202,22 +198,41 @@ export class ArcFieldset extends DeclaredPropsMixin(LitElement) {
           });
       }
     }
+    this._releaseDetachedCascaded();
   }
 
   _syncControl(el) {
     if (!this.contains(el)) return;
     if (this.disabled) {
-      // Already disabled means disabled on its own (or by an outer fieldset,
+      // Already disabled means disabled on its own (or by an outer fieldset/form,
       // which is then the one that releases it).
       if (el.hasAttribute('disabled')) return;
-      cascaded.add(el);
+      cascadedDisabled.add(el);
+      this._ownCascaded.add(el);
       el.setAttribute('disabled', '');
     } else if (
-      cascaded.has(el) &&
+      cascadedDisabled.has(el) &&
       !el.parentElement?.closest('arc-fieldset[disabled], arc-form[disabled]')
     ) {
-      cascaded.delete(el);
+      cascadedDisabled.delete(el);
+      this._ownCascaded.delete(el);
       el.removeAttribute('disabled');
+    } else {
+      this._ownCascaded.delete(el);
+    }
+  }
+
+  _releaseDetachedCascaded() {
+    for (const el of [...this._ownCascaded]) {
+      if (this.contains(el) && this.disabled) continue;
+      this._ownCascaded.delete(el);
+      if (
+        cascadedDisabled.has(el) &&
+        !el.parentElement?.closest('arc-fieldset[disabled], arc-form[disabled]')
+      ) {
+        cascadedDisabled.delete(el);
+        el.removeAttribute('disabled');
+      }
     }
   }
 

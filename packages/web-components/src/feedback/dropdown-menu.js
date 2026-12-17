@@ -5,11 +5,7 @@ import { PositionController } from '../shared/position-controller.js';
 import { DismissController } from '../shared/dismiss-controller.js';
 import { managedPanelStyles } from '../shared/position-styles.js';
 import { setTriggerAria, deepActiveElement } from '../shared/trigger-aria.js';
-import '../shared/menu-item.js';
-import '../shared/menu-divider.js';
 import { MENU_CHILD_TAGS, menuSections } from '../shared/menu-label.js';
-import '../content/divider.js';
-import '../content/icon.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
 
@@ -230,6 +226,17 @@ export class ArcDropdownMenu extends DeclaredPropsMixin(LitElement) {
     });
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    if (this.open && this._pendingAttach && !this._attachRaf) {
+      this._attachRaf = requestAnimationFrame(() => {
+        this._attachRaf = 0;
+        this._pendingAttach = false;
+        if (this.open && this.isConnected) this._menuKb.attach();
+      });
+    }
+  }
+
   disconnectedCallback() {
     super.disconnectedCallback();
     if (this._attachRaf) {
@@ -274,11 +281,14 @@ export class ArcDropdownMenu extends DeclaredPropsMixin(LitElement) {
         // The keyboard controller still waits a frame: it attaches a keydown
         // listener, and the Enter or Space that opened the menu would otherwise
         // arrive at the freshly opened menu as an item activation.
+        this._pendingAttach = true;
         this._attachRaf = requestAnimationFrame(() => {
           this._attachRaf = 0;
+          this._pendingAttach = false;
           if (this.open && this.isConnected) this._menuKb.attach();
         });
       } else {
+        this._pendingAttach = false;
         this._pendingFocus = null;
         this._dismiss.deactivate();
         this._menuKb.detach();

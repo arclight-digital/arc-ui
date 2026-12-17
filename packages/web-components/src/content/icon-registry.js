@@ -98,14 +98,30 @@ function readInlinePayload() {
 }
 
 function inlineFallbackFor(name) {
-  // Use SSR-inlined icons when no registered library is active, or when the
-  // active library matches the one that produced the payload. An unscoped
-  // payload (`_inlineLibrary === null`) never shadows an explicitly active
-  // registered library (e.g. after `iconRegistry.use('lucide')`).
+  // Use SSR-inlined icons when:
+  // - no library has been selected on the client yet (`lib === null`), or
+  // - the active library matches the one that produced the payload, or
+  // - the page declares `<arc-icon-library name="...">` matching the payload
+  //   and that custom element has not upgraded yet (prevents hydration mismatch
+  //   when `<arc-icon>` upgrades before `<arc-icon-library>`).
+  // Never leak a scoped payload when the consumer explicitly called `use()`
+  // for a different (or unregistered) library.
   if (!_inlineIcons.has(name)) return null;
   const lib = currentLibraryName();
-  if (lib === null || !registeredLibrary() || (_inlineLibrary !== null && lib === _inlineLibrary)) {
+  if (lib === null) return _inlineIcons.get(name) ?? null;
+  if (_inlineLibrary !== null && lib === _inlineLibrary) {
     return _inlineIcons.get(name) ?? null;
+  }
+  if (
+    _inlineLibrary !== null &&
+    typeof document !== 'undefined' &&
+    typeof customElements !== 'undefined' &&
+    !customElements.get('arc-icon-library')
+  ) {
+    const declared = document.querySelector('arc-icon-library[name]')?.getAttribute('name')?.trim();
+    if (declared && declared === _inlineLibrary) {
+      return _inlineIcons.get(name) ?? null;
+    }
   }
   return null;
 }
@@ -186,6 +202,10 @@ export const iconRegistry = {
       );
     }
     _libraries.set(name, { icons: library.icons, aliases: library.aliases ?? {} });
+    const prefix = `${name}:`;
+    for (const key of _resolved.keys()) {
+      if (key.startsWith(prefix)) _resolved.delete(key);
+    }
     if (_libraryName === null) _libraryName = name;
     notifyListeners();
   },
@@ -322,11 +342,19 @@ export const iconRegistry = {
     if (!name || typeof name !== 'string') return null;
     readInlinePayload();
     if (_custom.has(name)) return _custom.get(name) ?? null;
-    const cached = _resolved.get(`${currentLibraryName()}:${name}`);
+    const libName = currentLibraryName();
+    const cacheKey = `${libName}:${name}`;
+    const cached = _resolved.get(cacheKey);
     if (cached !== undefined) return cached;
+    const lib = registeredLibrary();
+    const entry = libraryEntryFor(lib, name);
+    if (typeof entry === 'string') {
+      _resolved.set(cacheKey, entry);
+      return entry;
+    }
     const inline = inlineFallbackFor(name);
     if (inline) return inline;
-    return builtinFor(name);
+    return builtinFor(name, lib);
   },
 
   /**

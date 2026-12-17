@@ -8,11 +8,21 @@ import { sanitizeCssValue } from '../shared/sanitize-markup.js';
  * color. Still accepted, so it is wrapped in rgb() to become a color.
  */
 const TRIPLET = /^\s*\d+(\.\d+)?\s*,\s*\d+(\.\d+)?\s*,\s*\d+(\.\d+)?\s*$/;
+const COLOR_SYNTAX_RE =
+  /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:var|rgba?|hsla?|hwb|oklab|oklch|lab|lch|color|color-mix|light-dark)\(.+\))$/i;
+const NON_COLOR_WORDS = new Set(['true', 'false', 'null', 'undefined', 'none', 'auto', 'normal']);
 
 function cssColor(value) {
   const safe = sanitizeCssValue(value);
   if (!safe) return '';
-  return TRIPLET.test(safe) ? `rgb(${safe})` : safe;
+  if (TRIPLET.test(safe)) return `rgb(${safe})`;
+  if (COLOR_SYNTAX_RE.test(safe)) return safe;
+  const lower = safe.toLowerCase();
+  if (NON_COLOR_WORDS.has(lower) || !/^[a-z]+$/i.test(safe)) return '';
+  if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function') {
+    return CSS.supports('color', safe) ? safe : '';
+  }
+  return safe;
 }
 
 /**
@@ -248,7 +258,7 @@ export class ArcSparkline extends DeclaredPropsMixin(LitElement) {
   render() {
     const values = this._parseData();
     const color = cssColor(this.color);
-    const colorStyle = color ? `--_sparkline-color: ${color};` : '';
+    const colorStyle = color ? `--_sparkline-color: ${color};` : nothing;
 
     return html`
       <svg

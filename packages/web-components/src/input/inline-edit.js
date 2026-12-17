@@ -1,7 +1,6 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { FormControlMixin } from '../shared/form-control-mixin.js';
-import '../content/icon.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
 
 /**

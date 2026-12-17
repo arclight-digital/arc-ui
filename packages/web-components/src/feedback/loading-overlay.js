@@ -1,6 +1,5 @@
 import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
-import '../content/spinner.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
 import { OverlayController } from '../shared/overlay-controller.js';
 

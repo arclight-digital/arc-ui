@@ -271,6 +271,15 @@ export class OverlayController {
     return false;
   }
 
+  /** True when a nested floating ARC overlay is open inside this overlay host. */
+  _hasNestedOverlayOpen() {
+    return Boolean(
+      this.host?.querySelector?.(
+        'arc-popover[open], arc-dropdown-menu[open], arc-context-menu[open], arc-notification-panel[open], arc-combobox[open], arc-select[open], arc-multi-select[open], arc-date-picker[open], arc-date-range-picker[open], arc-time-picker[open], arc-tree-select[open]',
+      ),
+    );
+  }
+
   /**
    * Escape, for a non-modal panel only: a modal one gets the dialog's `cancel`.
    * Only while focus is inside, which is what a keydown reaching the panel
@@ -286,13 +295,7 @@ export class OverlayController {
       if (node?.localName === 'dialog' && node.open) return;
       if (node?.hasAttribute?.('popover') && node.matches?.(':popover-open')) return;
     }
-    if (
-      this.host?.querySelector?.(
-        'arc-popover[open], arc-dropdown-menu[open], arc-context-menu[open], arc-notification-panel[open], arc-combobox[open], arc-select[open], arc-multi-select[open], arc-date-picker[open], arc-date-range-picker[open], arc-time-picker[open], arc-tree-select[open]',
-      )
-    ) {
-      return;
-    }
+    if (this._hasNestedOverlayOpen()) return;
     e.preventDefault();
     this.opts.onRequestClose();
   }
@@ -317,6 +320,10 @@ export class OverlayController {
     // is nothing to dismiss, and acting would close whatever opens next.
     if (!this._bound?.open) return;
     e.preventDefault();
+    // If a nested floating overlay (select, combobox, popover, picker, menu)
+    // is open inside this modal, let Escape dismiss the inner overlay first
+    // instead of closing the enclosing dialog/sheet/drawer.
+    if (this._hasNestedOverlayOpen()) return;
     this.opts.onRequestClose();
   }
 

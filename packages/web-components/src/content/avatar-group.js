@@ -18,7 +18,15 @@ import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
  */
 export class ArcAvatarGroup extends DeclaredPropsMixin(LitElement) {
   static properties = {
-    max: { type: Number },
+    max: {
+      type: Number,
+      converter: {
+        fromAttribute(value) {
+          if (value === null || value.trim() === '') return Infinity;
+          return Number(value);
+        },
+      },
+    },
     overlap: oneOf(['sm', 'md', 'lg'], { default: 'md' }),
     label: { type: String },
     _overflow: { state: true },
@@ -44,7 +52,7 @@ export class ArcAvatarGroup extends DeclaredPropsMixin(LitElement) {
 
       ::slotted(:hover) {
         transform: translateY(-2px) scale(1.08);
-        z-index: 1;
+        z-index: 9999 !important;
         box-shadow: 0 0 0 3px var(--surface-base), var(--shadow-md);
       }
 
@@ -91,7 +99,11 @@ export class ArcAvatarGroup extends DeclaredPropsMixin(LitElement) {
   /** @private */
   _syncAvatars(nodes) {
     const limit =
-      this.max === Infinity || Number.isNaN(Number(this.max))
+      this.max === null ||
+      this.max === undefined ||
+      this.max === '' ||
+      this.max === Infinity ||
+      Number.isNaN(Number(this.max))
         ? Infinity
         : Math.max(0, Math.floor(Number(this.max)));
     const overflow = limit === Infinity ? 0 : nodes.length - limit;

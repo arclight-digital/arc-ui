@@ -281,12 +281,12 @@ function parseRanges(value) {
  * @prop {string} label - A plain title for the header in the body font, such as "Pulsar for NVIDIA". Shown before the filename when both are set. Also the tab name inside an arc-code-group.
  * @prop {string} filename - A filename for the header, in monospace. When `label` is also set it follows the label, muted.
  * @prop {string} code - The code to display. Copied as-is by the copy button: no prompts, no line numbers.
- * @prop {string} prompt - Shows a prompt before each command line, never selectable and never copied. Set with no value for `$`, or give the character (`#`, `>`, `PS>`). Continuation lines after a trailing backslash and blank lines get none.
+ * @prop {string | boolean | null} prompt - Shows a prompt before each command line, never selectable and never copied. Set with no value (or `true`) for `$`, or give the character (`#`, `>`, `PS>`). Continuation lines after a trailing backslash and blank lines get none.
  * @prop {boolean} lineNumbers - Shows line numbers in a gutter that is not selected or copied.
  * @prop {string} highlight - Lines to emphasize, 1-based: a comma-separated list of numbers and ranges such as `2,4-6`.
  * @prop {boolean} diff - Tints lines that start with `+` as added and `-` as removed, on top of the block's own language. Always on for `language="diff"`.
  * @prop {boolean} wrap - Soft-wraps long lines instead of scrolling them. Wrapped text stays aligned after the line number and prompt.
- * @prop {number} maxLines - Collapses a longer block to this many lines, with a fade and a button to show the rest.
+ * @prop {number | null} maxLines - Collapses a longer block to this many lines, with a fade and a button to show the rest.
  * @fires {CustomEvent<{ value: boolean }>} arc-toggle - Fired when a collapsed block is expanded or collapsed again. `detail.value` is `true` when expanded.
  * @slot none
  * @csspart base - The root element.
@@ -323,7 +323,7 @@ export class ArcCodeBlock extends DeclaredPropsMixin(LitElement) {
     highlight: { type: String },
     diff: flag(false),
     wrap: flag(false),
-    maxLines: int({ nullable: true, min: 1, attribute: 'max-lines' }),
+    maxLines: int({ nullable: true, min: 1, clamp: 'toRange', attribute: 'max-lines' }),
     _tokens: { state: true },
     _overflows: { state: true },
     _expanded: { state: true },
@@ -888,10 +888,17 @@ export class ArcCodeBlock extends DeclaredPropsMixin(LitElement) {
       .map((content) => [{ content }]);
   }
 
-  /** The prompt string, or null for none. A bare attribute means `$`. */
+  /** The prompt string, or null for none. A bare attribute (or `prompt="true"`) means `$`. */
   get _promptText() {
-    if (this.prompt === null || this.prompt === undefined) return null;
-    return this.prompt === '' ? '$' : this.prompt;
+    if (
+      this.prompt === null ||
+      this.prompt === undefined ||
+      this.prompt === false ||
+      this.prompt === 'false'
+    ) {
+      return null;
+    }
+    return this.prompt === '' || this.prompt === true || this.prompt === 'true' ? '$' : this.prompt;
   }
 
   get _collapsible() {

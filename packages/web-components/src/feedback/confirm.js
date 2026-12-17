@@ -3,6 +3,8 @@ import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
 import { ArcDialog } from './dialog.js';
 import { ArcButton } from '../input/button.js';
+import { ArcIconButton } from '../input/icon-button.js';
+import { ArcIcon } from '../content/icon.js';
 
 /**
  * Confirmation prompt, in both of the shapes a confirmation needs.
@@ -97,6 +99,10 @@ export class ArcConfirm extends DeclaredPropsMixin(LitElement) {
    */
   static open({ heading, message, confirmLabel, cancelLabel, variant } = {}) {
     if (typeof customElements !== 'undefined') {
+      if (!customElements.get('arc-icon')) customElements.define('arc-icon', ArcIcon);
+      if (!customElements.get('arc-icon-button')) {
+        customElements.define('arc-icon-button', ArcIconButton);
+      }
       if (!customElements.get('arc-dialog')) customElements.define('arc-dialog', ArcDialog);
       if (!customElements.get('arc-button')) customElements.define('arc-button', ArcButton);
       if (!customElements.get('arc-confirm')) customElements.define('arc-confirm', ArcConfirm);

@@ -64,7 +64,7 @@ export class ArcLabel extends DeclaredPropsMixin(LitElement) {
       :host([size="lg"]) .label { font-size: var(--_text-sm); }
 
       .label__required {
-        color: var(--status-error, #ef4444);
+        color: var(--color-error);
         font-weight: 700;
       }
 

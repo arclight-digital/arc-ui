@@ -69,11 +69,73 @@
  * host's shadow tree, and `Node.contains` counts a node as containing itself.
  * `document.activeElement` likewise reports the host for anything inside it.
  */
+/**
+ * LIFO stack of active escape-enabled DismissControllers.
+ *
+ * A single shared document `keydown` listener dispatches Escape to the topmost
+ * active overlay only (yielding if a foreground modal `<dialog>` outside the
+ * overlay is receiving Escape), preventing multiple stacked floating overlays
+ * from closing simultaneously or in FIFO registration order.
+ */
+const ESCAPE_STACK = [];
+let escapeListenerAttached = false;
+
+function onDocumentEscape(e) {
+  if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+  if (ESCAPE_STACK.length === 0) return;
+
+  for (let i = ESCAPE_STACK.length - 1; i >= 0; i--) {
+    const ctrl = ESCAPE_STACK[i];
+    if (ctrl._when && !ctrl._when()) continue;
+
+    // Yield to any foreground modal <dialog> outside this overlay. An ancestor
+    // <dialog> that contains this overlay must NOT suppress the inner overlay.
+    for (const node of e.composedPath?.() ?? []) {
+      if (node === ctrl.host) break;
+      if (
+        node?.localName === 'dialog' &&
+        node.open &&
+        !ctrl._inHost(node) &&
+        !ctrl._isAncestorOfHost(node)
+      ) {
+        return;
+      }
+    }
+
+    e.preventDefault();
+    e.stopPropagation();
+    (ctrl._onEscape || ctrl._onDismiss)('escape');
+    return;
+  }
+}
+
+function pushEscape(ctrl) {
+  const idx = ESCAPE_STACK.indexOf(ctrl);
+  if (idx !== -1) ESCAPE_STACK.splice(idx, 1);
+  ESCAPE_STACK.push(ctrl);
+  if (!escapeListenerAttached && typeof document !== 'undefined') {
+    document.addEventListener('keydown', onDocumentEscape);
+    escapeListenerAttached = true;
+  }
+}
+
+function removeEscape(ctrl) {
+  const idx = ESCAPE_STACK.indexOf(ctrl);
+  if (idx !== -1) ESCAPE_STACK.splice(idx, 1);
+  if (ESCAPE_STACK.length === 0 && escapeListenerAttached && typeof document !== 'undefined') {
+    document.removeEventListener('keydown', onDocumentEscape);
+    escapeListenerAttached = false;
+  }
+}
+
 export class DismissController {
   /**
    * @param {import('lit').ReactiveElement} host
    * @param {object} opts
-   * @param {() => void} opts.onDismiss
+   * @param {(reason?: 'pointer' | 'focus' | 'escape') => void} opts.onDismiss
+   * @param {() => void} [opts.onEscape] - Optional Escape-specific dismiss
+   *   handler (e.g. to restore focus to the trigger when pointer/focus outside
+   *   dismissal should not). Defaults to `onDismiss('escape')`.
    * @param {() => boolean} [opts.when] - Extra guard, checked per event.
    * @param {() => Element | null | undefined} [opts.boundary] - What counts as
    *   "inside", when that isn't the host. The shape it exists for is a component
@@ -90,14 +152,22 @@ export class DismissController {
    *   against a purpose-built probe rather than through a component.
    * @param {boolean} [opts.pointer=true] - Dismiss when a pointer lands outside.
    * @param {boolean} [opts.focus=true] - Dismiss when focus moves outside.
+   * @param {boolean} [opts.escape=false] - Participate in the shared LIFO Escape
+   *   stack (opt-in so controls with their own keyboard controller like
+   *   ListboxController/MenuKeyboardController don't double-handle Escape).
    */
-  constructor(host, { onDismiss, when, boundary, pointer = true, focus = true }) {
+  constructor(
+    host,
+    { onDismiss, onEscape, when, boundary, pointer = true, focus = true, escape = false },
+  ) {
     this.host = host;
     this._onDismiss = onDismiss;
+    this._onEscape = onEscape ?? null;
     this._when = when;
     this._boundary = boundary;
     this._pointer = pointer;
     this._focus = focus;
+    this._escape = escape;
     this._onPointerDown = this._onPointerDown.bind(this);
     this._onFocusOut = this._onFocusOut.bind(this);
     this._active = false;
@@ -113,6 +183,7 @@ export class DismissController {
     // the host for anything inside it, and a document listener would fire for
     // every unrelated field on the page.
     if (this._focus) this.host.addEventListener('focusout', this._onFocusOut);
+    if (this._escape) pushEscape(this);
   }
 
   deactivate() {
@@ -121,6 +192,7 @@ export class DismissController {
     this._active = false;
     document.removeEventListener('pointerdown', this._onPointerDown, true);
     this.host.removeEventListener('focusout', this._onFocusOut);
+    if (this._escape) removeEscape(this);
   }
 
   /**
@@ -161,7 +233,7 @@ export class DismissController {
     // target has gone away. The alternative, treating "no inside" as "nothing
     // is outside", traps the page open with no way to dismiss it.
     if (inside && e.composedPath().includes(inside)) return;
-    this._onDismiss();
+    this._onDismiss('pointer');
   }
 
   /** Is `node` within whatever currently counts as inside? */
@@ -171,14 +243,34 @@ export class DismissController {
     return inside === node || inside.contains(node) || !!inside.shadowRoot?.contains(node);
   }
 
+  /** True when `node` lives inside this controller's host (piercing slots & shadow roots). */
+  _inHost(node) {
+    for (let n = node; n; n = n.assignedSlot ?? n.parentNode ?? n.host) {
+      if (n === this.host) return true;
+    }
+    return false;
+  }
+
+  /** True when `node` is an ancestor containing this controller's host (piercing slots & shadow roots). */
+  _isAncestorOfHost(node) {
+    for (
+      let n = this.host?.assignedSlot ?? this.host?.parentNode ?? this.host?.host;
+      n;
+      n = n.assignedSlot ?? n.parentNode ?? n.host
+    ) {
+      if (n === node) return true;
+    }
+    return false;
+  }
+
   _onFocusOut(e) {
     if (this._when && !this._when()) return;
-    if (!this._inside) return this._onDismiss();
+    if (!this._inside) return this._onDismiss('focus');
 
     // A null relatedTarget is not an answer; see the header. Nothing is done
     // about it here on purpose: the pointer half already covers every case where
     // it means the user went elsewhere.
     if (!e.relatedTarget) return;
-    if (!this._holds(e.relatedTarget)) this._onDismiss();
+    if (!this._holds(e.relatedTarget)) this._onDismiss('focus');
   }
 }

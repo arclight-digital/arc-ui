@@ -13,25 +13,46 @@ const slotState = new WeakMap();
 const INTERACTIVE_TRIGGER =
   'button, a[href], input, select, textarea, summary, [role="button"], [role="combobox"], [role="menuitem"], [tabindex]:not([tabindex="-1"]), arc-button, arc-icon-button';
 
+const ARC_BUTTON_TAGS = new Set(['arc-button', 'arc-icon-button']);
+
+/** Resolve the actual focusable button/link inside an `<arc-button>` or `<arc-icon-button>`. */
+function resolveInnerButton(el) {
+  // Anchor-adoption form: `<arc-button><a href="...">...</a></arc-button>`
+  const adoptedAnchor = el.querySelector?.(':scope > a[href]');
+  if (adoptedAnchor) return adoptedAnchor;
+  // Standard shadow button/link
+  const shadowCtrl = el.shadowRoot?.querySelector?.('button, a');
+  if (shadowCtrl) return shadowCtrl;
+  return null;
+}
+
 /**
  * When a consumer wraps a trigger control inside a generic `<div>` or `<span>`
  * (for example to position an unread badge dot over an `<arc-icon-button>`),
- * forward ARIA state onto the inner interactive control rather than the
- * generic wrapper, which forbids `aria-expanded` under ARIA 1.2.
+ * or slots an `<arc-button>` / `<arc-icon-button>` whose focusable `<button>`
+ * lives inside its shadow root, forward ARIA state onto the inner focusable
+ * control rather than a role-less host/wrapper (which forbids `aria-expanded`
+ * under ARIA 1.2).
  */
 function resolveTriggerTarget(assigned) {
-  if (!assigned) return null;
-  const tag = assigned.localName;
+  if (!assigned) return { target: null, pendingHost: null };
+  let el = assigned;
+  const tag = el.localName;
   if (
     (tag === 'div' || tag === 'span') &&
-    !assigned.hasAttribute?.('role') &&
-    !assigned.hasAttribute?.('tabindex') &&
-    typeof assigned.querySelector === 'function'
+    !el.hasAttribute?.('role') &&
+    !el.hasAttribute?.('tabindex') &&
+    typeof el.querySelector === 'function'
   ) {
-    const inner = assigned.querySelector(INTERACTIVE_TRIGGER);
-    if (inner) return inner;
+    const inner = el.querySelector(INTERACTIVE_TRIGGER);
+    if (inner) el = inner;
   }
-  return assigned;
+  if (ARC_BUTTON_TAGS.has(el.localName)) {
+    const innerBtn = resolveInnerButton(el);
+    if (innerBtn) return { target: innerBtn, pendingHost: null };
+    return { target: null, pendingHost: el };
+  }
+  return { target: el, pendingHost: null };
 }
 
 /**
@@ -43,17 +64,34 @@ function resolveTriggerTarget(assigned) {
  */
 export function setTriggerAria(slotEl, attrs) {
   if (!slotEl) return;
-  const target = resolveTriggerTarget(slotEl.assignedElements({ flatten: true })[0] ?? null);
+  const { target, pendingHost } = resolveTriggerTarget(
+    slotEl.assignedElements({ flatten: true })[0] ?? null,
+  );
   const prev = slotState.get(slotEl);
+  const seq = (prev?.seq ?? 0) + 1;
 
   // Strip attributes we wrote onto a previously slotted trigger when the
   // trigger element is removed or replaced.
-  if (prev && prev.target !== target) {
+  if (prev?.target && prev.target !== target) {
     for (const name of prev.names) prev.target.removeAttribute(name);
   }
 
   if (!target) {
-    slotState.delete(slotEl);
+    if (pendingHost && typeof window !== 'undefined' && typeof customElements !== 'undefined') {
+      const latestAttrs = { ...attrs };
+      slotState.set(slotEl, { target: null, names: new Set(), seq });
+      customElements
+        .whenDefined(pendingHost.localName)
+        .then(() => pendingHost.updateComplete)
+        .then(() => {
+          if (slotState.get(slotEl)?.seq === seq) {
+            setTriggerAria(slotEl, latestAttrs);
+          }
+        })
+        .catch(() => {});
+    } else {
+      slotState.delete(slotEl);
+    }
     return;
   }
 
@@ -67,7 +105,7 @@ export function setTriggerAria(slotEl, attrs) {
       names.add(name);
     }
   }
-  slotState.set(slotEl, { target, names });
+  slotState.set(slotEl, { target, names, seq });
 }
 
 export { deepActiveElement } from './focus-trap.js';

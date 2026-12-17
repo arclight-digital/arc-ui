@@ -133,14 +133,8 @@ export class ArcPinInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
         background: var(--surface-primary);
       }
 
-      .pin__box:focus-visible {
-        outline: none;
-        border-color: rgba(var(--interactive-rgb), 0.4);
-        box-shadow: var(--interactive-focus);
-      }
-
+      /* Host opacity handles disabled dimming; avoid double-dimming to 0.25. */
       .pin__box:disabled {
-        opacity: 0.5;
         cursor: not-allowed;
       }
 

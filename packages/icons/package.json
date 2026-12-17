@@ -1,6 +1,6 @@
 {
   "name": "@arclux/arc-ui-icons",
-  "version": "5.0.2",
+  "version": "5.0.3",
   "description": "Phosphor and Lucide icon packs for ARC UI, registered into @arclux/arc-ui on demand.",
   "sideEffects": [
     "./src/*.register.js"

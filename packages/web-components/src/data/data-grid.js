@@ -311,6 +311,10 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
       getTotal: () => this._rows.length,
       getRowHeight: () => this.rowHeight,
       getOverscan: () => this.overscan,
+      onChange: ({ start, count }) => {
+        this._startIndex = start;
+        this._visibleCount = count;
+      },
     });
     this._startIndex = 0;
     this._visibleCount = 0;

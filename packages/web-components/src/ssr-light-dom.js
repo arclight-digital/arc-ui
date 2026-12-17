@@ -88,6 +88,12 @@ export const TREE = {
   set slot(value) {
     this.setAttribute('slot', value);
   },
+  get id() {
+    return this.getAttribute?.('id') ?? '';
+  },
+  get className() {
+    return this.getAttribute?.('class') ?? '';
+  },
   // arc-description-list draws its dividers as inline borders on its items.
   get style() {
     return (this.__arcStyle ??= inlineStyle(this));
@@ -187,32 +193,31 @@ class ServerElement {
     this.__arcAttrs = new Map();
   }
   getAttribute(name) {
-    return this.__arcAttrs.has(name) ? this.__arcAttrs.get(name) : null;
+    const key = String(name).toLowerCase();
+    return this.__arcAttrs.has(key) ? this.__arcAttrs.get(key) : null;
   }
   hasAttribute(name) {
-    return this.__arcAttrs.has(name);
+    return this.__arcAttrs.has(String(name).toLowerCase());
   }
   setAttribute(name, value) {
-    this.__arcAttrs.set(name, String(value));
+    this.__arcAttrs.set(String(name).toLowerCase(), String(value));
   }
   removeAttribute(name) {
-    this.__arcAttrs.delete(name);
+    this.__arcAttrs.delete(String(name).toLowerCase());
   }
   toggleAttribute(name, force) {
-    const present = this.hasAttribute(name);
+    const key = String(name).toLowerCase();
+    const present = this.__arcAttrs.has(key);
     const next = force === undefined ? !present : Boolean(force);
-    if (next) this.setAttribute(name, '');
-    else this.removeAttribute(name);
+    if (next) {
+      if (!present) this.__arcAttrs.set(key, '');
+    } else {
+      this.__arcAttrs.delete(key);
+    }
     return next;
   }
   get attributes() {
     return [...this.__arcAttrs].map(([name, value]) => ({ name, value }));
-  }
-  get id() {
-    return this.getAttribute('id') ?? '';
-  }
-  get className() {
-    return this.getAttribute('class') ?? '';
   }
 }
 Object.defineProperties(ServerElement.prototype, Object.getOwnPropertyDescriptors(TREE));
@@ -221,7 +226,7 @@ Object.defineProperties(ServerElement.prototype, Object.getOwnPropertyDescriptor
  * Build one node from a parse5 node. Custom elements get their own class,
  * constructed as lit-ssr constructs a host, and the tree surface on top.
  */
-function build(p5, parent) {
+function build(p5, parent, innerHtml) {
   if (p5.nodeName === '#text') return new ServerText(p5.value, parent);
   if (p5.tagName) p5.attrs = p5.attrs ?? [];
   if (!p5.tagName) return null;
@@ -245,11 +250,18 @@ function build(p5, parent) {
   }
   el.__arcParent = parent?.nodeType === ELEMENT_NODE ? parent : null;
   el.__arcSource = p5.sourceCodeLocation?.startTag;
+  const isForeign = Boolean(p5.namespaceURI && p5.namespaceURI !== 'http://www.w3.org/1999/xhtml');
+  el.__arcSelfClosing =
+    isForeign &&
+    Boolean(
+      el.__arcSource &&
+      innerHtml.slice(el.__arcSource.startOffset, el.__arcSource.endOffset).endsWith('/>'),
+    );
   el.__arcAttrsBefore = attrList(el);
   // A <template>'s children live in its content fragment, which no reader
   // walks; leave it empty rather than half-modelled.
   const kids = p5.nodeName === 'template' ? [] : (p5.childNodes ?? []);
-  el.__arcChildNodes = kids.map((k) => build(k, el)).filter(Boolean);
+  el.__arcChildNodes = kids.map((k) => build(k, el, innerHtml)).filter(Boolean);
   return el;
 }
 
@@ -268,7 +280,7 @@ export function slottedNodes(innerHtml, parseFragment) {
   const bySlot = new Map();
   const all = [];
   for (const p5 of fragment.childNodes) {
-    const node = build(p5, null);
+    const node = build(p5, null, innerHtml);
     if (!node) continue;
     all.push(node);
     const slot = node.nodeType === ELEMENT_NODE ? (node.getAttribute('slot') ?? '') : '';
@@ -313,7 +325,7 @@ export function lightDomEdits(bySlot) {
       edits.push([
         node.__arcSource.startOffset,
         node.__arcSource.endOffset,
-        `<${node.localName}${attrs}>`,
+        `<${node.localName}${attrs}${node.__arcSelfClosing ? ' />' : '>'}`,
       ]);
     }
   }
@@ -322,10 +334,12 @@ export function lightDomEdits(bySlot) {
 
 /**
  * The attributes a reader may change on a child, and so the server writes:
- * these three, and any `data-*` (arc-code-group marks its blocks
- * `data-grouped`). A component never reflects a default of its own as one.
+ * these layout/state attrs and any `data-*` (arc-code-group marks its blocks
+ * `data-grouped`). `before` is snapshotted after construction and
+ * `normalizeServerProps`, so a component's own reflected defaults never show
+ * up as changes.
  */
-const WRITTEN = ['hidden', 'slot', 'style'];
+const WRITTEN = ['hidden', 'slot', 'style', 'disabled', 'size', 'variant', 'fixed'];
 const isData = (name) => name.startsWith('data-');
 
 function attrList(el) {

@@ -58,7 +58,7 @@ function writeChoice(key, label) {
  */
 export class ArcCodeGroup extends DeclaredPropsMixin(LitElement) {
   static properties = {
-    selected: int({ default: 0, min: 0 }),
+    selected: int({ default: 0, min: 0, clamp: 'toRange' }),
     syncKey: { type: String, attribute: 'sync-key', reflect: true },
     label: { type: String },
     _tabs: { state: true },
@@ -174,7 +174,7 @@ export class ArcCodeGroup extends DeclaredPropsMixin(LitElement) {
 
   /** The index actually shown: `selected`, or 0 when it is out of range. */
   get _index() {
-    return this.selected < this._blocks.length ? this.selected : 0;
+    return this.selected >= 0 && this.selected < this._blocks.length ? this.selected : 0;
   }
 
   _nameOf(block, i) {

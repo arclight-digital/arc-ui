@@ -1,6 +1,5 @@
 import { LitElement, html, css, svg, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
-import '../input/icon-button.js';
 
 /**
  * One row of an `arc-field-list`: your inputs, with a handle to reorder the row

@@ -223,6 +223,15 @@ export function num({
     type: Number,
     reflect,
     ...(attribute ? { attribute } : {}),
+    converter: {
+      fromAttribute: (v) => {
+        if (v === null || v.trim() === '') {
+          if (nullable) return null;
+          return typeof fallback === 'function' ? undefined : fallback;
+        }
+        return Number(v);
+      },
+    },
     [ARC]: { kind: 'number', default: fallback, min, max, step, clamp, int, nullable },
   };
 }
@@ -400,9 +409,49 @@ export function defaultOf(el, meta) {
 /** Resolve a bound that may be a literal or the name of another property. */
 function bound(el, spec) {
   if (spec === undefined) return undefined;
-  if (typeof spec === 'number') return spec;
+  if (typeof spec === 'number') return Number.isFinite(spec) ? spec : undefined;
   const resolved = typeof el[spec] === 'function' ? el[spec]() : el[spec];
-  return typeof resolved === 'number' ? resolved : undefined;
+  return typeof resolved === 'number' && Number.isFinite(resolved) ? resolved : undefined;
+}
+
+/** Whether a declared prop depends on sibling properties during normalisation. */
+function hasSiblingDep(meta) {
+  return Boolean(meta.blockedBy) || typeof meta.min === 'string' || typeof meta.max === 'string';
+}
+
+/** Resolve the HTML attribute name for a declared property on `Ctor`. */
+function attrNameFor(Ctor, name) {
+  const decl = Ctor.elementProperties?.get(name);
+  if (decl?.attribute === false) return null;
+  return typeof decl?.attribute === 'string' ? decl.attribute : name.toLowerCase();
+}
+
+/** Whether a negative flag attribute's string value explicitly disables it. */
+function isFalseyAttr(v) {
+  return v !== null && FALSEY.has(String(v).toLowerCase());
+}
+
+/**
+ * Normalise independent props first, then props whose bounds or `blockedBy`
+ * reference sibling properties so clamping never reads an unnormalised bound.
+ */
+function normalizeDeclared(el, props) {
+  let changed = false;
+  const apply = (name, meta) => {
+    const current = el[name];
+    const next = normalizeValue(el, meta, current);
+    if (next !== current && !Number.isNaN(next)) {
+      el[name] = next;
+      changed = true;
+    }
+  };
+  for (const [name, meta] of props) {
+    if (!hasSiblingDep(meta)) apply(name, meta);
+  }
+  for (const [name, meta] of props) {
+    if (hasSiblingDep(meta)) apply(name, meta);
+  }
+  return changed;
 }
 
 /**
@@ -517,19 +566,34 @@ export function normalizeServerProps(el) {
   let changed = false;
   for (const [name, meta] of props) {
     if (meta.negative && el.hasAttribute?.(meta.negative)) {
-      const next = !meta.default;
+      const negVal = el.getAttribute?.(meta.negative);
+      const next = isFalseyAttr(negVal) ? meta.default : !meta.default;
       if (el[name] !== next) {
         el[name] = next;
         changed = true;
       }
     }
   }
+  if (normalizeDeclared(el, props)) changed = true;
+  // Reflect normalised flag states onto host attributes during SSR so
+  // `attr="false"` is stripped (stopping `:host([attr])` from matching) and
+  // true-defaulting `flag(true, { negative })` emits `no-*` for client upgrade.
   for (const [name, meta] of props) {
-    const current = el[name];
-    const next = normalizeValue(el, meta, current);
-    if (next !== current && !Number.isNaN(next)) {
-      el[name] = next;
-      changed = true;
+    if (meta.kind !== 'flag') continue;
+    const decl = el.constructor.elementProperties?.get(name);
+    const attrName = attrNameFor(el.constructor, name);
+    if (decl?.reflect !== false && attrName && el[name] === false && el.hasAttribute?.(attrName)) {
+      el.removeAttribute?.(attrName);
+    }
+    if (meta.negative) {
+      const wantNegative = el[name] !== meta.default;
+      if (wantNegative) {
+        if (!el.hasAttribute?.(meta.negative) || isFalseyAttr(el.getAttribute?.(meta.negative))) {
+          el.setAttribute?.(meta.negative, '');
+        }
+      } else if (el.hasAttribute?.(meta.negative)) {
+        el.removeAttribute?.(meta.negative);
+      }
     }
   }
   return changed;
@@ -699,23 +763,35 @@ export const DeclaredPropsMixin = (superClass) =>
         // is the mechanism this comment block exists to reject. `arc-kanban`
         // is the worked example; `Array.isArray` there, not `|| []`.
         hostUpdate: () => {
-          for (const [name, meta] of declaredProps(this.constructor)) {
-            const current = this[name];
-            const next = normalizeValue(this, meta, current);
-            if (next !== current && !Number.isNaN(next)) this[name] = next;
-          }
+          normalizeDeclared(this, declaredProps(this.constructor));
         },
-        // After render: the negative attribute for a true-defaulting flag. Lit's
-        // reflection cannot express this, since one property drives two
-        // attribute names.
+        // After render: strip stale falsey positive flag attributes (e.g.
+        // `setAttribute('open', 'false')` leaves `open="false"` in the DOM
+        // because Lit suppresses reflection during `attributeChangedCallback`)
+        // and keep `no-*` negative attributes in sync.
         hostUpdated: () => {
           for (const [name, meta] of declaredProps(this.constructor)) {
+            if (meta.kind !== 'flag') continue;
+            const decl = this.constructor.elementProperties?.get(name);
+            const attrName = attrNameFor(this.constructor, name);
+            if (
+              decl?.reflect !== false &&
+              attrName &&
+              this[name] === false &&
+              this.hasAttribute(attrName)
+            ) {
+              this.removeAttribute(attrName);
+            }
             if (!meta.negative) continue;
             const wantNegative = this[name] !== meta.default;
             const hasNegative = this.hasAttribute(meta.negative);
-            if (wantNegative === hasNegative) continue;
-            if (wantNegative) this.setAttribute(meta.negative, '');
-            else this.removeAttribute(meta.negative);
+            if (wantNegative) {
+              if (!hasNegative || isFalseyAttr(this.getAttribute(meta.negative))) {
+                this.setAttribute(meta.negative, '');
+              }
+            } else if (hasNegative) {
+              this.removeAttribute(meta.negative);
+            }
           }
         },
       });
@@ -724,28 +800,47 @@ export const DeclaredPropsMixin = (superClass) =>
     attributeChangedCallback(name, old, value) {
       for (const [prop, meta] of declaredProps(this.constructor)) {
         if (meta.negative === name) {
-          const next = value !== null ? !meta.default : meta.default;
+          const next = value !== null && !isFalseyAttr(value) ? !meta.default : meta.default;
           if (this[prop] !== next) this[prop] = next;
+          else if (value !== null && isFalseyAttr(value)) this.requestUpdate();
           return;
         }
       }
       super.attributeChangedCallback(name, old, value);
+      // If a positive flag received a falsey string (e.g. `open="false"`) while
+      // already `false`, Lit skips scheduling an update because `false === false`;
+      // request one so `hostUpdated()` strips the stale falsey attribute.
+      if (value !== null && isFalseyAttr(value)) {
+        for (const [prop, meta] of declaredProps(this.constructor)) {
+          if (meta.kind !== 'flag') continue;
+          const decl = this.constructor.elementProperties?.get(prop);
+          if (
+            decl?.reflect !== false &&
+            attrNameFor(this.constructor, prop) === name &&
+            this[prop] === false
+          ) {
+            this.requestUpdate();
+          }
+        }
+      }
     }
 
     /**
-     * Read the negative attribute on the way in, so `<x no-dots>` parses; and
-     * note whether this is a server-rendered element about to hydrate.
+     * Note whether this is a server-rendered element about to hydrate.
+     * Negative attributes (`no-*`) are handled via `observedAttributes` and
+     * `attributeChangedCallback` rather than re-read here, so pre-connect or
+     * reparent property writes are never clobbered.
      */
     connectedCallback() {
+      // Ensure `@layer arc-defaults` is present in this element's document
+      // (covers iframes, popups, and early module evaluation before <head>).
+      if (typeof document !== 'undefined' && this.ownerDocument) {
+        globalThis.__arcEnsureDefaults?.(this.ownerDocument);
+      }
       // Before super: ReactiveElement attaches the render root there, so a
       // shadow root that already exists is the server's declarative one.
       if (!this.hasUpdated && this.shadowRoot !== null) hydrating.add(this);
       super.connectedCallback();
-      for (const [name, meta] of declaredProps(this.constructor)) {
-        if (meta.negative && this.hasAttribute(meta.negative)) {
-          this[name] = !meta.default;
-        }
-      }
     }
 
     /**

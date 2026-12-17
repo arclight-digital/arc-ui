@@ -61,12 +61,12 @@ import { fileURLToPath } from 'node:url';
  * failure from the other side. This one still fails first, at the top of the
  * pipeline, with a message about *this repo's* dependency on the emitter.
  */
-// 4.0.0 (arc-ui 5.0+): Prism 4.0.0 wrapper/JSX/CSS/form-control/Solid 2 updates.
-const FLOOR = '4.0.0';
+// 4.0.2 (arc-ui 5.0.3+): Prism 4.0.2 CSS extraction, excludeEvents, Vue/Svelte/Solid/Preact/Angular fixes.
+const FLOOR = '4.0.2';
 const REASON =
-  "4.0.0's emitted output, which the committed wrappers rely on: Solid 2 JSX, " +
-  'fixed @fires/runtime-props/form-control/css-transform generation, Angular ' +
-  'ControlValueAccessor on form controls, barrel pruning, and version stamps';
+  "4.0.2's emitted output, which the committed wrappers rely on: standalone CSS " +
+  'base extraction, shadow reset stripping, excludeEvents bindings, negative no-* ' +
+  'SSR attributes, Vue/Svelte/Preact/Angular wrapper fixes, and tree-shakeable sideEffects';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..', '..');

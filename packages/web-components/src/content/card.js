@@ -62,7 +62,8 @@ export class ArcCard extends DeclaredPropsMixin(LitElement) {
         color: inherit;
       }
       .card-slot::slotted(a:focus-visible) {
-        outline: none;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
         box-shadow: var(--interactive-focus);
         border-radius: var(--radius-md);
       }

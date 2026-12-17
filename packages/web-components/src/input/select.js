@@ -288,18 +288,22 @@ export class ArcSelect extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
 
   willUpdate(changed) {
     super.willUpdate(changed);
-    if (changed.has('readonly') && this.readonly && this.open) {
+    const blocked =
+      (changed.has('readonly') && this.readonly) || (changed.has('disabled') && this.disabled);
+    if (blocked && this.open) {
       this.open = false;
     }
     // Virtual focus is render-time state, so it is settled here, before the
     // pass, rather than in updated(): moved afterwards, it paints one frame
     // stale and schedules a second update to correct it (Lit's change-in-update).
-    if (changed.has('open')) {
+    if (changed.has('open') || blocked) {
       if (this.open) {
-        // Open onto the selected option, so arrowing starts from where the user
-        // already is rather than from the top of the list.
-        const selected = this._options.findIndex((o) => o.value === this.value);
-        if (selected >= 0) this._listbox.setActive(selected);
+        // Open onto the selected option unless ListboxController already chose
+        // an active option (e.g. closed typeahead or ArrowUp onto the last item).
+        if (this._listbox.activeIndex < 0) {
+          const selected = this._options.findIndex((o) => o.value === this.value);
+          if (selected >= 0) this._listbox.setActive(selected);
+        }
       } else {
         this._listbox.reset();
       }
@@ -398,7 +402,7 @@ export class ArcSelect extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
           aria-expanded=${this.open ? 'true' : 'false'}
           aria-haspopup="listbox"
           aria-controls=${listboxId}
-          aria-activedescendant=${this._listbox.activeDescendantId || nothing}
+          aria-activedescendant=${(this.open && this._listbox.activeDescendantId) || nothing}
           aria-labelledby=${this.label ? labelId : nothing}
           aria-label=${this.label ? nothing : this.placeholder || 'Select an option'}
           @click=${this._toggleOpen}

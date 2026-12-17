@@ -134,6 +134,7 @@ const siteJsonLd = {
       // loaded on demand from its individual subpath instead of pulling the
       // monolithic 1.1 MB @arclux/arc-ui/register barrel on every visit.
       import '@arclux/arc-ui/icon';
+      import '@arclux/arc-ui/icon-library';
       // The packs register resolvers, not glyphs; each named glyph loads as
       // its own chunk on demand. Core ships no icons since v4, and every page
       // shows named glyphs in the shell (sidebar tiers, top-bar actions), so
@@ -158,7 +159,9 @@ const siteJsonLd = {
         const load = ARC_LOADERS[tag];
         if (!load) return;
         loadedTags.add(tag);
-        load();
+        load().catch(() => {
+          loadedTags.delete(tag);
+        });
       };
       const loadPresentElements = (root: ParentNode | null | undefined = document) => {
         if (!root) return;

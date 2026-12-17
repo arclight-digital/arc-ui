@@ -3,7 +3,6 @@ import { tokenStyles } from '../shared-styles.js';
 import { MenuKeyboardController } from '../shared/menu-keyboard.js';
 import { OverlayController } from '../shared/overlay-controller.js';
 import { matchItem, highlightRuns, snippetAround } from '../shared/fuzzy-match.js';
-import '../content/icon.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
 

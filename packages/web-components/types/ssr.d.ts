@@ -52,6 +52,11 @@ export declare const LIST_BUDGETS: {
  * @param {boolean} [options.inlineIcons=true] Embed the icons the page uses, so
  *   the client's first render matches the server's instead of falling back to
  *   an empty slot while a dynamic import resolves.
+ * @param {boolean} [options.rootDefaults=true] Inject the low-priority
+ *   `@layer arc-defaults` stylesheet before the first `<link>`/`<style>` in
+ *   `<head>` of full HTML documents so standalone SSR pages (without
+ *   `base.css`) have full defaults on first paint without outranking
+ *   Tailwind v4 or consumer `@layer`s.
  * @param {Map<string, string>} [options.stylesheets] Shared `css -> filename`
  *   map reused across renders to deduplicate lifted stylesheets across pages.
  * @returns {Promise<{html: string, stylesheets: Map<string, string>,
@@ -63,6 +68,7 @@ export declare function renderDeclarativeShadowDOM(source: string, options?: {
     closedOverlays?: string[];
     listBudgets?: Record<string, number>;
     inlineIcons?: boolean;
+    rootDefaults?: boolean;
     stylesheets?: Map<string, string>;
 }): Promise<{
     html: string;

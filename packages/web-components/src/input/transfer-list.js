@@ -1,7 +1,6 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { FormControlMixin } from '../shared/form-control-mixin.js';
-import './icon-button.js';
 import { DeclaredPropsMixin, flag, oneOf, list } from '../shared/props.js';
 
 /**
@@ -356,15 +355,17 @@ export class ArcTransferList extends DeclaredPropsMixin(FormControlMixin(LitElem
     if (typeof FormData !== 'undefined' && state instanceof FormData) {
       const entries = this.name ? state.getAll(this.name) : [...state.values()];
       this.value = entries.map(String);
-      return;
+      return true;
     }
     if (Array.isArray(state)) {
       this.value = state.map((entry) => (Array.isArray(entry) ? String(entry[1]) : String(entry)));
-      return;
+      return true;
     }
     if (typeof state === 'string') {
       this.value = state ? state.split(',').filter(Boolean) : [];
+      return true;
     }
+    return false;
   }
 
   get _valueSet() {

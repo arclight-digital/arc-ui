@@ -139,6 +139,10 @@ export default {
     'arc-select':      { exclude: ['label'] },
     'arc-tabs':        { exclude: ['label'] },
     'arc-tree-select': { exclude: ['label'] },
+    'arc-json-tree':   { exclude: ['expanded'] }, // arc-toggle carries one node's expanded state, not tree depth
+    // Filter-only input events: arc-combobox's arc-input carries the live search
+    // query rather than the committed option value (which arrives on arc-change).
+    'arc-combobox':    { excludeEvents: ['arc-input'] },
 
     // Echoes: the element dispatches its own unchanged prop as identifying
     // context, never as a new value, so the write-back is a no-op. Excluded so

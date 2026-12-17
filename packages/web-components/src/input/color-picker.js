@@ -1,9 +1,9 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 import { FormControlMixin } from '../shared/form-control-mixin.js';
 import { DeclaredPropsMixin, oneOf, list } from '../shared/props.js';
 
-const HEX_COLOR_RE = /^#[0-9a-f]{3,8}$/i;
+const HEX_COLOR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const safeHex = (val, fallback = '#000000') =>
   typeof val === 'string' && HEX_COLOR_RE.test(val.trim()) ? val.trim() : fallback;
 
@@ -578,7 +578,9 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
   /** A discrete pick: edit and commit in one click, so both fire. */
   _selectPreset(hex) {
     if (this.disabled || this.readonly) return;
-    this.value = hex.toLowerCase();
+    const clean = safeHex(hex, '');
+    if (!clean) return;
+    this.value = clean.toLowerCase();
     this._hexInput = this.value;
     this._parseHex(this.value);
     this.dispatchEvent(
@@ -692,10 +694,10 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
               <button
                 class="picker__swatch ${active ? 'picker__swatch--active' : ''}"
                 type="button"
-                style="background: ${cleanPreset}"
+                style=${cleanPreset ? `background: ${cleanPreset}` : nothing}
                 role="option"
                 aria-selected=${active ? 'true' : 'false'}
-                aria-label=${c}
+                aria-label=${typeof c === 'string' ? c : ''}
                 ?disabled=${this.disabled}
                 @click=${() => this._selectPreset(c)}
               ></button>

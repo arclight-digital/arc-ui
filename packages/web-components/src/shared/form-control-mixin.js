@@ -116,7 +116,13 @@ export const FormControlMixin = (superClass) =>
       if (next === this.__ownDisabled) return;
       const old = this.disabled;
       this.__ownDisabled = next;
-      this.requestUpdate('disabled', old);
+      if (this.disabled !== old) {
+        this.requestUpdate('disabled', old);
+      } else {
+        // Effective disabled didn't change (e.g. inside <fieldset disabled>),
+        // but hostUpdate() still needs to run to reflect [disabled].
+        this.requestUpdate();
+      }
     }
 
     connectedCallback() {
@@ -257,7 +263,8 @@ export const FormControlMixin = (superClass) =>
 
     formDisabledCallback(disabled) {
       const old = this.disabled;
-      this.__fieldsetDisabled = Boolean(disabled) && !this.hasAttribute('disabled');
+      this.__fieldsetDisabled =
+        Boolean(disabled) && !this.__ownDisabled && !this.hasAttribute('disabled');
       if (this.disabled !== old) {
         this.requestUpdate('disabled', old);
       }
@@ -352,3 +359,12 @@ export const FormControlMixin = (superClass) =>
       return this._internals.reportValidity();
     }
   };
+
+/**
+ * Controls disabled via an ancestor `<arc-form disabled>` or
+ * `<arc-fieldset disabled>`, as opposed to controls disabled on their own.
+ * Shared across both containers so nested `<arc-form>` + `<arc-fieldset>`
+ * agree: whichever re-enables last releases the control, and individually
+ * disabled controls stay disabled.
+ */
+export const cascadedDisabled = new WeakSet();

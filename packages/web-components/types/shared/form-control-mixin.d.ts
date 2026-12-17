@@ -521,3 +521,11 @@ export declare const FormControlMixin: <T extends new (...args: any[]) => HTMLEl
      */
     autoValidates: boolean;
 } & T;
+/**
+ * Controls disabled via an ancestor `<arc-form disabled>` or
+ * `<arc-fieldset disabled>`, as opposed to controls disabled on their own.
+ * Shared across both containers so nested `<arc-form>` + `<arc-fieldset>`
+ * agree: whichever re-enables last releases the control, and individually
+ * disabled controls stay disabled.
+ */
+export declare const cascadedDisabled: WeakSet<WeakKey>;
