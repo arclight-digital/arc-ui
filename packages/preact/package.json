@@ -1,6 +1,6 @@
 {
   "name": "@arclux/arc-ui-preact",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "description": "Preact wrappers for ARC UI Web Components.",
   "sideEffects": [
     "./dist/*/[A-Z]*.js"
