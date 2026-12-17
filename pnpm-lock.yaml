@@ -11,8 +11,8 @@ importers:
   .:
     devDependencies:
       '@arclux/prism':
-        specifier: 4.0.0
-        version: 4.0.0
+        specifier: 4.0.1
+        version: 4.0.1
       '@axe-core/playwright':
         specifier: ^4.13.0
         version: 4.13.0(playwright-core@1.63.0)
@@ -77,8 +77,8 @@ importers:
         specifier: ^2.0.2
         version: 2.0.2(lit@3.3.3)
       '@arclux/glint':
-        specifier: ^1.1.2
-        version: 1.1.2
+        specifier: ^1.1.3
+        version: 1.1.3
       '@astrojs/sitemap':
         specifier: ^3.7.4
         version: 3.7.4
@@ -323,12 +323,12 @@ packages:
     peerDependencies:
       lit: ^3.3.0
 
-  '@arclux/glint@1.1.2':
-    resolution: {integrity: sha512-+mDIJ8F850eXsbdDOiByQR7Ue0264kM2us+7vjTVgYqTqp/iVWu6Twn/ZgsoDstmUmq4mcQx+H4NAEIDxTakMA==}
+  '@arclux/glint@1.1.3':
+    resolution: {integrity: sha512-WBKKt0KQ0iWWynQzksveLbDVvZfhoxQRyOhNI9Ykd5u2EXM3d58ar3c2IrFA8f+EJyEAUfR4z/esbfOipqld+Q==}
     engines: {node: '>=22.0.0'}
 
-  '@arclux/prism@4.0.0':
-    resolution: {integrity: sha512-QrPO12O2jCa8uThF/l5M3O5QutSUVqnT45yyQTZTvIIl5R0ZUHx1tWWl007z9jhMKoqIrCTH6wPK3DdnTx0GyQ==}
+  '@arclux/prism@4.0.1':
+    resolution: {integrity: sha512-q7yw6GcsFnM0BIxQxhYf8Q8Yi3Z8jn4H3/Xurx374ODW54qCx+SS7yCwYqMhN+sDvcFjJzAgSZi/5Wv82GO6Jw==}
     engines: {node: '>=24'}
     hasBin: true
 
@@ -5491,9 +5491,9 @@ snapshots:
     dependencies:
       lit: 3.3.3
 
-  '@arclux/glint@1.1.2': {}
+  '@arclux/glint@1.1.3': {}
 
-  '@arclux/prism@4.0.0':
+  '@arclux/prism@4.0.1':
     dependencies:
       chokidar: 5.0.0
 

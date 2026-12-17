@@ -14,7 +14,7 @@
     "@arclux/arc-ui-svelte": "workspace:*",
     "@arclux/arc-ui-vue": "workspace:*",
     "@arclux/brand": "^2.0.2",
-    "@arclux/glint": "^1.1.2",
+    "@arclux/glint": "^1.1.3",
     "@astrojs/sitemap": "^3.7.4",
     "astro": "^7.3.5",
     "lit": "^3.3.3",
