@@ -270,7 +270,8 @@ export async function renderDeclarativeShadowDOM(source, options = {}) {
 
   const iconRegistry = await prepare();
   const prefix = String(stylesheetPath).replace(/\/+$/, '');
-  const declaredLibrary = detectIconLibrary(source);
+  const sourceAst = parseHtml(source);
+  const declaredLibrary = detectIconLibrary(source, sourceAst);
 
   const runPipeline = async () => {
     // Resolves against whatever the rendering process has registered, and since
@@ -284,18 +285,23 @@ export async function renderDeclarativeShadowDOM(source, options = {}) {
     // client produces under the same conditions, so the page still hydrates
     // cleanly: it is a page with no icons, not a broken one.
     await iconRegistry.preload(
-      collectIconNames(source, { includeTemplates: false, includeIconAttr: true }),
+      collectIconNames(sourceAst, { includeTemplates: false, includeIconAttr: true }),
     );
-    await defineUsed(source);
+    await defineUsed(sourceAst);
 
-    let htmlSource = hoistTextContent(source);
-    htmlSource = writeBackLightDom(htmlSource);
+    let htmlSource = hoistTextContent(source, sourceAst);
+    let activeAst = htmlSource === source ? sourceAst : parseHtml(htmlSource);
+    const written = writeBackLightDom(htmlSource, activeAst);
+    if (written !== htmlSource) {
+      htmlSource = written;
+      activeAst = parseHtml(htmlSource);
+    }
 
-    const renderOnce = async () => {
+    const renderOnce = async (preParsedAst) => {
       const token = `${++renderSeq}-${Math.random().toString(36).slice(2, 10)}`;
       const ownIds = [];
       try {
-        const marked = snapshotSlots(htmlSource, token, ownIds);
+        const marked = snapshotSlots(htmlSource, token, ownIds, preParsedAst);
         // Fresh server-only TemplateResult — never memoized in lit/static-html's
         // unbounded Map, so per-request dynamic HTML is immediately collectible.
         const strings = Object.assign([marked], { raw: [marked] });
@@ -307,42 +313,35 @@ export async function renderDeclarativeShadowDOM(source, options = {}) {
       }
     };
 
-    let out = await renderOnce();
+    let out = await renderOnce(activeAst);
+    let outAst = parseHtml(out);
 
     // Icons a component draws itself (a carousel's chevrons, a player's play
     // glyph) are named in its shadow markup, never in the page, so the preload
     // above can't see them and they rendered as empty placeholders that popped
     // in after load. Their names are in the output: load them and render again,
     // which happens at most once, and only when a page has such an icon.
-    const unseen = collectIconNames(out, { includeTemplates: true }).filter(
+    const unseen = collectIconNames(outAst, { includeTemplates: true }).filter(
       (n) => !iconRegistry.getSync(n),
     );
     if (unseen.length) {
       await iconRegistry.preload(unseen);
-      if (unseen.some((n) => iconRegistry.getSync(n))) out = await renderOnce();
+      if (unseen.some((n) => iconRegistry.getSync(n))) {
+        out = await renderOnce(activeAst);
+        outAst = parseHtml(out);
+      }
     }
 
-    const capped = closeOverlays(out, closedOverlays);
-    const trimmed = trimLists(capped.html, listBudgets);
-    out = trimmed.html;
-
-    const roots = countShadowRoots(out);
-    if (lift) {
-      const used = new Set();
-      out = liftStylesheets(out, stylesheets, used, prefix);
-      out = preloadStylesheets(out, used, prefix);
-    }
-    out = markServerRendered(out);
-    if (rootDefaults && roots > 0) out = embedRootDefaults(out, { lift, stylesheets, prefix });
-    out = embedDocumentStyles(out);
-    if (inlineIcons) out = embedIcons(out, iconRegistry);
-
-    return {
-      html: out,
+    return finalizeRenderedDocument(out, outAst, {
+      lift,
+      prefix,
+      closedOverlays,
+      listBudgets,
+      inlineIcons,
+      rootDefaults,
       stylesheets,
-      roots,
-      deferred: capped.deferred + trimmed.deferred,
-    };
+      iconRegistry,
+    });
   };
 
   if (declaredLibrary) {
@@ -389,15 +388,24 @@ function isShadowTemplate(node) {
   );
 }
 
-/** Apply non-overlapping `[from, to, replacement]` edits back-to-front. */
+/** Apply non-overlapping `[from, to, replacement]` edits in linear O(N) time. */
 function applyEdits(page, edits) {
   if (!edits.length) return page;
-  edits.sort((a, b) => b[0] - a[0] || b[1] - a[1]);
-  let out = page;
-  for (const [from, to, text] of edits) {
-    out = out.slice(0, from) + text + out.slice(to);
+  if (edits.length === 1) {
+    const [from, to, text] = edits[0];
+    return page.slice(0, from) + text + page.slice(to);
   }
-  return out;
+  edits.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const parts = [];
+  let cursor = 0;
+  for (let i = 0; i < edits.length; i++) {
+    const [from, to, text] = edits[i];
+    if (from > cursor) parts.push(page.slice(cursor, from));
+    parts.push(text);
+    if (to > cursor) cursor = to;
+  }
+  if (cursor < page.length) parts.push(page.slice(cursor));
+  return parts.join('');
 }
 
 function escapeAttr(value) {
@@ -405,10 +413,10 @@ function escapeAttr(value) {
 }
 
 /** Detect the last declarative `<arc-icon-library name="...">` in `page`. */
-function detectIconLibrary(page) {
+function detectIconLibrary(page, root) {
   if (!/<arc-icon-library\b/i.test(page)) return null;
   let chosen = null;
-  walkAst(parseHtml(page), (node) => {
+  walkAst(root ?? parseHtml(page), (node) => {
     if (node.tagName === 'arc-icon-library') {
       const name = attrValue(node, 'name')?.trim();
       if (name) chosen = name;
@@ -417,11 +425,11 @@ function detectIconLibrary(page) {
   return chosen;
 }
 
-/** Collect icon names referenced in HTML via parse5 (never hijacked by data-name or scripts). */
-function collectIconNames(page, { includeTemplates = false, includeIconAttr = false } = {}) {
+/** Collect icon names referenced in a parsed AST (never hijacked by data-name or scripts). */
+function collectIconNames(root, { includeTemplates = false, includeIconAttr = false } = {}) {
   const names = new Set();
   walkAst(
-    parseHtml(page),
+    root,
     (node) => {
       if (!node.tagName) return;
       if (node.tagName === 'arc-icon' || node.tagName === 'arc-icon-button') {
@@ -436,18 +444,6 @@ function collectIconNames(page, { includeTemplates = false, includeIconAttr = fa
     { includeTemplates },
   );
   return [...names];
-}
-
-function countShadowRoots(page) {
-  let count = 0;
-  walkAst(
-    parseHtml(page),
-    (node) => {
-      if (isShadowTemplate(node)) count++;
-    },
-    { includeTemplates: true },
-  );
-  return count;
 }
 
 /* ---- Server slot readers & light-DOM write-back ---- */
@@ -473,12 +469,12 @@ let renderSeq = 0;
  * snapshot IDs under a unique token and strips any pre-existing spoofed
  * `data-arc-ssr-slots` attributes before stamping its own.
  */
-function snapshotSlots(page, token, ownIds) {
-  const root = parseHtml(page);
+function snapshotSlots(page, token, ownIds, root) {
+  const ast = root ?? parseHtml(page);
   const registry = globalThis.customElements;
   const edits = [];
 
-  walkAst(root, (child) => {
+  walkAst(ast, (child) => {
     const loc = child.sourceCodeLocation;
     if (!child.tagName || !loc?.startTag) return;
 
@@ -524,9 +520,9 @@ function snapshotSlots(page, token, ownIds) {
  * changed is rewritten in the source. The render then sees the page as the
  * client will leave it, and so does the reader again at render time.
  */
-function writeBackLightDom(page) {
+function writeBackLightDom(page, root) {
   const edits = [];
-  for (const host of readerHosts(page)) {
+  for (const host of readerHosts(root ?? parseHtml(page))) {
     const snapshot = lit.lightDom.slottedNodes(
       page.slice(host.innerStart, host.innerEnd),
       lit.parseFragment,
@@ -557,10 +553,10 @@ function writeBackLightDom(page) {
  * markup (arc-copy-button's `value` carries HTML snippets, `<arc-button>`
  * and all), and a search found tags inside it. Offsets are into `page`.
  */
-function readerHosts(page) {
+function readerHosts(root) {
   const registry = globalThis.customElements;
   const hosts = [];
-  walkAst(parseHtml(page), (child) => {
+  walkAst(root, (child) => {
     const Ctor = child.tagName?.includes('-') ? registry.get(child.tagName) : undefined;
     const loc = child.sourceCodeLocation;
     if (Ctor?.slotReaders && loc?.startTag) {
@@ -668,10 +664,10 @@ function readServerSlots(element) {
  * or `./register` are never reachable from markup. Unknown tags are recorded
  * in a negative cache so repeated requests never re-attempt module resolution.
  */
-async function defineUsed(source) {
+async function defineUsed(root) {
   const registry = globalThis.customElements;
   const waits = [];
-  walkAst(parseHtml(source), (node) => {
+  walkAst(root, (node) => {
     const tag = node.tagName;
     if (!tag || !tag.startsWith('arc-')) return;
     if (registry.get(tag)) return;
@@ -698,41 +694,9 @@ async function defineUsed(source) {
  * gone and does not spend budget. Uses parse5 offsets rather than a fixed
  * lookback window, so arbitrarily long host attribute lists still match.
  */
-function trimLists(page, budgets) {
-  const budgetMap = new Map(Object.entries(budgets).map(([k, v]) => [k.toLowerCase(), v]));
-  if (budgetMap.size === 0) return { html: page, deferred: 0 };
-
-  const seen = new Map();
+function hoistTextContent(page, root) {
   const edits = [];
-  let deferred = 0;
-
-  walkAst(parseHtml(page), (node) => {
-    if (!node.tagName || !budgetMap.has(node.tagName)) return;
-    const tpl = (node.childNodes ?? []).find(isShadowTemplate);
-    if (!tpl?.sourceCodeLocation || !node.sourceCodeLocation?.startTag) return;
-    const count = (seen.get(node.tagName) ?? 0) + 1;
-    seen.set(node.tagName, count);
-    if (count > budgetMap.get(node.tagName)) {
-      edits.push([tpl.sourceCodeLocation.startOffset, tpl.sourceCodeLocation.endOffset, '']);
-      const at = node.sourceCodeLocation.startTag.endOffset - 1;
-      edits.push([at, at, ' data-arc-defer']);
-      deferred++;
-    }
-  });
-
-  return { html: applyEdits(page, edits), deferred };
-}
-
-/**
- * Hoist plain-text light DOM into the attribute a component reads it from.
- *
- * Uses the parse5 AST so scripts, comments, and attribute values are never
- * modified, and plain text containing `<` (e.g. `<arc-markdown>a < b</arc-markdown>`)
- * is hoisted properly whenever all parse5 children are `#text` nodes.
- */
-function hoistTextContent(page) {
-  const edits = [];
-  walkAst(parseHtml(page), (node) => {
+  walkAst(root ?? parseHtml(page), (node) => {
     const attr = node.tagName && TEXT_CONTENT_PROPS[node.tagName];
     if (!attr) return;
     if (hasAttr(node, attr)) return;
@@ -757,21 +721,65 @@ function hoistTextContent(page) {
 }
 
 /**
- * Drop the shadow roots inside closed overlays, marking each overlay host.
+ * Single-pass post-render finalizer over the already-parsed `@lit-labs/ssr` AST.
  *
- * Hosts that explicitly carry the `open` attribute are preserved so server-
- * rendered open modals/drawers stay visible on first paint. Uses the parse5
- * AST so comments, `<script>` text, and tag-prefix siblings (e.g.
- * `<arc-dialog-body>`) never interfere.
+ * Performs overlay deferral, list-budget trimming, shadow-root counting,
+ * stylesheet lifting/preloading, `data-arc-ssr` marking, `@layer arc-defaults`
+ * injection, `documentStyles` injection, and inline icon embedding in one AST
+ * walk and one linear `applyEdits()` pass instead of 10 redundant full-document
+ * parses over the unlifted output.
  */
-function closeOverlays(page, hosts) {
-  const hostSet = new Set(hosts.map((t) => t.toLowerCase()));
-  if (hostSet.size === 0) return { html: page, deferred: 0 };
+function finalizeRenderedDocument(
+  page,
+  root,
+  {
+    lift,
+    prefix,
+    closedOverlays,
+    listBudgets,
+    inlineIcons,
+    rootDefaults,
+    stylesheets,
+    iconRegistry,
+  },
+) {
+  const hostSet = new Set(closedOverlays.map((t) => t.toLowerCase()));
+  const budgetMap = new Map(Object.entries(listBudgets).map(([k, v]) => [k.toLowerCase(), v]));
+  const safePrefix = escapeAttr(prefix);
+  const registry = globalThis.customElements;
 
   const edits = [];
+  const seenBudget = new Map();
+  const usedSheets = new Set();
+  const tagSet = new Set();
+  const iconNames = new Set();
+
+  let roots = 0;
   let deferred = 0;
 
-  const dropSubtreeTemplates = (node) => {
+  let doctypeEnd = -1;
+  let htmlNode = null;
+  let htmlStart = -1;
+  let headNode = null;
+  let headEnd = -1;
+  let firstSheetInHead = -1;
+  let bodyStart = -1;
+  let bodyEnd = -1;
+
+  const collectMetaInNode = (node) => {
+    if (!node.tagName) return;
+    if (node.tagName.startsWith('arc-')) tagSet.add(node.tagName);
+    if (inlineIcons && (node.tagName === 'arc-icon' || node.tagName === 'arc-icon-button')) {
+      const name = attrValue(node, 'name')?.trim();
+      if (name) iconNames.add(name);
+    }
+  };
+
+  /**
+   * Drop every shadow `<template>` inside a closed overlay subtree while still
+   * recording light-DOM metadata (matching the original sequential pipeline).
+   */
+  const dropClosedSubtree = (node) => {
     let droppedAny = false;
     for (const child of node.childNodes ?? []) {
       if (isShadowTemplate(child)) {
@@ -783,265 +791,231 @@ function closeOverlays(page, hosts) {
           ]);
           droppedAny = true;
         }
-        // Dropping the outer template already removes any nested templates inside it.
         continue;
       }
-      if (dropSubtreeTemplates(child)) droppedAny = true;
+      collectMetaInNode(child);
+      if (dropClosedSubtree(child)) droppedAny = true;
     }
     return droppedAny;
   };
 
-  walkAst(parseHtml(page), (node) => {
-    if (!node.tagName || !hostSet.has(node.tagName)) return;
-    // Explicitly open overlays are visible on first paint and must not be stripped.
-    if (hasAttr(node, 'open')) return;
-    const loc = node.sourceCodeLocation;
-    if (!loc?.startTag) return;
-    const dropped = dropSubtreeTemplates(node);
-    if (dropped && !hasAttr(node, 'data-arc-closed')) {
-      const at = loc.startTag.endOffset - 1;
-      edits.push([at, at, ' data-arc-closed']);
-      deferred++;
-    }
-    // Subtree templates are already scheduled for removal; do not double-visit nested overlays.
-    return false;
-  });
-
-  return { html: applyEdits(page, edits), deferred };
-}
-
-/**
- * Replace each shadow root's inline `<style>` with a link to a shared file.
- *
- * One file per component type, so N instances cost one fetch and one parse.
- * Per type and not one bundle: `:host` resolves against whichever host the
- * sheet lands in, so arc-button's `:host([disabled])` would start matching
- * arc-card hosts.
- */
-function liftStylesheets(page, sheets, used, prefix) {
-  const safePrefix = escapeAttr(prefix);
-  const edits = [];
-
-  walkAst(
-    parseHtml(page),
-    (node) => {
-      if (!isShadowTemplate(node) || !node.content) return;
-      const first = node.content.childNodes?.[0];
-      if (!first || first.tagName !== 'style' || !first.sourceCodeLocation) return;
-      const css = (first.childNodes ?? []).map((c) => c.value ?? '').join('');
-      let name = sheets.get(css);
-      if (!name) {
-        name = `s-${hash(css)}.css`;
-        sheets.set(css, name);
-      }
-      used.add(name);
-      edits.push([
-        first.sourceCodeLocation.startOffset,
-        first.sourceCodeLocation.endOffset,
-        `<link rel="stylesheet" href="${safePrefix}/${name}">`,
-      ]);
-    },
-    { includeTemplates: true },
-  );
-
-  return applyEdits(page, edits);
-}
-
-/**
- * Preload the lifted stylesheets from the document head.
- *
- * Without this the lift trades one problem for another: the links sit inside
- * `<template>` elements, which the browser's preload scanner does not read, so
- * nothing would start fetching until the parser reached each shadow root.
- * `as="style"` rather than a stylesheet link; these must warm the cache, not
- * apply to the document.
- */
-function preloadStylesheets(page, used, prefix) {
-  if (used.size === 0) return page;
-  let headEnd = -1;
-  walkAst(parseHtml(page), (node) => {
-    if (node.tagName === 'head' && node.sourceCodeLocation?.endTag) {
-      headEnd = node.sourceCodeLocation.endTag.startOffset;
-      return false;
-    }
-  });
-  if (headEnd === -1) return page;
-  const safePrefix = escapeAttr(prefix);
-  const links = [...used]
-    .sort()
-    .map((name) => `<link rel="preload" as="style" href="${safePrefix}/${name}">`)
-    .join('');
-  return page.slice(0, headEnd) + links + page.slice(headEnd);
-}
-
-/**
- * Flag the document for base.css's FOUC guard.
- *
- * That guard hides ARC elements until they upgrade, which is right for a page
- * whose elements are empty until JS runs and exactly wrong here: a
- * server-rendered element is un-upgraded but *finished*, so the guard would
- * hide the content this exists to produce.
- */
-function markServerRendered(page) {
-  let htmlNode = null;
-  walkAst(parseHtml(page), (node) => {
-    if (node.tagName === 'html' && node.sourceCodeLocation?.startTag) {
-      htmlNode = node;
-      return false;
-    }
-  });
-  if (!htmlNode || hasAttr(htmlNode, 'data-arc-ssr')) return page;
-  const openEnd = htmlNode.sourceCodeLocation.startTag.endOffset - 1;
-  return `${page.slice(0, openEnd)} data-arc-ssr${page.slice(openEnd)}`;
-}
-
-/**
- * Embed the icons this document renders.
- *
- * Without it a server-rendered icon hydrates wrong: the server resolves the
- * glyph and paints it, while the client's first render happens before any
- * dynamic import can finish and returns the empty-slot fallback instead, a
- * different tree from the one hydration is adopting.
- */
-function embedIcons(page, iconRegistry) {
-  const names = collectIconNames(page, { includeTemplates: true });
-  const icons = {};
-  for (const name of names) {
-    const svg = iconRegistry.getSync(name);
-    if (svg) icons[name] = svg;
-  }
-  if (Object.keys(icons).length === 0) return page;
-
-  // Scope the payload to the active library so client-side library switching
-  // (`iconRegistry.use(...)`) is never overridden by stale SSR glyphs.
-  const payload = { library: iconRegistry.activeLibraryName(), icons };
-  // `<` is escaped so the payload cannot terminate its own script element.
-  const json = JSON.stringify(payload).replace(/</g, '\\u003c');
-  const tag = `<script type="application/json" id="${ICON_PAYLOAD_ID}">${json}</script>`;
-
-  let bodyEnd = -1;
-  walkAst(parseHtml(page), (node) => {
-    if (node.tagName === 'body' && node.sourceCodeLocation?.endTag) {
-      bodyEnd = node.sourceCodeLocation.endTag.startOffset;
-      return false;
-    }
-  });
-  // Slice directly instead of String.prototype.replace so `$&` / `$'` / `$$`
-  // inside custom SVG payloads cannot expand or break out of the script tag.
-  return bodyEnd !== -1 ? page.slice(0, bodyEnd) + tag + page.slice(bodyEnd) : page + tag;
-}
-
-/**
- * Inject the low-priority `@layer arc-defaults` stylesheet before the first
- * `<link rel="stylesheet">` or `<style>` in `<head>` of full HTML documents.
- *
- * Keeping it before every other stylesheet guarantees `@layer arc-defaults` is
- * the earliest cascade layer (below Tailwind v4 / consumer `@layer`s and
- * unlayered `base.css`), while placing it after `<meta charset>` keeps the
- * charset declaration within the HTML5 1024-byte sniff window.
- */
-function embedRootDefaults(page, { lift, stylesheets, prefix }) {
-  if (!isFullDocument(page) || page.includes('data-arc-defaults')) return page;
-
-  const root = parseHtml(page);
-  let headNode = null;
-  let headEnd = -1;
-  let firstSheetInHead = -1;
-  let htmlStart = -1;
-  let doctypeEnd = -1;
-
-  walkAst(root, (node) => {
-    if (node.nodeName === '#documentType' && node.sourceCodeLocation && doctypeEnd === -1) {
-      doctypeEnd = node.sourceCodeLocation.endOffset;
-    }
-    if (!node.tagName) return;
-    if (node.tagName === 'head' && node.sourceCodeLocation?.startTag && !headNode) {
-      headNode = node;
-      if (node.sourceCodeLocation.endTag) headEnd = node.sourceCodeLocation.endTag.startOffset;
-      for (const child of node.childNodes ?? []) {
-        if (!child.tagName || !child.sourceCodeLocation?.startTag) continue;
-        const isSheetLink =
-          child.tagName === 'link' &&
-          child.attrs?.some((a) => a.name === 'rel' && /\bstylesheet\b/i.test(a.value));
-        if (child.tagName === 'style' || isSheetLink) {
-          firstSheetInHead = child.sourceCodeLocation.startTag.startOffset;
-          break;
+  /** Walk inside a kept `<template shadowrootmode>`'s content fragment. */
+  const visitShadowContent = (fragment) => {
+    walkAst(
+      fragment,
+      (node) => {
+        collectMetaInNode(node);
+        if (isShadowTemplate(node)) {
+          processKeptTemplate(node);
+          return false;
         }
+      },
+      { includeTemplates: false },
+    );
+  };
+
+  const processKeptTemplate = (tpl) => {
+    roots++;
+    if (lift && tpl.content) {
+      const first = tpl.content.childNodes?.[0];
+      if (first && first.tagName === 'style' && first.sourceCodeLocation) {
+        const css = (first.childNodes ?? []).map((c) => c.value ?? '').join('');
+        let name = stylesheets.get(css);
+        if (!name) {
+          name = `s-${hash(css)}.css`;
+          stylesheets.set(css, name);
+        }
+        usedSheets.add(name);
+        edits.push([
+          first.sourceCodeLocation.startOffset,
+          first.sourceCodeLocation.endOffset,
+          `<link rel="stylesheet" href="${safePrefix}/${name}">`,
+        ]);
       }
-      return false;
     }
-    if (node.tagName === 'html' && node.sourceCodeLocation?.startTag && htmlStart === -1) {
-      htmlStart = node.sourceCodeLocation.startTag.endOffset;
-    }
-  });
+    if (tpl.content) visitShadowContent(tpl.content);
+  };
 
-  let tag;
-  if (lift) {
-    let name = stylesheets.get(lit.rootDefaultsCSS);
-    if (!name) {
-      name = `defaults-${hash(lit.rootDefaultsCSS)}.css`;
-      stylesheets.set(lit.rootDefaultsCSS, name);
-    }
-    tag = `<link rel="stylesheet" href="${prefix}/${name}" data-arc-defaults>`;
-  } else {
-    tag = `<style data-arc-defaults>${lit.rootDefaultsCSS}</style>`;
-  }
-
-  if (firstSheetInHead !== -1) {
-    return page.slice(0, firstSheetInHead) + tag + page.slice(firstSheetInHead);
-  }
-  if (headEnd !== -1) return page.slice(0, headEnd) + tag + page.slice(headEnd);
-  if (htmlStart !== -1) return page.slice(0, htmlStart) + tag + page.slice(htmlStart);
-  if (doctypeEnd !== -1) return page.slice(0, doctypeEnd) + tag + page.slice(doctypeEnd);
-  return tag + page;
-}
-
-/**
- * The light-DOM styles of the components the page uses (`static
- * documentStyles`, see shared/document-styles.js), into <head>, or at the
- * start of <body> / after <html> / <!doctype> / start of a fragment.
- */
-function embedDocumentStyles(page) {
-  const registry = globalThis.customElements;
-  const root = parseHtml(page);
-  const tagSet = new Set();
-  let headEnd = -1;
-  let bodyStart = -1;
-  let htmlStart = -1;
-  let doctypeEnd = -1;
-
-  walkAst(
-    root,
-    (node) => {
+  const visitLightDom = (parent) => {
+    for (const node of parent.childNodes ?? []) {
       if (node.nodeName === '#documentType' && node.sourceCodeLocation && doctypeEnd === -1) {
         doctypeEnd = node.sourceCodeLocation.endOffset;
+        continue;
       }
-      if (!node.tagName) return;
-      if (node.tagName.startsWith('arc-')) tagSet.add(node.tagName);
-      if (node.tagName === 'head' && node.sourceCodeLocation?.endTag && headEnd === -1) {
-        headEnd = node.sourceCodeLocation.endTag.startOffset;
-      } else if (node.tagName === 'body' && node.sourceCodeLocation?.startTag && bodyStart === -1) {
-        bodyStart = node.sourceCodeLocation.startTag.endOffset;
-      } else if (node.tagName === 'html' && node.sourceCodeLocation?.startTag && htmlStart === -1) {
-        htmlStart = node.sourceCodeLocation.startTag.endOffset;
-      }
-    },
-    { includeTemplates: true },
-  );
+      if (!node.tagName) continue;
 
-  const styles = [...tagSet]
+      const tag = node.tagName;
+      const loc = node.sourceCodeLocation;
+
+      if (tag === 'html' && loc?.startTag && !htmlNode) {
+        htmlNode = node;
+        htmlStart = loc.startTag.endOffset;
+      } else if (tag === 'head' && loc?.startTag && !headNode) {
+        headNode = node;
+        if (loc.endTag) headEnd = loc.endTag.startOffset;
+        for (const child of node.childNodes ?? []) {
+          if (!child.tagName || !child.sourceCodeLocation?.startTag) continue;
+          const isSheetLink =
+            child.tagName === 'link' &&
+            child.attrs?.some((a) => a.name === 'rel' && /\bstylesheet\b/i.test(a.value));
+          if (child.tagName === 'style' || isSheetLink) {
+            firstSheetInHead = child.sourceCodeLocation.startTag.startOffset;
+            break;
+          }
+        }
+      } else if (tag === 'body' && loc?.startTag) {
+        if (bodyStart === -1) bodyStart = loc.startTag.endOffset;
+        if (loc.endTag && bodyEnd === -1) bodyEnd = loc.endTag.startOffset;
+      }
+
+      collectMetaInNode(node);
+
+      if (isShadowTemplate(node)) {
+        processKeptTemplate(node);
+        continue;
+      }
+
+      // 1. Closed overlays: drop every shadow template in the subtree.
+      if (hostSet.has(tag) && !hasAttr(node, 'open') && loc?.startTag) {
+        const dropped = dropClosedSubtree(node);
+        if (dropped && !hasAttr(node, 'data-arc-closed')) {
+          const at = loc.startTag.endOffset - 1;
+          edits.push([at, at, ' data-arc-closed']);
+          deferred++;
+        }
+        continue;
+      }
+
+      // 2. Repeated list budgets: trim shadow template once past budget.
+      if (budgetMap.has(tag) && loc?.startTag) {
+        const tpl = (node.childNodes ?? []).find(isShadowTemplate);
+        if (tpl?.sourceCodeLocation) {
+          const count = (seenBudget.get(tag) ?? 0) + 1;
+          seenBudget.set(tag, count);
+          if (count > budgetMap.get(tag)) {
+            edits.push([tpl.sourceCodeLocation.startOffset, tpl.sourceCodeLocation.endOffset, '']);
+            const at = loc.startTag.endOffset - 1;
+            edits.push([at, at, ' data-arc-defer']);
+            deferred++;
+            // Walk remaining non-template children cleanly without visiting dropped tpl.
+            for (const child of node.childNodes ?? []) {
+              if (child === tpl) continue;
+              if (child.tagName) visitLightDom({ childNodes: [child] });
+            }
+            continue;
+          }
+        }
+      }
+
+      visitLightDom(node);
+    }
+  };
+
+  visitLightDom(root);
+
+  // 3. Mark <html data-arc-ssr>
+  if (htmlNode && !hasAttr(htmlNode, 'data-arc-ssr')) {
+    const openEnd = htmlNode.sourceCodeLocation.startTag.endOffset - 1;
+    edits.push([openEnd, openEnd, ' data-arc-ssr']);
+  }
+
+  // 4. Build head/document injections in exact canonical order:
+  //    - rootDefaultsTag before first stylesheet (or headEnd/htmlStart/doctypeEnd/0)
+  //    - preloadLinks + documentStyles at headEnd (or fallback anchor)
+  //    - inline icon payload before </body> (or appended at end)
+  const fullDoc = isFullDocument(page);
+  let rootDefaultsTag = '';
+  if (rootDefaults && roots > 0 && fullDoc && !page.includes('data-arc-defaults')) {
+    if (lift) {
+      let name = stylesheets.get(lit.rootDefaultsCSS);
+      if (!name) {
+        name = `defaults-${hash(lit.rootDefaultsCSS)}.css`;
+        stylesheets.set(lit.rootDefaultsCSS, name);
+      }
+      rootDefaultsTag = `<link rel="stylesheet" href="${safePrefix}/${name}" data-arc-defaults>`;
+    } else {
+      rootDefaultsTag = `<style data-arc-defaults>${lit.rootDefaultsCSS}</style>`;
+    }
+  }
+
+  const preloadLinks =
+    lift && usedSheets.size > 0 && headEnd !== -1
+      ? [...usedSheets]
+          .sort()
+          .map((name) => `<link rel="preload" as="style" href="${safePrefix}/${name}">`)
+          .join('')
+      : '';
+
+  const docStyles = [...tagSet]
     .sort()
     .map((tag) => [tag, registry.get(tag)?.documentStyles])
     .filter(([, css]) => css)
     .map(([tag, css]) => `<style data-arc-document-styles="${tag}">${css}</style>`)
     .join('');
-  if (!styles) return page;
 
-  if (headEnd !== -1) return page.slice(0, headEnd) + styles + page.slice(headEnd);
-  if (bodyStart !== -1) return page.slice(0, bodyStart) + styles + page.slice(bodyStart);
-  if (htmlStart !== -1) return page.slice(0, htmlStart) + styles + page.slice(htmlStart);
-  if (doctypeEnd !== -1) return page.slice(0, doctypeEnd) + styles + page.slice(doctypeEnd);
-  return styles + page;
+  let iconTag = '';
+  if (inlineIcons && iconNames.size > 0) {
+    const icons = {};
+    for (const name of iconNames) {
+      const svg = iconRegistry.getSync(name);
+      if (svg) icons[name] = svg;
+    }
+    if (Object.keys(icons).length > 0) {
+      const payload = { library: iconRegistry.activeLibraryName(), icons };
+      const json = JSON.stringify(payload).replace(/</g, '\\u003c');
+      iconTag = `<script type="application/json" id="${ICON_PAYLOAD_ID}">${json}</script>`;
+    }
+  }
+
+  // Group point-insertions by exact offset so ordering is deterministic when
+  // two anchors coincide (e.g. a document with an empty <head></head>).
+  const pointInserts = new Map();
+  const insertAt = (offset, text) => {
+    if (!text) return;
+    pointInserts.set(offset, (pointInserts.get(offset) ?? '') + text);
+  };
+
+  if (rootDefaultsTag) {
+    const target =
+      firstSheetInHead !== -1
+        ? firstSheetInHead
+        : headEnd !== -1
+          ? headEnd
+          : htmlStart !== -1
+            ? htmlStart
+            : doctypeEnd !== -1
+              ? doctypeEnd
+              : 0;
+    insertAt(target, rootDefaultsTag);
+  }
+  if (preloadLinks) insertAt(headEnd, preloadLinks);
+  if (docStyles) {
+    const target =
+      headEnd !== -1
+        ? headEnd
+        : bodyStart !== -1
+          ? bodyStart
+          : htmlStart !== -1
+            ? htmlStart
+            : doctypeEnd !== -1
+              ? doctypeEnd
+              : 0;
+    insertAt(target, docStyles);
+  }
+  if (iconTag) {
+    insertAt(bodyEnd !== -1 ? bodyEnd : page.length, iconTag);
+  }
+
+  for (const [offset, text] of pointInserts) {
+    edits.push([offset, offset, text]);
+  }
+
+  return {
+    html: applyEdits(page, edits),
+    stylesheets,
+    roots,
+    deferred,
+  };
 }
 
 /** Stable short name for a stylesheet, without pulling in node:crypto. */

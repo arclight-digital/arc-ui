@@ -117,7 +117,6 @@ export const GET: APIRoute = async () => {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          zIndex: '1',
           marginTop: '-132px',
         },
         children: [

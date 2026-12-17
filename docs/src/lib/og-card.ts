@@ -192,28 +192,68 @@ export function loadFonts() {
   return fontsCache;
 }
 
-/** Render a full 1200×630 card (background + chrome + content) to PNG. */
-export async function renderCard(content: Node[]): Promise<Buffer> {
-  const svg = await satori(
-    {
-      type: 'div',
-      props: {
-        style: {
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: tokens.color.bgDeep,
-          position: 'relative',
+// The background (~800 dot-grid nodes + 4 radial gradients) and corner chrome
+// are identical across all ~185 cards. Rasterize them once into raw RGBA pixels
+// per build so each card only lays out its ~10 foreground text/pill nodes.
+let baseCanvasPromise: Promise<{ data: Buffer; width: number; height: number; channels: 4 }> | null = null;
+function loadBaseCanvas() {
+  if (!baseCanvasPromise) {
+    baseCanvasPromise = (async () => {
+      const svg = await satori(
+        {
+          type: 'div',
+          props: {
+            style: {
+              width: '100%',
+              height: '100%',
+              display: 'flex',
+              background: tokens.color.bgDeep,
+              position: 'relative',
+            },
+            children: [...backgroundLayers(), ...chrome()],
+          },
         },
-        children: [...backgroundLayers(), ...content, ...chrome()],
+        { width: 1200, height: 630, fonts: loadFonts() },
+      );
+      const { data, info } = await sharp(Buffer.from(svg))
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      return { data, width: info.width, height: info.height, channels: info.channels as 4 };
+    })();
+  }
+  return baseCanvasPromise;
+}
+
+/** Render a full 1200×630 card (cached background + chrome, composited content) to PNG. */
+export async function renderCard(content: Node[]): Promise<Buffer> {
+  const [base, fgSvg] = await Promise.all([
+    loadBaseCanvas(),
+    satori(
+      {
+        type: 'div',
+        props: {
+          style: {
+            width: '100%',
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            position: 'relative',
+          },
+          children: content,
+        },
       },
-    },
-    { width: 1200, height: 630, fonts: loadFonts() },
-  );
-  return sharp(Buffer.from(svg)).png().toBuffer();
+      { width: 1200, height: 630, fonts: loadFonts() },
+    ),
+  ]);
+  return sharp(base.data, {
+    raw: { width: base.width, height: base.height, channels: base.channels },
+  })
+    .composite([{ input: Buffer.from(fgSvg) }])
+    .png({ compressionLevel: 6 })
+    .toBuffer();
 }
 
 /** Trim a long description to something that fits a social card. */
@@ -312,7 +352,6 @@ export function pageCardPng(card: PageCard): Promise<Buffer> {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          zIndex: '1',
           maxWidth: '1040px',
         },
         children: [
