@@ -17,7 +17,7 @@
     .arc-description-list *::backdrop { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
   @media (max-width: 640px) {
-    .arc-description-list .list { grid-template-columns: 1fr !important; }
+    .arc-description-list .list { grid-template-columns: minmax(0, 1fr) !important; }
   }
   @media (prefers-reduced-motion: reduce) {
     .arc-description-list { transition: none !important; }
@@ -26,7 +26,7 @@
 <div class="arc-description-list" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Host Grotesk', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); display: block">
   <div style="margin: 0; padding: 0; box-sizing: border-box; overflow: hidden">
     <div
-      class="list" style="margin: 0; padding: 0; box-sizing: border-box; display: grid; grid-template-columns: repeat(1, 1fr); gap: 0; --cols: 1"
+      class="list" style="margin: 0; padding: 0; box-sizing: border-box; display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 0; --cols: 1"
       role="list"
     >
       Description List

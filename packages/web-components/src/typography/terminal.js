@@ -79,10 +79,15 @@ export class ArcTerminal extends DeclaredPropsMixin(LitElement) {
       }
 
       /* The house window chrome: same family as arc-code-block's window
-         variant: three orbs, hairline divider, centered mono title. */
+         variant: three orbs, hairline divider, centered mono title.
+         3-column grid keeps the title centered while space is available and
+         truncates it cleanly instead of colliding with the orbs on narrow
+         viewports. */
       .terminal__titlebar {
-        display: flex;
+        display: grid;
+        grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
         align-items: center;
+        gap: var(--space-sm);
         padding: var(--space-sm) var(--space-md);
         border-bottom: 1px solid var(--divider);
         background: var(--surface-primary);
@@ -90,6 +95,8 @@ export class ArcTerminal extends DeclaredPropsMixin(LitElement) {
       }
 
       .terminal__orbs {
+        grid-column: 1;
+        justify-self: start;
         display: flex;
         gap: 8px;
       }
@@ -105,9 +112,13 @@ export class ArcTerminal extends DeclaredPropsMixin(LitElement) {
       .terminal__orb--maximize { background: var(--orb-maximize); }
 
       .terminal__title {
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
+        grid-column: 2;
+        justify-self: center;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         font-family: var(--font-mono);
         font-size: var(--_text-sm);
         color: var(--text-muted);

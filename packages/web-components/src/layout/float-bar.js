@@ -33,6 +33,8 @@ export class ArcFloatBar extends DeclaredPropsMixin(LitElement) {
         position: fixed;
         left: 50%;
         transform: translateX(-50%) translateY(0);
+        max-width: calc(100vw - 2 * var(--space-md));
+        box-sizing: border-box;
         background: var(--surface-overlay);
         backdrop-filter: blur(12px);
         border: 1px solid var(--border-default);
@@ -40,7 +42,9 @@ export class ArcFloatBar extends DeclaredPropsMixin(LitElement) {
         box-shadow: var(--shadow-overlay);
         padding: var(--space-sm);
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
+        justify-content: center;
         gap: var(--space-sm);
         z-index: 100;
         transition: transform var(--duration-base) var(--ease-out-expo),

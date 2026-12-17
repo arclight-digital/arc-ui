@@ -66,6 +66,7 @@ export class ArcToolbar extends DeclaredPropsMixin(LitElement) {
         display: flex;
         align-items: center;
         height: 48px;
+        min-width: 0;
         padding: 0 var(--space-md);
         background: var(--surface-raised);
         gap: var(--space-sm);
@@ -99,7 +100,10 @@ export class ArcToolbar extends DeclaredPropsMixin(LitElement) {
         align-items: center;
         gap: var(--space-sm);
         flex: 1;
+        min-width: 0;
+        overflow: hidden;
         justify-content: center;
+        justify-content: safe center;
       }
 
       .toolbar__end {
@@ -112,11 +116,7 @@ export class ArcToolbar extends DeclaredPropsMixin(LitElement) {
 
       /* Overflow collapse prevents slotted items from forcing the row wider */
       :host([overflow]) .toolbar {
-        min-width: 0;
         overflow: hidden;
-      }
-      :host([overflow]) .toolbar__center {
-        min-width: 0;
       }
 
       .toolbar__overflow {

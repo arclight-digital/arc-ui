@@ -72,8 +72,8 @@ export class ArcAuthShell extends DeclaredPropsMixin(LitElement) {
       /* Split variant */
       .auth-shell--split {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        min-height: 100vh;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        min-height: 100dvh;
         box-sizing: border-box;
       }
 
@@ -82,6 +82,8 @@ export class ArcAuthShell extends DeclaredPropsMixin(LitElement) {
         flex-direction: column;
         align-items: center;
         justify-content: center;
+        min-width: 0;
+        overflow-wrap: anywhere;
         background: var(--surface-primary);
         padding: var(--space-xl) var(--space-lg);
       }
@@ -112,13 +114,15 @@ export class ArcAuthShell extends DeclaredPropsMixin(LitElement) {
         display: flex;
         align-items: center;
         justify-content: center;
+        min-width: 0;
+        overflow-wrap: anywhere;
         background: var(--surface-base);
         padding: var(--space-xl);
       }
 
       @media (max-width: 768px) { /* --breakpoint-md */
         .auth-shell--split {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
         }
 
         .auth-shell--split .aside-side {

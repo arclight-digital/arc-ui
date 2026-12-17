@@ -24,6 +24,7 @@ export class ArcDescriptionItem extends LitElement {
     css`
       :host {
         display: block;
+        min-width: 0;
       }
 
       /* Stacked by default; a parent arc-description-list[layout="horizontal"]
@@ -32,12 +33,14 @@ export class ArcDescriptionItem extends LitElement {
          parent is the only writer, and it may not be there. */
       .item {
         display: grid;
-        grid-template-columns: var(--_dl-item-columns, 1fr);
+        grid-template-columns: var(--_dl-item-columns, minmax(0, 1fr));
         gap: var(--_dl-item-gap, 0);
         align-items: var(--_dl-item-align, initial);
       }
 
       .item__term {
+        min-width: 0;
+        overflow-wrap: anywhere;
         font-family: var(--font-label);
         font-weight: var(--font-label-weight, 600);
         font-size: var(--_text-xs);
@@ -48,6 +51,8 @@ export class ArcDescriptionItem extends LitElement {
       }
 
       .item__detail {
+        min-width: 0;
+        overflow-wrap: anywhere;
         font-family: var(--font-body);
         font-size: var(--_text-sm);
         color: var(--text-primary);

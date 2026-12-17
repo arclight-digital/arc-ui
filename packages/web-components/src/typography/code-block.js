@@ -668,8 +668,10 @@ export class ArcCodeBlock extends DeclaredPropsMixin(LitElement) {
       }
 
       .code-block__titlebar {
-        display: flex;
+        display: grid;
+        grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
         align-items: center;
+        gap: var(--space-sm);
         padding: var(--space-sm) var(--space-md);
         border-bottom: 1px solid var(--divider);
         background: var(--surface-primary);
@@ -677,6 +679,8 @@ export class ArcCodeBlock extends DeclaredPropsMixin(LitElement) {
       }
 
       .code-block__orbs {
+        grid-column: 1;
+        justify-self: start;
         display: flex;
         gap: 8px;
       }
@@ -692,9 +696,13 @@ export class ArcCodeBlock extends DeclaredPropsMixin(LitElement) {
       .code-block__orb--maximize { background: var(--orb-maximize); }
 
       .code-block__titlebar-filename {
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
+        grid-column: 2;
+        justify-self: center;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         font-family: var(--font-mono);
         font-size: var(--_text-sm);
         color: var(--text-muted);
@@ -728,7 +736,9 @@ export class ArcCodeBlock extends DeclaredPropsMixin(LitElement) {
       }
 
       .code-block__titlebar .code-block__copy--bar {
-        margin-inline-start: auto;
+        grid-column: 3;
+        justify-self: end;
+        margin-inline-start: 0;
       }
 
       .code-block__body--clear {

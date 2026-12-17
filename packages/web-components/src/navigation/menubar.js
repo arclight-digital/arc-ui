@@ -38,6 +38,7 @@ export class ArcMenubar extends DeclaredPropsMixin(LitElement) {
     css`
       :host {
         display: inline-block;
+        max-width: 100%;
       }
 
       /* No horizontal padding: the first trigger (and its flush-left panel)
@@ -46,6 +47,9 @@ export class ArcMenubar extends DeclaredPropsMixin(LitElement) {
         display: flex;
         align-items: stretch;
         gap: var(--space-xs);
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
         padding: var(--space-xs) 0;
         background: var(--surface-raised);
         border: 1px solid var(--border-default);

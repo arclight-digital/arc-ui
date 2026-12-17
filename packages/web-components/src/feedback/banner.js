@@ -88,9 +88,15 @@ export class ArcBanner extends DeclaredPropsMixin(LitElement) {
 
       .banner__message {
         flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
         font-family: var(--font-body);
         font-size: var(--_text-sm);
         color: var(--text-secondary);
+      }
+
+      .banner arc-icon-button {
+        flex-shrink: 0;
       }
     `,
   ];

@@ -113,6 +113,7 @@
         flex-direction: column;
         align-items: center;
         flex: 1;
+        min-width: 0;
         position: relative;
         padding: 0 var(--space-sm);
       }
@@ -208,6 +209,8 @@
 
       .arc-stepper .step__label {
         margin-top: var(--space-md);
+        max-width: 100%;
+        overflow-wrap: anywhere;
         font-family: var(--font-label);
         font-size: var(--_text-xs);
         font-weight: var(--font-label-weight, 600);

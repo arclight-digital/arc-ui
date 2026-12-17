@@ -102,6 +102,14 @@
 
       .arc-responsive-switcher {
         display: block;
+        /* Inner wrapper carries container-type: inline-size (zero intrinsic
+           inline size), so claim available space when placed inside a flex row
+           (same pattern as arc-navigation-menu). Inert in block/grid contexts. */
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .arc-responsive-switcher .switcher-container {
         container-type: inline-size;
       }
 
@@ -119,4 +127,5 @@
 
       .arc-responsive-switcher * {
         flex: 1;
+        min-width: 0;
       }

@@ -38,7 +38,7 @@ export class ArcComparison extends DeclaredPropsMixin(LitElement) {
       .comparison {
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-md);
-        overflow: hidden;
+        overflow-x: auto;
       }
 
       .grid {

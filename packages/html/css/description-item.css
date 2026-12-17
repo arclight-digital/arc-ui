@@ -102,6 +102,7 @@
 
       .arc-description-item {
         display: block;
+        min-width: 0;
       }
 
       /* Stacked by default; a parent arc-description-list[layout="horizontal"]
@@ -110,12 +111,14 @@
          parent is the only writer, and it may not be there. */
       .arc-description-item .item {
         display: grid;
-        grid-template-columns: var(--_dl-item-columns, 1fr);
+        grid-template-columns: var(--_dl-item-columns, minmax(0, 1fr));
         gap: var(--_dl-item-gap, 0);
         align-items: var(--_dl-item-align, initial);
       }
 
       .arc-description-item .item__term {
+        min-width: 0;
+        overflow-wrap: anywhere;
         font-family: var(--font-label);
         font-weight: var(--font-label-weight, 600);
         font-size: var(--_text-xs);
@@ -126,6 +129,8 @@
       }
 
       .arc-description-item .item__detail {
+        min-width: 0;
+        overflow-wrap: anywhere;
         font-family: var(--font-body);
         font-size: var(--_text-sm);
         color: var(--text-primary);

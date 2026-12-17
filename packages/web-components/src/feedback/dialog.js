@@ -161,13 +161,19 @@ export class ArcDialog extends DeclaredPropsMixin(LitElement) {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: var(--space-sm);
         padding: var(--space-lg);
         position: relative;
         flex-shrink: 0;
       }
 
+      .dialog__header arc-icon-button {
+        flex-shrink: 0;
+      }
+
       .dialog__title {
         min-inline-size: 0;
+        overflow-wrap: anywhere;
       }
 
       .dialog__header::after {

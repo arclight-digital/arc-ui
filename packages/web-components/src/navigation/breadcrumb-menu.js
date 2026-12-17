@@ -39,6 +39,7 @@ export class ArcBreadcrumbMenu extends DeclaredPropsMixin(LitElement) {
       .breadcrumb-menu {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: var(--space-xs);
         font-family: var(--font-body);
         font-size: var(--_text-sm);

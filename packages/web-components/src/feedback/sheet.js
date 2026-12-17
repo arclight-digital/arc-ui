@@ -227,12 +227,19 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: var(--space-sm);
         padding: var(--space-lg);
         border-bottom: 1px solid var(--divider);
         flex-shrink: 0;
       }
 
+      .sheet__header arc-icon-button {
+        flex-shrink: 0;
+      }
+
       .sheet__heading {
+        min-width: 0;
+        overflow-wrap: anywhere;
         font-family: var(--font-body);
         font-size: var(--_text-md);
         font-weight: var(--font-label-weight, 600);
@@ -247,6 +254,7 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
         font-size: var(--body-size);
         line-height: var(--body-lh);
         flex: 1;
+        min-height: 0;
         overflow-y: auto;
       }
 

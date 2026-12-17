@@ -428,10 +428,16 @@ export class ArcKeyboardMap extends DeclaredPropsMixin(LitElement) {
     css`
       :host {
         display: block;
-        container-type: inline-size;
+        /* .map carries container-type: inline-size (zero intrinsic inline size),
+           so claim available space when placed inside a flex row. */
+        flex: 1 1 auto;
+        min-width: 0;
       }
 
-      .map { margin: 0; }
+      .map {
+        margin: 0;
+        container-type: inline-size;
+      }
 
       /* One knob scales the whole board: key height tracks the container
          width so caps stay square-ish, and the grid columns carry width. */

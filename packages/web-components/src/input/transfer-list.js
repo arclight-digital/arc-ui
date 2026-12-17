@@ -61,6 +61,13 @@ export class ArcTransferList extends DeclaredPropsMixin(FormControlMixin(LitElem
       :host {
         display: block;
         font-family: var(--font-body);
+        /* Inner wrapper carries container-type: inline-size (zero intrinsic
+           inline size), so claim available space when placed inside a flex row. */
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .tl__container {
         container-type: inline-size;
       }
 
@@ -659,47 +666,49 @@ export class ArcTransferList extends DeclaredPropsMixin(FormControlMixin(LitElem
     const disabled = this.disabled;
     const locked = disabled || this.readonly;
     return html`
-      <div part="base" class="tl">
-        ${this._renderPane('source')}
-        <div class="tl__controls" part="controls" role="group" aria-label="Transfer controls">
-          <div class="tl__controls-group" role="group" aria-label="Move checked items">
-            <arc-icon-button
-              name="chevron-right"
-              size="sm"
-              variant="secondary"
-              label="Move checked to ${this.targetLabel}"
-              ?disabled=${locked || this._checkedIn('source').length === 0}
-              @click=${(e) => this._moveChecked('source', e)}
-            ></arc-icon-button>
-            <arc-icon-button
-              name="chevron-left"
-              size="sm"
-              variant="secondary"
-              label="Move checked to ${this.sourceLabel}"
-              ?disabled=${locked || this._checkedIn('target').length === 0}
-              @click=${(e) => this._moveChecked('target', e)}
-            ></arc-icon-button>
+      <div class="tl__container">
+        <div part="base" class="tl">
+          ${this._renderPane('source')}
+          <div class="tl__controls" part="controls" role="group" aria-label="Transfer controls">
+            <div class="tl__controls-group" role="group" aria-label="Move checked items">
+              <arc-icon-button
+                name="chevron-right"
+                size="sm"
+                variant="secondary"
+                label="Move checked to ${this.targetLabel}"
+                ?disabled=${locked || this._checkedIn('source').length === 0}
+                @click=${(e) => this._moveChecked('source', e)}
+              ></arc-icon-button>
+              <arc-icon-button
+                name="chevron-left"
+                size="sm"
+                variant="secondary"
+                label="Move checked to ${this.sourceLabel}"
+                ?disabled=${locked || this._checkedIn('target').length === 0}
+                @click=${(e) => this._moveChecked('target', e)}
+              ></arc-icon-button>
+            </div>
+            <div class="tl__controls-group tl__controls-group--bulk" role="group" aria-label="Move all items">
+              <arc-icon-button
+                name="chevrons-right"
+                size="sm"
+                variant="ghost"
+                label="Move all to ${this.targetLabel}"
+                ?disabled=${locked || this._movableIn('source').length === 0}
+                @click=${(e) => this._moveAll('source', e)}
+              ></arc-icon-button>
+              <arc-icon-button
+                name="chevrons-left"
+                size="sm"
+                variant="ghost"
+                label="Move all to ${this.sourceLabel}"
+                ?disabled=${locked || this._movableIn('target').length === 0}
+                @click=${(e) => this._moveAll('target', e)}
+              ></arc-icon-button>
+            </div>
           </div>
-          <div class="tl__controls-group tl__controls-group--bulk" role="group" aria-label="Move all items">
-            <arc-icon-button
-              name="chevrons-right"
-              size="sm"
-              variant="ghost"
-              label="Move all to ${this.targetLabel}"
-              ?disabled=${locked || this._movableIn('source').length === 0}
-              @click=${(e) => this._moveAll('source', e)}
-            ></arc-icon-button>
-            <arc-icon-button
-              name="chevrons-left"
-              size="sm"
-              variant="ghost"
-              label="Move all to ${this.sourceLabel}"
-              ?disabled=${locked || this._movableIn('target').length === 0}
-              @click=${(e) => this._moveAll('target', e)}
-            ></arc-icon-button>
-          </div>
+          ${this._renderPane('target')}
         </div>
-        ${this._renderPane('target')}
       </div>
       <div class="tl__sr-only" aria-live="polite">${this._announcement}</div>
     `;

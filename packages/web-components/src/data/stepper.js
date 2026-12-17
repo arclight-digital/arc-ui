@@ -56,6 +56,7 @@ export class ArcStepper extends DeclaredPropsMixin(LitElement) {
         flex-direction: column;
         align-items: center;
         flex: 1;
+        min-width: 0;
         position: relative;
         padding: 0 var(--space-sm);
       }
@@ -151,6 +152,8 @@ export class ArcStepper extends DeclaredPropsMixin(LitElement) {
 
       .step__label {
         margin-top: var(--space-md);
+        max-width: 100%;
+        overflow-wrap: anywhere;
         font-family: var(--font-label);
         font-size: var(--_text-xs);
         font-weight: var(--font-label-weight, 600);

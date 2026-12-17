@@ -27,6 +27,14 @@ export class ArcResponsiveSwitcher extends DeclaredPropsMixin(LitElement) {
     css`
       :host {
         display: block;
+        /* Inner wrapper carries container-type: inline-size (zero intrinsic
+           inline size), so claim available space when placed inside a flex row
+           (same pattern as arc-navigation-menu). Inert in block/grid contexts. */
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .switcher-container {
         container-type: inline-size;
       }
 
@@ -44,6 +52,7 @@ export class ArcResponsiveSwitcher extends DeclaredPropsMixin(LitElement) {
 
       ::slotted(*) {
         flex: 1;
+        min-width: 0;
       }
     `,
   ];
@@ -58,8 +67,10 @@ export class ArcResponsiveSwitcher extends DeclaredPropsMixin(LitElement) {
     const rule = `<style>@container (min-width: ${safeThreshold}) { .switcher { flex-direction: row; } }</style>`;
     return html`
       ${unsafeHTML(rule)}
-      <div class="switcher" part="base switcher">
-        <slot></slot>
+      <div class="switcher-container">
+        <div class="switcher" part="base switcher">
+          <slot></slot>
+        </div>
       </div>
     `;
   }

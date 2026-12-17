@@ -17,7 +17,7 @@
     .arc-auth-shell *::backdrop { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
   @media (max-width: 768px) {
-    .arc-auth-shell .auth-shell--split { grid-template-columns: 1fr !important; }
+    .arc-auth-shell .auth-shell--split { grid-template-columns: minmax(0, 1fr) !important; }
   }
   @media (max-width: 768px) {
     .arc-auth-shell .auth-shell--split .aside-side { display: none !important; }

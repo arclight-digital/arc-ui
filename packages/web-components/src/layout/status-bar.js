@@ -45,6 +45,8 @@ export class ArcStatusBar extends DeclaredPropsMixin(LitElement) {
         display: flex;
         align-items: center;
         height: 28px;
+        min-width: 0;
+        overflow: hidden;
         padding: 0 var(--space-sm);
         background: var(--surface-base);
         border-top: 1px solid var(--divider);
@@ -63,7 +65,11 @@ export class ArcStatusBar extends DeclaredPropsMixin(LitElement) {
         align-items: center;
         gap: var(--space-sm);
         flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
         justify-content: center;
+        justify-content: safe center;
       }
 
       .status-bar__end {

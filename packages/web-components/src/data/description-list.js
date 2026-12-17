@@ -43,13 +43,14 @@ export class ArcDescriptionList extends DeclaredPropsMixin(LitElement) {
 
       .list {
         display: grid;
-        grid-template-columns: repeat(var(--cols, 1), 1fr);
+        grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
         gap: 0;
         margin: 0;
         padding: 0;
       }
 
       ::slotted(arc-description-item) {
+        min-width: 0;
         padding: var(--space-md) var(--space-sm);
       }
 
@@ -85,7 +86,7 @@ export class ArcDescriptionList extends DeclaredPropsMixin(LitElement) {
          The item reads these with fallbacks, so it still lays out correctly when
          it is used outside a list. */
       :host([layout="horizontal"]) ::slotted(arc-description-item) {
-        --_dl-item-columns: minmax(120px, auto) 1fr;
+        --_dl-item-columns: minmax(120px, auto) minmax(0, 1fr);
         --_dl-item-gap: var(--space-md);
         --_dl-item-align: baseline;
         --_dl-term-margin: 0;
@@ -93,7 +94,7 @@ export class ArcDescriptionList extends DeclaredPropsMixin(LitElement) {
 
       @media (max-width: 640px) {
         .list {
-          grid-template-columns: 1fr !important;
+          grid-template-columns: minmax(0, 1fr) !important;
         }
       }
 

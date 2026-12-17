@@ -10,6 +10,7 @@ import { sanitizeCssValue, sanitizeUrl } from '../shared/sanitize-markup.js';
  *
  * @tag arc-top-bar
  * @status stable
+ * @child arc-navigation-menu center
  * @requires arc-container
  * @prop {string} heading - Brand text displayed in the top-left corner next to the optional logo slot. Rendered uppercase with wide letter-spacing at the wordmark size. Keep this to one or two words that identify the application.
  * @prop {string} homeHref - Destination of the brand link. Defaults to `/`; set it when the app is mounted under a sub-path, or to an empty string to render the brand as plain text with no link at all.
@@ -63,6 +64,7 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
       reflect: false,
     }),
     _actionsEmpty: { state: true },
+    _hasCenterNav: { state: true },
   };
 
   static styles = [
@@ -228,16 +230,28 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
         justify-content: flex-end;
       }
 
-      /* The nav stretches to fill this wrapper (its query container is
-         inline-size-contained, so it cannot shrink-to-fit; see the :host
-         comment in navigation-menu.js), which makes wrapper-level centering
-         inert. flex: 1 1 0 keeps the middle column's centre on the bar's
-         centre against the equalised sides, and --nav-justify carries the
-         alignment down into the nav's own row. */
+      /* Center content takes its intrinsic width first (flex: 0 1 auto) while
+         both equalised sides split the remaining space, so a center wider than
+         a third of the bar stays centered at W/2 without capping at 33% and
+         overflowing into .topbar__actions. min-width: 0 (above) lets it shrink
+         cleanly when the row gets tighter than brand + center + actions.
+         --nav-justify carries the alignment down into arc-navigation-menu. */
       :host(:not([nav-align="left"]):not([nav-align="right"])) .topbar__center,
       :host([nav-align="center"]) .topbar__center {
-        flex: 1 1 0;
+        flex: 0 1 auto;
         --nav-justify: center;
+      }
+
+      /* arc-navigation-menu wraps its desktop row in container-type: inline-size,
+         so its intrinsic inline size is 0: flex: 0 1 auto would collapse it
+         and flex: 1 1 0 caps it at W/3 (400px in a 1200px bar, below
+         navFit 480px, leaving no desktop nav and no mobile hamburger between
+         901px and ~1500px). A 4:1 grow weight against the equalised sides keeps
+         the nav above navFit down to the 900px mobile switch while keeping
+         its midpoint on the bar's centre. */
+      :host(:not([nav-align="left"]):not([nav-align="right"])) .topbar__center--nav,
+      :host([nav-align="center"]) .topbar__center--nav {
+        flex: 4 1 0;
       }
 
       :host([nav-align="right"]) .topbar__center {
@@ -333,15 +347,15 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
         .topbar__menu-btn { display: flex; }
 
         /* mobile-center="end": the brand takes the slack and the center sits
-           against the actions. Beats the equal-thirds rule above on
+           against the actions. Beats the centered-nav rules above on
            specificity, so it holds for every nav-align. */
-        :host([mobile-center="end"]) .topbar__content .topbar__brand { flex: 1 1 auto; }
-        :host([mobile-center="end"]) .topbar__content .topbar__center {
+        :host([mobile-center="end"]) .topbar .topbar__content .topbar__brand { flex: 1 1 auto; }
+        :host([mobile-center="end"]) .topbar .topbar__content .topbar__center {
           flex: 0 1 auto;
           justify-content: flex-end;
           --nav-justify: flex-end;
         }
-        :host([mobile-center="end"]) .topbar__content .topbar__actions { flex: 0 0 auto; }
+        :host([mobile-center="end"]) .topbar .topbar__content .topbar__actions { flex: 0 0 auto; }
         :host([mobile-center="hidden"]) .topbar__center { display: none; }
 
         /* An actions box with nothing showing in it still takes the row's gap
@@ -370,13 +384,15 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
     `,
   ];
 
-  // No slotReaders, on purpose. Whether the actions box is empty is a matter
-  // of layout (what the page's CSS hides), which the server can't know. Read
-  // before hydration, the client's answer counted as already rendered and the
-  // collapse never reached the page (getpulsar.dev, 4.9.0-pre). The ordinary
-  // slotchange after hydration renders it instead, which leaves the server
-  // render and the first paint with the gap. A site that hides its actions
-  // hides ::part(actions) too, and then there is nothing to collapse.
+  // Only the center slot is read on the server: checking for an
+  // arc-navigation-menu child is pure DOM structure, so SSR and client agree.
+  // The actions slot stays out of slotReaders on purpose: whether the actions
+  // box is empty is a matter of layout (what the page's CSS hides), which the
+  // server can't know. Read before hydration, the client's answer counted as
+  // already rendered and the collapse never reached the page (getpulsar.dev,
+  // 4.9.0-pre). The ordinary slotchange after hydration renders it instead.
+  /** @internal Slots read on the server and before hydration; see ssr.js. */
+  static slotReaders = { center: '_onCenterSlotChange' };
 
   constructor() {
     super();
@@ -389,6 +405,7 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
     this._onExternalToggle = this._onExternalToggle.bind(this);
     this._onScroll = this._onScroll.bind(this);
     this._actionsEmpty = false;
+    this._hasCenterNav = false;
     this._actionsObserver = null;
     this._scrollEl = null;
   }
@@ -425,6 +442,14 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
   /** The slotchange DSD swallows. See shared/hydrate-slots.js. */
   firstUpdated() {
     hydrateSlots(this);
+  }
+
+  _onCenterSlotChange(e) {
+    const els = e.target.assignedElements({ flatten: true });
+    this._hasCenterNav = els.some(
+      (el) =>
+        el.tagName === 'ARC-NAVIGATION-MENU' || Boolean(el.querySelector?.('arc-navigation-menu')),
+    );
   }
 
   /**
@@ -579,8 +604,8 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
             </a>`
             : html`<div class="topbar__brand" part="brand">${this._renderBrand()}</div>`
         }
-        <div class="topbar__center" part="center" style=${this._navJustify || nothing}>
-          <slot name="center"></slot>
+        <div class="topbar__center ${this._hasCenterNav ? 'topbar__center--nav' : ''}" part="center" style=${this._navJustify || nothing}>
+          <slot name="center" @slotchange=${this._onCenterSlotChange}></slot>
         </div>
         <div class="topbar__actions ${this._actionsEmpty ? 'topbar__actions--empty' : ''}" part="actions">
           <slot name="actions" @slotchange=${this._onActionsSlotChange}></slot>

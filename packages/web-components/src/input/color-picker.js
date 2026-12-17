@@ -76,6 +76,7 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
         border: 1px solid var(--border-default);
         border-radius: var(--radius-md);
         width: 260px;
+        max-width: 100%;
         box-sizing: border-box;
       }
 
@@ -170,6 +171,8 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
 
       .picker__hex-input {
         flex: 1;
+        min-width: 0;
+        width: 0;
         font-family: var(--font-mono);
         font-size: var(--code-size);
         color: var(--text-primary);

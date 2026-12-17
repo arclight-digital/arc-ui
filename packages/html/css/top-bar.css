@@ -260,16 +260,28 @@
         justify-content: flex-end;
       }
 
-      /* The nav stretches to fill this wrapper (its query container is
-         inline-size-contained, so it cannot shrink-to-fit; see the :host
-         comment in navigation-menu.js), which makes wrapper-level centering
-         inert. flex: 1 1 0 keeps the middle column's centre on the bar's
-         centre against the equalised sides, and --nav-justify carries the
-         alignment down into the nav's own row. */
+      /* Center content takes its intrinsic width first (flex: 0 1 auto) while
+         both equalised sides split the remaining space, so a center wider than
+         a third of the bar stays centered at W/2 without capping at 33% and
+         overflowing into .topbar__actions. min-width: 0 (above) lets it shrink
+         cleanly when the row gets tighter than brand + center + actions.
+         --nav-justify carries the alignment down into arc-navigation-menu. */
       .arc-top-bar:not([data-nav-align="left"]):not([data-nav-align="right"]) .topbar__center,
       .arc-top-bar[data-nav-align="center"] .topbar__center {
-        flex: 1 1 0;
+        flex: 0 1 auto;
         --nav-justify: center;
+      }
+
+      /* arc-navigation-menu wraps its desktop row in container-type: inline-size,
+         so its intrinsic inline size is 0: flex: 0 1 auto would collapse it
+         and flex: 1 1 0 caps it at W/3 (400px in a 1200px bar, below
+         navFit 480px, leaving no desktop nav and no mobile hamburger between
+         901px and ~1500px). A 4:1 grow weight against the equalised sides keeps
+         the nav above navFit down to the 900px mobile switch while keeping
+         its midpoint on the bar's centre. */
+      .arc-top-bar:not([data-nav-align="left"]):not([data-nav-align="right"]) .topbar__center--nav,
+      .arc-top-bar[data-nav-align="center"] .topbar__center--nav {
+        flex: 4 1 0;
       }
 
       .arc-top-bar[data-nav-align="right"] .topbar__center {
@@ -365,15 +377,15 @@
         .arc-top-bar .topbar__menu-btn { display: flex; }
 
         /* mobile-center="end": the brand takes the slack and the center sits
-           against the actions. Beats the equal-thirds rule above on
+           against the actions. Beats the centered-nav rules above on
            specificity, so it holds for every nav-align. */
-        .arc-top-bar[data-mobile-center="end"] .topbar__content .topbar__brand { flex: 1 1 auto; }
-        .arc-top-bar[data-mobile-center="end"] .topbar__content .topbar__center {
+        .arc-top-bar[data-mobile-center="end"] .topbar .topbar__content .topbar__brand { flex: 1 1 auto; }
+        .arc-top-bar[data-mobile-center="end"] .topbar .topbar__content .topbar__center {
           flex: 0 1 auto;
           justify-content: flex-end;
           --nav-justify: flex-end;
         }
-        .arc-top-bar[data-mobile-center="end"] .topbar__content .topbar__actions { flex: 0 0 auto; }
+        .arc-top-bar[data-mobile-center="end"] .topbar .topbar__content .topbar__actions { flex: 0 0 auto; }
         .arc-top-bar[data-mobile-center="hidden"] .topbar__center { display: none; }
 
         /* An actions box with nothing showing in it still takes the row's gap

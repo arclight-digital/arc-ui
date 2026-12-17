@@ -36160,7 +36160,13 @@
           "tagName": "arc-top-bar",
           "customElement": true,
           "group": null,
-          "status": "stable"
+          "status": "stable",
+          "children": [
+            {
+              "tagName": "arc-navigation-menu",
+              "slot": "center"
+            }
+          ]
         }
       ],
       "exports": [

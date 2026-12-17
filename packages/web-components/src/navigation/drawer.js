@@ -135,12 +135,19 @@ export class ArcDrawer extends DeclaredPropsMixin(LitElement) {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: var(--space-sm);
         padding: var(--space-lg);
         border-bottom: 1px solid var(--divider);
         flex-shrink: 0;
       }
 
+      .drawer__header arc-icon-button {
+        flex-shrink: 0;
+      }
+
       .drawer__title {
+        min-width: 0;
+        overflow-wrap: anywhere;
         font-family: var(--font-label);
         font-weight: var(--font-label-weight, 600);
         font-size: var(--_text-sm);
@@ -152,6 +159,7 @@ export class ArcDrawer extends DeclaredPropsMixin(LitElement) {
 
       .drawer__body {
         flex: 1;
+        min-height: 0;
         overflow-y: auto;
       }
     `,

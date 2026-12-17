@@ -1815,8 +1815,8 @@
       /* Split variant */
       .arc-auth-shell .auth-shell--split {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        min-height: 100vh;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        min-height: 100dvh;
         box-sizing: border-box;
       }
 
@@ -1825,6 +1825,8 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
+        min-width: 0;
+        overflow-wrap: anywhere;
         background: var(--surface-primary);
         padding: var(--space-xl) var(--space-lg);
       }
@@ -1855,13 +1857,15 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        min-width: 0;
+        overflow-wrap: anywhere;
         background: var(--surface-base);
         padding: var(--space-xl);
       }
 
       @media (max-width: 768px) { /* --breakpoint-md */
         .arc-auth-shell .auth-shell--split {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
         }
 
         .arc-auth-shell .auth-shell--split .aside-side {
@@ -4528,8 +4532,10 @@
       }
 
       .arc-code-block .code-block__titlebar {
-        display: flex;
+        display: grid;
+        grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
         align-items: center;
+        gap: var(--space-sm);
         padding: var(--space-sm) var(--space-md);
         border-bottom: 1px solid var(--divider);
         background: var(--surface-primary);
@@ -4537,6 +4543,8 @@
       }
 
       .arc-code-block .code-block__orbs {
+        grid-column: 1;
+        justify-self: start;
         display: flex;
         gap: 8px;
       }
@@ -4552,9 +4560,13 @@
       .arc-code-block .code-block__orb--maximize { background: var(--orb-maximize); }
 
       .arc-code-block .code-block__titlebar-filename {
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
+        grid-column: 2;
+        justify-self: center;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         font-family: var(--font-mono);
         font-size: var(--_text-sm);
         color: var(--text-muted);
@@ -4588,7 +4600,9 @@
       }
 
       .arc-code-block .code-block__titlebar .code-block__copy--bar {
-        margin-inline-start: auto;
+        grid-column: 3;
+        justify-self: end;
+        margin-inline-start: 0;
       }
 
       .arc-code-block .code-block__body--clear {
@@ -4871,7 +4885,7 @@
       .arc-comparison .comparison {
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-md);
-        overflow: hidden;
+        overflow-x: auto;
       }
 
       .arc-comparison .grid {
@@ -5699,6 +5713,7 @@
 
       .arc-description-item {
         display: block;
+        min-width: 0;
       }
 
       /* Stacked by default; a parent arc-description-list[layout="horizontal"]
@@ -5707,12 +5722,14 @@
          parent is the only writer, and it may not be there. */
       .arc-description-item .item {
         display: grid;
-        grid-template-columns: var(--_dl-item-columns, 1fr);
+        grid-template-columns: var(--_dl-item-columns, minmax(0, 1fr));
         gap: var(--_dl-item-gap, 0);
         align-items: var(--_dl-item-align, initial);
       }
 
       .arc-description-item .item__term {
+        min-width: 0;
+        overflow-wrap: anywhere;
         font-family: var(--font-label);
         font-weight: var(--font-label-weight, 600);
         font-size: var(--_text-xs);
@@ -5723,6 +5740,8 @@
       }
 
       .arc-description-item .item__detail {
+        min-width: 0;
+        overflow-wrap: anywhere;
         font-family: var(--font-body);
         font-size: var(--_text-sm);
         color: var(--text-primary);
@@ -5846,13 +5865,14 @@
 
       .arc-description-list .list {
         display: grid;
-        grid-template-columns: repeat(var(--cols, 1), 1fr);
+        grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
         gap: 0;
         margin: 0;
         padding: 0;
       }
 
       .arc-description-list .arc-description-item {
+        min-width: 0;
         padding: var(--space-md) var(--space-sm);
       }
 
@@ -5888,7 +5908,7 @@
          The item reads these with fallbacks, so it still lays out correctly when
          it is used outside a list. */
       .arc-description-list[data-layout="horizontal"] .arc-description-item {
-        --_dl-item-columns: minmax(120px, auto) 1fr;
+        --_dl-item-columns: minmax(120px, auto) minmax(0, 1fr);
         --_dl-item-gap: var(--space-md);
         --_dl-item-align: baseline;
         --_dl-term-margin: 0;
@@ -5896,7 +5916,7 @@
 
       @media (max-width: 640px) {
         .arc-description-list .list {
-          grid-template-columns: 1fr !important;
+          grid-template-columns: minmax(0, 1fr) !important;
         }
       }
 
@@ -9002,10 +9022,16 @@
 
       .arc-keyboard-map {
         display: block;
-        container-type: inline-size;
+        /* .map carries container-type: inline-size (zero intrinsic inline size),
+           so claim available space when placed inside a flex row. */
+        flex: 1 1 auto;
+        min-width: 0;
       }
 
-      .arc-keyboard-map .map { margin: 0; }
+      .arc-keyboard-map .map {
+        margin: 0;
+        container-type: inline-size;
+      }
 
       /* One knob scales the whole board: key height tracks the container
          width so caps stay square-ish, and the grid columns carry width. */
@@ -11279,6 +11305,14 @@
 
       .arc-responsive-switcher {
         display: block;
+        /* Inner wrapper carries container-type: inline-size (zero intrinsic
+           inline size), so claim available space when placed inside a flex row
+           (same pattern as arc-navigation-menu). Inert in block/grid contexts. */
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .arc-responsive-switcher .switcher-container {
         container-type: inline-size;
       }
 
@@ -11296,6 +11330,7 @@
 
       .arc-responsive-switcher * {
         flex: 1;
+        min-width: 0;
       }
 
 /* arc-scroll-area */
@@ -13777,6 +13812,8 @@
         display: flex;
         align-items: center;
         height: 28px;
+        min-width: 0;
+        overflow: hidden;
         padding: 0 var(--space-sm);
         background: var(--surface-base);
         border-top: 1px solid var(--divider);
@@ -13795,7 +13832,11 @@
         align-items: center;
         gap: var(--space-sm);
         flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
         justify-content: center;
+        justify-content: safe center;
       }
 
       .arc-status-bar .status-bar__end {
@@ -13919,6 +13960,7 @@
         flex-direction: column;
         align-items: center;
         flex: 1;
+        min-width: 0;
         position: relative;
         padding: 0 var(--space-sm);
       }
@@ -14014,6 +14056,8 @@
 
       .arc-stepper .step__label {
         margin-top: var(--space-md);
+        max-width: 100%;
+        overflow-wrap: anywhere;
         font-family: var(--font-label);
         font-size: var(--_text-xs);
         font-weight: var(--font-label-weight, 600);
@@ -15264,6 +15308,7 @@
         display: flex;
         align-items: center;
         height: 48px;
+        min-width: 0;
         padding: 0 var(--space-md);
         background: var(--surface-raised);
         gap: var(--space-sm);
@@ -15297,7 +15342,10 @@
         align-items: center;
         gap: var(--space-sm);
         flex: 1;
+        min-width: 0;
+        overflow: hidden;
         justify-content: center;
+        justify-content: safe center;
       }
 
       .arc-toolbar .toolbar__end {
@@ -15310,11 +15358,7 @@
 
       /* Overflow collapse prevents slotted items from forcing the row wider */
       .arc-toolbar[overflow] .toolbar {
-        min-width: 0;
         overflow: hidden;
-      }
-      .arc-toolbar[overflow] .toolbar__center {
-        min-width: 0;
       }
 
       .arc-toolbar .toolbar__overflow {
@@ -16024,16 +16068,28 @@
         justify-content: flex-end;
       }
 
-      /* The nav stretches to fill this wrapper (its query container is
-         inline-size-contained, so it cannot shrink-to-fit; see the :host
-         comment in navigation-menu.js), which makes wrapper-level centering
-         inert. flex: 1 1 0 keeps the middle column's centre on the bar's
-         centre against the equalised sides, and --nav-justify carries the
-         alignment down into the nav's own row. */
+      /* Center content takes its intrinsic width first (flex: 0 1 auto) while
+         both equalised sides split the remaining space, so a center wider than
+         a third of the bar stays centered at W/2 without capping at 33% and
+         overflowing into .topbar__actions. min-width: 0 (above) lets it shrink
+         cleanly when the row gets tighter than brand + center + actions.
+         --nav-justify carries the alignment down into arc-navigation-menu. */
       .arc-top-bar:not([data-nav-align="left"]):not([data-nav-align="right"]) .topbar__center,
       .arc-top-bar[data-nav-align="center"] .topbar__center {
-        flex: 1 1 0;
+        flex: 0 1 auto;
         --nav-justify: center;
+      }
+
+      /* arc-navigation-menu wraps its desktop row in container-type: inline-size,
+         so its intrinsic inline size is 0: flex: 0 1 auto would collapse it
+         and flex: 1 1 0 caps it at W/3 (400px in a 1200px bar, below
+         navFit 480px, leaving no desktop nav and no mobile hamburger between
+         901px and ~1500px). A 4:1 grow weight against the equalised sides keeps
+         the nav above navFit down to the 900px mobile switch while keeping
+         its midpoint on the bar's centre. */
+      .arc-top-bar:not([data-nav-align="left"]):not([data-nav-align="right"]) .topbar__center--nav,
+      .arc-top-bar[data-nav-align="center"] .topbar__center--nav {
+        flex: 4 1 0;
       }
 
       .arc-top-bar[data-nav-align="right"] .topbar__center {
@@ -16129,15 +16185,15 @@
         .arc-top-bar .topbar__menu-btn { display: flex; }
 
         /* mobile-center="end": the brand takes the slack and the center sits
-           against the actions. Beats the equal-thirds rule above on
+           against the actions. Beats the centered-nav rules above on
            specificity, so it holds for every nav-align. */
-        .arc-top-bar[data-mobile-center="end"] .topbar__content .topbar__brand { flex: 1 1 auto; }
-        .arc-top-bar[data-mobile-center="end"] .topbar__content .topbar__center {
+        .arc-top-bar[data-mobile-center="end"] .topbar .topbar__content .topbar__brand { flex: 1 1 auto; }
+        .arc-top-bar[data-mobile-center="end"] .topbar .topbar__content .topbar__center {
           flex: 0 1 auto;
           justify-content: flex-end;
           --nav-justify: flex-end;
         }
-        .arc-top-bar[data-mobile-center="end"] .topbar__content .topbar__actions { flex: 0 0 auto; }
+        .arc-top-bar[data-mobile-center="end"] .topbar .topbar__content .topbar__actions { flex: 0 0 auto; }
         .arc-top-bar[data-mobile-center="hidden"] .topbar__center { display: none; }
 
         /* An actions box with nothing showing in it still takes the row's gap
