@@ -1,116 +1,172 @@
-<div class="wordmark">
-  <span class="wordmark__name">ARC UI</span>
-  <arc-divider vertical variant="line-white" style="height: 20px;"></arc-divider>
-  <span class="wordmark__expand"><span class="wordmark__letter">A</span>RC <span class="wordmark__letter">R</span>adiant <span class="wordmark__letter">C</span>omponents</span>
-</div>
+<span class="wordmark">
+  <span class="wordmark__mark" aria-hidden="true">
+    <svg class="wordmark__svg" viewBox="0 0 28 28" fill="none">
+      <defs>
+        <clipPath id="arc-wm-clip">
+          <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" />
+        </clipPath>
+        <radialGradient id="arc-wm-sky" cx="14" cy="12" r="15" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" style="stop-color: var(--accent-primary)" stop-opacity="0.32" />
+          <stop offset="52%" style="stop-color: var(--accent-secondary)" stop-opacity="0.14" />
+          <stop offset="100%" style="stop-color: var(--accent-secondary)" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="arc-wm-corona" cx="14" cy="15.5" r="10.5" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82" />
+          <stop offset="30%" style="stop-color: var(--accent-primary)" stop-opacity="0.56" />
+          <stop offset="65%" style="stop-color: var(--accent-secondary)" stop-opacity="0.24" />
+          <stop offset="100%" style="stop-color: var(--accent-secondary)" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="arc-wm-horizon" x1="2.5" y1="18" x2="25.5" y2="18" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" style="stop-color: var(--accent-primary)" stop-opacity="0.06" />
+          <stop offset="24%" style="stop-color: var(--accent-primary)" stop-opacity="0.98" />
+          <stop offset="50%" stop-color="#ffffff" stop-opacity="1" />
+          <stop offset="76%" style="stop-color: var(--accent-secondary)" stop-opacity="0.98" />
+          <stop offset="100%" style="stop-color: var(--accent-secondary)" stop-opacity="0.06" />
+        </linearGradient>
+        <linearGradient id="arc-wm-disc" x1="14" y1="14" x2="14" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0b1220" />
+          <stop offset="45%" stop-color="#050810" />
+          <stop offset="100%" stop-color="#020408" />
+        </linearGradient>
+        <linearGradient id="arc-wm-rim" x1="14" y1="0.75" x2="14" y2="27.25" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+          <stop offset="45%" style="stop-color: var(--accent-primary)" stop-opacity="0.28" />
+          <stop offset="100%" style="stop-color: var(--accent-secondary)" stop-opacity="0.18" />
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#arc-wm-clip)">
+        <rect x="0.75" y="0.75" width="26.5" height="26.5" fill="#04070e" />
+        <rect x="0.75" y="0.75" width="26.5" height="26.5" fill="url(#arc-wm-sky)" />
+        <ellipse cx="14" cy="14.2" rx="11.5" ry="7.2" fill="url(#arc-wm-corona)" />
+        <circle cx="14" cy="28.2" r="14" fill="url(#arc-wm-disc)" />
+        <path
+          d="M2.4 20.4 A 14 14 0 0 1 25.6 20.4"
+          stroke="url(#arc-wm-horizon)"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+        <rect
+          x="3.25"
+          y="3.25"
+          width="21.5"
+          height="21.5"
+          rx="5"
+          stroke="#ffffff"
+          stroke-opacity="0.06"
+          stroke-width="0.75"
+        />
+      </g>
+      <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" stroke="url(#arc-wm-rim)" stroke-width="1" />
+    </svg>
+  </span>
+  <span class="wordmark__text">
+    <span class="wordmark__arc">ARC</span>
+    <span class="wordmark__ui">UI</span>
+  </span>
+</span>
 
 <style>
   .wordmark {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: var(--space-sm);
+    gap: 10px;
     line-height: 1;
     white-space: nowrap;
   }
 
-  /* The afterglow's treatment, brought up to nav scale: a white-hot top edge
-     falling through the accent into the secondary, with a sheen layer riding
-     over it. The footer runs that sheen on a loop because the word is sinking
-     off the page and the drift is what makes it read as emitted light; up here
-     it waits for the pointer, since a logo that animates on its own in fixed
-     chrome is movement nothing asked for. */
-  .wordmark__name {
-    font-family: var(--font-body);
-    font-size: var(--text-xl);
+  .wordmark__mark {
+    position: relative;
+    display: inline-flex;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 7.5px;
+    flex-shrink: 0;
+    box-shadow:
+      0 2px 10px -2px rgba(0, 0, 0, 0.55),
+      0 0 12px -4px rgba(var(--accent-primary-rgb), 0.36);
+    transition: box-shadow 240ms ease;
+  }
+
+  .wordmark__svg {
+    inline-size: 100%;
+    block-size: 100%;
+    display: block;
+  }
+
+  .wordmark__text {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    font-family: var(--font-display);
+    font-size: 19px;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .wordmark__arc {
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .wordmark__ui {
     font-weight: 600;
-    letter-spacing: -0.5px;
-    /* Tokens, not white literals: --text-primary is the "hottest" text the
-       local scheme owns: near-white on dark (and inside a theme-fixed-dark
-       bar, which pins the token set), near-ink on light. So the lit top
-       edge reads as emitted light on dark and as inked weight on light
-       instead of vanishing into the bar. */
-    background:
-      linear-gradient(105deg, transparent 38%, color-mix(in srgb, var(--text-primary) 32%, transparent) 50%, transparent 62%),
-      linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--text-primary) 92%, transparent),
-        var(--accent-primary) 58%,
-        var(--accent-secondary)
-      );
-    background-size: 250% 100%, 100% 100%;
-    background-position: 200% 0, 0 0;
+    letter-spacing: -0.015em;
+    background: linear-gradient(125deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    /* clip-text paint box: keep descender room whatever the line-height */
-    padding-block: 0.1em 0.2em;
-    margin-block: -0.1em -0.2em;
-    /* Lit at rest, not just on approach: two shadows, a tight one that reads
-       as the glyph's own edge light and a wide one that puts it in the air
-       around the word. Hover doesn't add a new effect, it turns this one up. */
-    filter:
-      drop-shadow(0 0 6px rgba(var(--accent-primary-rgb), 0.35))
-      drop-shadow(0 0 18px rgba(var(--accent-primary-rgb), 0.18));
-    transition:
-      filter 400ms var(--ease-out-expo),
-      background-position 900ms var(--ease-out-expo);
+    padding-block: 0.08em;
+    margin-block: -0.08em;
+    filter: drop-shadow(0 0 6px rgba(var(--accent-primary-rgb), 0.24));
+    transition: filter 240ms ease;
   }
 
-  .wordmark__expand {
-    font-family: var(--font-accent);
-    font-size: var(--text-xs);
-    /* Weight and tracking come from the label-role tokens, where the fit for
-       the current face gets decided once. */
-    font-weight: var(--font-label-weight, 500);
-    letter-spacing: var(--ui-accent-spacing, 1.5px);
-    color: var(--text-ghost);
-    transition: color 400ms var(--ease-out-expo);
+  /* Quiet hover response: a soft glow lift, no sweeping shimmer animation. */
+  .wordmark:hover .wordmark__mark {
+    box-shadow:
+      0 2px 12px -2px rgba(0, 0, 0, 0.6),
+      0 0 18px -3px rgba(var(--accent-primary-rgb), 0.52);
   }
 
-  /* The acronym only works if the capitals read as the brighter thing. At the
-     accent's own value they don't: --accent-primary sits at luminance 0.232
-     against --text-ghost's 0.241, so the three letters carrying the trick were
-     fractionally darker than the letters they pick out, and a saturated blue
-     at 12px on near-black loses more again to acuity. Lifted toward white
-     rather than swapped for a lighter literal, so a consumer overriding
-     --accent-primary still gets their own hue here. */
-  .wordmark__letter {
-    color: var(--accent-primary);
-    /* Toward the scheme's strongest text, not toward white: on dark that is
-       the same lift as before; on a light bar it deepens instead, which is
-       what "brighter than the ghost letters" means on that ground. */
-    color: color-mix(in oklab, var(--accent-primary) 70%, var(--text-primary));
+  .wordmark:hover .wordmark__ui {
+    filter: drop-shadow(0 0 10px rgba(var(--accent-primary-rgb), 0.44));
   }
 
-  .wordmark:hover .wordmark__name {
-    /* The sheen crosses the glyphs on approach and parks off the far edge;
-       only the highlight layer moves, so the vertical gradient underneath
-       stays put. */
-    background-position: -150% 0, 0 0;
-    filter:
-      drop-shadow(0 0 10px rgba(var(--accent-primary-rgb), 0.75))
-      drop-shadow(0 0 28px rgba(var(--accent-primary-rgb), 0.45))
-      drop-shadow(0 0 44px rgba(var(--accent-secondary-rgb), 0.25));
+  :global([data-theme='light']) .wordmark__mark {
+    box-shadow:
+      0 2px 8px -2px rgba(15, 23, 42, 0.24),
+      0 0 10px -4px rgba(var(--accent-primary-rgb), 0.28);
+  }
+  :global([data-theme='light']) .wordmark__ui {
+    filter: none;
+  }
+  :global([data-theme='light']) .wordmark:hover .wordmark__ui {
+    filter: drop-shadow(0 0 6px rgba(var(--accent-primary-rgb), 0.24));
   }
 
-  .wordmark:hover .wordmark__expand {
-    color: var(--text-secondary);
-  }
-
-  /* The sheen is the only thing that moves; the glow still answers the pointer,
-     because a color change is not motion. */
-  @media (prefers-reduced-motion: reduce) {
-    .wordmark__name {
-      transition: filter 400ms var(--ease-out-expo);
+  @media (prefers-color-scheme: light) {
+    :global([data-theme='auto']) .wordmark__mark {
+      box-shadow:
+        0 2px 8px -2px rgba(15, 23, 42, 0.24),
+        0 0 10px -4px rgba(var(--accent-primary-rgb), 0.28);
     }
-
-    .wordmark:hover .wordmark__name {
-      background-position: 200% 0, 0 0;
+    :global([data-theme='auto']) .wordmark__ui {
+      filter: none;
+    }
+    :global([data-theme='auto']) .wordmark:hover .wordmark__ui {
+      filter: drop-shadow(0 0 6px rgba(var(--accent-primary-rgb), 0.24));
     }
   }
 
-  @media (max-width: 768px) {
-    .wordmark arc-divider { display: none; }
-    .wordmark__expand { display: none; }
+  :global(.theme-fixed-dark) .wordmark__mark {
+    box-shadow:
+      0 2px 10px -2px rgba(0, 0, 0, 0.55),
+      0 0 12px -4px rgba(var(--accent-primary-rgb), 0.36);
+  }
+  :global(.theme-fixed-dark) .wordmark__ui {
+    filter: drop-shadow(0 0 6px rgba(var(--accent-primary-rgb), 0.24));
+  }
+  :global(.theme-fixed-dark) .wordmark:hover .wordmark__ui {
+    filter: drop-shadow(0 0 10px rgba(var(--accent-primary-rgb), 0.44));
   }
 </style>

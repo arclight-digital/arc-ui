@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import SiteSearch from '../components/SiteSearch.astro';
 import { version } from '../data/site-stats';
 
 interface Props {
@@ -192,10 +193,26 @@ const siteJsonLd = {
       syncPage();
       document.addEventListener('astro:before-swap', (e) => loadPresentElements((e as any).newDocument));
       document.addEventListener('astro:page-load', syncPage);
+
+      // One site-wide router bridge for arc-navigate events from nav menus,
+      // sidebars, and breadcrumbs. Respects preview/app preventDefault() guards.
+      if (!(window as any).__arcRouterBound) {
+        (window as any).__arcRouterBound = true;
+        import('astro:transitions/client').then(({ navigate }) => {
+          document.addEventListener('arc-navigate', (e: any) => {
+            if (e.defaultPrevented) return;
+            const href = e.detail?.href;
+            if (!href || href.startsWith('#') || /^https?:\/\//i.test(href)) return;
+            e.preventDefault();
+            navigate(href);
+          });
+        });
+      }
     </script>
   </head>
   <body>
     <slot />
+    <SiteSearch />
   </body>
 </html>
 

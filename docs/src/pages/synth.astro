@@ -38,9 +38,10 @@ const description =
     <arc-skip-link target="#synth-stage">Skip to preview</arc-skip-link>
   </nav>
 
-  {/* Full-width bar: the synth is an app surface, and its workbench runs
-      edge to edge; a contained nav would strand the chrome mid-page. */}
-  <SiteTopBar mobileMenu="nav" contained={null} />
+  {/* Full-width pinned-dark bar: the synth is an app surface whose workbench
+      runs edge to edge, and the pinned-dark bar matches .synth-bar flush
+      underneath even while editing low-contrast palettes. */}
+  <SiteTopBar mobileMenu="nav" contained={null} pinnedDark />
 
   <div class="synth">
     {/*

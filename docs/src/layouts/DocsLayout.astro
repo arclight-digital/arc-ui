@@ -4,7 +4,6 @@ import SidebarNav from '../components/SidebarNav.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import SiteTopBar from '../components/SiteTopBar.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import SiteSearch from '../components/SiteSearch.astro';
 import { ogPathFor } from '../lib/og-pages';
 import '../styles/docs.css';
 
@@ -81,10 +80,9 @@ const docsJsonLd = {
   <nav aria-label="Skip link">
     <arc-skip-link target="#main-content">Skip to content</arc-skip-link>
   </nav>
-  <SiteSearch />
   <arc-app-shell>
     <!-- Top Bar -->
-    <SiteTopBar slotName="topbar" activeSlug={activeSlug} search />
+    <SiteTopBar slotName="topbar" activeSlug={activeSlug} />
 
     <!-- Sidebar -->
     <SidebarNav activeSlug={activeSlug} />
@@ -108,19 +106,6 @@ const docsJsonLd = {
 </BaseLayout>
 
 <script>
-  async function initNavigation() {
-    if ((window as any).__arcDocsNavigate) return;
-    (window as any).__arcDocsNavigate = true;
-    const { navigate } = await import('astro:transitions/client');
-    document.addEventListener('arc-navigate', (e: any) => {
-      const href = e.detail?.href;
-      if (href) {
-        e.preventDefault();  // tell the component to suppress native <a> navigation
-        navigate(href);      // use Astro view transitions instead
-      }
-    });
-  }
-
   let _sidebarScrollTop = 0;
 
   function saveSidebarScroll() {
@@ -139,8 +124,6 @@ const docsJsonLd = {
     });
   }
 
-  initNavigation();
-  document.addEventListener('astro:page-load', initNavigation);
   document.addEventListener('astro:before-preparation', saveSidebarScroll);
   document.addEventListener('astro:after-swap', restoreSidebarScroll);
 </script>

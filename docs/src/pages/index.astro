@@ -190,9 +190,9 @@ const jsonLd = {
       self-expires, so a failed script leaves the page readable. */}
   <script is:inline set:html={armSnippet()} />
   <!-- Top Bar: shared with DocsLayout via SiteTopBar; immersive makes it
-       transparent over the hero and (inside the component) theme-following
-       instead of theme-fixed, so light mode stays readable. -->
-  <SiteTopBar immersive mobileMenu="nav" />
+       transparent over the hero, and contained="md" aligns its edges with the
+       landing chapters and footer (--max-width: 1120px). -->
+  <SiteTopBar immersive mobileMenu="nav" contained="md" />
 
   <!-- Hero -->
   <header class="hero">
@@ -1737,21 +1737,6 @@ const jsonLd = {
     }, { once: true });
   }
 
-  async function initNavigation() {
-    // Document-level listener survives soft navigations; without the guard,
-    // every astro:page-load stacked another copy and one click navigated N times.
-    if ((window as any).__arcNavigate) return;
-    (window as any).__arcNavigate = true;
-    const { navigate } = await import('astro:transitions/client');
-    document.addEventListener('arc-navigate', (e: any) => {
-      const href = e.detail?.href;
-      if (href) {
-        e.preventDefault();
-        navigate(href);
-      }
-    });
-  }
-
   initHero();
   initReveal();
   initStatCountUp();
@@ -1759,16 +1744,14 @@ const jsonLd = {
   initApp();
   initTokensDemo();
   initAccentSwatches();
-  initNavigation();
   document.addEventListener('astro:page-load', () => {
     initHero();
     initReveal();
     initStatCountUp();
-      initPrism();
+    initPrism();
     initApp();
     initTokensDemo();
     initAccentSwatches();
-    initNavigation();
   });
 </script>
 
