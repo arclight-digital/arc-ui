@@ -1063,3 +1063,260 @@ describe('v5.0.0 props hardening: num/oneOf/list coercion, no-* observation, blo
     expect(normalizeServerProps(dirty)).to.equal(false);
   });
 });
+
+describe('v5.0.3 props hardening: converter, non-finite bounds, sibling ordering, flag attributes, SSR', () => {
+  it('num() fromAttribute handles null, blank strings, computed defaults, and numeric strings', () => {
+    const literal = num({ default: 7 }).converter.fromAttribute;
+    expect(literal('42')).to.equal(42);
+    expect(literal(' -3.5 ')).to.equal(-3.5);
+    expect(literal('')).to.equal(7);
+    expect(literal('   ')).to.equal(7);
+    expect(literal(null)).to.equal(7);
+
+    const nullable = num({ nullable: true }).converter.fromAttribute;
+    expect(nullable('')).to.equal(null);
+    expect(nullable('   ')).to.equal(null);
+    expect(nullable(null)).to.equal(null);
+    expect(nullable('0')).to.equal(0);
+
+    const computed = num({ default: () => 9 }).converter.fromAttribute;
+    expect(computed('')).to.equal(undefined);
+    expect(computed('   ')).to.equal(undefined);
+    expect(computed(null)).to.equal(undefined);
+    expect(computed('12')).to.equal(12);
+  });
+
+  it('ignores non-finite literal and sibling bounds when clamping', () => {
+    expect(normalizeValue({}, meta(num({ min: Infinity, clamp: 'toRange' })), 5)).to.equal(5);
+    expect(normalizeValue({}, meta(num({ max: NaN, clamp: 'toRange' })), 5)).to.equal(5);
+    expect(
+      normalizeValue({ lo: Infinity }, meta(num({ min: 'lo', clamp: 'toRange' })), 5),
+    ).to.equal(5);
+    expect(
+      normalizeValue({ hi: NaN }, meta(num({ max: 'hi', clamp: 'toRange' })), 5),
+    ).to.equal(5);
+    expect(
+      normalizeValue({ hi: () => Infinity }, meta(num({ max: 'hi', clamp: 'toRange' })), 5),
+    ).to.equal(5);
+  });
+
+  it('normalizes independent props before sibling-dependent blockedBy / min / max props', async () => {
+    class OrderingProbe extends DeclaredPropsMixin(LitElement) {
+      static properties = {
+        // Declared BEFORE their sibling blockers/bounds to prove two-pass ordering
+        gated: flag(false, { blockedBy: 'locked' }),
+        lowVal: num({ min: 'floor', clamp: 'toRange' }),
+        highVal: num({ max: 'ceil', clamp: 'toRange' }),
+        locked: flag(true, { negative: 'no-locked' }),
+        floor: num({ default: 10 }),
+        ceil: num({ default: 5 }),
+      };
+      render() {
+        return html``;
+      }
+    }
+    if (!customElements.get('arc-props-ordering-probe')) {
+      customElements.define('arc-props-ordering-probe', OrderingProbe);
+    }
+
+    // Single SSR pass normalizes independent props before dependent props
+    const ssrEl = document.createElement('arc-props-ordering-probe');
+    ssrEl.locked = 'not-a-bool';
+    ssrEl.gated = true;
+    ssrEl.floor = 'bad';
+    ssrEl.lowVal = 2;
+    ssrEl.ceil = 'bad';
+    ssrEl.highVal = 99;
+    expect(normalizeServerProps(ssrEl)).to.equal(true);
+    expect(ssrEl.locked).to.equal(true);
+    expect(ssrEl.gated, 'blockedBy sees normalized locked=true').to.equal(false);
+    expect(ssrEl.floor).to.equal(10);
+    expect(ssrEl.lowVal, 'min bound sees normalized floor=10').to.equal(10);
+    expect(ssrEl.ceil).to.equal(5);
+    expect(ssrEl.highVal, 'max bound sees normalized ceil=5').to.equal(5);
+
+    // Same on a live mounted element's hostUpdate pass
+    const live = mount('<arc-props-ordering-probe></arc-props-ordering-probe>');
+    live.locked = undefined;
+    live.gated = true;
+    live.floor = 'bad';
+    live.lowVal = 1;
+    live.ceil = 'bad';
+    live.highVal = 50;
+    await settle(live);
+    expect(live.locked).to.equal(true);
+    expect(live.gated).to.equal(false);
+    expect(live.lowVal).to.equal(10);
+    expect(live.highVal).to.equal(5);
+  });
+
+  it('strips falsey positive flag attributes and syncs no-* without spurious updates', async () => {
+    class FlagAttrProbe extends DeclaredPropsMixin(LitElement) {
+      static properties = {
+        open: flag(false, { blockedBy: 'disabled' }),
+        disabled: { type: Boolean, reflect: true },
+        showPanel: flag(false, { attribute: 'show-panel' }),
+        noreflect: flag(false, { reflect: false }),
+        unmapped: { ...flag(false), attribute: false },
+        dots: flag(true, { negative: 'no-dots' }),
+        label: { type: String },
+      };
+      constructor() {
+        super();
+        this.disabled = false;
+        this.label = 'false';
+      }
+      render() {
+        return html``;
+      }
+    }
+    if (!customElements.get('arc-flag-attr-probe')) {
+      customElements.define('arc-flag-attr-probe', FlagAttrProbe);
+    }
+
+    const el = mount('<arc-flag-attr-probe></arc-flag-attr-probe>');
+    await settle(el);
+
+    // Positive reflected flag already false: setting open="false" schedules update & strips attr
+    el.setAttribute('open', 'false');
+    expect(el.isUpdatePending, 'schedules cleanup update when already false').to.equal(true);
+    await settle(el);
+    expect(el.open).to.equal(false);
+    expect(el.hasAttribute('open'), 'strips stale open="false"').to.equal(false);
+
+    // Custom kebab attribute name is resolved and stripped
+    el.setAttribute('show-panel', 'false');
+    await settle(el);
+    expect(el.showPanel).to.equal(false);
+    expect(el.hasAttribute('show-panel')).to.equal(false);
+
+    // Truthy reflected flag keeps its attribute
+    el.setAttribute('open', '');
+    await settle(el);
+    expect(el.open).to.equal(true);
+    expect(el.hasAttribute('open')).to.equal(true);
+    el.open = false;
+    await settle(el);
+    expect(el.hasAttribute('open')).to.equal(false);
+
+    // Non-reflecting flag (reflect: false) neither schedules cleanup nor strips attribute
+    el.setAttribute('noreflect', 'false');
+    expect(el.isUpdatePending, 'non-reflecting flag does not schedule cleanup').to.equal(false);
+    el.requestUpdate();
+    await settle(el);
+    expect(el.hasAttribute('noreflect'), 'reflect:false attribute stays untouched').to.equal(true);
+
+    // Unmapped flag (attribute: false) stays untouched by attrNameFor
+    el.setAttribute('unmapped', 'false');
+    el.requestUpdate();
+    await settle(el);
+    expect(el.hasAttribute('unmapped'), 'attribute:false stays untouched').to.equal(true);
+
+    // Unrelated observed attribute with value "false" does not trigger flag cleanup update
+    el.setAttribute('label', 'false');
+    expect(el.isUpdatePending).to.equal(false);
+
+    // Blocked flag receiving a truthy attribute refuses without scheduling an update
+    el.disabled = true;
+    await settle(el);
+    el.setAttribute('open', 'yes');
+    expect(el.open).to.equal(false);
+    expect(el.hasAttribute('open')).to.equal(false);
+    expect(el.isUpdatePending, 'non-falsey blocked attr does not schedule update').to.equal(false);
+    el.disabled = false;
+    await settle(el);
+
+    // Negative attribute with falsey value while already at default schedules cleanup & strips it
+    el.setAttribute('no-dots', 'false');
+    expect(el.isUpdatePending).to.equal(true);
+    await settle(el);
+    expect(el.dots).to.equal(true);
+    expect(el.hasAttribute('no-dots')).to.equal(false);
+
+    // Negative attribute flipping from false to true via falsey string
+    el.dots = false;
+    await settle(el);
+    expect(el.hasAttribute('no-dots')).to.equal(true);
+
+    // Non-falsey negative attribute update while already false does not schedule extra update
+    el.setAttribute('no-dots', 'yes');
+    expect(el.isUpdatePending).to.equal(false);
+
+    el.setAttribute('no-dots', 'false');
+    await settle(el);
+    expect(el.dots).to.equal(true);
+    expect(el.hasAttribute('no-dots')).to.equal(false);
+
+    // Overwriting a stale falsey negative attribute with "" when prop is set false in same tick
+    el.setAttribute('no-dots', 'false');
+    el.dots = false;
+    await settle(el);
+    expect(el.getAttribute('no-dots')).to.equal('');
+  });
+
+  it('normalizeServerProps reflects and strips flag attributes across reflect/custom/negative cases', () => {
+    const Ctor = customElements.get('arc-flag-attr-probe');
+
+    // Helper backed by real element attributes (disconnected, no Lit lifecycle run yet)
+    const el = document.createElement('arc-flag-attr-probe');
+    el.setAttribute('open', 'false');
+    el.setAttribute('show-panel', 'false');
+    el.setAttribute('noreflect', 'false');
+    el.setAttribute('unmapped', 'false');
+    el.dots = false; // wants no-dots=""
+    normalizeServerProps(el);
+    expect(el.hasAttribute('open'), 'strips reflected open="false"').to.equal(false);
+    expect(el.hasAttribute('show-panel'), 'strips custom kebab attr').to.equal(false);
+    expect(el.hasAttribute('noreflect'), 'preserves reflect:false attr').to.equal(true);
+    expect(el.hasAttribute('unmapped'), 'preserves attribute:false attr').to.equal(true);
+    expect(el.getAttribute('no-dots'), 'emits no-dots="" for false true-default flag').to.equal('');
+
+    // Truthy reflected flag keeps its attribute during SSR
+    const openEl = document.createElement('arc-flag-attr-probe');
+    openEl.open = true;
+    openEl.setAttribute('open', '');
+    normalizeServerProps(openEl);
+    expect(openEl.hasAttribute('open')).to.equal(true);
+
+    // Falsey negative attribute in SSR flips prop back to default and removes no-*
+    const falseyNeg = {
+      constructor: Ctor,
+      open: false,
+      disabled: false,
+      showPanel: false,
+      noreflect: false,
+      unmapped: false,
+      dots: false,
+      label: 'false',
+      attrs: new Map([['no-dots', 'false']]),
+      hasAttribute(a) {
+        return this.attrs.has(a);
+      },
+      getAttribute(a) {
+        return this.attrs.get(a) ?? null;
+      },
+      setAttribute(a, v) {
+        this.attrs.set(a, v);
+      },
+      removeAttribute(a) {
+        this.attrs.delete(a);
+      },
+    };
+    expect(normalizeServerProps(falseyNeg)).to.equal(true);
+    expect(falseyNeg.dots).to.equal(true);
+    expect(falseyNeg.attrs.has('no-dots'), 'removes stale falsey no-dots').to.equal(false);
+  });
+
+  it('invokes __arcEnsureDefaults with ownerDocument on connect', async () => {
+    const prev = globalThis.__arcEnsureDefaults;
+    const docs = [];
+    globalThis.__arcEnsureDefaults = (doc) => docs.push(doc);
+    try {
+      const el = mount('<arc-props-probe></arc-props-probe>');
+      await settle(el);
+      expect(docs).to.include(document);
+    } finally {
+      globalThis.__arcEnsureDefaults = prev;
+    }
+  });
+});
