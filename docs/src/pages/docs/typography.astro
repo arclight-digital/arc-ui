@@ -257,9 +257,10 @@ const roles = [
       <h2 class="docs-heading">The reference faces</h2>
       <arc-divider align="left" variant="line-gradient" style="max-width:48px;margin-bottom:var(--space-md)"></arc-divider>
       <p class="docs-text">
-        The defaults name Host Grotesk, Tomorrow, JetBrains Mono and Georgia. The components were
-        designed with them, and this site loads them for the specimens above, but ARC UI doesn't
-        ship or load them. If you load nothing, each role renders in its fallback, and that's a
+        The defaults name Host Grotesk, Tomorrow, JetBrains Mono and Georgia, and ARC UI doesn't
+        ship or load any of them. This site overrides the Body and Display roles with Isophase Sans
+        via <code>--font-body-family</code> and loads Tomorrow and JetBrains Mono for the other
+        specimens above. If you load nothing, each role renders in its fallback, and that's a
         supported setup.
       </p>
     </section>

@@ -48,8 +48,8 @@ function statCard(value: string, label: string, accentColor: string, accentRgb: 
           props: {
             style: {
               fontSize: '58px',
-              fontWeight: 800,
-              fontFamily: 'Host Grotesk',
+              fontWeight: 700,
+              fontFamily: 'Isophase Sans',
               background: `linear-gradient(135deg, ${accentColor}, rgba(255,255,255,0.9))`,
               backgroundClip: 'text',
               color: 'transparent',
@@ -99,7 +99,7 @@ function frameworkPill(name: string): Node {
         background: `rgba(${blueRgb}, 0.06)`,
         fontSize: '24px',
         fontWeight: 500,
-        fontFamily: 'Host Grotesk',
+        fontFamily: 'Isophase Sans',
         color: 'rgba(255,255,255,0.5)',
       },
       children: name,
@@ -144,7 +144,7 @@ export const GET: APIRoute = async () => {
                       background: `linear-gradient(135deg, ${blue}, ${teal})`,
                       fontSize: '23px',
                       fontWeight: 700,
-                      fontFamily: 'Host Grotesk',
+                      fontFamily: 'Isophase Sans',
                       color: 'white',
                       letterSpacing: '0.5px',
                     },
@@ -157,7 +157,7 @@ export const GET: APIRoute = async () => {
                     style: {
                       fontSize: '23px',
                       fontWeight: 500,
-                      fontFamily: 'Host Grotesk',
+                      fontFamily: 'Isophase Sans',
                       color: 'rgba(255,255,255,0.6)',
                     },
                     children: 'Components that glow.',
@@ -172,8 +172,8 @@ export const GET: APIRoute = async () => {
             props: {
               style: {
                 fontSize: '172px',
-                fontWeight: 800,
-                fontFamily: 'Host Grotesk',
+                fontWeight: 700,
+                fontFamily: 'Isophase Sans',
                 letterSpacing: '-4px',
                 background: `linear-gradient(135deg, rgba(255,255,255,0.95) 0%, ${blue} 50%, ${teal} 100%)`,
                 backgroundClip: 'text',
@@ -230,7 +230,7 @@ export const GET: APIRoute = async () => {
               style: {
                 fontSize: '31px',
                 fontWeight: 400,
-                fontFamily: 'Host Grotesk',
+                fontFamily: 'Isophase Sans',
                 color: 'rgba(255,255,255,0.55)',
                 marginTop: '20px',
                 letterSpacing: '0.5px',

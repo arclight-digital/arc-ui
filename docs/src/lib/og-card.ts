@@ -151,7 +151,7 @@ export function chrome(): Node[] {
           background: `rgba(${blueRgb},0.08)`,
           fontSize: '22px',
           fontWeight: 600,
-          fontFamily: 'Host Grotesk',
+          fontFamily: 'Isophase Sans',
           color: blue,
         },
         children: `v${version}`,
@@ -166,7 +166,7 @@ export function chrome(): Node[] {
           left: '24px',
           fontSize: '22px',
           fontWeight: 400,
-          fontFamily: 'Host Grotesk',
+          fontFamily: 'Isophase Sans',
           letterSpacing: '1px',
           color: 'rgba(255,255,255,0.45)',
         },
@@ -183,9 +183,12 @@ export function loadFonts() {
     // cwd-relative (build runs from docs/): import.meta.url would resolve
     // inside dist/ once this module is bundled.
     const font = (file: string) => fs.readFileSync(`public/fonts/${file}`);
+    const ogFont = (file: string) => fs.readFileSync(`src/assets/fonts/${file}`);
     fontsCache = [
-      { name: 'Host Grotesk', data: font('hostgrotesk-latin.ttf'), weight: 400, style: 'normal' },
-      { name: 'Host Grotesk', data: font('hostgrotesk-800-latin.ttf'), weight: 800, style: 'normal' },
+      { name: 'Isophase Sans', data: ogFont('IsophaseSans-Regular.ttf'), weight: 400, style: 'normal' },
+      { name: 'Isophase Sans', data: ogFont('IsophaseSans-Medium.ttf'), weight: 500, style: 'normal' },
+      { name: 'Isophase Sans', data: ogFont('IsophaseSans-SemiBold.ttf'), weight: 600, style: 'normal' },
+      { name: 'Isophase Sans', data: ogFont('IsophaseSans-Bold.ttf'), weight: 700, style: 'normal' },
       { name: 'Tomorrow', data: font('tomorrow-600-latin.ttf'), weight: 600, style: 'normal' },
     ];
   }
@@ -333,7 +336,7 @@ function frameworkPill(name: string): Node {
         background: `rgba(${blueRgb}, 0.06)`,
         fontSize: '21px',
         fontWeight: 500,
-        fontFamily: 'Host Grotesk',
+        fontFamily: 'Isophase Sans',
         color: 'rgba(255,255,255,0.5)',
       },
       children: name,
@@ -369,8 +372,8 @@ export function pageCardPng(card: PageCard): Promise<Buffer> {
             props: {
               style: {
                 fontSize: `${titleFontSize(card.title)}px`,
-                fontWeight: 800,
-                fontFamily: 'Host Grotesk',
+                fontWeight: 700,
+                fontFamily: 'Isophase Sans',
                 letterSpacing: '-2px',
                 textAlign: 'center',
                 background: `linear-gradient(135deg, rgba(255,255,255,0.95) 0%, ${blue} 50%, ${teal} 100%)`,
@@ -431,7 +434,7 @@ export function pageCardPng(card: PageCard): Promise<Buffer> {
               style: {
                 fontSize: '29px',
                 fontWeight: 400,
-                fontFamily: 'Host Grotesk',
+                fontFamily: 'Isophase Sans',
                 color: 'rgba(255,255,255,0.55)',
                 marginTop: '30px',
                 letterSpacing: '0.3px',
