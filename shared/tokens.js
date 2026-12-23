@@ -143,16 +143,15 @@ export const tokens = {
    * used at, so assigning nothing changes nothing.
    */
   font: {
-    body: { family: "'Host Grotesk'", fallback: 'system-ui, sans-serif', weight: 500 },
-    // Proportional, so the fallback is a UI sans rather than the mono stack the
-    // role carried while Azeret held it — falling back from a proportional face
-    // to a monospace changes the width of every label on the page.
+    body: { family: "'Isophase Sans'", fallback: 'system-ui, sans-serif', weight: 500 },
+    // Companion monospace to Isophase Sans (600-unit fixed pitch), so the
+    // fallback is monospace to preserve label widths when the webfont is absent.
     label: {
-      family: "'Tomorrow'",
-      fallback: 'system-ui, -apple-system, Segoe UI, sans-serif',
+      family: "'Isophase Mono'",
+      fallback: 'ui-monospace, monospace',
       weight: 600,
     },
-    mono: { family: "'JetBrains Mono'", fallback: 'ui-monospace, monospace', weight: 400 },
+    mono: { family: "'Isophase Mono'", fallback: 'ui-monospace, monospace', weight: 400 },
     quote: { family: 'Georgia', fallback: 'serif', weight: 200 },
     // display has no family of its own — it follows body until assigned — but
     // it does have its own weight, since large type usually wants a different
@@ -253,24 +252,15 @@ export const tokens = {
 
   letterSpacing: {
     displayXl: '-1px',
-    // Label-role tracking follows the face. A monospace carries its own
-    // letter-fitting, so while Azeret held the role these sat near zero
-    // (1px/0px) and the wide Tektur-era values (4px/1px/3px) read as gappy.
-    // Tomorrow is proportional and set tight, so small caps need the tracking
-    // back — short of Tektur's, which was compensating for a wider face.
-    //
-    // That decision reached this file and stopped there. The tree carried the
-    // same uppercase label at four trackings — 2px, 1.5px, 1px and 0.08em —
-    // and the two spellings this comment names as retired are exactly the ones
-    // still in it: 1px is the Azeret-era value, 3px and 4px are Tektur's. The
-    // style pass pointed all of them here.
-    label: '2px',
+    // Label-role tracking follows the face. Isophase Mono sets every glyph in a
+    // 600-unit cell so capitals are already spaced; 1px reads right where the
+    // proportional Tomorrow needed 2px.
+    label: '1px',
     sectionTitle: 'var(--label-spacing)',
     uiAccent: '0.5px',
     wordmark: 'clamp(8px, 1.2vw, 14px)',
-    // Was spelled only in the :root template and in shared-styles.js, never in
-    // the tree — so the generated :host layer had no way to know about it.
-    labelInline: '0.75px',
+    // Tighter inline tracking for 10px monospace labels beside icons or marks.
+    labelInline: '0.5px',
   },
 
   /* Leading, by what the box holds.

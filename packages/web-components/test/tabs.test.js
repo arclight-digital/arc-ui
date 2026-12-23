@@ -532,8 +532,11 @@ describe('arc-tabs indicator', () => {
     const el = await tabs('selected="2"');
     const before = box(el).x;
 
+    // Label length differs from 'Second' (6 chars): in a fixed-pitch
+    // monospace, a 6-char insert ahead of 'First' (5) sums to the same 11-cell
+    // offset as 'First' + 'Second' and leaves index 2 at the same x.
     el.insertBefore(
-      Object.assign(document.createElement('arc-tab'), { label: 'Zeroth' }),
+      Object.assign(document.createElement('arc-tab'), { label: 'Preliminary' }),
       el.firstChild,
     );
     await settle(el);

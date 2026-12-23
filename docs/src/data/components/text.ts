@@ -10,7 +10,7 @@ export const text: ComponentDef = {
 
   overview: `Text sets type from ARC UI's type scale in one of nine variants.
 
-\`display\` is a large headline with a gradient fill, \`heading\` is a section title, and \`body\` (the default) is paragraph text in the secondary text color. \`muted\` and \`ghost\` set only a dimmer color, for supporting content, and take their size from the surrounding text. \`accent\` fills short text with the accent gradient and a glow, \`label\` is an uppercase section title in Tomorrow, \`wordmark\` is uppercase branding text with an accent glow, and \`code\` is monospace in \`--accent-secondary\`, for inline code.
+\`display\` is a large headline with a gradient fill, \`heading\` is a section title, and \`body\` (the default) is paragraph text in the secondary text color. \`muted\` and \`ghost\` set only a dimmer color, for supporting content, and take their size from the surrounding text. \`accent\` fills short text with the accent gradient and a glow, \`label\` is an uppercase section title in Isophase Mono, \`wordmark\` is uppercase branding text with an accent glow, and \`code\` is monospace in \`--accent-secondary\`, for inline code.
 
 \`as\` sets the element: \`h1\` to \`h6\`, \`span\`, or \`p\` (the default). The variant sets the look, so a section can be an \`h2\` for the outline and still look like \`display\`.`,
 

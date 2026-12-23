@@ -16,7 +16,7 @@ export const stat: ComponentDef = {
 
   features: [
     'At `md` the value is `clamp(32px, 4.5vw, 48px)`, so it scales with the viewport without media queries',
-    'The label is set in Tomorrow (`--font-label`) with wide letter spacing',
+    'The label is set in Isophase Mono (`--font-label`) in uppercase',
   ],
 
   guidelines: {
@@ -156,7 +156,7 @@ export default function Example() {
    <span style="font-size: clamp(32px, 4.5vw, 48px); font-weight: 200; letter-spacing: -1px; line-height: 1; background: linear-gradient(90deg, rgb(77, 126, 247), rgb(139, 92, 246)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; filter: drop-shadow(0 0 16px rgba(77, 126, 247,0.3))
                   drop-shadow(0 0 40px rgba(139, 92, 246,0.12))">Value</span>
    <span style="width: 24px; height: 1px; background: linear-gradient(90deg, transparent, rgb(77, 126, 247), transparent); opacity: 0.4"></span>
-   <span style="font-family: 'Tomorrow', system-ui, sans-serif; font-weight: 600; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: rgb(124, 124, 137)">Label</span>
+   <span style="font-family: 'Isophase Mono', ui-monospace, monospace; font-weight: 600; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: rgb(124, 124, 137)">Label</span>
    </div>
 </div>`,
     },

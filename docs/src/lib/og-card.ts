@@ -182,7 +182,6 @@ export function loadFonts() {
   if (!fontsCache) {
     // cwd-relative (build runs from docs/): import.meta.url would resolve
     // inside dist/ once this module is bundled.
-    const font = (file: string) => fs.readFileSync(`public/fonts/${file}`);
     const ogFont = (file: string) => fs.readFileSync(`src/assets/fonts/${file}`);
     fontsCache = [
       { name: 'Isophase Sans', data: ogFont('IsophaseSans-Regular.ttf'), weight: 400, style: 'normal' },
@@ -190,7 +189,7 @@ export function loadFonts() {
       { name: 'Isophase Sans', data: ogFont('IsophaseSans-SemiBold.ttf'), weight: 600, style: 'normal' },
       { name: 'Isophase Sans', data: ogFont('IsophaseSans-Bold.ttf'), weight: 700, style: 'normal' },
       { name: 'Isophase Sans', data: ogFont('IsophaseSans-ExtraBold.ttf'), weight: 800, style: 'normal' },
-      { name: 'Tomorrow', data: font('tomorrow-600-latin.ttf'), weight: 600, style: 'normal' },
+      { name: 'Isophase Mono', data: ogFont('IsophaseMono-SemiBold.ttf'), weight: 600, style: 'normal' },
     ];
   }
   return fontsCache;
@@ -316,7 +315,7 @@ function kickerPill(pill: KickerPill): Node {
         background: `rgba(${accent.rgb}, 0.08)`,
         fontSize: '21px',
         fontWeight: 600,
-        fontFamily: 'Tomorrow',
+        fontFamily: 'Isophase Mono',
         letterSpacing: '1px',
         textTransform: 'uppercase',
         color: accent.text,

@@ -167,7 +167,7 @@ export default function Example() {
 <span class="arc-avatar-group" style="display: inline-flex">
   <div style="display: flex; align-items: center" role="group" aria-label="Avatar group">
    AvatarGroup
-   <span style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 9999px; background: rgb(17, 17, 22); border: 1px solid rgb(34, 34, 41); font-family: 'Tomorrow', system-ui, sans-serif; font-weight: 600; font-size: 12px; color: rgb(124, 124, 137); user-select: none" style="display:none"></span>
+   <span style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 9999px; background: rgb(17, 17, 22); border: 1px solid rgb(34, 34, 41); font-family: 'Isophase Mono', ui-monospace, monospace; font-weight: 600; font-size: 12px; color: rgb(124, 124, 137); user-select: none" style="display:none"></span>
    </div>
 </span>`,
     },

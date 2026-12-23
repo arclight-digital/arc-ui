@@ -159,7 +159,7 @@ export default function Example() {
    style="background-color:Color"
    role="img"
    ></div>
-   <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: rgb(124, 124, 137); text-align: center; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+   <span style="font-family: 'Isophase Mono', ui-monospace, monospace; font-size: 11px; color: rgb(124, 124, 137); text-align: center; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
    </div>
 </span>`,
     },

@@ -481,14 +481,26 @@ describe('4.2 merges: the survivor absorbs the capability', () => {
     it('records why arc-badge was not merged: the two are not typographically the same', async () => {
       // The measurement that took row 3 out of 4.2. If a later change makes
       // these agree, the merge is unblocked and this test is the thing that
-      // should fail to say so.
+      // should fail to say so. Both roles default to Isophase Mono, so verify
+      // the distinct role treatments (casing, weight, tracking) and that the
+      // two read separate font roles (--font-label vs --font-mono).
       const tag = await render('<arc-tag>x</arc-tag>');
       const badge = await render('<arc-badge>x</arc-badge>');
       const t = styleOf(tag, '.tag');
       const b = styleOf(badge, '.badge');
       expect(t.textTransform).to.equal('uppercase');
       expect(b.textTransform).to.equal('none');
-      expect(t.fontFamily).to.not.equal(b.fontFamily);
+      expect(t.fontWeight).to.not.equal(b.fontWeight);
+      expect(t.letterSpacing).to.not.equal(b.letterSpacing);
+
+      document.documentElement.style.setProperty('--font-label-family', 'TestLabelRole');
+      document.documentElement.style.setProperty('--font-mono-family', 'TestMonoRole');
+      try {
+        expect(styleOf(tag, '.tag').fontFamily).to.not.equal(styleOf(badge, '.badge').fontFamily);
+      } finally {
+        document.documentElement.style.removeProperty('--font-label-family');
+        document.documentElement.style.removeProperty('--font-mono-family');
+      }
     });
   });
 });

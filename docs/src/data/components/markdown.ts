@@ -158,7 +158,7 @@ export function Docs() {
   .arc-markdown .markdown a:hover { text-decoration: underline; }
 </style>
 <div class="arc-markdown" style="display: block">
-  <div class="markdown" style="font-family: 'Host Grotesk', system-ui, sans-serif; font-size: 15px; font-weight: 500; line-height: 1.7; color: rgb(160, 165, 195)" ></div>
+  <div class="markdown" style="font-family: 'Isophase Sans', system-ui, sans-serif; font-size: 15px; font-weight: 500; line-height: 1.7; color: rgb(160, 165, 195)" ></div>
   <slot style="display:none" ></slot>
 </div>`,
     },

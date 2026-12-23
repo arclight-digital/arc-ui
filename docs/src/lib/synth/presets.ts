@@ -85,9 +85,9 @@ export const PRESETS: Preset[] = [
       '--radius-xl': 2,
     },
     fonts: {
-      '--font-body-family': "'JetBrains Mono'",
+      '--font-body-family': "'Isophase Mono'",
       '--font-body-fallback': 'ui-monospace, monospace',
-      '--font-display-family': "'JetBrains Mono'",
+      '--font-display-family': "'Isophase Mono'",
     },
   },
   {

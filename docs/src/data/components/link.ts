@@ -167,7 +167,7 @@ export default function Example() {
 </style>
 <span class="arc-link" style="display: inline">
   <a
-   class="link" style="font-family: 'Host Grotesk', system-ui, sans-serif; font-size: inherit; color: rgb(77, 126, 247); text-decoration: none; cursor: pointer; border: none; background: none; padding: 0"
+   class="link" style="font-family: 'Isophase Sans', system-ui, sans-serif; font-size: inherit; color: rgb(77, 126, 247); text-decoration: none; cursor: pointer; border: none; background: none; padding: 0"
    href="#"
    target=""
    rel=""

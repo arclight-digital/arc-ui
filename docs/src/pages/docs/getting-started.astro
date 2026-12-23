@@ -21,12 +21,23 @@ const headings = [
   { id: 'next-steps', label: 'Next steps' },
 ];
 
-/* The three reference faces base.css names, at the weights the roles ask for.
-   A face that is not loaded falls back to system-ui silently, so this is a
-   step, not a footnote. */
-const fontsSnippet = `<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&family=JetBrains+Mono:wght@400..700&family=Tomorrow:wght@400;500;600&display=swap">`;
+/* The two reference faces base.css names, at the weight ranges the roles ask
+   for. A face that is not loaded falls back to system-ui / ui-monospace
+   silently, so this is a step, not a footnote. */
+const fontsSnippet = `@font-face {
+  font-family: 'Isophase Sans';
+  src: url('/fonts/IsophaseSans-VF.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Isophase Mono';
+  src: url('/fonts/IsophaseMono-VF.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}`;
 
 const ownComponentSnippet = `import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '@arclux/arc-ui/shared-styles';
@@ -113,16 +124,18 @@ import '@arclux/arc-ui/register';`}></arc-code-block>
           <div class="step__content">
             <strong class="step__title">Load the fonts</strong>
             <p class="docs-text">
-              ARC UI ships no font files. <code>base.css</code> names three reference faces
-              (Host Grotesk for body text, Tomorrow for labels, JetBrains Mono for code) and loads none
-              of them. Skip this step and text renders in <code>system-ui</code>, and code in
-              <code>ui-monospace</code>. A font CDN
-              is the quickest way to load them:
+              ARC UI ships no font files. <code>base.css</code> names two reference faces —
+              <a href="https://fonts.arclight.build/isophase-sans">Isophase Sans</a> for body and
+              display text, and <a href="https://fonts.arclight.build/isophase-mono">Isophase Mono</a>
+              for labels and code — and loads neither. Skip this step and text renders in
+              <code>system-ui</code>, and labels and code in <code>ui-monospace</code>. Download the
+              SIL OFL 1.1 variable WOFF2 files from <a href="https://fonts.arclight.build">fonts.arclight.build</a>
+              and declare them in CSS:
             </p>
-            <arc-code-block language="html" code={fontsSnippet}></arc-code-block>
+            <arc-code-block language="css" code={fontsSnippet}></arc-code-block>
             <p class="docs-text">
-              To self-host, or to use your own typefaces instead, see
-              <a href="/docs/typography#loading">Loading the font files</a>.
+              Any geometric sans paired with a monospace fits the scale just as well — see
+              <a href="/docs/typography#assigning">Assigning a typeface</a> to swap in your own.
             </p>
           </div>
         </li>

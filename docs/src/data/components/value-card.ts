@@ -159,7 +159,7 @@ export default function Example() {
    <div style="flex-shrink: 0; color: rgb(139, 92, 246); font-size: 24px; line-height: 1; padding-top: 2px">★</div>
    <div style="display: flex; flex-direction: column; gap: 8px">
    <h3 style="font-size: 17px; font-weight: 600; color: rgb(232, 232, 236); margin: 0">Heading</h3>
-   <p style="color: rgb(138, 138, 150); font-family: 'Host Grotesk', system-ui, sans-serif; font-size: 14px; line-height: 1.7; margin: 0">Description text goes here</p>
+   <p style="color: rgb(138, 138, 150); font-family: 'Isophase Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.7; margin: 0">Description text goes here</p>
    </div>
    </div>
 </div>`,

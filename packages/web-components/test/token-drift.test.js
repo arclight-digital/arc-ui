@@ -18,7 +18,7 @@ function declarations(text) {
  * Reduce a token value to the part that must match between :host and :root.
  *
  * Drops every var() fallback and un-privatises the size mirrors, so
- * `var(--font-body-family, 'Host Grotesk')` and `var(--font-body-family)`
+ * `var(--font-body-family, 'Isophase Sans')` and `var(--font-body-family)`
  * compare equal, as do `var(--_text-md)` and `var(--text-md)`.
  */
 function normalise(value) {

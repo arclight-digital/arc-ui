@@ -11,9 +11,6 @@
   --accent-secondary:        rgb(20, 184, 166);
   --accent-secondary-rgb:    20, 184, 166;
 
-  /* Docs site typeface override (cascades into body, display, and shadow DOM) */
-  --font-body-family:        'Isophase Sans';
-
   /* Demo-specific: 3-stop gradient with midpoint accent */
   --gradient-display-text:   linear-gradient(135deg, rgb(232, 232, 236) 0%, rgb(77, 126, 247) 50%, rgb(20, 184, 166) 100%);
   /* Demo-specific: wider ellipse ambient layout */

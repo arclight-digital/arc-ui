@@ -14,7 +14,7 @@ const roles = [
   {
     slot: 'body',
     name: 'Body',
-    reference: 'Host Grotesk',
+    reference: 'Isophase Sans',
     fallback: 'system-ui, sans-serif',
     weight: '500',
     uses: 'Prose, inputs, descriptions, option lists, table cells. The default for everything not covered by another role.',
@@ -23,8 +23,8 @@ const roles = [
   {
     slot: 'label',
     name: 'Label',
-    reference: 'Tomorrow',
-    fallback: 'system-ui, -apple-system, Segoe UI, sans-serif',
+    reference: 'Isophase Mono',
+    fallback: 'ui-monospace, monospace',
     weight: '600',
     uses: 'Form labels, table headers, eyebrows, dividers, segment labels. Set small, uppercase and tracked, so it needs a face that reads well at 12px in capitals.',
     specimen: 'Section label',
@@ -32,7 +32,7 @@ const roles = [
   {
     slot: 'mono',
     name: 'Mono',
-    reference: 'JetBrains Mono',
+    reference: 'Isophase Mono',
     fallback: 'ui-monospace, monospace',
     weight: '400',
     uses: 'Code blocks, keyboard hints, command palette shortcuts, and tabular numerics: meter readouts, stat deltas, calendar day numbers.',
@@ -84,7 +84,7 @@ const roles = [
         Each role has four tokens: the family you assign, the fallback stack, the weight, and the
         combined value that components read:
       </p>
-      <arc-code-block language="css" code={`--font-body-family:    'Host Grotesk';               /* assign this */
+      <arc-code-block language="css" code={`--font-body-family:    'Isophase Sans';              /* assign this */
 --font-body-fallback:  system-ui, sans-serif;        /* rarely */
 --font-body-weight:    500;                          /* if your face disagrees */
 --font-body:           var(--font-body-family), var(--font-body-fallback);`}></arc-code-block>
@@ -208,13 +208,13 @@ const roles = [
         enough like a grotesque that you may not notice. Fontsource's variable packages, for
         example, register the family with a <code>Variable</code> suffix:
       </p>
-      <arc-code-block language="js" code={`import '@fontsource-variable/host-grotesk';   // registers "Host Grotesk Variable"`}></arc-code-block>
+      <arc-code-block language="js" code={`import '@fontsource-variable/inter';   // registers "Inter Variable"`}></arc-code-block>
       <arc-code-block language="css" code={`:root {
-  --font-body-family: 'Host Grotesk';            /* ✗ silently unused */
-  --font-body-family: 'Host Grotesk Variable';   /* ✓ what the package registered */
+  --font-body-family: 'Inter';            /* ✗ silently unused */
+  --font-body-family: 'Inter Variable';   /* ✓ what the package registered */
 }`}></arc-code-block>
       <p class="docs-text">
-        The static Fontsource packages (<code>@fontsource/host-grotesk</code>) register the bare
+        The static Fontsource packages (<code>@fontsource/inter</code>) register the bare
         name. To check yours, read the <code>font-family</code> in the package's CSS, or open
         DevTools: the Computed panel shows the face that's rendering, and Rendered Fonts shows
         the file it came from. If it says <code>system-ui</code>, the name is wrong.
@@ -257,11 +257,13 @@ const roles = [
       <h2 class="docs-heading">The reference faces</h2>
       <arc-divider align="left" variant="line-gradient" style="max-width:48px;margin-bottom:var(--space-md)"></arc-divider>
       <p class="docs-text">
-        The defaults name Host Grotesk, Tomorrow, JetBrains Mono and Georgia, and ARC UI doesn't
-        ship or load any of them. This site overrides the Body and Display roles with Isophase Sans
-        via <code>--font-body-family</code> and loads Tomorrow and JetBrains Mono for the other
-        specimens above. If you load nothing, each role renders in its fallback, and that's a
-        supported setup.
+        The defaults name <a href="https://fonts.arclight.build/isophase-sans">Isophase Sans</a>
+        for Body and Display, <a href="https://fonts.arclight.build/isophase-mono">Isophase Mono</a>
+        for Label and Mono, and Georgia for Quote. Both Isophase families are released under SIL
+        OFL 1.1 on <a href="https://fonts.arclight.build">fonts.arclight.build</a>, and ARC UI
+        doesn't ship or load any font files itself. They're suggestions, not requirements: any
+        geometric sans paired with a monospace fits the type scale, and loading nothing at all
+        (falling back to <code>system-ui</code> and <code>ui-monospace</code>) is supported too.
       </p>
     </section>
   </div>
@@ -287,7 +289,7 @@ const roles = [
     font-family: var(--font-label);
     font-size: var(--text-xs);
     font-weight: 600;
-    letter-spacing: 2px;
+    letter-spacing: var(--label-spacing);
     text-transform: uppercase;
     color: var(--text-primary);
   }
@@ -314,7 +316,7 @@ const roles = [
     font-weight: var(--font-label-weight);
     font-size: var(--text-xs);
     text-transform: uppercase;
-    letter-spacing: 2px;
+    letter-spacing: var(--label-spacing);
   }
 
   .role-specimen--mono {
@@ -355,7 +357,7 @@ const roles = [
 
   .role-meta strong {
     font-family: var(--font-label);
-    letter-spacing: 1px;
+    letter-spacing: var(--label-spacing);
     text-transform: uppercase;
     color: var(--text-ghost);
     margin-right: var(--space-xs);
