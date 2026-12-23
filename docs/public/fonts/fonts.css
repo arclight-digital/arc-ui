@@ -11,13 +11,13 @@
  * naming the weight it actually contains, or the browser synthesises the rest.
  *
  * What each file carries, from the fonts' own metadata, not guesses:
- *   IsophaseSans-VF.woff2          wght 280–700, normal (SIL OFL 1.1 — see OFL.txt)
- *   IsophaseSans-Italic-VF.woff2   wght 280–700, italic
+ *   IsophaseSans-VF.woff2          wght 200–900, normal (SIL OFL 1.1 — see OFL.txt)
+ *   IsophaseSans-Italic-VF.woff2   wght 200–900, italic
  *   tomorrow-400-latin.woff2       static, 400
  *   tomorrow-600-latin.woff2       static, 600
  *   jetbrainsmono-400-latin.woff2  static, 400
  *
- * Note that Isophase Sans runs from 280 to 700 — anything outside that range
+ * Note that Isophase Sans runs from 200 to 900 — anything outside that range
  * clamps to the nearest end of the axis.
  *
  * (tomorrow-600-latin.ttf and src/assets/fonts/IsophaseSans-*.ttf are not
@@ -25,11 +25,11 @@
  * OG cards server-side and cannot read woff2.)
  */
 
-/* Isophase Sans — full Latin + pinyin character set, variable */
+/* Isophase Sans — full character set, variable */
 @font-face {
   font-family: 'Isophase Sans';
   font-style: normal;
-  font-weight: 280 700;
+  font-weight: 200 900;
   font-display: swap;
   src: url('/fonts/IsophaseSans-VF.woff2') format('woff2');
 }
@@ -37,7 +37,7 @@
 @font-face {
   font-family: 'Isophase Sans';
   font-style: italic;
-  font-weight: 280 700;
+  font-weight: 200 900;
   font-display: swap;
   src: url('/fonts/IsophaseSans-Italic-VF.woff2') format('woff2');
 }

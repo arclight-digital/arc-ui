@@ -48,7 +48,7 @@ function statCard(value: string, label: string, accentColor: string, accentRgb: 
           props: {
             style: {
               fontSize: '58px',
-              fontWeight: 700,
+              fontWeight: 800,
               fontFamily: 'Isophase Sans',
               background: `linear-gradient(135deg, ${accentColor}, rgba(255,255,255,0.9))`,
               backgroundClip: 'text',
@@ -172,7 +172,7 @@ export const GET: APIRoute = async () => {
             props: {
               style: {
                 fontSize: '172px',
-                fontWeight: 700,
+                fontWeight: 800,
                 fontFamily: 'Isophase Sans',
                 letterSpacing: '-4px',
                 background: `linear-gradient(135deg, rgba(255,255,255,0.95) 0%, ${blue} 50%, ${teal} 100%)`,

@@ -189,6 +189,7 @@ export function loadFonts() {
       { name: 'Isophase Sans', data: ogFont('IsophaseSans-Medium.ttf'), weight: 500, style: 'normal' },
       { name: 'Isophase Sans', data: ogFont('IsophaseSans-SemiBold.ttf'), weight: 600, style: 'normal' },
       { name: 'Isophase Sans', data: ogFont('IsophaseSans-Bold.ttf'), weight: 700, style: 'normal' },
+      { name: 'Isophase Sans', data: ogFont('IsophaseSans-ExtraBold.ttf'), weight: 800, style: 'normal' },
       { name: 'Tomorrow', data: font('tomorrow-600-latin.ttf'), weight: 600, style: 'normal' },
     ];
   }
@@ -372,7 +373,7 @@ export function pageCardPng(card: PageCard): Promise<Buffer> {
             props: {
               style: {
                 fontSize: `${titleFontSize(card.title)}px`,
-                fontWeight: 700,
+                fontWeight: 800,
                 fontFamily: 'Isophase Sans',
                 letterSpacing: '-2px',
                 textAlign: 'center',
