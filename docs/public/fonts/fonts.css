@@ -31,7 +31,7 @@
   font-style: normal;
   font-weight: 200 900;
   font-display: swap;
-  src: url('/fonts/IsophaseSans-VF.woff2') format('woff2');
+  src: url('/fonts/IsophaseSans-VF.woff2?v=1.300') format('woff2');
 }
 
 @font-face {
@@ -39,7 +39,7 @@
   font-style: italic;
   font-weight: 200 900;
   font-display: swap;
-  src: url('/fonts/IsophaseSans-Italic-VF.woff2') format('woff2');
+  src: url('/fonts/IsophaseSans-Italic-VF.woff2?v=1.300') format('woff2');
 }
 
 /* Latin subset shared by the static faces below. */
