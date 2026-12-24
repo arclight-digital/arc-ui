@@ -3,60 +3,66 @@
     <svg class="wordmark__svg" viewBox="0 0 28 28" fill="none">
       <defs>
         <clipPath id="arc-wm-clip">
-          <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" />
+          <path d="M 14,0.5 C 23.8,0.5 24.43,1.06 25.68,2.32 C 26.94,3.57 27.5,4.2 27.5,14 C 27.5,23.8 26.94,24.43 25.68,25.68 C 24.43,26.94 23.8,27.5 14,27.5 C 4.2,27.5 3.57,26.94 2.32,25.68 C 1.06,24.43 0.5,23.8 0.5,14 C 0.5,4.2 1.06,3.57 2.32,2.32 C 3.57,1.06 4.2,0.5 14,0.5 Z" />
         </clipPath>
-        <radialGradient id="arc-wm-sky" cx="14" cy="12" r="15" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" style="stop-color: var(--accent-primary)" stop-opacity="0.32" />
-          <stop offset="52%" style="stop-color: var(--accent-secondary)" stop-opacity="0.14" />
+        <linearGradient id="arc-wm-bg" x1="14" y1="0" x2="14" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#040812" />
+          <stop offset="56%" stop-color="#030a12" />
+          <stop offset="100%" stop-color="#021111" />
+        </linearGradient>
+        <radialGradient id="arc-wm-sky" cx="14" cy="9.5" r="17" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" style="stop-color: var(--accent-primary)" stop-opacity="0.34" />
+          <stop offset="46%" style="stop-color: var(--accent-secondary)" stop-opacity="0.14" />
           <stop offset="100%" style="stop-color: var(--accent-secondary)" stop-opacity="0" />
         </radialGradient>
-        <radialGradient id="arc-wm-corona" cx="14" cy="15.5" r="10.5" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82" />
-          <stop offset="30%" style="stop-color: var(--accent-primary)" stop-opacity="0.56" />
-          <stop offset="65%" style="stop-color: var(--accent-secondary)" stop-opacity="0.24" />
+        <radialGradient id="arc-wm-corona" cx="14" cy="13.5" r="12" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 5.7) scale(1 0.58)">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78" />
+          <stop offset="26%" style="stop-color: var(--accent-primary)" stop-opacity="0.50" />
+          <stop offset="58%" style="stop-color: var(--accent-secondary)" stop-opacity="0.20" />
           <stop offset="100%" style="stop-color: var(--accent-secondary)" stop-opacity="0" />
         </radialGradient>
-        <linearGradient id="arc-wm-horizon" x1="2.5" y1="18" x2="25.5" y2="18" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" style="stop-color: var(--accent-primary)" stop-opacity="0.06" />
-          <stop offset="24%" style="stop-color: var(--accent-primary)" stop-opacity="0.98" />
+        <linearGradient id="arc-wm-horizon" x1="2.8" y1="18" x2="25.2" y2="18" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" style="stop-color: var(--accent-primary)" stop-opacity="0.04" />
+          <stop offset="22%" style="stop-color: var(--accent-primary)" stop-opacity="0.96" />
           <stop offset="50%" stop-color="#ffffff" stop-opacity="1" />
-          <stop offset="76%" style="stop-color: var(--accent-secondary)" stop-opacity="0.98" />
-          <stop offset="100%" style="stop-color: var(--accent-secondary)" stop-opacity="0.06" />
+          <stop offset="78%" style="stop-color: var(--accent-secondary)" stop-opacity="0.96" />
+          <stop offset="100%" style="stop-color: var(--accent-secondary)" stop-opacity="0.04" />
         </linearGradient>
-        <linearGradient id="arc-wm-disc" x1="14" y1="14" x2="14" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#0b1220" />
-          <stop offset="45%" stop-color="#050810" />
-          <stop offset="100%" stop-color="#020408" />
+        <linearGradient id="arc-wm-disc" x1="14" y1="13" x2="14" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#081224" />
+          <stop offset="40%" stop-color="#040913" />
+          <stop offset="100%" stop-color="#02070b" />
         </linearGradient>
-        <linearGradient id="arc-wm-rim" x1="14" y1="0.75" x2="14" y2="27.25" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
-          <stop offset="45%" style="stop-color: var(--accent-primary)" stop-opacity="0.28" />
-          <stop offset="100%" style="stop-color: var(--accent-secondary)" stop-opacity="0.18" />
+        <linearGradient id="arc-wm-rim" x1="14" y1="0.5" x2="14" y2="27.5" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.30" />
+          <stop offset="42%" style="stop-color: var(--accent-primary)" stop-opacity="0.34" />
+          <stop offset="100%" style="stop-color: var(--accent-secondary)" stop-opacity="0.22" />
         </linearGradient>
       </defs>
       <g clip-path="url(#arc-wm-clip)">
-        <rect x="0.75" y="0.75" width="26.5" height="26.5" fill="#04070e" />
-        <rect x="0.75" y="0.75" width="26.5" height="26.5" fill="url(#arc-wm-sky)" />
-        <ellipse cx="14" cy="14.2" rx="11.5" ry="7.2" fill="url(#arc-wm-corona)" />
-        <circle cx="14" cy="28.2" r="14" fill="url(#arc-wm-disc)" />
+        <rect width="28" height="28" fill="url(#arc-wm-bg)" />
+        <rect width="28" height="28" fill="url(#arc-wm-sky)" />
+        <rect width="28" height="28" fill="url(#arc-wm-corona)" />
+        <circle cx="14" cy="29.4" r="16.2" fill="url(#arc-wm-disc)" />
         <path
-          d="M2.4 20.4 A 14 14 0 0 1 25.6 20.4"
+          d="M 2.8 18.8 A 16.2 16.2 0 0 1 25.2 18.8"
           stroke="url(#arc-wm-horizon)"
-          stroke-width="2"
+          stroke-width="3.6"
+          stroke-linecap="round"
+          opacity="0.22"
+        />
+        <path
+          d="M 2.8 18.8 A 16.2 16.2 0 0 1 25.2 18.8"
+          stroke="url(#arc-wm-horizon)"
+          stroke-width="1.95"
           stroke-linecap="round"
         />
-        <rect
-          x="3.25"
-          y="3.25"
-          width="21.5"
-          height="21.5"
-          rx="5"
-          stroke="#ffffff"
-          stroke-opacity="0.06"
-          stroke-width="0.75"
+        <path
+          d="M 14,0.5 C 23.8,0.5 24.43,1.06 25.68,2.32 C 26.94,3.57 27.5,4.2 27.5,14 C 27.5,23.8 26.94,24.43 25.68,25.68 C 24.43,26.94 23.8,27.5 14,27.5 C 4.2,27.5 3.57,26.94 2.32,25.68 C 1.06,24.43 0.5,23.8 0.5,14 C 0.5,4.2 1.06,3.57 2.32,2.32 C 3.57,1.06 4.2,0.5 14,0.5 Z"
+          stroke="url(#arc-wm-rim)"
+          stroke-width="1.8"
         />
       </g>
-      <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7.25" stroke="url(#arc-wm-rim)" stroke-width="1" />
     </svg>
   </span>
   <span class="wordmark__text">
@@ -79,18 +85,17 @@
     display: inline-flex;
     inline-size: 28px;
     block-size: 28px;
-    border-radius: 7.5px;
     flex-shrink: 0;
-    box-shadow:
-      0 2px 10px -2px rgba(0, 0, 0, 0.55),
-      0 0 12px -4px rgba(var(--accent-primary-rgb), 0.36);
-    transition: box-shadow 240ms ease;
   }
 
   .wordmark__svg {
     inline-size: 100%;
     block-size: 100%;
     display: block;
+    filter:
+      drop-shadow(0 2px 6px rgba(0, 0, 0, 0.52))
+      drop-shadow(0 0 8px rgba(var(--accent-primary-rgb), 0.30));
+    transition: filter 240ms ease;
   }
 
   .wordmark__text {
@@ -122,20 +127,20 @@
   }
 
   /* Quiet hover response: a soft glow lift, no sweeping shimmer animation. */
-  .wordmark:hover .wordmark__mark {
-    box-shadow:
-      0 2px 12px -2px rgba(0, 0, 0, 0.6),
-      0 0 18px -3px rgba(var(--accent-primary-rgb), 0.52);
+  .wordmark:hover .wordmark__svg {
+    filter:
+      drop-shadow(0 2px 8px rgba(0, 0, 0, 0.58))
+      drop-shadow(0 0 12px rgba(var(--accent-primary-rgb), 0.46));
   }
 
   .wordmark:hover .wordmark__ui {
     filter: drop-shadow(0 0 10px rgba(var(--accent-primary-rgb), 0.44));
   }
 
-  :global([data-theme='light']) .wordmark__mark {
-    box-shadow:
-      0 2px 8px -2px rgba(15, 23, 42, 0.24),
-      0 0 10px -4px rgba(var(--accent-primary-rgb), 0.28);
+  :global([data-theme='light']) .wordmark__svg {
+    filter:
+      drop-shadow(0 2px 5px rgba(15, 23, 42, 0.22))
+      drop-shadow(0 0 6px rgba(var(--accent-primary-rgb), 0.22));
   }
   :global([data-theme='light']) .wordmark__ui {
     filter: none;
@@ -145,10 +150,10 @@
   }
 
   @media (prefers-color-scheme: light) {
-    :global([data-theme='auto']) .wordmark__mark {
-      box-shadow:
-        0 2px 8px -2px rgba(15, 23, 42, 0.24),
-        0 0 10px -4px rgba(var(--accent-primary-rgb), 0.28);
+    :global([data-theme='auto']) .wordmark__svg {
+      filter:
+        drop-shadow(0 2px 5px rgba(15, 23, 42, 0.22))
+        drop-shadow(0 0 6px rgba(var(--accent-primary-rgb), 0.22));
     }
     :global([data-theme='auto']) .wordmark__ui {
       filter: none;
@@ -158,10 +163,10 @@
     }
   }
 
-  :global(.theme-fixed-dark) .wordmark__mark {
-    box-shadow:
-      0 2px 10px -2px rgba(0, 0, 0, 0.55),
-      0 0 12px -4px rgba(var(--accent-primary-rgb), 0.36);
+  :global(.theme-fixed-dark) .wordmark__svg {
+    filter:
+      drop-shadow(0 2px 6px rgba(0, 0, 0, 0.52))
+      drop-shadow(0 0 8px rgba(var(--accent-primary-rgb), 0.30));
   }
   :global(.theme-fixed-dark) .wordmark__ui {
     filter: drop-shadow(0 0 6px rgba(var(--accent-primary-rgb), 0.24));
