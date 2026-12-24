@@ -53,9 +53,9 @@ export class ArcScrollToTop extends DeclaredPropsMixin(LitElement) {
         transform: translateY(12px);
         pointer-events: none;
         transition:
-          opacity var(--transition-fast),
-          transform var(--transition-fast),
-          visibility 0s linear var(--transition-fast),
+          opacity var(--duration-fast) var(--ease-in),
+          transform var(--duration-fast) var(--ease-in),
+          visibility 0s linear var(--duration-fast),
           background var(--transition-fast),
           border-color var(--transition-fast),
           color var(--transition-fast),
@@ -68,8 +68,8 @@ export class ArcScrollToTop extends DeclaredPropsMixin(LitElement) {
         transform: translateY(0);
         pointer-events: auto;
         transition:
-          opacity var(--transition-fast),
-          transform var(--transition-fast),
+          opacity var(--duration-base) var(--ease-out),
+          transform var(--duration-base) var(--ease-out),
           visibility 0s,
           background var(--transition-fast),
           border-color var(--transition-fast),

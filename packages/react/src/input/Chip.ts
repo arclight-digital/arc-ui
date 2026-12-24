@@ -8,6 +8,7 @@ export interface ChipProps {
   selected?: boolean;
   disabled?: boolean;
   value?: string;
+  size?: 'sm' | 'md' | 'lg';
   className?: string;
   style?: React.CSSProperties;
   id?: string;

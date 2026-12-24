@@ -8,6 +8,7 @@ import type { ArcAccordion } from '@arclux/arc-ui/accordion';
 
 export interface AccordionProps {
   multiple?: boolean;
+  onArcToggle?: (e: CustomEvent<{ index: number, open: boolean }>) => void;
   children?: ComponentChildren;
   class?: string;
   id?: string;
@@ -38,7 +39,7 @@ export interface AccordionProps {
 
 const __props = new Set(['multiple']);
 
-export const Accordion = forwardRef<ArcAccordion, AccordionProps>(({ children, ...rest }, forwarded) => {
+export const Accordion = forwardRef<ArcAccordion, AccordionProps>(({ onArcToggle, children, ...rest }, forwarded) => {
   const ref = useRef<ArcAccordion>(null);
   useImperativeHandle(forwarded, () => ref.current as ArcAccordion, []);
   const appliedRef = useRef<Set<string>>(new Set());
@@ -70,5 +71,16 @@ export const Accordion = forwardRef<ArcAccordion, AccordionProps>(({ children, .
       }
     }
   });
+  const handlersRef = useRef<{ onArcToggle?: ((e: CustomEvent<{ index: number, open: boolean }>) => void) | undefined }>({});
+  handlersRef.current = { onArcToggle };
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const listeners: Array<[string, EventListener]> = [
+      ['arc-toggle', (e: Event) => handlersRef.current.onArcToggle?.(e as CustomEvent<{ index: number, open: boolean }>)],
+    ];
+    listeners.forEach(([name, fn]) => el.addEventListener(name, fn));
+    return () => listeners.forEach(([name, fn]) => el.removeEventListener(name, fn));
+  }, []);
   return h('arc-accordion', { ...hostProps, ref }, children);
 });

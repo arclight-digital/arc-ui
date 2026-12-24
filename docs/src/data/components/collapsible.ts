@@ -13,9 +13,9 @@ export const collapsible: ComponentDef = {
 The heading is a \`<button>\` with \`aria-expanded\`, so Enter and Space toggle it. The body is a \`region\` labeled with the heading text. \`open\` is reflected, so you can set it in HTML or change it from code. \`arc-toggle\` fires with \`{ open }\` when the user toggles the section, not when code sets \`open\`.`,
 
   features: [
-    'Height animates with a `grid-template-rows` transition from `0fr` to `1fr`, with no JavaScript measuring',
-    'The chevron at the right of the heading turns 90 degrees when the section opens',
-    'The heading row takes the `--surface-overlay` background on hover and gets an inset focus ring when focused from the keyboard',
+    'Symmetric open and close height animation via `grid-template-rows` paired with a subtle content fade and vertical lift',
+    'Crisp SVG chevron rotates 90 degrees and tints to the accent color when expanded, separated from the body by a subtle glow hairline',
+    'Supports `variant="ghost"` for flush inline disclosures, `disabled` state, and a `meta` slot for trailing badges or counts',
   ],
 
   guidelines: {

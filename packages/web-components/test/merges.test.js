@@ -276,7 +276,7 @@ describe('4.2 merges: the survivor absorbs the capability', () => {
       const success = await render('<arc-alert variant="success">x</arc-alert>');
       const icon = (el) => el.shadowRoot.querySelector('.alert__icon-wrap');
       expect(getComputedStyle(icon(tip)).color).to.equal(getComputedStyle(icon(success)).color);
-      expect(icon(tip).textContent.trim()).to.not.equal(icon(success).textContent.trim());
+      expect(icon(tip).innerHTML.trim()).to.not.equal(icon(success).innerHTML.trim());
     });
 
     it('takes a slotted icon, as arc-callout did', async () => {

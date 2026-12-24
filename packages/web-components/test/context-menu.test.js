@@ -96,9 +96,10 @@ describe('arc-context-menu opening', () => {
     expect(event.composed).to.equal(true);
   });
 
-  it('renders nothing but the slots while closed', async () => {
+  it('keeps the menu hidden and inert while closed', async () => {
     const { el } = await target();
-    expect(menu(el) === null, 'no menu panel until opened').to.equal(true);
+    expect(menu(el).hasAttribute('inert'), 'menu inert until opened').to.equal(true);
+    expect(getComputedStyle(menu(el)).display).to.equal('none');
   });
 
   it('renders one menuitem per non-divider child', async () => {

@@ -75,14 +75,26 @@ export class ArcFileUpload extends DeclaredPropsMixin(FormControlMixin(LitElemen
       }
 
       .upload-icon {
-        font-size: var(--_text-md);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-md);
+        background: var(--surface-overlay);
+        border: 1px solid var(--border-subtle);
         color: var(--text-muted);
-        line-height: var(--glyph-lh);
-        transition: color var(--transition-fast);
+        transition:
+          color var(--transition-fast),
+          border-color var(--transition-fast),
+          transform var(--transition-fast);
       }
 
+      .dropzone:hover .upload-icon,
       .drag-over .upload-icon {
         color: var(--interactive);
+        border-color: var(--accent-primary-border);
+        transform: translateY(-2px);
       }
 
       .upload-text {
@@ -125,9 +137,11 @@ export class ArcFileUpload extends DeclaredPropsMixin(FormControlMixin(LitElemen
       }
 
       .file-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         flex-shrink: 0;
         color: var(--text-muted);
-        font-size: var(--_text-sm);
       }
 
       .file-name {
@@ -145,15 +159,17 @@ export class ArcFileUpload extends DeclaredPropsMixin(FormControlMixin(LitElemen
       }
 
       .file-remove {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         flex-shrink: 0;
         background: none;
         border: none;
         color: var(--text-muted);
         cursor: pointer;
-        font-size: var(--_text-md);
-        padding: 2px calc(var(--space-xs) + 2px); /* cosmetic 2px vertical for tight remove button */
+        width: 24px;
+        height: 24px;
         border-radius: var(--radius-sm);
-        line-height: var(--glyph-lh);
         transition: color var(--transition-fast), background var(--transition-fast);
       }
 
@@ -410,7 +426,12 @@ export class ArcFileUpload extends DeclaredPropsMixin(FormControlMixin(LitElemen
           @dragleave=${this._handleDragLeave}
           @drop=${this._handleDrop}
         >
-          <span class="upload-icon" aria-hidden="true">\u2191</span>
+          <span class="upload-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M10 13V3.5M10 3.5L6.5 7M10 3.5L13.5 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M3.5 13.5V15.5C3.5 16.05 3.95 16.5 4.5 16.5H15.5C16.05 16.5 16.5 16.05 16.5 15.5V13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
           <span class="upload-text">
             Drag & drop files here or <span class="browse-link">browse</span>
           </span>
@@ -455,7 +476,12 @@ export class ArcFileUpload extends DeclaredPropsMixin(FormControlMixin(LitElemen
             ${this.files.map(
               (file, i) => html`
               <div class="file-item" part="file-item" role="listitem">
-                <span class="file-icon" aria-hidden="true">\u{1F4CE}</span>
+                <span class="file-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M10 2H4.5A1.5 1.5 0 003 3.5v9A1.5 1.5 0 004.5 14h7a1.5 1.5 0 001.5-1.5V5L10 2z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+                    <path d="M10 2v3h3" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+                  </svg>
+                </span>
                 <span class="file-name">${file?.name ?? ''}</span>
                 <span class="file-size">${this._formatSize(file?.size ?? 0)}</span>
                 <button
@@ -467,7 +493,7 @@ export class ArcFileUpload extends DeclaredPropsMixin(FormControlMixin(LitElemen
                     this._removeFile(i);
                   }}
                   aria-label="Remove ${file?.name ?? ''}"
-                >&times;</button>
+                ><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
               </div>
             `,
             )}

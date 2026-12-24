@@ -101,31 +101,51 @@
         align-items: center;
         justify-content: center;
         min-height: 100vh;
-        background: var(--surface-primary);
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(var(--accent-primary-rgb), 0.06), rgba(var(--accent-primary-rgb), 0) 55%),
+          var(--surface-primary);
         padding: var(--space-xl) var(--space-lg);
         box-sizing: border-box;
       }
 
-      .arc-auth-shell .auth-shell--centered .logo {
+      .arc-auth-shell .logo {
         margin-bottom: var(--space-xl);
         text-align: center;
       }
 
-      .arc-auth-shell .auth-shell--centered .card {
+      .arc-auth-shell .card {
+        position: relative;
+        overflow: hidden;
         background: var(--surface-raised);
         border: 1px solid var(--border-default);
         border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-overlay);
         padding: var(--space-xl);
         width: 100%;
         max-width: 420px;
         box-sizing: border-box;
       }
 
-      .arc-auth-shell .auth-shell--centered .footer {
+      .arc-auth-shell .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        inset-inline: var(--space-lg);
+        height: 1px;
+        background: var(--divider-glow);
+        opacity: 0.6;
+        pointer-events: none;
+      }
+
+      .arc-auth-shell .footer {
         margin-top: var(--space-lg);
         color: var(--text-muted);
         font-size: var(--_text-sm);
         text-align: center;
+      }
+
+      .arc-auth-shell .is-empty {
+        display: none;
       }
 
       /* Split variant */
@@ -143,30 +163,10 @@
         justify-content: center;
         min-width: 0;
         overflow-wrap: anywhere;
-        background: var(--surface-primary);
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(var(--accent-primary-rgb), 0.05), rgba(var(--accent-primary-rgb), 0) 55%),
+          var(--surface-primary);
         padding: var(--space-xl) var(--space-lg);
-      }
-
-      .arc-auth-shell .auth-shell--split .logo {
-        margin-bottom: var(--space-xl);
-        text-align: center;
-      }
-
-      .arc-auth-shell .auth-shell--split .card {
-        background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-lg);
-        padding: var(--space-xl);
-        width: 100%;
-        max-width: 420px;
-        box-sizing: border-box;
-      }
-
-      .arc-auth-shell .auth-shell--split .footer {
-        margin-top: var(--space-lg);
-        color: var(--text-muted);
-        font-size: var(--_text-sm);
-        text-align: center;
       }
 
       .arc-auth-shell .auth-shell--split .aside-side {
@@ -176,6 +176,7 @@
         min-width: 0;
         overflow-wrap: anywhere;
         background: var(--surface-base);
+        border-inline-start: 1px solid var(--divider);
         padding: var(--space-xl);
       }
 

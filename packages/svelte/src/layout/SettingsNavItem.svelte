@@ -6,6 +6,7 @@
   interface Props {
     href?: string;
     active?: boolean;
+    disabled?: boolean;
     children?: Snippet;
     class?: string;
     id?: string;
@@ -34,7 +35,7 @@
     [key: `on${string}`]: unknown;
   }
 
-  let { href = '', active, children, ...rest }: Props = $props();
+  let { href = '', active, disabled = false, children, ...rest }: Props = $props();
 
   let __el: HTMLElement | undefined = $state();
   function __sync(prop: string, get: () => unknown, reset?: unknown) {
@@ -55,6 +56,6 @@
   __sync('active', () => active);
 </script>
 
-<arc-settings-nav-item {href} bind:this={__el} {...rest}>
+<arc-settings-nav-item {href} {disabled} bind:this={__el} {...rest}>
   {@render children?.()}
 </arc-settings-nav-item>

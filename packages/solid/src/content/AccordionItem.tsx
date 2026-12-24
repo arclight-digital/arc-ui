@@ -6,22 +6,24 @@ import '@arclux/arc-ui/accordion-item';
 
 const __el = dynamic(() => 'arc-accordion-item' as string, { static: true });
 
-export interface AccordionItemProps extends Omit<JSX.HTMLAttributes<HTMLElement>, 'question' | 'children'> {
+export interface AccordionItemProps extends Omit<JSX.HTMLAttributes<HTMLElement>, 'question' | 'open' | 'disabled' | 'children'> {
   question?: string;
+  open?: boolean;
+  disabled?: boolean;
   children?: JSX.Element;
 }
 
 export const AccordionItem: Component<AccordionItemProps> = (props) => {
-  const rest = omit(props, 'question', 'children');
+  const rest = omit(props, 'question', 'open', 'disabled', 'children');
   if (isServer) {
     return (
-      <__el {...rest} question={props.question}>
+      <__el {...rest} question={props.question} open={props.open} disabled={props.disabled}>
         {props.children}
       </__el>
     );
   }
   return (
-    <__el {...rest} prop:question={props.question}>
+    <__el {...rest} prop:question={props.question} prop:open={props.open} prop:disabled={props.disabled}>
       {props.children}
     </__el>
   );

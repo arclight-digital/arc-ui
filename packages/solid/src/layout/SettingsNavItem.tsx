@@ -6,23 +6,24 @@ import '@arclux/arc-ui/settings-nav-item';
 
 const __el = dynamic(() => 'arc-settings-nav-item' as string, { static: true });
 
-export interface SettingsNavItemProps extends Omit<JSX.HTMLAttributes<HTMLElement>, 'href' | 'active' | 'children'> {
+export interface SettingsNavItemProps extends Omit<JSX.HTMLAttributes<HTMLElement>, 'href' | 'active' | 'disabled' | 'children'> {
   href?: string;
   active?: boolean;
+  disabled?: boolean;
   children?: JSX.Element;
 }
 
 export const SettingsNavItem: Component<SettingsNavItemProps> = (props) => {
-  const rest = omit(props, 'href', 'active', 'children');
+  const rest = omit(props, 'href', 'active', 'disabled', 'children');
   if (isServer) {
     return (
-      <__el {...rest} href={props.href} active={props.active}>
+      <__el {...rest} href={props.href} active={props.active} disabled={props.disabled}>
         {props.children}
       </__el>
     );
   }
   return (
-    <__el {...rest} prop:href={props.href} prop:active={props.active}>
+    <__el {...rest} prop:href={props.href} prop:active={props.active} prop:disabled={props.disabled}>
       {props.children}
     </__el>
   );

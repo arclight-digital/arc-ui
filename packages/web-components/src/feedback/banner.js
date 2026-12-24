@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { tokenStyles } from '../shared-styles.js';
 import { statusVars } from '../status-styles.js';
@@ -37,6 +37,7 @@ export class ArcBanner extends DeclaredPropsMixin(LitElement) {
     live: oneOf(['auto', 'off', 'polite', 'assertive']),
     dismissible: flag(false),
     sticky: flag(false),
+    _dismissing: { state: true },
   };
 
   static styles = [
@@ -54,7 +55,29 @@ export class ArcBanner extends DeclaredPropsMixin(LitElement) {
       :host([sticky]) {
         position: sticky;
         top: 0;
-        z-index: 50;
+        z-index: var(--z-sticky);
+      }
+
+      .banner__wrap {
+        display: grid;
+        grid-template-rows: 1fr;
+        opacity: 1;
+        transform: translateY(0);
+        transition:
+          grid-template-rows var(--duration-base) var(--ease-in),
+          opacity var(--duration-fast) var(--ease-in),
+          transform var(--duration-fast) var(--ease-in);
+      }
+
+      .banner__wrap.is-dismissing {
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      .banner__inner {
+        overflow: hidden;
+        min-height: 0;
       }
 
       .banner {
@@ -80,10 +103,11 @@ export class ArcBanner extends DeclaredPropsMixin(LitElement) {
       }
 
       .banner__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         color: var(--_status-color);
         flex-shrink: 0;
-        font-size: var(--_text-md);
-        line-height: var(--glyph-lh);
       }
 
       .banner__message {
@@ -98,21 +122,61 @@ export class ArcBanner extends DeclaredPropsMixin(LitElement) {
       .banner arc-icon-button {
         flex-shrink: 0;
       }
+
+      @media (prefers-reduced-motion: reduce) {
+        .banner__wrap { transition: none; }
+      }
     `,
   ];
 
   constructor() {
     super();
+    this._dismissing = false;
+    this._dismissTimer = 0;
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    clearTimeout(this._dismissTimer);
   }
 
   _dismiss() {
+    if (this._dismissing) return;
     if (
       !this.dispatchEvent(
         new CustomEvent('arc-close', { bubbles: true, composed: true, cancelable: true }),
       )
     )
       return;
-    this.hidden = true;
+    if (
+      typeof matchMedia === 'function' &&
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      this.hidden = true;
+      return;
+    }
+    this._dismissing = true;
+    const finish = () => {
+      if (!this._dismissing) return;
+      this._dismissing = false;
+      this.hidden = true;
+    };
+    const wrap = this.shadowRoot?.querySelector('.banner__wrap');
+    if (!wrap) {
+      finish();
+      return;
+    }
+    clearTimeout(this._dismissTimer);
+    this._dismissTimer = setTimeout(finish, 260);
+    wrap.addEventListener(
+      'transitionend',
+      (e) => {
+        if (e.target !== wrap || e.propertyName !== 'grid-template-rows') return;
+        clearTimeout(this._dismissTimer);
+        finish();
+      },
+      { once: true },
+    );
   }
 
   get _ariaLive() {
@@ -122,20 +186,28 @@ export class ArcBanner extends DeclaredPropsMixin(LitElement) {
   render() {
     return html`
       <div
-        class="banner"
-        role=${ArcBanner.ROLES[this.variant] ?? 'note'}
-        aria-live=${ifDefined(this._ariaLive)}
-        part="base banner"
+        class="banner__wrap ${this._dismissing ? 'is-dismissing' : ''}"
+        ?inert=${this._dismissing}
+        aria-hidden=${this._dismissing ? 'true' : nothing}
       >
-        <span class="banner__icon" aria-hidden="true" part="icon">${getStatusIcon(this.variant)}</span>
-        <span class="banner__message" part="message"><slot></slot></span>
-        ${
-          this.dismissible
-            ? html`
-          <arc-icon-button name="x" label="Dismiss" variant="ghost" size="sm" @click=${this._dismiss} part="dismiss"></arc-icon-button>
-        `
-            : ''
-        }
+        <div class="banner__inner">
+          <div
+            class="banner"
+            role=${ArcBanner.ROLES[this.variant] ?? 'note'}
+            aria-live=${ifDefined(this._ariaLive)}
+            part="base banner"
+          >
+            <span class="banner__icon" aria-hidden="true" part="icon">${getStatusIcon(this.variant)}</span>
+            <span class="banner__message" part="message"><slot></slot></span>
+            ${
+              this.dismissible
+                ? html`
+              <arc-icon-button name="x" label="Dismiss" variant="ghost" size="sm" @click=${this._dismiss} part="dismiss"></arc-icon-button>
+            `
+                : ''
+            }
+          </div>
+        </div>
       </div>
     `;
   }

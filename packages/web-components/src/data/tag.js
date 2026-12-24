@@ -67,7 +67,12 @@ export class ArcTag extends DeclaredPropsMixin(LitElement) {
         border: 1px solid var(--border-default);
         border-radius: var(--radius-full);
         background: var(--surface-hover);
-        transition: box-shadow var(--transition-base), border-color var(--transition-base);
+        transition:
+          box-shadow var(--transition-base),
+          border-color var(--transition-base),
+          background var(--transition-fast),
+          color var(--transition-fast),
+          transform var(--transition-fast);
         line-height: var(--ui-lh);
       }
 

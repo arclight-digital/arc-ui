@@ -36,9 +36,13 @@ declare module '@solidjs/web' {
         multiple?: boolean;
         'prop:multiple'?: boolean;
       };
-      'arc-accordion-item': Omit<ArcBaseAttributes, 'question'> & {
+      'arc-accordion-item': Omit<ArcBaseAttributes, 'question' | 'open' | 'disabled'> & {
         question?: string;
         'prop:question'?: string;
+        open?: boolean;
+        'prop:open'?: boolean;
+        disabled?: boolean;
+        'prop:disabled'?: boolean;
       };
       'arc-activity-heatmap': Omit<ArcBaseAttributes, 'data' | 'end-date' | 'endDate' | 'weeks' | 'week-start' | 'weekStart' | 'max' | 'legend' | 'no-legend'> & {
         data?: Array<{date: string, value: number, label?: string}>;
@@ -191,8 +195,8 @@ declare module '@solidjs/web' {
         'prop:variant'?: 'default' | 'accent';
       };
       'arc-bottom-nav': Omit<ArcBaseAttributes, 'items' | 'value' | 'label'> & {
-        items?: Array<{label: string, icon?: string, value: string}>;
-        'prop:items'?: Array<{label: string, icon?: string, value: string}>;
+        items?: Array<{label: string, icon?: string, value: string, disabled?: boolean}>;
+        'prop:items'?: Array<{label: string, icon?: string, value: string, disabled?: boolean}>;
         value?: string;
         'prop:value'?: string;
         label?: string;
@@ -333,13 +337,15 @@ declare module '@solidjs/web' {
         value?: string;
         'prop:value'?: string;
       };
-      'arc-chip': Omit<ArcBaseAttributes, 'selected' | 'disabled' | 'value'> & {
+      'arc-chip': Omit<ArcBaseAttributes, 'selected' | 'disabled' | 'value' | 'size'> & {
         selected?: boolean;
         'prop:selected'?: boolean;
         disabled?: boolean;
         'prop:disabled'?: boolean;
         value?: string;
         'prop:value'?: string;
+        size?: 'sm' | 'md' | 'lg';
+        'prop:size'?: 'sm' | 'md' | 'lg';
       };
       'arc-clock': Omit<ArcBaseAttributes, 'variant' | 'timezone' | 'label' | 'show-seconds' | 'showSeconds' | 'hour12' | 'show-timezone' | 'showTimezone'> & {
         variant?: 'digital' | 'analog';
@@ -392,11 +398,15 @@ declare module '@solidjs/web' {
         label?: string;
         'prop:label'?: string;
       };
-      'arc-collapsible': Omit<ArcBaseAttributes, 'open' | 'heading'> & {
+      'arc-collapsible': Omit<ArcBaseAttributes, 'open' | 'heading' | 'disabled' | 'variant'> & {
         open?: boolean;
         'prop:open'?: boolean;
         heading?: string;
         'prop:heading'?: string;
+        disabled?: boolean;
+        'prop:disabled'?: boolean;
+        variant?: 'default' | 'ghost';
+        'prop:variant'?: 'default' | 'ghost';
       };
       'arc-color-picker': Omit<ArcBaseAttributes, 'required' | 'readonly' | 'size' | 'value' | 'name' | 'presets' | 'disabled' | 'label'> & {
         required?: boolean;
@@ -442,7 +452,7 @@ declare module '@solidjs/web' {
         disabled?: boolean;
         'prop:disabled'?: boolean;
       };
-      'arc-command-bar': Omit<ArcBaseAttributes, 'placeholder' | 'value' | 'icon' | 'label'> & {
+      'arc-command-bar': Omit<ArcBaseAttributes, 'placeholder' | 'value' | 'icon' | 'label' | 'disabled'> & {
         placeholder?: string;
         'prop:placeholder'?: string;
         value?: string;
@@ -451,6 +461,8 @@ declare module '@solidjs/web' {
         'prop:icon'?: string;
         label?: string;
         'prop:label'?: string;
+        disabled?: boolean;
+        'prop:disabled'?: boolean;
       };
       'arc-command-group': Omit<ArcBaseAttributes, 'heading'> & {
         heading?: string;
@@ -1517,8 +1529,8 @@ declare module '@solidjs/web' {
         'prop:orientation'?: 'vertical' | 'horizontal';
       };
       'arc-rail': Omit<ArcBaseAttributes, 'items' | 'value' | 'expanded' | 'label'> & {
-        items?: Array<{icon: string, label: string, value: string}>;
-        'prop:items'?: Array<{icon: string, label: string, value: string}>;
+        items?: Array<{icon: string, label: string, value: string, disabled?: boolean}>;
+        'prop:items'?: Array<{icon: string, label: string, value: string, disabled?: boolean}>;
         value?: string;
         'prop:value'?: string;
         expanded?: boolean;
@@ -1697,11 +1709,13 @@ declare module '@solidjs/web' {
         sections?: boolean;
         'prop:sections'?: boolean;
       };
-      'arc-settings-nav-item': Omit<ArcBaseAttributes, 'href' | 'active'> & {
+      'arc-settings-nav-item': Omit<ArcBaseAttributes, 'href' | 'active' | 'disabled'> & {
         href?: string;
         'prop:href'?: string;
         active?: boolean;
         'prop:active'?: boolean;
+        disabled?: boolean;
+        'prop:disabled'?: boolean;
       };
       'arc-sheet': Omit<ArcBaseAttributes, 'open' | 'side' | 'heading' | 'modal' | 'snap-points' | 'snapPoints' | 'snap' | 'persistent' | 'no-modal'> & {
         open?: boolean;

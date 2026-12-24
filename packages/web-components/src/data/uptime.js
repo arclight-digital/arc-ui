@@ -121,7 +121,7 @@ export class ArcUptime extends DeclaredPropsMixin(LitElement) {
         position: absolute;
         bottom: calc(100% + var(--space-xs));
         z-index: var(--z-tooltip);
-        display: flex;
+        display: none;
         flex-direction: column;
         background: var(--surface-overlay);
         border: 1px solid var(--border-default);
@@ -131,6 +131,10 @@ export class ArcUptime extends DeclaredPropsMixin(LitElement) {
         pointer-events: none;
         box-shadow: var(--shadow-overlay);
         overflow: hidden;
+      }
+
+      .uptime__detail.is-visible {
+        display: flex;
       }
 
       /* The house tooltip hairline. */
@@ -192,6 +196,7 @@ export class ArcUptime extends DeclaredPropsMixin(LitElement) {
     this.endLabel = '';
     this.summary = true;
     this._activeIndex = null;
+    this._lastDetail = null;
     // The anchor is the hovered tick, not the track: the bubble belongs over
     // the interval it describes.
     this._position = new PositionController(this, {
@@ -206,6 +211,7 @@ export class ArcUptime extends DeclaredPropsMixin(LitElement) {
   willUpdate(changed) {
     if (changed.has('data')) {
       this._activeIndex = null;
+      this._lastDetail = null;
     }
   }
 
@@ -368,20 +374,26 @@ export class ArcUptime extends DeclaredPropsMixin(LitElement) {
             ></span>
           `,
           )}
-          ${
-            detail
-              ? html`
-            <div
-              class="uptime__detail is-visible"
-              part="detail"
-              aria-hidden="true"
-            >
-              <span class="uptime__detail-label">${detail.label}</span>
-              <span class="uptime__detail-status status--${active.status}">${detail.status}</span>
-            </div>
-          `
-              : nothing
-          }
+          ${(() => {
+            if (detail) this._lastDetail = { ...detail, statusKey: active.status };
+            const shown = detail ? { ...detail, statusKey: active.status } : this._lastDetail;
+            return html`
+              <div
+                class="uptime__detail ${detail ? 'is-visible' : ''}"
+                part="detail"
+                aria-hidden="true"
+              >
+                ${
+                  shown
+                    ? html`
+                      <span class="uptime__detail-label">${shown.label}</span>
+                      <span class="uptime__detail-status status--${shown.statusKey}">${shown.status}</span>
+                    `
+                    : nothing
+                }
+              </div>
+            `;
+          })()}
         </div>
         ${
           this.startLabel || this.endLabel

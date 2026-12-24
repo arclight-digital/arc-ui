@@ -155,6 +155,7 @@ const NO_SECOND_PATH = {
     'opens from a contextmenu event on a separate target, not from a click on itself',
   'arc-search': 'the panel opens on typing, so there is no click path to compare',
   'arc-collapsible': 'a disclosure: the heading click is the only path there is',
+  'arc-accordion-item': 'a disclosure data child read by arc-accordion',
   'arc-sidebar-section': 'a disclosure: the heading click is the only path there is',
   'arc-float-bar': 'visibility tracks a selection, not a trigger',
 };

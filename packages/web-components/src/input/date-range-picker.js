@@ -137,8 +137,10 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
       .calendar-icon {
         position: absolute;
         inset-inline-end: var(--space-sm);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         color: var(--text-muted);
-        font-size: var(--_text-sm);
         pointer-events: none;
       }
 
@@ -155,12 +157,32 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
         padding: var(--space-sm);
         width: max-content;
         max-width: min(720px, calc(100vw - var(--space-lg)));
-        animation: dropdown-in var(--transition-fast);
+        display: none;
+        opacity: 0;
+        transform: translateY(-4px);
+        transition:
+          opacity var(--duration-fast) var(--ease-in),
+          transform var(--duration-fast) var(--ease-in),
+          display var(--duration-fast) var(--ease-in);
+        transition-behavior: allow-discrete;
       }
 
-      @keyframes dropdown-in {
-        from { opacity: 0; transform: translateY(-4px); }
-        to { opacity: 1; transform: translateY(0); }
+      :host([open]) .dropdown {
+        display: block;
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity var(--duration-fast) var(--ease-out),
+          transform var(--duration-fast) var(--ease-out),
+          display var(--duration-fast) var(--ease-out);
+        transition-behavior: allow-discrete;
+      }
+
+      @starting-style {
+        :host([open]) .dropdown {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
       }
 
       .layout {
@@ -216,14 +238,15 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
       }
 
       .nav-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         background: none;
         border: none;
         color: var(--text-secondary);
         cursor: pointer;
-        font-size: var(--_text-md);
-        padding: var(--space-xs) var(--space-sm);
+        padding: var(--space-xs);
         border-radius: var(--radius-sm);
-        line-height: var(--glyph-lh);
         transition: color var(--transition-fast), background var(--transition-fast);
       }
 
@@ -368,11 +391,13 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .dropdown { animation: none; }
-        .day, .preset, .nav-btn, input { transition: none; }
+        .dropdown, .day, .preset, .nav-btn, input { transition: none; }
       }
     `,
-    managedPanelStyles('dropdown', { animate: false }),
+    managedPanelStyles('dropdown', {
+      closedTransform: 'translateY(-4px)',
+      duration: 'var(--duration-fast)',
+    }),
   ];
 
   constructor() {
@@ -392,6 +417,7 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
     this._previewIso = null;
     this._announcement = '';
     this._savedRange = null;
+    this._hasOpened = false;
 
     this._dismiss = new DismissController(this, {
       onDismiss: () => {
@@ -480,6 +506,7 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
     if (changed.has('readonly') && this.readonly && this.open) {
       this.open = false;
     }
+    if (this.open) this._hasOpened = true;
     if (!changed.has('open')) return;
 
     if (!this.open) {
@@ -924,15 +951,20 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
             @click=${this._toggleDropdown}
             @keydown=${this._onInputKeydown}
           />
-          <span class="calendar-icon" aria-hidden="true">\u{1F4C5}</span>
+          <span class="calendar-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M5 1.75v2.5M11 1.75v2.5M2 6.5h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </span>
         </div>
 
         <div class="sr-only" role="status" aria-live="polite">${this._announcement}</div>
 
-        ${
-          this.open
-            ? html`
-          <div class="dropdown" part="panel" role="dialog" aria-label="Date range picker">
+        <div class="dropdown" part="panel" role="dialog" aria-label="Date range picker" ?inert=${!this.open}>
+          ${
+            this.open || this._hasOpened
+              ? html`
             <div class="layout">
               ${
                 hasPresets
@@ -952,18 +984,26 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
 
               <div class="calendars">
                 <div class="calendar-header" part="header">
-                  <button class="nav-btn" type="button" @click=${this._prevMonth} aria-label="Previous month">‹</button>
-                  <button class="nav-btn" type="button" @click=${this._nextMonth} aria-label="Next month">›</button>
+                  <button class="nav-btn" type="button" @click=${this._prevMonth} aria-label="Previous month">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M10 4L6 8l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <button class="nav-btn" type="button" @click=${this._nextMonth} aria-label="Next month">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
                 </div>
                 <div class="panels">
                   ${panels.map((p) => this._renderPanel(p, tabStopIso, range, monthsLong, weekdays))}
                 </div>
               </div>
             </div>
-          </div>
-        `
-            : ''
-        }
+          `
+              : ''
+          }
+        </div>
       </div>
     `;
   }

@@ -5,9 +5,14 @@ import { computed } from 'vue';
 
 defineOptions({ name: 'AccordionItem' });
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   question?: string;
-}>();
+  open?: boolean | undefined;
+  disabled?: boolean | undefined;
+}>(), {
+  open: undefined,
+  disabled: undefined,
+});
 
 const __attrs = computed(() => {
   const out: Record<string, unknown> = {};

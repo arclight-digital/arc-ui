@@ -19,10 +19,10 @@ function _booleanAttr(v: boolean | string | null | undefined): boolean | undefin
 export class Rail {
   private readonly _el: ArcRail = inject(ElementRef).nativeElement;
 
-  @Input() set items(value: Array<{icon: string, label: string, value: string}>) {
+  @Input() set items(value: Array<{icon: string, label: string, value: string, disabled?: boolean}>) {
     this._el.items = value;
   }
-  get items(): Array<{icon: string, label: string, value: string}> {
+  get items(): Array<{icon: string, label: string, value: string, disabled?: boolean}> {
     return this._el.items;
   }
 

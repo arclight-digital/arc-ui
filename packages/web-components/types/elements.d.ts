@@ -3,6 +3,7 @@ import { LitElement } from 'lit';
 
 /**
  * `<arc-accordion>`
+ * Events: arc-toggle
  */
 export declare class ArcAccordion extends LitElement {
   /** When true, allows multiple accordion panels to be open simultaneously. When false (default), opening one panel closes any other open panel. @default false */
@@ -17,6 +18,10 @@ export declare class ArcAccordionItem extends LitElement {
   readonly answer: string;
   /** The heading text displayed on the trigger button. Should be a concise, scannable label or question. @default '' */
   question: string;
+  /** When true, starts this section expanded inside its parent Accordion. @default false */
+  open: boolean;
+  /** Prevents toggling this section and dims its trigger row. @default false */
+  disabled: boolean;
 }
 
 /**
@@ -237,7 +242,7 @@ export declare class ArcBlockquote extends LitElement {
  */
 export declare class ArcBottomNav extends LitElement {
   /** Array of navigation items, each with a label, icon name, and value identifier. @default [] */
-  items: Array<{label: string, icon?: string, value: string}>;
+  items: Array<{label: string, icon?: string, value: string, disabled?: boolean}>;
   /** The value of the currently active item. Controls which item is highlighted. @default '' */
   value: string;
   /** Accessible name for the bottom navigation landmark. @default 'Bottom navigation' */
@@ -444,6 +449,8 @@ export declare class ArcChip extends LitElement {
   selected: boolean;
   /** Disables interaction, reducing opacity to 40% and blocking pointer events. @default false */
   disabled: boolean;
+  /** Controls the chip size, forwarded to the inner `arc-tag`. @default 'md' */
+  size: 'sm' | 'md' | 'lg';
   /** Forward focus to the interactive chip element. */
   focus(options?: FocusOptions): void;
 }
@@ -517,6 +524,10 @@ export declare class ArcCollapsible extends LitElement {
   heading: string;
   /** Controls whether the content is visible. Reflected as an attribute and toggleable by clicking the heading. @default false */
   open: boolean;
+  /** Disables toggling and dims the disclosure row. @default false */
+  disabled: boolean;
+  /** Visual surface treatment. Default renders a bordered raised container; ghost renders a flush inline disclosure. @default 'default' */
+  variant: 'default' | 'ghost';
 }
 
 /**
@@ -608,6 +619,8 @@ export declare class ArcCommandBar extends LitElement {
   icon: string;
   /** Accessible name for the input, applied as `aria-label`. Defaults to "Search". A placeholder is not a name: it is announced inconsistently and disappears the moment the user types. @default '' */
   label: string;
+  /** Disables the search input and dims the bar. @default false */
+  disabled: boolean;
   /** Focus the search input inside the command bar. */
   focus(options?: FocusOptions): void;
 }
@@ -2229,12 +2242,12 @@ export declare class ArcRadioGroup extends LitElement {
  */
 export declare class ArcRail extends LitElement {
   /** Array of navigation items, each with an icon name, text label, and value identifier. @default [] */
-  items: Array<{icon: string, label: string, value: string}>;
+  items: Array<{icon: string, label: string, value: string, disabled?: boolean}>;
   /** The value of the currently active item. Controls which icon receives the accent glow. @default '' */
   value: string;
   /** Accessible name for the rail navigation landmark. @default 'Rail navigation' */
   label: string;
-  /** When true, the Rail widens to show text labels beside each icon. Can be toggled on hover or set permanently. @default false */
+  /** When true, the Rail widens smoothly to show text labels beside each icon. @default false */
   expanded: boolean;
 }
 
@@ -2507,6 +2520,8 @@ export declare class ArcSettingsNavItem extends LitElement {
   href: string;
   /** Whether this is the current section. Managed by the parent layout from the URL hash; set it yourself when the layout is not in charge of routing. @default false */
   active: boolean;
+  /** Disables navigation and dims the item. @default false */
+  disabled: boolean;
 }
 
 /**
@@ -3707,6 +3722,6 @@ declare global {
     'arc-strength-change': CustomEvent<{ score: number }>;
     'arc-stuck': CustomEvent<{ stuck: boolean }>;
     'arc-submit': CustomEvent<{ value: string }> | CustomEvent<{ values: Record<string, unknown>, formData: FormData, valid: boolean }>;
-    'arc-toggle': CustomEvent<{ expanded: boolean }> | CustomEvent<{ item: { label: string, icon: string }, path: string[], expanded: boolean }> | CustomEvent<{ open: boolean }> | CustomEvent<{ path: string[], expanded: boolean }> | CustomEvent<{ value: boolean }>;
+    'arc-toggle': CustomEvent<{ expanded: boolean }> | CustomEvent<{ index: number, open: boolean }> | CustomEvent<{ item: { label: string, icon: string }, path: string[], expanded: boolean }> | CustomEvent<{ open: boolean }> | CustomEvent<{ path: string[], expanded: boolean }> | CustomEvent<{ value: boolean }>;
   }
 }

@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
+import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
 
 /**
@@ -25,6 +26,8 @@ import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
 export class ArcAuthShell extends DeclaredPropsMixin(LitElement) {
   static properties = {
     variant: oneOf(['centered', 'split']),
+    _hasLogo: { state: true },
+    _hasFooter: { state: true },
   };
 
   static styles = [
@@ -42,31 +45,51 @@ export class ArcAuthShell extends DeclaredPropsMixin(LitElement) {
         align-items: center;
         justify-content: center;
         min-height: 100vh;
-        background: var(--surface-primary);
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(var(--accent-primary-rgb), 0.06), rgba(var(--accent-primary-rgb), 0) 55%),
+          var(--surface-primary);
         padding: var(--space-xl) var(--space-lg);
         box-sizing: border-box;
       }
 
-      .auth-shell--centered .logo {
+      .logo {
         margin-bottom: var(--space-xl);
         text-align: center;
       }
 
-      .auth-shell--centered .card {
+      .card {
+        position: relative;
+        overflow: hidden;
         background: var(--surface-raised);
         border: 1px solid var(--border-default);
         border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-overlay);
         padding: var(--space-xl);
         width: 100%;
         max-width: 420px;
         box-sizing: border-box;
       }
 
-      .auth-shell--centered .footer {
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        inset-inline: var(--space-lg);
+        height: 1px;
+        background: var(--divider-glow);
+        opacity: 0.6;
+        pointer-events: none;
+      }
+
+      .footer {
         margin-top: var(--space-lg);
         color: var(--text-muted);
         font-size: var(--_text-sm);
         text-align: center;
+      }
+
+      .is-empty {
+        display: none;
       }
 
       /* Split variant */
@@ -84,30 +107,10 @@ export class ArcAuthShell extends DeclaredPropsMixin(LitElement) {
         justify-content: center;
         min-width: 0;
         overflow-wrap: anywhere;
-        background: var(--surface-primary);
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(var(--accent-primary-rgb), 0.05), rgba(var(--accent-primary-rgb), 0) 55%),
+          var(--surface-primary);
         padding: var(--space-xl) var(--space-lg);
-      }
-
-      .auth-shell--split .logo {
-        margin-bottom: var(--space-xl);
-        text-align: center;
-      }
-
-      .auth-shell--split .card {
-        background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-lg);
-        padding: var(--space-xl);
-        width: 100%;
-        max-width: 420px;
-        box-sizing: border-box;
-      }
-
-      .auth-shell--split .footer {
-        margin-top: var(--space-lg);
-        color: var(--text-muted);
-        font-size: var(--_text-sm);
-        text-align: center;
       }
 
       .auth-shell--split .aside-side {
@@ -117,6 +120,7 @@ export class ArcAuthShell extends DeclaredPropsMixin(LitElement) {
         min-width: 0;
         overflow-wrap: anywhere;
         background: var(--surface-base);
+        border-inline-start: 1px solid var(--divider);
         padding: var(--space-xl);
       }
 
@@ -132,8 +136,32 @@ export class ArcAuthShell extends DeclaredPropsMixin(LitElement) {
     `,
   ];
 
+  /** @internal Slots read on the server and before hydration; see ssr.js. */
+  static slotReaders = { logo: '_onLogoSlotChange', footer: '_onFooterSlotChange' };
+
   constructor() {
     super();
+    this._hasLogo = false;
+    this._hasFooter = false;
+  }
+
+  _hasSlotContent(slot) {
+    return slot
+      .assignedNodes({ flatten: true })
+      .some((n) => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim().length > 0));
+  }
+
+  _onLogoSlotChange(e) {
+    this._hasLogo = this._hasSlotContent(e.target);
+  }
+
+  _onFooterSlotChange(e) {
+    this._hasFooter = this._hasSlotContent(e.target);
+  }
+
+  /** The slotchange DSD swallows. See shared/hydrate-slots.js. */
+  firstUpdated() {
+    hydrateSlots(this);
   }
 
   render() {
@@ -141,14 +169,14 @@ export class ArcAuthShell extends DeclaredPropsMixin(LitElement) {
       return html`
         <div class="auth-shell--split" part="base shell">
           <div class="form-side" part="form-side">
-            <div class="logo" part="logo">
-              <slot name="logo"></slot>
+            <div class="logo ${this._hasLogo ? '' : 'is-empty'}" part="logo">
+              <slot name="logo" @slotchange=${this._onLogoSlotChange}></slot>
             </div>
             <div class="card" part="card">
               <slot></slot>
             </div>
-            <div class="footer" part="footer">
-              <slot name="footer"></slot>
+            <div class="footer ${this._hasFooter ? '' : 'is-empty'}" part="footer">
+              <slot name="footer" @slotchange=${this._onFooterSlotChange}></slot>
             </div>
           </div>
           <div class="aside-side" part="aside">
@@ -160,14 +188,14 @@ export class ArcAuthShell extends DeclaredPropsMixin(LitElement) {
 
     return html`
       <div class="auth-shell--centered" part="base shell">
-        <div class="logo" part="logo">
-          <slot name="logo"></slot>
+        <div class="logo ${this._hasLogo ? '' : 'is-empty'}" part="logo">
+          <slot name="logo" @slotchange=${this._onLogoSlotChange}></slot>
         </div>
         <div class="card" part="card">
           <slot></slot>
         </div>
-        <div class="footer" part="footer">
-          <slot name="footer"></slot>
+        <div class="footer ${this._hasFooter ? '' : 'is-empty'}" part="footer">
+          <slot name="footer" @slotchange=${this._onFooterSlotChange}></slot>
         </div>
       </div>
     `;

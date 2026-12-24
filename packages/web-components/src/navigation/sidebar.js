@@ -75,10 +75,14 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
         overflow-x: hidden;
         scrollbar-width: thin;
         scrollbar-color: var(--border-default) transparent;
+        transition: width var(--duration-base) var(--ease-out);
       }
 
-      :host([collapsed]) { width: 0; overflow: hidden; }
-      :host([collapsed]) .sidebar { visibility: hidden; }
+      :host([collapsed]) {
+        width: 0;
+        overflow: hidden;
+        transition: width var(--duration-fast) var(--ease-in);
+      }
 
       .sidebar {
         display: flex;
@@ -87,6 +91,19 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
         padding: var(--space-lg);
         position: relative;
         box-sizing: border-box;
+        opacity: 1;
+        visibility: visible;
+        transition:
+          opacity var(--duration-fast) var(--ease-out),
+          visibility 0s;
+      }
+
+      :host([collapsed]) .sidebar {
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity var(--duration-fast) var(--ease-in),
+          visibility 0s linear var(--duration-fast);
       }
 
       /* Ambient glow: faint accent bleed from the inner edge */
@@ -233,7 +250,7 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
       .sidebar__chevron {
         color: var(--text-ghost);
         flex-shrink: 0;
-        transition: transform var(--transition-fast);
+        transition: transform var(--duration-base) var(--ease-out);
         -webkit-text-fill-color: unset;
       }
 
@@ -248,17 +265,39 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
          active. A left edge that tracks the current item is banned outright:
          the active row says "here" with tint and accent text, as everywhere
          else in the system. */
+      .sidebar__collapse {
+        display: grid;
+        grid-template-rows: 1fr;
+        visibility: visible;
+        transition:
+          grid-template-rows var(--duration-base) var(--ease-out),
+          visibility 0s;
+      }
+
+      .sidebar__collapse--closed {
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        transition:
+          grid-template-rows var(--duration-fast) var(--ease-in),
+          visibility 0s linear var(--duration-fast);
+      }
+
       .sidebar__links {
         display: flex;
         flex-direction: column;
         gap: 1px;
+        min-height: 0;
+        overflow: hidden;
         margin-inline-start: var(--space-sm);
         padding-inline-start: var(--space-sm);
         border-inline-start: 1px solid var(--divider);
+        opacity: 1;
+        transition: opacity var(--duration-base) var(--ease-out);
       }
 
-      .sidebar__links--hidden {
-        display: none;
+      .sidebar__collapse--closed .sidebar__links {
+        opacity: 0;
+        transition: opacity var(--duration-fast) var(--ease-in);
       }
 
       /* ── Link ── */
@@ -393,6 +432,16 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
         white-space: nowrap;
         border: 0;
       }
+
+      @media (prefers-reduced-motion: reduce) {
+        :host,
+        .sidebar,
+        .sidebar__chevron,
+        .sidebar__collapse,
+        .sidebar__links {
+          transition: none;
+        }
+      }
     `,
   ];
 
@@ -512,15 +561,21 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
                     </div>`
                   : ''
               }
-              <div id=${sectionId} class="sidebar__links ${!isOpen && isCollapsible ? 'sidebar__links--hidden' : ''}" part="links">
-                ${links.map((link) => {
-                  const level = link.level || 0;
-                  const href = link.resolvedHref || '';
-                  const safeHref = href ? sanitizeUrl(href) : '';
-                  const isCurrent = Boolean(
-                    (this.active && href && this.active === href) || link.active,
-                  );
-                  return html`
+              <div
+                id=${sectionId}
+                class="sidebar__collapse ${!isOpen && isCollapsible ? 'sidebar__collapse--closed' : ''}"
+                ?inert=${!isOpen && isCollapsible}
+                aria-hidden=${!isOpen && isCollapsible ? 'true' : nothing}
+              >
+                <div class="sidebar__links" part="links">
+                  ${links.map((link) => {
+                    const level = link.level || 0;
+                    const href = link.resolvedHref || '';
+                    const safeHref = href ? sanitizeUrl(href) : '';
+                    const isCurrent = Boolean(
+                      (this.active && href && this.active === href) || link.active,
+                    );
+                    return html`
                   <a
                     class="sidebar__link ${level > 0 ? 'sidebar__link--nested' : ''}"
                     href=${safeHref || nothing}
@@ -558,7 +613,8 @@ export class ArcSidebar extends DeclaredPropsMixin(LitElement) {
                     }
                   </a>
                 `;
-                })}
+                  })}
+                </div>
               </div>
             </div>
           `;

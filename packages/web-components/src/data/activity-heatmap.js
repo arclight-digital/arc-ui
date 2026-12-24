@@ -205,7 +205,7 @@ export class ArcActivityHeatmap extends DeclaredPropsMixin(LitElement) {
         position: absolute;
         bottom: calc(100% + var(--space-xs));
         z-index: var(--z-tooltip);
-        display: flex;
+        display: none;
         flex-direction: column;
         background: var(--surface-overlay);
         border: 1px solid var(--border-default);
@@ -215,6 +215,10 @@ export class ArcActivityHeatmap extends DeclaredPropsMixin(LitElement) {
         pointer-events: none;
         box-shadow: var(--shadow-overlay);
         overflow: hidden;
+      }
+
+      .heatmap__detail.is-visible {
+        display: flex;
       }
 
       /* The house tooltip hairline. */
@@ -290,6 +294,7 @@ export class ArcActivityHeatmap extends DeclaredPropsMixin(LitElement) {
     this.weekStart = 'sunday';
     this.legend = true;
     this._activeIndex = null;
+    this._lastDetail = null;
     // Null until firstUpdated; the clock is off limits until then. See
     // _resolveEndEpoch.
     this._today = null;
@@ -315,6 +320,7 @@ export class ArcActivityHeatmap extends DeclaredPropsMixin(LitElement) {
       changed.has('weekStart')
     ) {
       this._activeIndex = null;
+      this._lastDetail = null;
     }
   }
 
@@ -627,20 +633,26 @@ export class ArcActivityHeatmap extends DeclaredPropsMixin(LitElement) {
             ></span>
           `,
           )}
-          ${
-            detail
-              ? html`
-            <div
-              class="heatmap__detail is-visible"
-              part="detail"
-              aria-hidden="true"
-            >
-              <span class="heatmap__detail-date">${detail.date}</span>
-              <span class="heatmap__detail-value ${detail.empty ? 'heatmap__detail-value--empty' : ''}">${detail.value}</span>
-            </div>
-          `
-              : nothing
-          }
+          ${(() => {
+            if (detail) this._lastDetail = detail;
+            const shown = detail || this._lastDetail;
+            return html`
+              <div
+                class="heatmap__detail ${detail ? 'is-visible' : ''}"
+                part="detail"
+                aria-hidden="true"
+              >
+                ${
+                  shown
+                    ? html`
+                      <span class="heatmap__detail-date">${shown.date}</span>
+                      <span class="heatmap__detail-value ${shown.empty ? 'heatmap__detail-value--empty' : ''}">${shown.value}</span>
+                    `
+                    : nothing
+                }
+              </div>
+            `;
+          })()}
         </div>
         ${
           this.legend

@@ -3,7 +3,7 @@
   import '@arclux/arc-ui/bottom-nav';
 
   interface Props {
-    items?: Array<{label: string, icon?: string, value: string}>;
+    items?: Array<{label: string, icon?: string, value: string, disabled?: boolean}>;
     value?: string;
     label?: string;
     'onarc-change'?: (e: CustomEvent<{ value: string }>) => void;

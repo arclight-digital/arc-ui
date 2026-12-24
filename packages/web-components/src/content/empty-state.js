@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
+import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
 
 /**
@@ -24,6 +25,8 @@ export class ArcEmptyState extends DeclaredPropsMixin(LitElement) {
     heading: { type: String },
     description: { type: String },
     announce: flag(false),
+    _hasIcon: { state: true },
+    _hasActions: { state: true },
   };
 
   static styles = [
@@ -39,17 +42,31 @@ export class ArcEmptyState extends DeclaredPropsMixin(LitElement) {
         padding: var(--space-2xl) var(--space-xl);
         border: 1px dashed var(--border-default);
         border-radius: var(--radius-lg);
-        background: var(--surface-raised);
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(var(--accent-primary-rgb), 0.045), rgba(var(--accent-primary-rgb), 0) 65%),
+          var(--surface-raised);
       }
 
       .empty__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
         margin-bottom: var(--space-lg);
-        color: var(--text-ghost);
-        font-size: 40px; /* icon size, not text */
+        border-radius: var(--radius-lg);
+        background: var(--surface-overlay);
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 0 24px rgba(var(--accent-primary-rgb), 0.08);
+        color: var(--text-muted);
+      }
+
+      .empty__icon--empty {
+        display: none;
       }
 
       .empty__heading {
-        margin: 0 0 var(--space-sm);
+        margin: 0 0 var(--space-xs);
         font-family: var(--font-body);
         font-size: var(--heading-size);
         font-weight: var(--heading-weight);
@@ -57,7 +74,7 @@ export class ArcEmptyState extends DeclaredPropsMixin(LitElement) {
       }
 
       .empty__desc {
-        margin: 0 0 var(--space-lg);
+        margin: 0;
         font-family: var(--font-body);
         font-size: var(--body-size);
         line-height: var(--body-lh);
@@ -67,15 +84,46 @@ export class ArcEmptyState extends DeclaredPropsMixin(LitElement) {
 
       .empty__actions {
         display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
         gap: var(--space-sm);
+        margin-top: var(--space-lg);
+      }
+
+      .empty__actions--empty {
+        display: none;
       }
     `,
   ];
+
+  /** @internal Slots read on the server and before hydration; see ssr.js. */
+  static slotReaders = { icon: '_onIconSlotChange', actions: '_onActionsSlotChange' };
 
   constructor() {
     super();
     this.heading = '';
     this.description = '';
+    this._hasIcon = false;
+    this._hasActions = false;
+  }
+
+  _hasSlotContent(slot) {
+    return slot
+      .assignedNodes({ flatten: true })
+      .some((n) => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim().length > 0));
+  }
+
+  _onIconSlotChange(e) {
+    this._hasIcon = this._hasSlotContent(e.target);
+  }
+
+  _onActionsSlotChange(e) {
+    this._hasActions = this._hasSlotContent(e.target);
+  }
+
+  /** The slotchange DSD swallows. See shared/hydrate-slots.js. */
+  firstUpdated() {
+    hydrateSlots(this);
   }
 
   /**
@@ -85,13 +133,13 @@ export class ArcEmptyState extends DeclaredPropsMixin(LitElement) {
   render() {
     return html`
       <div class="empty" part="base container" role=${this.announce ? 'status' : nothing}>
-        <div class="empty__icon" part="icon" aria-hidden="true">
-          <slot name="icon"></slot>
+        <div class="empty__icon ${this._hasIcon ? '' : 'empty__icon--empty'}" part="icon" aria-hidden="true">
+          <slot name="icon" @slotchange=${this._onIconSlotChange}></slot>
         </div>
         ${this.heading ? html`<h3 class="empty__heading" part="heading">${this.heading}</h3>` : ''}
         ${this.description ? html`<p class="empty__desc" part="description">${this.description}</p>` : ''}
-        <div class="empty__actions" part="actions">
-          <slot name="actions"></slot>
+        <div class="empty__actions ${this._hasActions ? '' : 'empty__actions--empty'}" part="actions">
+          <slot name="actions" @slotchange=${this._onActionsSlotChange}></slot>
         </div>
       </div>
     `;

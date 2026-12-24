@@ -6,12 +6,15 @@ import type { ArcCommandBar } from '@arclux/arc-ui/command-bar';
 
 defineOptions({ name: 'CommandBar' });
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   placeholder?: string;
   value?: string;
   icon?: string;
   label?: string;
-}>();
+  disabled?: boolean | undefined;
+}>(), {
+  disabled: undefined,
+});
 
 const __attrs = computed(() => {
   const out: Record<string, unknown> = {};

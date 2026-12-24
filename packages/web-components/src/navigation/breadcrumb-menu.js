@@ -99,6 +99,11 @@ export class ArcBreadcrumbMenu extends DeclaredPropsMixin(LitElement) {
         user-select: none;
       }
 
+      @keyframes breadcrumb-dropdown-in {
+        from { opacity: 0; transform: translateY(-4px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
       .breadcrumb-menu__dropdown {
         position: absolute;
         top: 100%;
@@ -116,6 +121,13 @@ export class ArcBreadcrumbMenu extends DeclaredPropsMixin(LitElement) {
         min-width: 160px;
         max-width: var(--menu-max-width, min(420px, calc(100vw - 2 * var(--space-md))));
         z-index: var(--z-dropdown);
+        animation: breadcrumb-dropdown-in var(--duration-fast) var(--ease-out);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .breadcrumb-menu__dropdown {
+          animation: none;
+        }
       }
 
       .breadcrumb-menu__dropdown-item {

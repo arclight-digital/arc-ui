@@ -10,6 +10,7 @@ export interface ChipProps {
   selected?: boolean;
   disabled?: boolean;
   value?: string;
+  size?: 'sm' | 'md' | 'lg';
   onArcChange?: (e: CustomEvent<{ value: string, selected: boolean }>) => void;
   children?: ComponentChildren;
   class?: string;
@@ -39,7 +40,7 @@ export interface ChipProps {
   [key: `on${string}`]: unknown;
 }
 
-const __props = new Set(['selected', 'disabled', 'value']);
+const __props = new Set(['selected', 'disabled', 'value', 'size']);
 
 /** Driven by its methods: focus(). A ref on it holds the element. */
 export const Chip = forwardRef<ArcChip, ChipProps>(({ onArcChange, children, ...rest }, forwarded) => {

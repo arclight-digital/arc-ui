@@ -6,6 +6,7 @@
   interface Props {
     multiple?: boolean;
     children?: Snippet;
+    'onarc-toggle'?: (e: CustomEvent<{ index: number, open: boolean }>) => void;
     class?: string;
     id?: string;
     style?: string;

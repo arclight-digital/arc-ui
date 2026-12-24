@@ -2,7 +2,9 @@
 export default {
  "arc-accordion-item": {
   "attrs": [
-   "question"
+   "question",
+   "open",
+   "disabled"
   ],
   "slug": "accordion"
  },
@@ -106,8 +108,19 @@ export default {
  "arc-collapsible": {
   "attrs": [
    "open",
-   "heading"
+   "heading",
+   "disabled",
+   "variant"
   ],
+  "enums": {
+   "variant": [
+    "default",
+    "ghost"
+   ]
+  },
+  "fallbacks": {
+   "variant": "default"
+  },
   "slug": "collapsible"
  },
  "arc-color-swatch": {
@@ -1441,8 +1454,19 @@ export default {
   "attrs": [
    "selected",
    "disabled",
-   "value"
+   "value",
+   "size"
   ],
+  "enums": {
+   "size": [
+    "sm",
+    "md",
+    "lg"
+   ]
+  },
+  "fallbacks": {
+   "size": "md"
+  },
   "slug": "chip"
  },
  "arc-color-picker": {
@@ -2556,7 +2580,8 @@ export default {
  "arc-settings-nav-item": {
   "attrs": [
    "href",
-   "active"
+   "active",
+   "disabled"
   ],
   "slug": "settings-layout"
  },
@@ -2673,7 +2698,8 @@ export default {
    "placeholder",
    "value",
    "icon",
-   "label"
+   "label",
+   "disabled"
   ],
   "slug": "command-bar"
  },

@@ -37,20 +37,35 @@ export class ArcColorSwatch extends DeclaredPropsMixin(LitElement) {
         gap: var(--space-sm);
       }
 
-      .swatch__color {
+      .swatch__frame {
         border-radius: var(--radius-md);
         border: 1px solid var(--border-default);
-        transition: border-color var(--transition-base), box-shadow var(--transition-base);
+        overflow: hidden;
+        background-image: repeating-conic-gradient(
+          var(--surface-overlay) 0% 25%,
+          var(--surface-raised) 0% 50%
+        );
+        background-size: 10px 10px;
+        transition:
+          border-color var(--transition-base),
+          box-shadow var(--transition-base),
+          transform var(--transition-fast);
       }
 
-      .swatch__color:hover {
+      .swatch__frame:hover {
         border-color: var(--border-bright);
-        box-shadow: 0 0 12px rgba(var(--accent-primary-rgb), 0.1);
+        box-shadow: 0 0 12px rgba(var(--accent-primary-rgb), 0.12);
+        transform: translateY(-1px);
       }
 
-      :host([size="sm"]) .swatch__color { width: 32px; height: 32px; border-radius: var(--radius-sm); }
-      :host([size="md"]) .swatch__color { width: 48px; height: 48px; }
-      :host([size="lg"]) .swatch__color { width: 64px; height: 64px; border-radius: var(--radius-lg); }
+      .swatch__color {
+        width: 100%;
+        height: 100%;
+      }
+
+      :host([size="sm"]) .swatch__frame { width: 32px; height: 32px; border-radius: var(--radius-sm); }
+      :host([size="md"]) .swatch__frame { width: 48px; height: 48px; }
+      :host([size="lg"]) .swatch__frame { width: 64px; height: 64px; border-radius: var(--radius-lg); }
 
       .swatch__label {
         font-family: var(--font-mono);
@@ -77,13 +92,15 @@ export class ArcColorSwatch extends DeclaredPropsMixin(LitElement) {
 
     return html`
       <div class="swatch" part="base swatch">
-        <div
-          class="swatch__color"
-          part="color"
-          style=${styleMap(safeColor ? { backgroundColor: safeColor } : {})}
-          role="img"
-          aria-label=${`Color: ${displayLabel}`}
-        ></div>
+        <div class="swatch__frame">
+          <div
+            class="swatch__color"
+            part="color"
+            style=${styleMap(safeColor ? { backgroundColor: safeColor } : {})}
+            role="img"
+            aria-label=${`Color: ${displayLabel}`}
+          ></div>
+        </div>
         <span class="swatch__label" part="label">${displayLabel}</span>
       </div>
     `;

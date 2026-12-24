@@ -87,6 +87,25 @@ export class ArcLoadingOverlay extends DeclaredPropsMixin(LitElement) {
 
       dialog.loading-overlay::backdrop { background: transparent; }
 
+      :host(:not([active])) .loading-overlay {
+        pointer-events: none;
+      }
+
+      .loading-overlay__content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-md);
+        transform: scale(0.96);
+        transition: transform var(--duration-base) var(--ease-in);
+      }
+
+      :host([active]) .loading-overlay__content {
+        transform: scale(1);
+        transition-timing-function: var(--ease-out);
+      }
+
       .loading-overlay__status { display: contents; }
 
       .loading-overlay__message {
@@ -136,25 +155,30 @@ export class ArcLoadingOverlay extends DeclaredPropsMixin(LitElement) {
   }
 
   render() {
-    const content = this.active
-      ? html`
-          <arc-spinner size="lg" aria-hidden="true" part="spinner"></arc-spinner>
-          ${
-            this.message
-              ? html`<span class="loading-overlay__message" part="message">${this.message}</span>`
-              : html`<span class="loading-overlay__sr">Loading</span>`
-          }
-        `
+    // Keep the spinner and visual label mounted so the fade-out animates the
+    // whole overlay instead of leaving an empty blurred backdrop on frame 0;
+    // the live-region announcement still flips only with `active`.
+    const visual = html`
+      <div class="loading-overlay__content" aria-hidden="true">
+        <arc-spinner size="lg" part="spinner"></arc-spinner>
+        ${this.message ? html`<span class="loading-overlay__message" part="message">${this.message}</span>` : ''}
+      </div>
+    `;
+    const announcement = this.active
+      ? html`<span class="loading-overlay__sr">${this.message || 'Loading'}</span>`
       : '';
     if (this.global) {
       return html`
         <dialog class="loading-overlay" aria-label=${this.message || 'Loading'} part="base overlay">
-          <div class="loading-overlay__status" role="status" aria-live="polite">${content}</div>
+          ${visual}
+          <div class="loading-overlay__status" role="status" aria-live="polite">${announcement}</div>
         </dialog>
       `;
     }
     return html`
-      <div class="loading-overlay" role="status" aria-live="polite" part="base overlay">${content}</div>
+      <div class="loading-overlay" role="status" aria-live="polite" part="base overlay">
+        ${visual}${announcement}
+      </div>
     `;
   }
 }

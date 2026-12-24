@@ -114,8 +114,10 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
       .calendar-icon {
         position: absolute;
         inset-inline-end: var(--space-sm);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         color: var(--text-muted);
-        font-size: var(--_text-sm);
         pointer-events: none;
       }
 
@@ -131,12 +133,32 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
         box-shadow: var(--shadow-overlay);
         padding: var(--space-sm);
         min-width: 280px;
-        animation: dropdown-in var(--transition-fast);
+        display: none;
+        opacity: 0;
+        transform: translateY(-4px);
+        transition:
+          opacity var(--duration-fast) var(--ease-in),
+          transform var(--duration-fast) var(--ease-in),
+          display var(--duration-fast) var(--ease-in);
+        transition-behavior: allow-discrete;
       }
 
-      @keyframes dropdown-in {
-        from { opacity: 0; transform: translateY(-4px); }
-        to { opacity: 1; transform: translateY(0); }
+      :host([open]) .dropdown {
+        display: block;
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity var(--duration-fast) var(--ease-out),
+          transform var(--duration-fast) var(--ease-out),
+          display var(--duration-fast) var(--ease-out);
+        transition-behavior: allow-discrete;
+      }
+
+      @starting-style {
+        :host([open]) .dropdown {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
       }
 
       .calendar-header {
@@ -213,14 +235,15 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
       }
 
       .nav-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         background: none;
         border: none;
         color: var(--text-secondary);
         cursor: pointer;
-        font-size: var(--_text-md);
         padding: var(--space-xs);
         border-radius: var(--radius-sm);
-        line-height: var(--glyph-lh);
         transition: color var(--transition-fast), background var(--transition-fast);
       }
 
@@ -313,11 +336,13 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .dropdown { animation: none; }
+        .dropdown { transition: none; }
       }
     `,
-    // animate: false; this panel has its own keyframe entrance.
-    managedPanelStyles('dropdown', { animate: false }),
+    managedPanelStyles('dropdown', {
+      closedTransform: 'translateY(-4px)',
+      duration: 'var(--duration-fast)',
+    }),
   ];
 
   constructor() {
@@ -332,6 +357,7 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
     this.locale = '';
     this._mode = 'days'; // 'days' | 'months' | 'years'
     this._focusedIso = null;
+    this._hasOpened = false;
 
     this._viewMonth = null;
     this._viewYear = null;
@@ -398,10 +424,10 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
     }
     if (!changed.has('open')) return;
 
-    if (!this.open) {
-      this._mode = 'days';
-      return;
-    }
+    if (!this.open) return;
+
+    this._hasOpened = true;
+    this._mode = 'days';
     this._focusedIso = null;
     if (this.value) {
       const d = new Date(this.value + 'T00:00:00');
@@ -679,15 +705,24 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
             @click=${this._toggleDropdown}
             @keydown=${this._onInputKeydown}
           />
-          <span class="calendar-icon" aria-hidden="true">\u{1F4C5}</span>
+          <span class="calendar-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M5 1.75v2.5M11 1.75v2.5M2 6.5h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </span>
         </div>
 
-        ${
-          this.open
-            ? html`
-          <div class="dropdown" part="dropdown" role="dialog" aria-label="Date picker">
+        <div class="dropdown" part="dropdown" role="dialog" aria-label="Date picker" ?inert=${!this.open}>
+          ${
+            this.open || this._hasOpened
+              ? html`
             <div class="calendar-header">
-              <button class="nav-btn" type="button" @click=${this._prev} aria-label=${this._mode === 'days' ? 'Previous month' : this._mode === 'months' ? 'Previous year' : 'Previous years'}>\u2039</button>
+              <button class="nav-btn" type="button" @click=${this._prev} aria-label=${this._mode === 'days' ? 'Previous month' : this._mode === 'months' ? 'Previous year' : 'Previous years'}>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M10 4L6 8l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
               <button class="calendar-title" type="button" @click=${this._cycleMode}>
                 ${
                   this._mode === 'days'
@@ -697,7 +732,11 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
                       : `${this._viewYear - 5} – ${this._viewYear + 6}`
                 }
               </button>
-              <button class="nav-btn" type="button" @click=${this._next} aria-label=${this._mode === 'days' ? 'Next month' : this._mode === 'months' ? 'Next year' : 'Next years'}>\u203A</button>
+              <button class="nav-btn" type="button" @click=${this._next} aria-label=${this._mode === 'days' ? 'Next month' : this._mode === 'months' ? 'Next year' : 'Next years'}>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
             </div>
 
             ${
@@ -751,10 +790,10 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
               </div>
             `
             }
-          </div>
-        `
-            : ''
-        }
+          `
+              : ''
+          }
+        </div>
       </div>
     `;
   }

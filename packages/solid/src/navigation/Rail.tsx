@@ -7,7 +7,7 @@ import '@arclux/arc-ui/rail';
 const __el = dynamic(() => 'arc-rail' as string, { static: true });
 
 export interface RailProps extends Omit<JSX.HTMLAttributes<HTMLElement>, 'items' | 'value' | 'expanded' | 'label' | 'onArcChange' | 'children'> {
-  items?: Array<{icon: string, label: string, value: string}>;
+  items?: Array<{icon: string, label: string, value: string, disabled?: boolean}>;
   value?: string;
   expanded?: boolean;
   label?: string;

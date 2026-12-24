@@ -11,6 +11,7 @@ export interface CommandBarProps {
   value?: string;
   icon?: string;
   label?: string;
+  disabled?: boolean;
   onArcInput?: (e: CustomEvent<{ value: string }>) => void;
   onArcSubmit?: (e: CustomEvent<{ value: string }>) => void;
   children?: ComponentChildren;
@@ -41,7 +42,7 @@ export interface CommandBarProps {
   [key: `on${string}`]: unknown;
 }
 
-const __props = new Set(['placeholder', 'value', 'icon', 'label']);
+const __props = new Set(['placeholder', 'value', 'icon', 'label', 'disabled']);
 
 /** Driven by its methods: focus(). A ref on it holds the element. */
 export const CommandBar = forwardRef<ArcCommandBar, CommandBarProps>(({ onArcInput, onArcSubmit, children, ...rest }, forwarded) => {

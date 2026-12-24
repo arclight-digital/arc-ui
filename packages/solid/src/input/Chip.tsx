@@ -7,10 +7,11 @@ import type { ArcChip } from '@arclux/arc-ui/chip';
 
 const __el = dynamic(() => 'arc-chip' as string, { static: true });
 
-export interface ChipProps extends Omit<JSX.HTMLAttributes<ArcChip>, 'selected' | 'disabled' | 'value' | 'onArcChange' | 'children' | 'ref'> {
+export interface ChipProps extends Omit<JSX.HTMLAttributes<ArcChip>, 'selected' | 'disabled' | 'value' | 'size' | 'onArcChange' | 'children' | 'ref'> {
   selected?: boolean;
   disabled?: boolean;
   value?: string;
+  size?: 'sm' | 'md' | 'lg';
   onArcChange?: (e: CustomEvent<{ value: string, selected: boolean }>) => void;
   children?: JSX.Element;
   /** The element, for the methods it is driven by: focus(). */
@@ -18,10 +19,10 @@ export interface ChipProps extends Omit<JSX.HTMLAttributes<ArcChip>, 'selected' 
 }
 
 export const Chip: Component<ChipProps> = (props) => {
-  const rest = omit(props, 'selected', 'disabled', 'value', 'onArcChange', 'children', 'ref');
+  const rest = omit(props, 'selected', 'disabled', 'value', 'size', 'onArcChange', 'children', 'ref');
   if (isServer) {
     return (
-      <__el {...rest} selected={props.selected} disabled={props.disabled} value={props.value}>
+      <__el {...rest} selected={props.selected} disabled={props.disabled} value={props.value} size={props.size}>
         {props.children}
       </__el>
     );
@@ -42,7 +43,7 @@ export const Chip: Component<ChipProps> = (props) => {
     __forwardRef(props.ref, node);
   };
   return (
-    <__el {...rest} prop:selected={props.selected} prop:disabled={props.disabled} prop:value={props.value} ref={__ref}>
+    <__el {...rest} prop:selected={props.selected} prop:disabled={props.disabled} prop:value={props.value} prop:size={props.size} ref={__ref}>
       {props.children}
     </__el>
   );

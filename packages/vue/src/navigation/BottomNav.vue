@@ -6,7 +6,7 @@ import { computed } from 'vue';
 defineOptions({ name: 'BottomNav' });
 
 const props = defineProps<{
-  items?: Array<{label: string, icon?: string, value: string}>;
+  items?: Array<{label: string, icon?: string, value: string, disabled?: boolean}>;
   value?: string;
   label?: string;
 }>();

@@ -7,11 +7,12 @@ import type { ArcCommandBar } from '@arclux/arc-ui/command-bar';
 
 const __el = dynamic(() => 'arc-command-bar' as string, { static: true });
 
-export interface CommandBarProps extends Omit<JSX.HTMLAttributes<ArcCommandBar>, 'placeholder' | 'value' | 'icon' | 'label' | 'onArcInput' | 'onArcSubmit' | 'children' | 'ref'> {
+export interface CommandBarProps extends Omit<JSX.HTMLAttributes<ArcCommandBar>, 'placeholder' | 'value' | 'icon' | 'label' | 'disabled' | 'onArcInput' | 'onArcSubmit' | 'children' | 'ref'> {
   placeholder?: string;
   value?: string;
   icon?: string;
   label?: string;
+  disabled?: boolean;
   onArcInput?: (e: CustomEvent<{ value: string }>) => void;
   onArcSubmit?: (e: CustomEvent<{ value: string }>) => void;
   children?: JSX.Element;
@@ -20,10 +21,10 @@ export interface CommandBarProps extends Omit<JSX.HTMLAttributes<ArcCommandBar>,
 }
 
 export const CommandBar: Component<CommandBarProps> = (props) => {
-  const rest = omit(props, 'placeholder', 'value', 'icon', 'label', 'onArcInput', 'onArcSubmit', 'children', 'ref');
+  const rest = omit(props, 'placeholder', 'value', 'icon', 'label', 'disabled', 'onArcInput', 'onArcSubmit', 'children', 'ref');
   if (isServer) {
     return (
-      <__el {...rest} placeholder={props.placeholder} value={props.value} icon={props.icon} label={props.label}>
+      <__el {...rest} placeholder={props.placeholder} value={props.value} icon={props.icon} label={props.label} disabled={props.disabled}>
         {props.children}
       </__el>
     );
@@ -47,7 +48,7 @@ export const CommandBar: Component<CommandBarProps> = (props) => {
     __forwardRef(props.ref, node);
   };
   return (
-    <__el {...rest} prop:placeholder={props.placeholder} prop:value={props.value} prop:icon={props.icon} prop:label={props.label} ref={__ref}>
+    <__el {...rest} prop:placeholder={props.placeholder} prop:value={props.value} prop:icon={props.icon} prop:label={props.label} prop:disabled={props.disabled} ref={__ref}>
       {props.children}
     </__el>
   );

@@ -6,6 +6,10 @@
   interface Props {
     open?: boolean;
     heading?: string;
+    disabled?: boolean;
+    variant?: 'default' | 'ghost';
+    /** <slot name="meta"> — put slot="meta" on the element inside. */
+    meta?: Snippet;
     children?: Snippet;
     'onarc-toggle'?: (e: CustomEvent<{ open: boolean }>) => void;
     class?: string;
@@ -35,7 +39,7 @@
     [key: `on${string}`]: unknown;
   }
 
-  let { open = $bindable(), heading = '', children, ...rest }: Props = $props();
+  let { open = $bindable(), heading = '', disabled = false, variant = 'default', meta, children, ...rest }: Props = $props();
 
   let __el: HTMLElement | undefined = $state();
   function __sync(prop: string, get: () => unknown, reset?: unknown) {
@@ -67,8 +71,9 @@
   }
 </script>
 
-<arc-collapsible {heading} bind:this={__el} {...rest}
+<arc-collapsible {heading} {disabled} {variant} bind:this={__el} {...rest}
   onarc-toggle={__onArcToggle}
 >
+  {@render meta?.()}
   {@render children?.()}
 </arc-collapsible>

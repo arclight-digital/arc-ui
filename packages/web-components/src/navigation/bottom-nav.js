@@ -9,7 +9,7 @@ import { tokenStyles } from '../shared-styles.js';
  * @tag arc-bottom-nav
  * @status stable
  * @requires arc-icon
- * @prop {Array<{label: string, icon?: string, value: string}>} items - Array of navigation items, each with a label, icon name, and value identifier.
+ * @prop {Array<{label: string, icon?: string, value: string, disabled?: boolean}>} items - Array of navigation items, each with a label, icon name, and value identifier.
  * @prop {string} value - The value of the currently active item. Controls which item is highlighted.
  * @prop {string} label - Accessible name for the bottom navigation landmark.
  * @fires {CustomEvent<{ value: string }>} arc-change - Fired when an item is tapped with detail: { value }.
@@ -38,7 +38,7 @@ export class ArcBottomNav extends DeclaredPropsMixin(LitElement) {
         bottom: 0;
         inset-inline-start: 0;
         inset-inline-end: 0;
-        z-index: 100;
+        z-index: var(--z-sticky);
         display: flex;
         background: var(--surface-overlay);
         backdrop-filter: blur(12px);
@@ -65,8 +65,17 @@ export class ArcBottomNav extends DeclaredPropsMixin(LitElement) {
         font-size: var(--label-inline-size);
       }
 
-      .bottom-nav__item:hover {
+      .bottom-nav__item:hover:not(:disabled) {
         color: var(--text-primary);
+      }
+
+      .bottom-nav__item:active:not(:disabled) .bottom-nav__icon {
+        transform: scale(0.92);
+      }
+
+      .bottom-nav__item:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
       }
 
       .bottom-nav__item:focus-visible {
@@ -79,7 +88,7 @@ export class ArcBottomNav extends DeclaredPropsMixin(LitElement) {
         color: var(--interactive);
       }
 
-      .bottom-nav__item.is-active::after {
+      .bottom-nav__item::after {
         content: '';
         position: absolute;
         bottom: 2px;
@@ -90,18 +99,37 @@ export class ArcBottomNav extends DeclaredPropsMixin(LitElement) {
         border-radius: var(--radius-full);
         background: var(--interactive);
         box-shadow: var(--glow-sm);
+        opacity: 0;
+        transform: scaleX(0.4);
+        transition:
+          opacity var(--duration-base) var(--ease-out),
+          transform var(--duration-base) var(--ease-out);
+      }
+
+      .bottom-nav__item.is-active::after {
+        opacity: 1;
+        transform: scaleX(1);
       }
 
       .bottom-nav__icon {
-        font-size: 20px;
-        line-height: var(--glyph-lh);
+        width: 24px;
+        height: 24px;
         display: flex;
         align-items: center;
         justify-content: center;
+        transition: transform var(--transition-fast);
       }
 
       .bottom-nav__label {
         font-family: var(--font-body);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .bottom-nav__item,
+        .bottom-nav__item::after,
+        .bottom-nav__icon {
+          transition: none;
+        }
       }
     `,
   ];
@@ -113,9 +141,9 @@ export class ArcBottomNav extends DeclaredPropsMixin(LitElement) {
     this.label = 'Bottom navigation';
   }
 
-  _select(val) {
-    if (val === this.value) return;
-    this.value = val;
+  _select(item) {
+    if (item.disabled || item.value === this.value) return;
+    this.value = item.value;
     this.dispatchEvent(
       new CustomEvent('arc-change', {
         detail: { value: this.value },
@@ -125,16 +153,34 @@ export class ArcBottomNav extends DeclaredPropsMixin(LitElement) {
     );
   }
 
+  _onKeydown(e, index) {
+    const btns = [...this.shadowRoot.querySelectorAll('.bottom-nav__item')];
+    const enabled = btns.map((b, i) => (b.disabled ? -1 : i)).filter((i) => i !== -1);
+    if (enabled.length === 0) return;
+    const pos = enabled.indexOf(index);
+    let target = -1;
+    if (e.key === 'ArrowRight') target = enabled[(pos + 1) % enabled.length];
+    else if (e.key === 'ArrowLeft') target = enabled[(pos - 1 + enabled.length) % enabled.length];
+    else if (e.key === 'Home') target = enabled[0];
+    else if (e.key === 'End') target = enabled[enabled.length - 1];
+    if (target !== -1) {
+      e.preventDefault();
+      btns[target]?.focus();
+    }
+  }
+
   render() {
     return html`
       <nav class="bottom-nav" part="base" aria-label=${this.label}>
         ${this.items.map(
-          (item) => html`
+          (item, i) => html`
           <button
             type="button"
             class="bottom-nav__item ${this.value === item.value ? 'is-active' : ''}"
             part="item"
-            @click=${() => this._select(item.value)}
+            ?disabled=${!!item.disabled}
+            @click=${() => this._select(item)}
+            @keydown=${(e) => this._onKeydown(e, i)}
             aria-current=${this.value === item.value ? 'page' : nothing}
           >
             <span class="bottom-nav__icon" part="icon">${item.icon ? html`<arc-icon name=${item.icon} size="md"></arc-icon>` : ''}</span>

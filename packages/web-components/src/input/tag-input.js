@@ -200,11 +200,6 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
         font-style: italic;
       }
 
-      @keyframes dropdown-in {
-        from { opacity: 0; transform: translateY(-4px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-
       .ti__dropdown {
         position: absolute;
         top: calc(100% + var(--space-xs));
@@ -220,11 +215,31 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
         z-index: var(--z-dropdown);
         padding: var(--space-xs) 0;
         display: none;
+        opacity: 0;
+        transform: translateY(-4px);
+        transition:
+          opacity var(--duration-fast) var(--ease-in),
+          transform var(--duration-fast) var(--ease-in),
+          display var(--duration-fast) var(--ease-in);
+        transition-behavior: allow-discrete;
       }
 
       .ti__dropdown--open {
         display: block;
-        animation: dropdown-in var(--transition-fast);
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity var(--duration-fast) var(--ease-out),
+          transform var(--duration-fast) var(--ease-out),
+          display var(--duration-fast) var(--ease-out);
+        transition-behavior: allow-discrete;
+      }
+
+      @starting-style {
+        .ti__dropdown--open {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
       }
 
       .ti__dropdown::before {
@@ -266,8 +281,11 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
         line-height: var(--ui-lh);
       }
     `,
-    // animate: false; this panel has its own keyframe entrance.
-    managedPanelStyles('ti__dropdown', { animate: false }),
+    managedPanelStyles('ti__dropdown', {
+      openCls: 'ti__dropdown--open',
+      closedTransform: 'translateY(-4px)',
+      duration: 'var(--duration-fast)',
+    }),
   ];
 
   static _idCounter = 0;
@@ -612,7 +630,7 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
               @keydown=${(e) => this._onTagKeyDown(e, i)}
               aria-label="Remove ${tag}"
               tabindex="-1"
-            >&times;</button>
+            ><svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
           </span>
         `,
         )}

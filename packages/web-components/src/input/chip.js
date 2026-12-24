@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
-import { DeclaredPropsMixin, flag } from '../shared/props.js';
+import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
 
 /**
  * A toggleable pill-shaped element for filters, tags, or multi-select options, with a selected
@@ -12,6 +12,7 @@ import { DeclaredPropsMixin, flag } from '../shared/props.js';
  * @prop {boolean} selected - Whether the chip is currently selected. Reflected as an attribute and toggled on click or keypress.
  * @prop {boolean} disabled - Disables interaction, reducing opacity to 40% and blocking pointer events.
  * @prop {string} value - Machine-readable identifier for this chip, included in the `arc-change` event detail.
+ * @prop {'sm' | 'md' | 'lg'} size - Controls the chip size, forwarded to the inner `arc-tag`.
  * @fires {CustomEvent<{ value: string, selected: boolean }>} arc-change - Fired when the chip selected state changes
  * @slot - Default content.
  * @csspart base - The root element.
@@ -22,6 +23,7 @@ export class ArcChip extends DeclaredPropsMixin(LitElement) {
     selected: flag(false),
     disabled: flag(false),
     value: { type: String },
+    size: oneOf(['sm', 'md', 'lg'], { default: 'md' }),
     _inListbox: { state: true },
   };
 
@@ -37,6 +39,11 @@ export class ArcChip extends DeclaredPropsMixin(LitElement) {
 
       arc-tag {
         border-radius: var(--radius-full);
+        transition: transform var(--transition-fast);
+      }
+
+      :host(:not([disabled])) arc-tag:active {
+        transform: scale(0.97);
       }
 
       arc-tag:focus-visible {
@@ -94,6 +101,7 @@ export class ArcChip extends DeclaredPropsMixin(LitElement) {
     return html`
       <arc-tag
         variant=${this.selected ? 'primary' : 'default'}
+        size=${this.size}
         ?disabled=${this.disabled}
         exportparts="tag: chip, label"
         role=${this._inListbox ? 'option' : 'button'}

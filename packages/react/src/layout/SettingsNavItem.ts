@@ -7,6 +7,7 @@ import { ArcSettingsNavItem } from '@arclux/arc-ui/settings-nav-item';
 export interface SettingsNavItemProps {
   href?: string;
   active?: boolean;
+  disabled?: boolean;
   className?: string;
   style?: React.CSSProperties;
   id?: string;

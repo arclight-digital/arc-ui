@@ -169,10 +169,31 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
         z-index: var(--z-dropdown);
         padding: var(--space-xs) 0;
         display: none;
+        opacity: 0;
+        transform: translateY(-4px);
+        transition:
+          opacity var(--duration-fast) var(--ease-in),
+          transform var(--duration-fast) var(--ease-in),
+          display var(--duration-fast) var(--ease-in);
+        transition-behavior: allow-discrete;
       }
 
       .search__suggestions--open {
         display: block;
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity var(--duration-fast) var(--ease-out),
+          transform var(--duration-fast) var(--ease-out),
+          display var(--duration-fast) var(--ease-out);
+        transition-behavior: allow-discrete;
+      }
+
+      @starting-style {
+        .search__suggestions--open {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
       }
 
       .search__suggestion {
@@ -203,7 +224,8 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
     `,
     managedPanelStyles('search__suggestions', {
       openCls: 'search__suggestions--open',
-      animate: false,
+      closedTransform: 'translateY(-4px)',
+      duration: 'var(--duration-fast)',
     }),
   ];
 
@@ -434,7 +456,7 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
             aria-label="Clear search"
             tabindex="-1"
             part="clear"
-          >&times;</button>
+          ><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
         `
               : ''
         }

@@ -7,7 +7,7 @@ import '@arclux/arc-ui/bottom-nav';
 import type { ArcBottomNav } from '@arclux/arc-ui/bottom-nav';
 
 export interface BottomNavProps {
-  items?: Array<{label: string, icon?: string, value: string}>;
+  items?: Array<{label: string, icon?: string, value: string, disabled?: boolean}>;
   value?: string;
   label?: string;
   onArcChange?: (e: CustomEvent<{ value: string }>) => void;

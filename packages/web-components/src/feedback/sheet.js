@@ -210,6 +210,16 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
         transition-behavior: allow-discrete;
       }
 
+      /* Restore enter duration on open so snappable sheets enter in sync with
+         ::backdrop (--duration-enter) instead of inheriting the exit duration. */
+      .sheet__panel.is-snappable:is([open], :popover-open) {
+        transition-duration:
+          var(--duration-enter),
+          var(--duration-enter),
+          var(--duration-enter),
+          var(--duration-enter);
+      }
+
       /* As specific as the snap-points rule above, and after it, so it wins.
          Plain .sheet__panel.is-dragging lost to that rule: the height kept
          easing behind the pointer for the whole drag, and the release read a

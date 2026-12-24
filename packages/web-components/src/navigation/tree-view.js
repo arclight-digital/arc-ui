@@ -47,6 +47,14 @@ export class ArcTreeView extends LitElement {
         list-style: none;
         margin: 0;
         padding: 0;
+        animation: tree-reveal var(--duration-fast) var(--ease-out) backwards;
+      }
+
+      @keyframes tree-reveal {
+        from {
+          opacity: 0;
+          transform: translateY(-2px);
+        }
       }
 
       .tree__item {
@@ -94,7 +102,7 @@ export class ArcTreeView extends LitElement {
         width: 16px;
         height: 16px;
         flex-shrink: 0;
-        transition: transform var(--transition-fast);
+        transition: transform var(--duration-base) var(--ease-out);
       }
 
       .tree__chevron--expanded {
@@ -127,6 +135,11 @@ export class ArcTreeView extends LitElement {
       }
 
       .tree__slot-host { display: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .tree__group { animation: none; }
+        .tree__chevron { transition: none; }
+      }
     `,
   ];
 

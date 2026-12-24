@@ -5,7 +5,7 @@ import { createComponent, type EventName } from '@lit/react';
 import { ArcRail } from '@arclux/arc-ui/rail';
 
 export interface RailProps {
-  items?: Array<{icon: string, label: string, value: string}>;
+  items?: Array<{icon: string, label: string, value: string, disabled?: boolean}>;
   value?: string;
   expanded?: boolean;
   label?: string;

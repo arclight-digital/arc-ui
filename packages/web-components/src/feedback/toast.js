@@ -156,9 +156,10 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
       }
 
       .toast__icon {
-        font-size: var(--_text-sm);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         flex-shrink: 0;
-        line-height: var(--glyph-lh);
         color: var(--_status-color);
       }
 

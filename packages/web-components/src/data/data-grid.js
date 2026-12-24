@@ -130,14 +130,14 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
 
       th.sorted { color: var(--interactive); }
 
-      /* Fixed-width slot so the glyph swap (↕ → ↑/↓ + index) can't shift column widths */
+      /* Fixed-width slot so the glyph swap can't shift column widths */
       .sort-indicator {
-        display: inline-block;
-        width: 1.6em;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        width: 1.8em;
         margin-inline-start: var(--space-sm);
-        font-size: var(--_text-xs);
         vertical-align: middle;
-        text-align: start;
       }
 
       .sort-indicator--idle {
@@ -787,9 +787,13 @@ export class ArcDataGrid extends DeclaredPropsMixin(LitElement) {
   _renderSortIndicator(col, entry, entryIdx, totalSorts) {
     if (!col.sortable) return '';
     if (!entry) {
-      return html`<span class="sort-indicator sort-indicator--idle" aria-hidden="true">↕</span>`;
+      return html`<span class="sort-indicator sort-indicator--idle" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3.5 4.75L6 2.25l2.5 2.5M3.5 7.25L6 9.75l2.5-2.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
     }
-    return html`<span class="sort-indicator" aria-hidden="true">${entry.direction === 'asc' ? '↑' : '↓'}${totalSorts > 1 ? html`<span class="sort-index">${entryIdx + 1}</span>` : ''}</span>`;
+    const arrow =
+      entry.direction === 'asc'
+        ? html`<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 9.5V2.5M3.25 5.25L6 2.5l2.75 2.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+        : html`<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2.5v7M3.25 6.75L6 9.5l2.75-2.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    return html`<span class="sort-indicator" aria-hidden="true">${arrow}${totalSorts > 1 ? html`<span class="sort-index">${entryIdx + 1}</span>` : ''}</span>`;
   }
 
   _renderHeaderCell(col, c, pin) {

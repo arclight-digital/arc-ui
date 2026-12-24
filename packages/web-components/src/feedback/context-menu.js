@@ -3,6 +3,7 @@ import { tokenStyles } from '../shared-styles.js';
 import { deepActiveElement } from '../shared/trigger-aria.js';
 import { PositionController } from '../shared/position-controller.js';
 import { DismissController } from '../shared/dismiss-controller.js';
+import { managedPanelStyles } from '../shared/position-styles.js';
 import { MENU_CHILD_TAGS, menuSections } from '../shared/menu-label.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
@@ -60,13 +61,33 @@ export class ArcContextMenu extends DeclaredPropsMixin(LitElement) {
         overflow-y: auto;
         font-family: var(--font-body);
         font-size: var(--_text-sm);
-        animation: menu-in 100ms var(--ease-out);
         outline: none;
+        display: none;
+        opacity: 0;
+        transform: scale(0.96);
+        transition:
+          opacity var(--duration-fast) var(--ease-in),
+          transform var(--duration-fast) var(--ease-in),
+          display var(--duration-fast) var(--ease-in);
+        transition-behavior: allow-discrete;
       }
 
-      @keyframes menu-in {
-        from { opacity: 0; transform: scale(0.95); }
-        to { opacity: 1; transform: scale(1); }
+      :host([open]) .menu {
+        display: block;
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity var(--duration-fast) var(--ease-out),
+          transform var(--duration-fast) var(--ease-out),
+          display var(--duration-fast) var(--ease-out);
+        transition-behavior: allow-discrete;
+      }
+
+      @starting-style {
+        :host([open]) .menu {
+          opacity: 0;
+          transform: scale(0.96);
+        }
       }
 
       .menu-item {
@@ -145,9 +166,10 @@ export class ArcContextMenu extends DeclaredPropsMixin(LitElement) {
       .slot-host { display: none; }
 
       @media (prefers-reduced-motion: reduce) {
-        .menu { animation: none; }
+        .menu { transition: none; }
       }
     `,
+    managedPanelStyles('menu', { scale: 0.96, duration: 'var(--duration-fast)' }),
   ];
 
   /** @internal Slots read on the server and before hydration; see ssr.js. */
@@ -449,15 +471,13 @@ export class ArcContextMenu extends DeclaredPropsMixin(LitElement) {
     return html`
       <div part="base" class="slot-host"><slot @slotchange=${this._onSlotChange}></slot></div>
       <slot name="content"></slot>
-      ${
-        this.open
-          ? html`
       <div
         class="menu"
         part="menu"
         role="menu"
         tabindex="-1"
-        aria-activedescendant=${this._activeIndex >= 0 ? `ctx-item-${this._activeIndex}` : nothing}
+        ?inert=${!this.open}
+        aria-activedescendant=${this.open && this._activeIndex >= 0 ? `ctx-item-${this._activeIndex}` : nothing}
         @keydown=${this._handleKeydown}
       >
         ${menuSections(this._children).map(({ label, entries }) => {
@@ -473,9 +493,6 @@ export class ArcContextMenu extends DeclaredPropsMixin(LitElement) {
           `;
         })}
       </div>
-      `
-          : ''
-      }
     `;
   }
 }

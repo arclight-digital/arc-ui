@@ -123,6 +123,12 @@ export class ArcStepper extends DeclaredPropsMixin(LitElement) {
         box-shadow: 0 0 16px rgba(var(--accent-primary-rgb), 0.3);
       }
 
+      .step__check {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
       .step__line {
         position: absolute;
         top: 50%;
@@ -249,7 +255,7 @@ export class ArcStepper extends DeclaredPropsMixin(LitElement) {
                 <span class="step__circle" part="circle">
                   ${
                     state === 'completed'
-                      ? html`<span class="step__check" aria-hidden="true">&#10003;</span><span class="sr-only">Completed</span>`
+                      ? html`<span class="step__check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sr-only">Completed</span>`
                       : i + 1
                   }
                 </span>

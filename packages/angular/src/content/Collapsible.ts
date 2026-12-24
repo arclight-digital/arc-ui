@@ -33,6 +33,20 @@ export class Collapsible {
     return this._el.heading;
   }
 
+  @Input({ transform: _booleanAttr }) set disabled(value: boolean | undefined) {
+    if (value !== undefined) this._el.disabled = value;
+  }
+  get disabled(): boolean {
+    return this._el.disabled;
+  }
+
+  @Input() set variant(value: 'default' | 'ghost') {
+    this._el.variant = value;
+  }
+  get variant(): 'default' | 'ghost' {
+    return this._el.variant;
+  }
+
   @Output() openChange = new EventEmitter<boolean>();
 
   _onArcToggle(event: Event) {

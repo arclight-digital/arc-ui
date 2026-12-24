@@ -10,7 +10,7 @@ export const emptyState: ComponentDef = {
 
   overview: `EmptyState fills a list, table, search result or dashboard that has nothing to show, and points to a next step. It stacks an \`icon\` slot, a \`heading\`, a \`description\` and an \`actions\` slot for buttons, centered in a box with a dashed border on the raised surface color.
 
-The icon slot takes an SVG, an icon or an emoji, shown at 40px in \`--text-ghost\` and hidden from screen readers. The heading renders as an \`<h3>\`, and the description is capped at 360px wide. Both are left out when they're empty. The icon wrapper always renders, so its \`--space-lg\` bottom margin stays even with no icon.
+The icon slot takes an SVG or icon, framed inside a subtle raised badge in \`--text-muted\` and hidden from screen readers. The heading renders as an \`<h3>\`, and the description is capped at 360px wide. Empty \`icon\` and \`actions\` slots collapse cleanly without leaving extra margin.
 
 It's quiet by default. Set \`announce\` to make it a polite live region (\`role="status"\`) when the empty state answers something the user just did, such as a search with no results. Leave it off for a list that's empty on page load, since a live region reads out everything that changes inside it.`,
 
@@ -34,7 +34,7 @@ It's quiet by default. Set \`announce\` to make it a polite live region (\`role=
   },
 
   previewHtml: `<arc-empty-state heading="No projects yet" description="Projects you create will show up here.">
-  <span slot="icon" style="font-size: 40px;">&#128193;</span>
+  <svg slot="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
   <arc-button slot="actions" variant="primary" size="sm">Create project</arc-button>
 </arc-empty-state>`,
 

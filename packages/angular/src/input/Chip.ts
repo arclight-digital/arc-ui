@@ -45,6 +45,13 @@ export class Chip {
     return this._el.value;
   }
 
+  @Input() set size(value: 'sm' | 'md' | 'lg') {
+    this._el.size = value;
+  }
+  get size(): 'sm' | 'md' | 'lg' {
+    return this._el.size;
+  }
+
   @Output() selectedChange = new EventEmitter<boolean>();
 
   _onArcChange(event: Event) {

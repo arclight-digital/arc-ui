@@ -166,10 +166,18 @@ export class ArcConnectionStatus extends LitElement {
   render() {
     const stateClass = this._online ? 'is-online' : 'is-offline';
     const visibleClass = this._visible ? 'is-visible' : '';
-    const label = this._visible ? (this._online ? 'Connection restored' : 'You are offline') : '';
+    // Retain the label text while collapsing so the bar doesn't empty on frame 0
+    // before its 200ms exit transition finishes.
+    const label = this._online ? 'Connection restored' : 'You are offline';
 
     return html`
-      <div class="connection-status ${stateClass} ${visibleClass}" role="status" aria-live="polite" part="base status">
+      <div
+        class="connection-status ${stateClass} ${visibleClass}"
+        role="status"
+        aria-live="polite"
+        aria-hidden=${this._visible ? 'false' : 'true'}
+        part="base status"
+      >
         <span class="connection-status__dot" aria-hidden="true" part="dot"></span>
         <span part="label">${label}</span>
       </div>

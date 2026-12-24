@@ -9,6 +9,7 @@
     value?: string;
     icon?: string;
     label?: string;
+    disabled?: boolean;
     /** <slot name="hint"> — put slot="hint" on the element inside. */
     hint?: Snippet;
     'onarc-input'?: (e: CustomEvent<{ value: string }>) => void;
@@ -40,7 +41,7 @@
     [key: `on${string}`]: unknown;
   }
 
-  let { placeholder = 'Search…', value = $bindable(), icon = 'magnifying-glass', label = '', hint, ...rest }: Props = $props();
+  let { placeholder = 'Search…', value = $bindable(), icon = 'magnifying-glass', label = '', disabled = false, hint, ...rest }: Props = $props();
 
   let __el: HTMLElement | undefined = $state();
   function __sync(prop: string, get: () => unknown, reset?: unknown) {
@@ -90,7 +91,7 @@
   }
 </script>
 
-<arc-command-bar {placeholder} {icon} {label} bind:this={__el} {...rest}
+<arc-command-bar {placeholder} {icon} {label} {disabled} bind:this={__el} {...rest}
   onarc-input={__onArcInput}
   onarc-submit={__onArcSubmit}
 >

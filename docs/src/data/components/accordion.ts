@@ -14,10 +14,10 @@ export const accordion: ComponentDef = {
 Answers are plain text. The item's \`textContent\` is rendered into a paragraph, so links, lists and other markup inside an item are lost. That suits FAQs and short notes. For a single block of rich content, use Collapsible.`,
 
   features: [
-    'Panel height animates with a CSS grid transition, with no JavaScript measuring',
-    'Each trigger is a `<button>` with `aria-expanded` and `aria-controls`, and each panel is a `region` labelled by its trigger',
-    'The chevron turns 180 degrees when an item opens',
-    'Items sit in one bordered, rounded container with a 1px divider between them',
+    'Symmetric open and close height animation via CSS grid paired with a subtle fade and hairline divider',
+    'Full WAI-ARIA keyboard navigation (`ArrowDown`, `ArrowUp`, `Home`, `End`) across headers and `arc-toggle` events',
+    'Supports per-item `open` and `disabled` flags on `<arc-accordion-item>` plus granular CSS parts (`item`, `trigger`, `chevron`, `body`)',
+    'Items sit in one bordered, rounded container with a 1px glow hairline between them',
   ],
 
   guidelines: {

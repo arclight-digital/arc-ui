@@ -198,7 +198,7 @@ describe('arc-time-picker selection', () => {
     cellFor(el, 'Minutes', '30').click();
     await settle(el);
     expect(el.open).to.equal(false);
-    expect(dropdown(el) === null, 'dropdown survived the pick').to.equal(true);
+    expect(dropdown(el).hasAttribute('inert'), 'dropdown survived the pick').to.equal(true);
   });
 
   it('marks the selected cells', async () => {
@@ -516,7 +516,7 @@ describe('arc-time-picker opened as a property', () => {
     const el = await picker('', { value: '14:30' });
     el.open = true;
     await settle(el);
-    expect(dropdown(el) === null, 'the property path did not open it').to.equal(false);
+    expect(dropdown(el).hasAttribute('inert'), 'the property path did not open it').to.equal(false);
   });
 
   it('highlights the current value, as the click path does', async () => {

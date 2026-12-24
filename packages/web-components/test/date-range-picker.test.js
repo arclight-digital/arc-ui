@@ -57,6 +57,7 @@ describe('arc-date-range-picker rendering', () => {
     const el = await picker();
     expect(el.open).to.equal(false);
     expect(calendar(el) === null, 'no calendar until opened').to.equal(true);
+    expect(getComputedStyle(el.shadowRoot.querySelector('.dropdown')).display).to.equal('none');
   });
 
   it('reflects open so it can be styled and driven from outside', async () => {

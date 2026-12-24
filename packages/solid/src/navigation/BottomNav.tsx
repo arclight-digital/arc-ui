@@ -7,7 +7,7 @@ import '@arclux/arc-ui/bottom-nav';
 const __el = dynamic(() => 'arc-bottom-nav' as string, { static: true });
 
 export interface BottomNavProps extends Omit<JSX.HTMLAttributes<HTMLElement>, 'items' | 'value' | 'label' | 'onArcChange' | 'children'> {
-  items?: Array<{label: string, icon?: string, value: string}>;
+  items?: Array<{label: string, icon?: string, value: string, disabled?: boolean}>;
   value?: string;
   label?: string;
   onArcChange?: (e: CustomEvent<{ value: string }>) => void;

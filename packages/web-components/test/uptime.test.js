@@ -156,7 +156,9 @@ describe('keyboard inspection', () => {
     track.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await el.updateComplete;
     expect(activeAt(el)).to.equal(null);
-    expect(el.shadowRoot.querySelector('[part~="detail"]')).to.equal(null);
+    expect(
+      el.shadowRoot.querySelector('[part~="detail"]').classList.contains('is-visible'),
+    ).to.equal(false);
   });
 
   it('summarises the strip in the track aria-label', async () => {

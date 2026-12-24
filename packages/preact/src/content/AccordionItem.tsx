@@ -8,6 +8,8 @@ import type { ArcAccordionItem } from '@arclux/arc-ui/accordion-item';
 
 export interface AccordionItemProps {
   question?: string;
+  open?: boolean;
+  disabled?: boolean;
   children?: ComponentChildren;
   class?: string;
   id?: string;
@@ -36,7 +38,7 @@ export interface AccordionItemProps {
   [key: `on${string}`]: unknown;
 }
 
-const __props = new Set(['question']);
+const __props = new Set(['question', 'open', 'disabled']);
 
 export const AccordionItem = forwardRef<ArcAccordionItem, AccordionItemProps>(({ children, ...rest }, forwarded) => {
   const ref = useRef<ArcAccordionItem>(null);

@@ -444,7 +444,7 @@ export class ArcNumberInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
             ?disabled=${this.disabled || this._atMin}
             @click=${this._decrement}
             part="decrement"
-          >&minus;</button>
+          ><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
           <input
             class="number-input__field"
             id=${this._fieldId}
@@ -475,7 +475,7 @@ export class ArcNumberInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
             ?disabled=${this.disabled || this._atMax}
             @click=${this._increment}
             part="increment"
-          >&plus;</button>
+          ><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 3v8M3 7h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
         </div>
       </div>
     `;

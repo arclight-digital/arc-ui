@@ -116,10 +116,14 @@
         overflow-x: hidden;
         scrollbar-width: thin;
         scrollbar-color: var(--border-default) transparent;
+        transition: width var(--duration-base) var(--ease-out);
       }
 
-      .arc-sidebar[collapsed] { width: 0; overflow: hidden; }
-      .arc-sidebar[collapsed] .sidebar { visibility: hidden; }
+      .arc-sidebar[collapsed] {
+        width: 0;
+        overflow: hidden;
+        transition: width var(--duration-fast) var(--ease-in);
+      }
 
       .arc-sidebar .sidebar {
         display: flex;
@@ -128,6 +132,19 @@
         padding: var(--space-lg);
         position: relative;
         box-sizing: border-box;
+        opacity: 1;
+        visibility: visible;
+        transition:
+          opacity var(--duration-fast) var(--ease-out),
+          visibility 0s;
+      }
+
+      .arc-sidebar[collapsed] .sidebar {
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity var(--duration-fast) var(--ease-in),
+          visibility 0s linear var(--duration-fast);
       }
 
       /* Ambient glow: faint accent bleed from the inner edge */
@@ -274,7 +291,7 @@
       .arc-sidebar .sidebar__chevron {
         color: var(--text-ghost);
         flex-shrink: 0;
-        transition: transform var(--transition-fast);
+        transition: transform var(--duration-base) var(--ease-out);
         -webkit-text-fill-color: unset;
       }
 
@@ -289,17 +306,39 @@
          active. A left edge that tracks the current item is banned outright:
          the active row says "here" with tint and accent text, as everywhere
          else in the system. */
+      .arc-sidebar .sidebar__collapse {
+        display: grid;
+        grid-template-rows: 1fr;
+        visibility: visible;
+        transition:
+          grid-template-rows var(--duration-base) var(--ease-out),
+          visibility 0s;
+      }
+
+      .arc-sidebar .sidebar__collapse--closed {
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        transition:
+          grid-template-rows var(--duration-fast) var(--ease-in),
+          visibility 0s linear var(--duration-fast);
+      }
+
       .arc-sidebar .sidebar__links {
         display: flex;
         flex-direction: column;
         gap: 1px;
+        min-height: 0;
+        overflow: hidden;
         margin-inline-start: var(--space-sm);
         padding-inline-start: var(--space-sm);
         border-inline-start: 1px solid var(--divider);
+        opacity: 1;
+        transition: opacity var(--duration-base) var(--ease-out);
       }
 
-      .arc-sidebar .sidebar__links--hidden {
-        display: none;
+      .arc-sidebar .sidebar__collapse--closed .sidebar__links {
+        opacity: 0;
+        transition: opacity var(--duration-fast) var(--ease-in);
       }
 
       /* ── Link ── */
@@ -433,4 +472,14 @@
         clip-path: inset(50%);
         white-space: nowrap;
         border: 0;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .arc-sidebar,
+        .arc-sidebar .sidebar,
+        .arc-sidebar .sidebar__chevron,
+        .arc-sidebar .sidebar__collapse,
+        .arc-sidebar .sidebar__links {
+          transition: none;
+        }
       }

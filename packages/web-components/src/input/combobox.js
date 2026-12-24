@@ -114,11 +114,6 @@ export class ArcCombobox extends DeclaredPropsMixin(FormControlMixin(LitElement)
         box-shadow: var(--shadow-inset), var(--interactive-focus);
       }
 
-      @keyframes dropdown-in {
-        from { opacity: 0; transform: translateY(-4px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-
       .combobox__listbox {
         position: absolute;
         top: calc(100% + 4px);
@@ -134,11 +129,31 @@ export class ArcCombobox extends DeclaredPropsMixin(FormControlMixin(LitElement)
         z-index: var(--z-dropdown);
         padding: var(--space-xs) 0;
         display: none;
+        opacity: 0;
+        transform: translateY(-4px);
+        transition:
+          opacity var(--duration-fast) var(--ease-in),
+          transform var(--duration-fast) var(--ease-in),
+          display var(--duration-fast) var(--ease-in);
+        transition-behavior: allow-discrete;
       }
 
       .combobox__listbox--open {
         display: block;
-        animation: dropdown-in var(--transition-fast);
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity var(--duration-fast) var(--ease-out),
+          transform var(--duration-fast) var(--ease-out),
+          display var(--duration-fast) var(--ease-out);
+        transition-behavior: allow-discrete;
+      }
+
+      @starting-style {
+        .combobox__listbox--open {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
       }
 
       .combobox__listbox::before {
@@ -186,8 +201,11 @@ export class ArcCombobox extends DeclaredPropsMixin(FormControlMixin(LitElement)
 
       .combobox__slot-host { display: none; }
     `,
-    // animate: false; this panel has its own keyframe entrance.
-    managedPanelStyles('combobox__listbox', { animate: false }),
+    managedPanelStyles('combobox__listbox', {
+      openCls: 'combobox__listbox--open',
+      closedTransform: 'translateY(-4px)',
+      duration: 'var(--duration-fast)',
+    }),
   ];
 
   static _idCounter = 0;

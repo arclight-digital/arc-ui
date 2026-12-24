@@ -6,6 +6,8 @@ import { ArcAccordionItem } from '@arclux/arc-ui/accordion-item';
 
 export interface AccordionItemProps {
   question?: string;
+  open?: boolean;
+  disabled?: boolean;
   className?: string;
   style?: React.CSSProperties;
   id?: string;

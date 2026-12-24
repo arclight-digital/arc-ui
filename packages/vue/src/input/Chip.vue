@@ -10,6 +10,7 @@ const props = withDefaults(defineProps<{
   selected?: boolean | undefined;
   disabled?: boolean | undefined;
   value?: string;
+  size?: 'sm' | 'md' | 'lg';
 }>(), {
   selected: undefined,
   disabled: undefined,

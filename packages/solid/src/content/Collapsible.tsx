@@ -6,18 +6,20 @@ import '@arclux/arc-ui/collapsible';
 
 const __el = dynamic(() => 'arc-collapsible' as string, { static: true });
 
-export interface CollapsibleProps extends Omit<JSX.HTMLAttributes<HTMLElement>, 'open' | 'heading' | 'onArcToggle' | 'children'> {
+export interface CollapsibleProps extends Omit<JSX.HTMLAttributes<HTMLElement>, 'open' | 'heading' | 'disabled' | 'variant' | 'onArcToggle' | 'children'> {
   open?: boolean;
   heading?: string;
+  disabled?: boolean;
+  variant?: 'default' | 'ghost';
   onArcToggle?: (e: CustomEvent<{ open: boolean }>) => void;
   children?: JSX.Element;
 }
 
 export const Collapsible: Component<CollapsibleProps> = (props) => {
-  const rest = omit(props, 'open', 'heading', 'onArcToggle', 'children', 'ref');
+  const rest = omit(props, 'open', 'heading', 'disabled', 'variant', 'onArcToggle', 'children', 'ref');
   if (isServer) {
     return (
-      <__el {...rest} open={props.open} heading={props.heading}>
+      <__el {...rest} open={props.open} heading={props.heading} disabled={props.disabled} variant={props.variant}>
         {props.children}
       </__el>
     );
@@ -38,7 +40,7 @@ export const Collapsible: Component<CollapsibleProps> = (props) => {
     __forwardRef(props.ref, node);
   };
   return (
-    <__el {...rest} prop:open={props.open} prop:heading={props.heading} ref={__ref}>
+    <__el {...rest} prop:open={props.open} prop:heading={props.heading} prop:disabled={props.disabled} prop:variant={props.variant} ref={__ref}>
       {props.children}
     </__el>
   );

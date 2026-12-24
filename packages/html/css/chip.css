@@ -98,6 +98,11 @@
 
       .arc-chip .arc-tag {
         border-radius: var(--radius-full);
+        transition: transform var(--transition-fast);
+      }
+
+      .arc-chip:not([disabled]) .arc-tag:active {
+        transform: scale(0.97);
       }
 
       .arc-chip .arc-tag:focus-visible {

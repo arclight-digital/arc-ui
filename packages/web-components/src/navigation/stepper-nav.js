@@ -19,6 +19,7 @@ import { DeclaredPropsMixin, flag, int, list } from '../shared/props.js';
  * @csspart steps
  * @csspart connector
  * @csspart indicator
+ * @csspart label
  * @csspart panel
  * @csspart controls
  */
@@ -54,14 +55,16 @@ export class ArcStepperNav extends DeclaredPropsMixin(LitElement) {
 
       .stepper-nav__steps {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: var(--space-xs);
       }
 
       .stepper-nav__step {
         display: flex;
+        flex-direction: column;
         align-items: center;
         gap: var(--space-xs);
+        min-width: 0;
       }
 
       .stepper-nav__indicator {
@@ -71,15 +74,21 @@ export class ArcStepperNav extends DeclaredPropsMixin(LitElement) {
         display: flex;
         align-items: center;
         justify-content: center;
+        font-family: var(--font-label);
         font-size: var(--_text-sm);
         font-weight: var(--font-label-weight, 600);
         border: 2px solid var(--border-default);
         color: var(--text-muted);
-        transition: all var(--transition-base);
-        background: none;
+        transition:
+          background var(--transition-base),
+          border-color var(--transition-base),
+          color var(--transition-base),
+          box-shadow var(--transition-base),
+          transform var(--transition-fast);
+        background: var(--surface-raised);
         cursor: default;
-        font-family: inherit;
         padding: 0;
+        flex-shrink: 0;
       }
 
       .stepper-nav__indicator.is-active {
@@ -99,14 +108,57 @@ export class ArcStepperNav extends DeclaredPropsMixin(LitElement) {
         cursor: pointer;
       }
 
+      .stepper-nav__indicator.is-clickable:hover:not(:disabled):not(.is-active):not(.is-complete) {
+        border-color: var(--border-bright);
+        color: var(--text-primary);
+        background: var(--surface-hover);
+      }
+
+      .stepper-nav__indicator.is-clickable:active:not(:disabled) {
+        transform: scale(0.94);
+      }
+
+      .stepper-nav__indicator:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
       .stepper-nav__indicator:focus-visible {
         outline: none;
         box-shadow: var(--interactive-focus);
       }
 
+      .stepper-nav__label {
+        font-family: var(--font-label);
+        font-size: var(--_text-xs);
+        font-weight: var(--font-label-weight, 600);
+        letter-spacing: var(--label-spacing);
+        color: var(--text-muted);
+        text-align: center;
+        max-width: 96px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        transition: color var(--transition-fast);
+      }
+
+      .stepper-nav__label.is-active {
+        color: var(--text-primary);
+      }
+
+      .stepper-nav__label.is-complete {
+        color: var(--text-secondary);
+      }
+
+      .stepper-nav__label.is-disabled {
+        opacity: 0.45;
+      }
+
       .stepper-nav__connector {
         flex: 1;
         height: 2px;
+        margin-top: 15px;
+        border-radius: var(--radius-full);
         background: var(--border-default);
         transition: background var(--transition-base);
       }
@@ -180,8 +232,12 @@ export class ArcStepperNav extends DeclaredPropsMixin(LitElement) {
     }
   }
 
+  _rawLabel(step) {
+    return typeof step === 'string' ? step : (step?.label ?? '');
+  }
+
   _stepLabel(step, i) {
-    const label = typeof step === 'string' ? step : (step?.label ?? '');
+    const label = this._rawLabel(step);
     const name = `Step ${i + 1}${label ? `: ${label}` : ''}`;
     return i < this.active ? `${name} (completed)` : name;
   }
@@ -190,8 +246,10 @@ export class ArcStepperNav extends DeclaredPropsMixin(LitElement) {
     return html`
       <div class="stepper-nav" part="base">
         <div class="stepper-nav__steps" part="steps">
-          ${this.steps.map(
-            (step, i) => html`
+          ${this.steps.map((step, i) => {
+            const rawLabel = this._rawLabel(step);
+            const isDisabled = this.linear && i > this.active;
+            return html`
             ${i > 0 ? html`<div class="stepper-nav__connector ${i <= this.active ? 'is-complete' : ''}" part="connector"></div>` : ''}
             <div class="stepper-nav__step">
               <button
@@ -199,7 +257,7 @@ export class ArcStepperNav extends DeclaredPropsMixin(LitElement) {
                 class="stepper-nav__indicator ${i === this.active ? 'is-active' : ''} ${i < this.active ? 'is-complete' : ''} ${!this.linear || i <= this.active ? 'is-clickable' : ''}"
                 part="indicator"
                 @click=${() => this._goTo(i)}
-                ?disabled=${this.linear && i > this.active}
+                ?disabled=${isDisabled}
                 aria-current=${i === this.active ? 'step' : nothing}
                 aria-label=${this._stepLabel(step, i)}
               >
@@ -209,9 +267,14 @@ export class ArcStepperNav extends DeclaredPropsMixin(LitElement) {
                     : i + 1
                 }
               </button>
+              ${
+                rawLabel
+                  ? html`<span class="stepper-nav__label ${i === this.active ? 'is-active' : ''} ${i < this.active ? 'is-complete' : ''} ${isDisabled ? 'is-disabled' : ''}" part="label" aria-hidden="true">${rawLabel}</span>`
+                  : nothing
+              }
             </div>
-          `,
-          )}
+          `;
+          })}
         </div>
         <div class="stepper-nav__panel" part="panel">
           <slot></slot>

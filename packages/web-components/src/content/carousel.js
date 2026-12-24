@@ -407,7 +407,7 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
             aria-label="Previous slide"
             ?disabled=${!canPrev}
             @click=${this._prev}
-          >&#8249;</button>
+          ><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button
             type="button"
             class="carousel__arrow carousel__arrow--next"
@@ -415,7 +415,7 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
             aria-label="Next slide"
             ?disabled=${!canNext}
             @click=${this._next}
-          >&#8250;</button>
+          ><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         `
             : ''
         }

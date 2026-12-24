@@ -9,6 +9,7 @@ export interface CommandBarProps {
   value?: string;
   icon?: string;
   label?: string;
+  disabled?: boolean;
   className?: string;
   style?: React.CSSProperties;
   id?: string;

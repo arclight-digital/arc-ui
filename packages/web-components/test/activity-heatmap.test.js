@@ -227,7 +227,9 @@ describe('keyboard grid navigation', () => {
     expect(activeAt(el)).to.equal(0);
     await key(el, 'Escape');
     expect(activeAt(el)).to.equal(null);
-    expect(el.shadowRoot.querySelector('[part~="detail"]')).to.equal(null);
+    expect(
+      el.shadowRoot.querySelector('[part~="detail"]').classList.contains('is-visible'),
+    ).to.equal(false);
   });
 
   it('is one tab stop with a computed summary label', async () => {

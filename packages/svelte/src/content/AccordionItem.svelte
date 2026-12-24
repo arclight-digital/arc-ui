@@ -5,6 +5,8 @@
 
   interface Props {
     question?: string;
+    open?: boolean;
+    disabled?: boolean;
     children?: Snippet;
     class?: string;
     id?: string;
@@ -33,9 +35,9 @@
     [key: `on${string}`]: unknown;
   }
 
-  let { question = '', children, ...rest }: Props = $props();
+  let { question = '', open = false, disabled = false, children, ...rest }: Props = $props();
 </script>
 
-<arc-accordion-item {question} {...rest}>
+<arc-accordion-item {question} {open} {disabled} {...rest}>
   {@render children?.()}
 </arc-accordion-item>

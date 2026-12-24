@@ -155,13 +155,14 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
         line-height: var(--body-lh);
         color: var(--text-secondary);
         overflow: hidden;
+        display: none;
         opacity: 0;
-        visibility: hidden;
         transform: scale(0.95);
         transition:
           opacity var(--transition-base),
-          visibility var(--transition-base),
-          transform var(--transition-base);
+          transform var(--transition-base),
+          display var(--transition-base);
+        transition-behavior: allow-discrete;
         pointer-events: none;
       }
 
@@ -176,8 +177,8 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
       }
 
       :host([open]) .hotspot__panel {
+        display: block;
         opacity: 1;
-        visibility: visible;
         transform: scale(1);
         pointer-events: auto;
       }

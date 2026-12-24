@@ -4,7 +4,7 @@
   import type { Snippet } from 'svelte';
 
   interface Props {
-    items?: Array<{icon: string, label: string, value: string}>;
+    items?: Array<{icon: string, label: string, value: string, disabled?: boolean}>;
     value?: string;
     expanded?: boolean;
     label?: string;

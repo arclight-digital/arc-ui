@@ -8,6 +8,7 @@
     selected?: boolean;
     disabled?: boolean;
     value?: string;
+    size?: 'sm' | 'md' | 'lg';
     children?: Snippet;
     'onarc-change'?: (e: CustomEvent<{ value: string, selected: boolean }>) => void;
     class?: string;
@@ -37,7 +38,7 @@
     [key: `on${string}`]: unknown;
   }
 
-  let { selected = $bindable(), disabled = false, value = '', children, ...rest }: Props = $props();
+  let { selected = $bindable(), disabled = false, value = '', size = 'md', children, ...rest }: Props = $props();
 
   let __el: HTMLElement | undefined = $state();
   function __sync(prop: string, get: () => unknown, reset?: unknown) {
@@ -80,7 +81,7 @@
   }
 </script>
 
-<arc-chip {disabled} {value} bind:this={__el} {...rest}
+<arc-chip {disabled} {value} {size} bind:this={__el} {...rest}
   onarc-change={__onArcChange}
 >
   {@render children?.()}

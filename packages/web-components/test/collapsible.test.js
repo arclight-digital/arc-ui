@@ -189,7 +189,7 @@ describe('arc-collapsible toggling', () => {
 describe('arc-collapsible content', () => {
   it('projects its slotted body', async () => {
     const el = await collapsible('heading="Details" open');
-    const assigned = el.shadowRoot.querySelector('slot').assignedElements();
+    const assigned = el.shadowRoot.querySelector('slot:not([name])').assignedElements();
     expect(assigned).to.have.lengthOf(1);
     expect(assigned[0].textContent).to.equal('Body text');
   });
@@ -198,5 +198,38 @@ describe('arc-collapsible content', () => {
     const el = await collapsible('', '');
     expect(trigger(el)).to.not.equal(null);
     expect(region(el)).to.not.equal(null);
+  });
+
+  it('keeps a valid CSS transition on both open and closed states', async () => {
+    const el = await collapsible();
+    const closedDur = getComputedStyle(region(el)).transitionDuration;
+    expect(closedDur, 'closed state must transition rather than snap').to.not.equal('0s');
+
+    el.open = true;
+    await settle(el);
+    const openDur = getComputedStyle(region(el)).transitionDuration;
+    expect(openDur, 'open state must transition').to.not.equal('0s');
+  });
+
+  it('refuses toggling and programmatic open when disabled', async () => {
+    const el = await collapsible('heading="Locked" disabled');
+    const seen = record(el, ['arc-toggle']);
+    expect(trigger(el).disabled).to.equal(true);
+
+    trigger(el).click();
+    await settle(el);
+    expect(el.open).to.equal(false);
+    expect(seen).to.deep.equal([]);
+
+    el.open = true;
+    await settle(el);
+    expect(el.open).to.equal(false);
+  });
+
+  it('projects trailing metadata in the meta slot', async () => {
+    const el = await collapsible('heading="Advanced"', '<span slot="meta">3 items</span><p>Body</p>');
+    const metaSlot = el.shadowRoot.querySelector('slot[name="meta"]');
+    expect(metaSlot.assignedElements()).to.have.lengthOf(1);
+    expect(metaSlot.assignedElements()[0].textContent).to.equal('3 items');
   });
 });

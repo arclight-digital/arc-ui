@@ -110,8 +110,10 @@ export class ArcTimePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
       .clock-icon {
         position: absolute;
         inset-inline-end: var(--space-sm);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         color: var(--text-muted);
-        font-size: var(--_text-sm);
         pointer-events: none;
       }
 
@@ -126,12 +128,32 @@ export class ArcTimePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
         border-radius: var(--radius-lg);
         box-shadow: var(--shadow-overlay);
         padding: var(--space-sm);
-        animation: dropdown-in var(--transition-fast);
+        display: none;
+        opacity: 0;
+        transform: translateY(-4px);
+        transition:
+          opacity var(--duration-fast) var(--ease-in),
+          transform var(--duration-fast) var(--ease-in),
+          display var(--duration-fast) var(--ease-in);
+        transition-behavior: allow-discrete;
       }
 
-      @keyframes dropdown-in {
-        from { opacity: 0; transform: translateY(-4px); }
-        to { opacity: 1; transform: translateY(0); }
+      :host([open]) .dropdown {
+        display: block;
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity var(--duration-fast) var(--ease-out),
+          transform var(--duration-fast) var(--ease-out),
+          display var(--duration-fast) var(--ease-out);
+        transition-behavior: allow-discrete;
+      }
+
+      @starting-style {
+        :host([open]) .dropdown {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
       }
 
       .columns {
@@ -224,11 +246,13 @@ export class ArcTimePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .dropdown { animation: none; }
+        .dropdown { transition: none; }
       }
     `,
-    // animate: false; this panel has its own keyframe entrance.
-    managedPanelStyles('dropdown', { animate: false }),
+    managedPanelStyles('dropdown', {
+      closedTransform: 'translateY(-4px)',
+      duration: 'var(--duration-fast)',
+    }),
   ];
 
   constructor() {
@@ -244,6 +268,7 @@ export class ArcTimePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
     this._selectedMinute = null;
     this._selectedPeriod = 'AM';
     this._focusedColumn = 'hour';
+    this._hasOpened = false;
 
     this._dismiss = new DismissController(this, {
       onDismiss: () => {
@@ -331,6 +356,7 @@ export class ArcTimePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
     if ((changed.has('open') && this.open) || changed.has('value') || changed.has('format')) {
       this._syncFromValue();
       if (changed.has('open') && this.open) {
+        this._hasOpened = true;
         this._focusedColumn = 'hour';
       }
     }
@@ -565,13 +591,18 @@ export class ArcTimePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
             @click=${this._toggleDropdown}
             @keydown=${this._onInputKeydown}
           />
-          <span class="clock-icon" aria-hidden="true">\u{1F552}</span>
+          <span class="clock-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M8 4.75V8l2.25 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
         </div>
 
-        ${
-          this.open
-            ? html`
-          <div class="dropdown" part="dropdown" role="dialog" aria-label="Time picker">
+        <div class="dropdown" part="dropdown" role="dialog" aria-label="Time picker" ?inert=${!this.open}>
+          ${
+            this.open || this._hasOpened
+              ? html`
             <div class="columns">
               <div>
                 <div class="column-label">${is12h ? 'Hr' : 'Hour'}</div>
@@ -641,10 +672,10 @@ export class ArcTimePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
                   : ''
               }
             </div>
-          </div>
-        `
-            : ''
-        }
+          `
+              : ''
+          }
+        </div>
       </div>
     `;
   }

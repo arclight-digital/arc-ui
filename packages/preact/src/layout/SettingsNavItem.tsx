@@ -9,6 +9,7 @@ import type { ArcSettingsNavItem } from '@arclux/arc-ui/settings-nav-item';
 export interface SettingsNavItemProps {
   href?: string;
   active?: boolean;
+  disabled?: boolean;
   children?: ComponentChildren;
   class?: string;
   id?: string;
@@ -37,7 +38,7 @@ export interface SettingsNavItemProps {
   [key: `on${string}`]: unknown;
 }
 
-const __props = new Set(['href', 'active']);
+const __props = new Set(['href', 'active', 'disabled']);
 
 export const SettingsNavItem = forwardRef<ArcSettingsNavItem, SettingsNavItemProps>(({ children, ...rest }, forwarded) => {
   const ref = useRef<ArcSettingsNavItem>(null);

@@ -70,9 +70,7 @@ const EXEMPT = {
   // to the reading size of body copy, and moving the type scale would resize
   // artwork.
   'content/feature-card.js .card__icon': 'icon diameter, not type',
-  'navigation/bottom-nav.js .bottom-nav__icon': 'icon diameter, not type',
   'data/value-card.js .card__icon': 'icon diameter, not type',
-  'content/empty-state.js .empty__icon': 'icon diameter, not type',
   'typography/blockquote.js .blockquote::after': 'the decorative quote mark, an ornament at 64px',
 
   // ── em-relative: consuming the ambient role rather than replacing it ──

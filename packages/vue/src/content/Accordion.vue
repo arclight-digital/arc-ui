@@ -28,11 +28,16 @@ const __attrs = computed(() => {
   }
   return out;
 });
+
+const emit = defineEmits<{
+  'arc-toggle': [event: CustomEvent<{ index: number, open: boolean }>];
+}>();
 </script>
 
 <template>
   <arc-accordion
     v-bind="__attrs"
+    @arc-toggle="(payload: Event) => emit('arc-toggle', payload as CustomEvent<{ index: number, open: boolean }>)"
   >
     <slot />
   </arc-accordion>

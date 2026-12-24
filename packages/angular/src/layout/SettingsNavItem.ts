@@ -29,4 +29,11 @@ export class SettingsNavItem {
   get active(): boolean {
     return this._el.active;
   }
+
+  @Input({ transform: _booleanAttr }) set disabled(value: boolean | undefined) {
+    if (value !== undefined) this._el.disabled = value;
+  }
+  get disabled(): boolean {
+    return this._el.disabled;
+  }
 }

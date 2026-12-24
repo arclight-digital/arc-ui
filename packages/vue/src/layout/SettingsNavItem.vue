@@ -8,8 +8,10 @@ defineOptions({ name: 'SettingsNavItem' });
 const props = withDefaults(defineProps<{
   href?: string;
   active?: boolean | undefined;
+  disabled?: boolean | undefined;
 }>(), {
   active: undefined,
+  disabled: undefined,
 });
 
 const __attrs = computed(() => {

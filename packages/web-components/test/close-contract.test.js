@@ -13,7 +13,7 @@ import { expect } from '@esm-bundle/chai';
 import '../src/feedback/dialog.register.js';
 import '../src/feedback/alert.register.js';
 import '../src/input/checkbox.register.js';
-import { mount, cleanup, tick } from './helpers.js';
+import { mount, cleanup, tick, until } from './helpers.js';
 
 describe('cancelable arc-close', () => {
   afterEach(cleanup);
@@ -62,8 +62,7 @@ describe('cancelable arc-close', () => {
     expect(getComputedStyle(el).display, 'vetoed dismiss stays rendered').to.not.equal('none');
 
     el.shadowRoot.querySelector('arc-icon-button').click();
-    await el.updateComplete;
-    expect(el.hidden).to.equal(true);
+    expect(await until(() => el.hidden), 'unvetoed dismiss collapses and hides').to.equal(true);
     expect(getComputedStyle(el).display).to.equal('none');
   });
 });

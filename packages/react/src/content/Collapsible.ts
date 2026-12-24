@@ -7,6 +7,8 @@ import { ArcCollapsible } from '@arclux/arc-ui/collapsible';
 export interface CollapsibleProps {
   open?: boolean;
   heading?: string;
+  disabled?: boolean;
+  variant?: 'default' | 'ghost';
   className?: string;
   style?: React.CSSProperties;
   id?: string;

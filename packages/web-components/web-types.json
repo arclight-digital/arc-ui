@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/JetBrains/web-types/master/schema/web-types.json",
   "name": "@arclux/arc-ui",
-  "version": "5.0.3",
+  "version": "5.1.0",
   "description-markup": "markdown",
   "contributions": {
     "html": {
@@ -17,6 +17,22 @@
               "value": {
                 "type": "string",
                 "default": "''"
+              }
+            },
+            {
+              "name": "open",
+              "description": "When true, starts this section expanded inside its parent Accordion.",
+              "value": {
+                "type": "boolean",
+                "default": "false"
+              }
+            },
+            {
+              "name": "disabled",
+              "description": "Prevents toggling this section and dims its trigger row.",
+              "value": {
+                "type": "boolean",
+                "default": "false"
               }
             }
           ],
@@ -37,6 +53,16 @@
                 "name": "question",
                 "description": "The heading text displayed on the trigger button. Should be a concise, scannable label or question.",
                 "type": "string"
+              },
+              {
+                "name": "open",
+                "description": "When true, starts this section expanded inside its parent Accordion.",
+                "type": "boolean"
+              },
+              {
+                "name": "disabled",
+                "description": "Prevents toggling this section and dims its trigger row.",
+                "type": "boolean"
               }
             ],
             "events": []
@@ -44,7 +70,7 @@
         },
         {
           "name": "arc-accordion",
-          "description": "Expandable content sections with smooth height animations. Ideal for FAQs, settings panels, and\nany UI that benefits from progressive disclosure.\n\n---\n\n\n### **Slots:**\n - _default_ - `arc-accordion-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **accordion**",
+          "description": "Expandable content sections with symmetric height and fade animations. Ideal for FAQs, settings\npanels, and any UI that benefits from progressive disclosure.\n\n---\n\n\n### **Events:**\n - **arc-toggle** - Fired when the user expands or collapses an item.\n\n### **Slots:**\n - _default_ - `arc-accordion-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **accordion**\n- **item**\n- **trigger**\n- **chevron**\n- **body**",
           "doc-url": "",
           "attributes": [
             {
@@ -62,7 +88,13 @@
               "description": "`arc-accordion-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests."
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "arc-toggle",
+              "type": "CustomEvent<{ index: number, open: boolean }>",
+              "description": "Fired when the user expands or collapses an item."
+            }
+          ],
           "js": {
             "properties": [
               {
@@ -71,7 +103,13 @@
                 "type": "boolean"
               }
             ],
-            "events": []
+            "events": [
+              {
+                "name": "arc-toggle",
+                "type": "CustomEvent<{ index: number, open: boolean }>",
+                "description": "Fired when the user expands or collapses an item."
+              }
+            ]
           }
         },
         {
@@ -436,7 +474,7 @@
         },
         {
           "name": "arc-collapsible",
-          "description": "A disclosure widget with a clickable heading that toggles the visibility of its slotted content\nusing a smooth CSS grid animation.\n\n---\n\n\n### **Events:**\n - **arc-toggle** - Fired when the collapsible expands or collapses\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **collapsible**\n- **trigger**\n- **heading**\n- **body**",
+          "description": "A disclosure widget with a clickable heading that toggles the visibility of its slotted content\nusing a symmetric CSS grid and fade animation.\n\n---\n\n\n### **Events:**\n - **arc-toggle** - Fired when the collapsible expands or collapses\n\n### **Slots:**\n - _default_ - Default content.\n- **meta** - Optional trailing metadata (such as a count, badge, or status) placed beside the chevron.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **collapsible**\n- **trigger**\n- **heading**\n- **meta**\n- **chevron**\n- **body**",
           "doc-url": "",
           "attributes": [
             {
@@ -454,12 +492,32 @@
                 "type": "string",
                 "default": "''"
               }
+            },
+            {
+              "name": "disabled",
+              "description": "Disables toggling and dims the disclosure row.",
+              "value": {
+                "type": "boolean",
+                "default": "false"
+              }
+            },
+            {
+              "name": "variant",
+              "description": "Visual surface treatment. Default renders a bordered raised container; ghost renders a flush inline disclosure.",
+              "value": {
+                "type": "'default' | 'ghost'",
+                "default": "'default'"
+              }
             }
           ],
           "slots": [
             {
               "name": "",
               "description": "Default content."
+            },
+            {
+              "name": "meta",
+              "description": "Optional trailing metadata (such as a count, badge, or status) placed beside the chevron."
             }
           ],
           "events": [
@@ -480,6 +538,16 @@
                 "name": "open",
                 "description": "Controls whether the content is visible. Reflected as an attribute and toggleable by clicking the heading.",
                 "type": "boolean"
+              },
+              {
+                "name": "disabled",
+                "description": "Disables toggling and dims the disclosure row.",
+                "type": "boolean"
+              },
+              {
+                "name": "variant",
+                "description": "Visual surface treatment. Default renders a bordered raised container; ghost renders a flush inline disclosure.",
+                "type": "'default' | 'ghost'"
               }
             ],
             "events": [
@@ -7148,6 +7216,14 @@
                 "type": "string",
                 "default": "''"
               }
+            },
+            {
+              "name": "size",
+              "description": "Controls the chip size, forwarded to the inner `arc-tag`.",
+              "value": {
+                "type": "'sm' | 'md' | 'lg'",
+                "default": "'md'"
+              }
             }
           ],
           "slots": [
@@ -7179,6 +7255,11 @@
                 "name": "disabled",
                 "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
                 "type": "boolean"
+              },
+              {
+                "name": "size",
+                "description": "Controls the chip size, forwarded to the inner `arc-tag`.",
+                "type": "'sm' | 'md' | 'lg'"
               }
             ],
             "events": [
@@ -13856,6 +13937,14 @@
                 "type": "boolean",
                 "default": "false"
               }
+            },
+            {
+              "name": "disabled",
+              "description": "Disables navigation and dims the item.",
+              "value": {
+                "type": "boolean",
+                "default": "false"
+              }
             }
           ],
           "slots": [
@@ -13875,6 +13964,11 @@
               {
                 "name": "active",
                 "description": "Whether this is the current section. Managed by the parent layout from the URL hash; set it yourself when the layout is not in charge of routing.",
+                "type": "boolean"
+              },
+              {
+                "name": "disabled",
+                "description": "Disables navigation and dims the item.",
                 "type": "boolean"
               }
             ],
@@ -14279,7 +14373,7 @@
               "name": "items",
               "description": "Array of navigation items, each with a label, icon name, and value identifier.",
               "value": {
-                "type": "Array<{label: string, icon?: string, value: string}>",
+                "type": "Array<{label: string, icon?: string, value: string, disabled?: boolean}>",
                 "default": "[]"
               }
             },
@@ -14313,7 +14407,7 @@
               {
                 "name": "items",
                 "description": "Array of navigation items, each with a label, icon name, and value identifier.",
-                "type": "Array<{label: string, icon?: string, value: string}>"
+                "type": "Array<{label: string, icon?: string, value: string, disabled?: boolean}>"
               },
               {
                 "name": "value",
@@ -14486,7 +14580,7 @@
         },
         {
           "name": "arc-command-bar",
-          "description": "Always-visible search input designed to sit inside a top bar. Accent-primary bottom border on\nfocus with glow ring.\n\n---\n\n\n### **Events:**\n - **arc-input** - Fired on every keystroke with detail: { value }.\n- **arc-submit** - Fired when the user presses Enter with detail: { value }.\n\n### **Methods:**\n - **focus(options: _FocusOptions_): _void_** - Focus the search input inside the command bar.\n\n### **Slots:**\n - **hint**\n\n### **CSS Parts:**\n - **base**\n- **icon**\n- **input**\n- **hint**",
+          "description": "Always-visible search input designed to sit inside a top bar. Accent-primary bottom border on\nfocus with glow ring.\n\n---\n\n\n### **Events:**\n - **arc-input** - Fired on every keystroke with detail: { value }.\n- **arc-submit** - Fired when the user presses Enter with detail: { value }.\n\n### **Methods:**\n - **focus(options: _FocusOptions_): _void_** - Focus the search input inside the command bar.\n\n### **Slots:**\n - **hint**\n\n### **CSS Parts:**\n - **base**\n- **icon**\n- **input**\n- **clear**\n- **hint**",
           "doc-url": "",
           "attributes": [
             {
@@ -14519,6 +14613,14 @@
               "value": {
                 "type": "string",
                 "default": "''"
+              }
+            },
+            {
+              "name": "disabled",
+              "description": "Disables the search input and dims the bar.",
+              "value": {
+                "type": "boolean",
+                "default": "false"
               }
             }
           ],
@@ -14560,6 +14662,11 @@
                 "name": "label",
                 "description": "Accessible name for the input, applied as `aria-label`. Defaults to \"Search\". A placeholder is not a name: it is announced inconsistently and disappears the moment the user types.",
                 "type": "string"
+              },
+              {
+                "name": "disabled",
+                "description": "Disables the search input and dims the bar.",
+                "type": "boolean"
               }
             ],
             "events": [
@@ -15197,14 +15304,14 @@
         },
         {
           "name": "arc-rail",
-          "description": "Ultra-narrow icon-only vertical navigation like VS Code's activity bar. Icons use text-muted at\nrest, accent-primary glow on active. Expands on hover.\n\n---\n\n\n### **Events:**\n - **arc-change** - Fired when an item is selected with detail: { value }.\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base**\n- **item**",
+          "description": "Ultra-narrow icon-only vertical navigation like VS Code's activity bar. Icons use text-muted at\nrest, accent-primary glow on active, and expand smoothly to reveal labels.\n\n---\n\n\n### **Events:**\n - **arc-change** - Fired when an item is selected with detail: { value }.\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base**\n- **item**",
           "doc-url": "",
           "attributes": [
             {
               "name": "items",
               "description": "Array of navigation items, each with an icon name, text label, and value identifier.",
               "value": {
-                "type": "Array<{icon: string, label: string, value: string}>",
+                "type": "Array<{icon: string, label: string, value: string, disabled?: boolean}>",
                 "default": "[]"
               }
             },
@@ -15218,7 +15325,7 @@
             },
             {
               "name": "expanded",
-              "description": "When true, the Rail widens to show text labels beside each icon. Can be toggled on hover or set permanently.",
+              "description": "When true, the Rail widens smoothly to show text labels beside each icon.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -15251,7 +15358,7 @@
               {
                 "name": "items",
                 "description": "Array of navigation items, each with an icon name, text label, and value identifier.",
-                "type": "Array<{icon: string, label: string, value: string}>"
+                "type": "Array<{icon: string, label: string, value: string, disabled?: boolean}>"
               },
               {
                 "name": "value",
@@ -15265,7 +15372,7 @@
               },
               {
                 "name": "expanded",
-                "description": "When true, the Rail widens to show text labels beside each icon. Can be toggled on hover or set permanently.",
+                "description": "When true, the Rail widens smoothly to show text labels beside each icon.",
                 "type": "boolean"
               }
             ],
@@ -15837,7 +15944,7 @@
         },
         {
           "name": "arc-stepper-nav",
-          "description": "Wizard navigation with back/next/skip controls and step validation gates. Steps connected by\ngradient lines with interactive routing.\n\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the active step changes with detail: { step }.\n- **arc-complete** - Fired when the user confirms the final step.\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base**\n- **steps**\n- **connector**\n- **indicator**\n- **panel**\n- **controls**",
+          "description": "Wizard navigation with back/next/skip controls and step validation gates. Steps connected by\ngradient lines with interactive routing.\n\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the active step changes with detail: { step }.\n- **arc-complete** - Fired when the user confirms the final step.\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base**\n- **steps**\n- **connector**\n- **indicator**\n- **label**\n- **panel**\n- **controls**",
           "doc-url": "",
           "attributes": [
             {
@@ -17641,6 +17748,18 @@
           "name": "part(accordion)"
         },
         {
+          "name": "part(item)"
+        },
+        {
+          "name": "part(trigger)"
+        },
+        {
+          "name": "part(chevron)"
+        },
+        {
+          "name": "part(body)"
+        },
+        {
           "name": "part(base)",
           "description": "The root element."
         },
@@ -17726,6 +17845,12 @@
         },
         {
           "name": "part(heading)"
+        },
+        {
+          "name": "part(meta)"
+        },
+        {
+          "name": "part(chevron)"
         },
         {
           "name": "part(body)"
@@ -20037,6 +20162,9 @@
           "name": "part(input)"
         },
         {
+          "name": "part(clear)"
+        },
+        {
           "name": "part(hint)"
         },
         {
@@ -20228,6 +20356,9 @@
         },
         {
           "name": "part(indicator)"
+        },
+        {
+          "name": "part(label)"
         },
         {
           "name": "part(panel)"

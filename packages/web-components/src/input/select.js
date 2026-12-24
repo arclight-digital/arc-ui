@@ -124,17 +124,22 @@ export class ArcSelect extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
       }
 
       .select__chevron {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
         flex-shrink: 0;
         margin-inline-start: var(--space-xs);
-        font-size: var(--_text-xs);
         color: var(--text-muted);
-        transition: transform var(--duration-fast) var(--ease-out-expo);
+        transition:
+          transform var(--duration-base) var(--ease-out),
+          color var(--transition-fast);
       }
-      :host([open]) .select__chevron { transform: rotate(180deg); }
-
-      @keyframes dropdown-in {
-        from { opacity: 0; transform: translateY(-4px) scale(0.96); }
-        to { opacity: 1; transform: translateY(0); }
+      .select__trigger:hover .select__chevron { color: var(--text-primary); }
+      :host([open]) .select__chevron {
+        transform: rotate(180deg);
+        color: var(--interactive);
       }
 
       /* Resting position for a dropdown PositionController hasn't adopted:
@@ -157,11 +162,31 @@ export class ArcSelect extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
         overflow-x: hidden;
         z-index: var(--z-dropdown);
         display: none;
+        opacity: 0;
+        transform: translateY(-4px) scale(0.98);
+        transition:
+          opacity var(--duration-fast) var(--ease-in),
+          transform var(--duration-fast) var(--ease-in),
+          display var(--duration-fast) var(--ease-in);
+        transition-behavior: allow-discrete;
       }
 
       :host([open]) .select__dropdown {
         display: block;
-        animation: dropdown-in var(--transition-fast);
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity var(--duration-fast) var(--ease-out),
+          transform var(--duration-fast) var(--ease-out),
+          display var(--duration-fast) var(--ease-out);
+        transition-behavior: allow-discrete;
+      }
+
+      @starting-style {
+        :host([open]) .select__dropdown {
+          opacity: 0;
+          transform: translateY(-4px) scale(0.98);
+        }
       }
 
       .select__dropdown::before {
@@ -229,9 +254,10 @@ export class ArcSelect extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
 
       .select__slot-host { display: none; }
     `,
-    // animate: false; the dropdown has its own dropdown-in keyframes, and a
-    // declared transform beside them is redundant at best.
-    managedPanelStyles('select__dropdown', { animate: false }),
+    managedPanelStyles('select__dropdown', {
+      closedTransform: 'translateY(-4px) scale(0.98)',
+      duration: 'var(--duration-fast)',
+    }),
   ];
 
   static _idCounter = 0;
@@ -414,7 +440,11 @@ export class ArcSelect extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
               ? html`<span class="select__value">${display}</span>`
               : html`<span class="select__placeholder">${this.placeholder}</span>`
           }
-          <span class="select__chevron" aria-hidden="true">&#9662;</span>
+          <span class="select__chevron" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
         </button>
         <div id=${listboxId} class="select__dropdown" role="listbox" part="dropdown">
           ${this._options.map(

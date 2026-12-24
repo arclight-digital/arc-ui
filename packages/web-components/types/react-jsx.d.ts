@@ -43,9 +43,12 @@ declare module 'react' {
     interface IntrinsicElements {
       'arc-accordion': ArcBaseAttributes & {
         multiple?: boolean;
+        'onarc-toggle'?: (e: CustomEvent<{ index: number, open: boolean }>) => void;
       };
       'arc-accordion-item': ArcBaseAttributes & {
         question?: string;
+        open?: boolean;
+        disabled?: boolean;
       };
       'arc-activity-heatmap': ArcBaseAttributes & {
         data?: Array<{date: string, value: number, label?: string}>;
@@ -145,7 +148,7 @@ declare module 'react' {
         variant?: 'default' | 'accent';
       };
       'arc-bottom-nav': ArcBaseAttributes & {
-        items?: Array<{label: string, icon?: string, value: string}>;
+        items?: Array<{label: string, icon?: string, value: string, disabled?: boolean}>;
         value?: string;
         label?: string;
         'onarc-change'?: (e: CustomEvent<{ value: string }>) => void;
@@ -245,6 +248,7 @@ declare module 'react' {
         selected?: boolean;
         disabled?: boolean;
         value?: string;
+        size?: 'sm' | 'md' | 'lg';
         'onarc-change'?: (e: CustomEvent<{ value: string, selected: boolean }>) => void;
       };
       'arc-clock': ArcBaseAttributes & {
@@ -283,6 +287,8 @@ declare module 'react' {
       'arc-collapsible': ArcBaseAttributes & {
         open?: boolean;
         heading?: string;
+        disabled?: boolean;
+        variant?: 'default' | 'ghost';
         'onarc-toggle'?: (e: CustomEvent<{ open: boolean }>) => void;
       };
       'arc-color-picker': ArcBaseAttributes & {
@@ -319,6 +325,7 @@ declare module 'react' {
         value?: string;
         icon?: string;
         label?: string;
+        disabled?: boolean;
         'onarc-input'?: (e: CustomEvent<{ value: string }>) => void;
         'onarc-submit'?: (e: CustomEvent<{ value: string }>) => void;
       };
@@ -1046,7 +1053,7 @@ declare module 'react' {
         'onarc-change'?: (e: CustomEvent<{ value: string }>) => void;
       };
       'arc-rail': ArcBaseAttributes & {
-        items?: Array<{icon: string, label: string, value: string}>;
+        items?: Array<{icon: string, label: string, value: string, disabled?: boolean}>;
         value?: string;
         expanded?: boolean;
         label?: string;
@@ -1168,6 +1175,7 @@ declare module 'react' {
       'arc-settings-nav-item': ArcBaseAttributes & {
         href?: string;
         active?: boolean;
+        disabled?: boolean;
       };
       'arc-sheet': ArcBaseAttributes & {
         open?: boolean;

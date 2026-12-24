@@ -123,9 +123,34 @@ export class ArcConfirm extends DeclaredPropsMixin(LitElement) {
         settled = true;
         resolve(result);
         // Wait for the nested arc-dialog to process open=false (unlocking
-        // scroll and restoring focus) before detaching the element.
+        // scroll and restoring focus) and finish its exit transition before
+        // detaching the element, so imperative opens animate closed too.
         Promise.resolve(el.updateComplete)
           .then(() => el.shadowRoot?.querySelector('arc-dialog')?.updateComplete)
+          .then(() => {
+            const dlg = el.shadowRoot
+              ?.querySelector('arc-dialog')
+              ?.shadowRoot?.querySelector('dialog');
+            if (!dlg) return;
+            const reduced =
+              globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+            if (reduced) return;
+            const ms = parseFloat(getComputedStyle(dlg).transitionDuration) * 1000;
+            if (!Number.isFinite(ms) || ms <= 0) return;
+            return new Promise((done) => {
+              const onEnd = (e) => {
+                if (e.target !== dlg) return;
+                clearTimeout(timer);
+                dlg.removeEventListener('transitionend', onEnd);
+                done();
+              };
+              const timer = setTimeout(() => {
+                dlg.removeEventListener('transitionend', onEnd);
+                done();
+              }, ms + 60);
+              dlg.addEventListener('transitionend', onEnd);
+            });
+          })
           .catch(() => {})
           .finally(() => el.remove());
       };

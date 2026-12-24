@@ -107,9 +107,10 @@ describe('arc-date-picker rendering', () => {
     expect(input(el).readOnly).to.equal(true);
   });
 
-  it('renders no dropdown until opened', async () => {
+  it('keeps the dropdown hidden and inert until opened', async () => {
     const el = await picker();
-    expect(dropdown(el)).to.equal(null);
+    expect(dropdown(el).hasAttribute('inert')).to.equal(true);
+    expect(getComputedStyle(dropdown(el)).display).to.equal('none');
   });
 
   it('always renders six weeks so the panel does not resize between months', async () => {
@@ -130,7 +131,8 @@ describe('arc-date-picker opening and closing', () => {
     const el = await opened();
     input(el).click();
     await settle(el);
-    expect(dropdown(el)).to.equal(null);
+    expect(el.open).to.equal(false);
+    expect(dropdown(el).hasAttribute('inert')).to.equal(true);
   });
 
   it("opens on the selected date's month, not on today", async () => {
@@ -200,7 +202,7 @@ describe('arc-date-picker disabled', () => {
     input(el).click();
     await settle(el);
     expect(el.open).to.equal(false);
-    expect(dropdown(el)).to.equal(null);
+    expect(dropdown(el).hasAttribute('inert')).to.equal(true);
   });
 
   it('shows no calendar when `open` is set as a property', async () => {
@@ -216,7 +218,8 @@ describe('arc-date-picker disabled', () => {
     const el = await picker('disabled');
     el.open = true;
     await settle(el);
-    expect(dropdown(el) === null, 'a disabled picker showing its calendar').to.equal(true);
+    expect(dropdown(el).hasAttribute('inert'), 'a disabled picker showing its calendar').to.equal(true);
+    expect(el.shadowRoot.querySelector('.day'), 'no calendar days rendered while disabled').to.equal(null);
   });
 
   it('does not open on click when read-only', async () => {

@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { tokenStyles } from '../shared-styles.js';
 import { statusVars } from '../status-styles.js';
@@ -64,6 +64,7 @@ export class ArcAlert extends DeclaredPropsMixin(LitElement) {
     density: oneOf(['default', 'compact']),
     dismissible: flag(false),
     heading: { type: String },
+    _dismissing: { state: true },
   };
 
   static styles = [
@@ -82,6 +83,28 @@ export class ArcAlert extends DeclaredPropsMixin(LitElement) {
       :host([variant="tip"]) {
         --_status-color: var(--color-success);
         --_status-rgb: var(--color-success-rgb);
+      }
+
+      .alert__wrap {
+        display: grid;
+        grid-template-rows: 1fr;
+        opacity: 1;
+        transform: translateY(0);
+        transition:
+          grid-template-rows var(--duration-base) var(--ease-in),
+          opacity var(--duration-fast) var(--ease-in),
+          transform var(--duration-fast) var(--ease-in);
+      }
+
+      .alert__wrap.is-dismissing {
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      .alert__inner {
+        overflow: hidden;
+        min-height: 0;
       }
 
       .alert {
@@ -145,22 +168,62 @@ export class ArcAlert extends DeclaredPropsMixin(LitElement) {
       :host([density="compact"]) .alert__icon-wrap { width: 24px; height: 24px; font-size: var(--_text-sm); }
       :host([density="compact"]) .alert__heading { font-size: var(--_text-sm); margin-bottom: 2px; }
       :host([density="compact"]) .alert__content { font-size: var(--_text-xs); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .alert__wrap { transition: none; }
+      }
     `,
   ];
 
   constructor() {
     super();
     this.heading = '';
+    this._dismissing = false;
+    this._dismissTimer = 0;
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    clearTimeout(this._dismissTimer);
   }
 
   _dismiss() {
+    if (this._dismissing) return;
     if (
       !this.dispatchEvent(
         new CustomEvent('arc-close', { bubbles: true, composed: true, cancelable: true }),
       )
     )
       return;
-    this.hidden = true;
+    if (
+      typeof matchMedia === 'function' &&
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      this.hidden = true;
+      return;
+    }
+    this._dismissing = true;
+    const finish = () => {
+      if (!this._dismissing) return;
+      this._dismissing = false;
+      this.hidden = true;
+    };
+    const wrap = this.shadowRoot?.querySelector('.alert__wrap');
+    if (!wrap) {
+      finish();
+      return;
+    }
+    clearTimeout(this._dismissTimer);
+    this._dismissTimer = setTimeout(finish, 260);
+    wrap.addEventListener(
+      'transitionend',
+      (e) => {
+        if (e.target !== wrap || e.propertyName !== 'grid-template-rows') return;
+        clearTimeout(this._dismissTimer);
+        finish();
+      },
+      { once: true },
+    );
   }
 
   /**
@@ -182,25 +245,33 @@ export class ArcAlert extends DeclaredPropsMixin(LitElement) {
   render() {
     return html`
       <div
-        class="alert"
-        role=${ArcAlert.ROLES[this.variant] ?? 'note'}
-        aria-live=${ifDefined(this._ariaLive)}
-        part="base alert"
+        class="alert__wrap ${this._dismissing ? 'is-dismissing' : ''}"
+        ?inert=${this._dismissing}
+        aria-hidden=${this._dismissing ? 'true' : nothing}
       >
-        <div class="alert__icon-wrap" aria-hidden="true" part="icon">
-          <slot name="icon">${getStatusIcon(this.variant)}</slot>
+        <div class="alert__inner">
+          <div
+            class="alert"
+            role=${ArcAlert.ROLES[this.variant] ?? 'note'}
+            aria-live=${ifDefined(this._ariaLive)}
+            part="base alert"
+          >
+            <div class="alert__icon-wrap" aria-hidden="true" part="icon">
+              <slot name="icon">${getStatusIcon(this.variant)}</slot>
+            </div>
+            <div class="alert__body">
+              ${this.heading ? html`<p class="alert__heading" part="heading">${this.heading}</p>` : ''}
+              <div class="alert__content" part="content"><slot></slot></div>
+            </div>
+            ${
+              this.dismissible
+                ? html`
+              <arc-icon-button name="x" label="Dismiss" variant="ghost" size="sm" @click=${this._dismiss} part="dismiss"></arc-icon-button>
+            `
+                : ''
+            }
+          </div>
         </div>
-        <div class="alert__body">
-          ${this.heading ? html`<p class="alert__heading" part="heading">${this.heading}</p>` : ''}
-          <div class="alert__content" part="content"><slot></slot></div>
-        </div>
-        ${
-          this.dismissible
-            ? html`
-          <arc-icon-button name="x" label="Dismiss" variant="ghost" size="sm" @click=${this._dismiss} part="dismiss"></arc-icon-button>
-        `
-            : ''
-        }
       </div>
     `;
   }

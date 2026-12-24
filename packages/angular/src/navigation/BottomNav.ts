@@ -15,10 +15,10 @@ import type { ArcBottomNav } from '@arclux/arc-ui/bottom-nav';
 export class BottomNav {
   private readonly _el: ArcBottomNav = inject(ElementRef).nativeElement;
 
-  @Input() set items(value: Array<{label: string, icon?: string, value: string}>) {
+  @Input() set items(value: Array<{label: string, icon?: string, value: string, disabled?: boolean}>) {
     this._el.items = value;
   }
-  get items(): Array<{label: string, icon?: string, value: string}> {
+  get items(): Array<{label: string, icon?: string, value: string, disabled?: boolean}> {
     return this._el.items;
   }
 

@@ -6,7 +6,7 @@ import { computed } from 'vue';
 defineOptions({ name: 'Rail' });
 
 const props = withDefaults(defineProps<{
-  items?: Array<{icon: string, label: string, value: string}>;
+  items?: Array<{icon: string, label: string, value: string, disabled?: boolean}>;
   value?: string;
   expanded?: boolean | undefined;
   label?: string;

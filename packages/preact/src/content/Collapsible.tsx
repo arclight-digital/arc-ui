@@ -9,6 +9,8 @@ import type { ArcCollapsible } from '@arclux/arc-ui/collapsible';
 export interface CollapsibleProps {
   open?: boolean;
   heading?: string;
+  disabled?: boolean;
+  variant?: 'default' | 'ghost';
   onArcToggle?: (e: CustomEvent<{ open: boolean }>) => void;
   children?: ComponentChildren;
   class?: string;
@@ -38,7 +40,7 @@ export interface CollapsibleProps {
   [key: `on${string}`]: unknown;
 }
 
-const __props = new Set(['open', 'heading']);
+const __props = new Set(['open', 'heading', 'disabled', 'variant']);
 
 export const Collapsible = forwardRef<ArcCollapsible, CollapsibleProps>(({ onArcToggle, children, ...rest }, forwarded) => {
   const ref = useRef<ArcCollapsible>(null);

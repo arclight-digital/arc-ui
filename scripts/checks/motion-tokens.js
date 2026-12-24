@@ -116,6 +116,17 @@ function scanMotion(code, emit) {
     // right there.
     if (/-timing-function\s*:/.test(line)) return;
     for (const segment of line.slice(line.indexOf(':') + 1).split(',')) {
+      // --transition-* expands to BOTH a duration and a curve. Pairing it with
+      // any other <time> (e.g. `visibility 0s linear var(--transition-slow)`) or
+      // timing keyword produces invalid CSS and drops the entire `transition`
+      // declaration at computed-value time. Use --duration-* for delays/timings.
+      const transRe = /var\(--transition-(fast|base|slow|enter|exit)\)/;
+      if (transRe.test(segment)) {
+        const withoutTrans = segment.replace(transRe, '');
+        if (/\b(linear|step-start|step-end)\b/.test(withoutTrans) || /\d\s*m?s\b|var\(--duration-/.test(withoutTrans)) {
+          at('--transition-* expands to duration + curve; cannot be combined with a delay, duration, or timing keyword (use --duration-* instead)');
+        }
+      }
       if (!/var\(--ease-/.test(segment)) continue;
       const beforeCurve = segment.slice(0, segment.indexOf('var(--ease-'));
       if (!/\d\s*m?s\b|var\(--(duration|transition)-/.test(beforeCurve)) {

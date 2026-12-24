@@ -126,7 +126,13 @@ export class ArcMenubar extends DeclaredPropsMixin(LitElement) {
         border-radius: var(--radius-md);
         padding: var(--space-sm);
         box-shadow: var(--shadow-overlay);
-        animation: menu-in 120ms var(--ease-out-expo);
+        animation: menu-in var(--duration-fast) var(--ease-out);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .menu {
+          animation: none;
+        }
       }
 
       /* Resting positions, for menus PositionController hasn't adopted: the
@@ -216,9 +222,11 @@ export class ArcMenubar extends DeclaredPropsMixin(LitElement) {
       }
 
       .item__caret {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         flex-shrink: 0;
         color: var(--text-muted);
-        line-height: var(--glyph-lh);
       }
 
       :host(:dir(rtl)) .item__caret {
@@ -731,7 +739,7 @@ export class ArcMenubar extends DeclaredPropsMixin(LitElement) {
       >
         <span class="item__label">${item.label}</span>
         ${item.shortcut ? html`<span class="item__shortcut" part="shortcut">${item.shortcut}</span>` : nothing}
-        ${hasSub ? html`<span class="item__caret" aria-hidden="true">›</span>` : nothing}
+        ${hasSub ? html`<span class="item__caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>` : nothing}
       </button>
     `;
     return hasSub

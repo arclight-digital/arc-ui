@@ -133,6 +133,11 @@ const POLICY = {
     outside: null,
     why: 'a disclosure; its heading is the only control',
   },
+  'arc-accordion-item': {
+    escape: null,
+    outside: null,
+    why: 'a disclosure data child read by arc-accordion, not an overlay',
+  },
   'arc-sidebar-section': {
     escape: null,
     outside: null,

@@ -123,16 +123,21 @@ export class ArcTreeSelect extends DeclaredPropsMixin(FormControlMixin(LitElemen
       .tree-select__placeholder { color: var(--text-ghost); }
 
       .tree-select__chevron {
-        font-size: var(--_text-xs);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
         color: var(--text-muted);
         flex-shrink: 0;
-        transition: transform var(--duration-fast) var(--ease-out-expo);
+        transition:
+          transform var(--duration-base) var(--ease-out),
+          color var(--transition-fast);
       }
-      :host([open]) .tree-select__chevron { transform: rotate(180deg); }
-
-      @keyframes panel-in {
-        from { opacity: 0; transform: translateY(-4px) scale(0.96); }
-        to { opacity: 1; transform: translateY(0); }
+      .tree-select__trigger:hover .tree-select__chevron { color: var(--text-primary); }
+      :host([open]) .tree-select__chevron {
+        transform: rotate(180deg);
+        color: var(--interactive);
       }
 
       /* Resting position for a panel PositionController has not adopted:
@@ -154,11 +159,31 @@ export class ArcTreeSelect extends DeclaredPropsMixin(FormControlMixin(LitElemen
         overflow-x: hidden;
         z-index: var(--z-dropdown);
         display: none;
+        opacity: 0;
+        transform: translateY(-4px) scale(0.98);
+        transition:
+          opacity var(--duration-fast) var(--ease-in),
+          transform var(--duration-fast) var(--ease-in),
+          display var(--duration-fast) var(--ease-in);
+        transition-behavior: allow-discrete;
       }
 
       :host([open]) .tree-select__panel {
         display: block;
-        animation: panel-in var(--transition-fast);
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity var(--duration-fast) var(--ease-out),
+          transform var(--duration-fast) var(--ease-out),
+          display var(--duration-fast) var(--ease-out);
+        transition-behavior: allow-discrete;
+      }
+
+      @starting-style {
+        :host([open]) .tree-select__panel {
+          opacity: 0;
+          transform: translateY(-4px) scale(0.98);
+        }
       }
 
       .tree-select__panel::before {
@@ -262,9 +287,10 @@ export class ArcTreeSelect extends DeclaredPropsMixin(FormControlMixin(LitElemen
         margin-top: var(--space-xs);
       }
     `,
-    // animate: false; the panel has its own panel-in keyframes, and a declared
-    // transform beside them is redundant at best.
-    managedPanelStyles('tree-select__panel', { animate: false }),
+    managedPanelStyles('tree-select__panel', {
+      closedTransform: 'translateY(-4px) scale(0.98)',
+      duration: 'var(--duration-fast)',
+    }),
   ];
 
   static _idCounter = 0;
@@ -513,7 +539,11 @@ export class ArcTreeSelect extends DeclaredPropsMixin(FormControlMixin(LitElemen
                 }${leaf.label}</span>`
               : html`<span class="tree-select__placeholder">${this.placeholder}</span>`
           }
-          <span class="tree-select__chevron" aria-hidden="true">&#9662;</span>
+          <span class="tree-select__chevron" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
         </button>
         <div id=${treeId} class="tree-select__panel" role="tree" part="panel" aria-labelledby=${this.label ? labelId : nothing}>
           ${this._rows.map((row) => {

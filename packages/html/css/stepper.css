@@ -169,6 +169,12 @@
         box-shadow: 0 0 16px rgba(var(--accent-primary-rgb), 0.3);
       }
 
+      .arc-stepper .step__check {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
       .arc-stepper .step__line {
         position: absolute;
         top: 50%;

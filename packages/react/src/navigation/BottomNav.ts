@@ -5,7 +5,7 @@ import { createComponent, type EventName } from '@lit/react';
 import { ArcBottomNav } from '@arclux/arc-ui/bottom-nav';
 
 export interface BottomNavProps {
-  items?: Array<{label: string, icon?: string, value: string}>;
+  items?: Array<{label: string, icon?: string, value: string, disabled?: boolean}>;
   value?: string;
   label?: string;
   className?: string;
