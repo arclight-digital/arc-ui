@@ -28,7 +28,7 @@
   font-style: normal;
   font-weight: 200 900;
   font-display: swap;
-  src: url('/fonts/IsophaseSans-VF.woff2?v=1.301') format('woff2');
+  src: url('/fonts/IsophaseSans-VF.woff2?v=1.302') format('woff2');
 }
 
 @font-face {
@@ -36,7 +36,7 @@
   font-style: italic;
   font-weight: 200 900;
   font-display: swap;
-  src: url('/fonts/IsophaseSans-Italic-VF.woff2?v=1.301') format('woff2');
+  src: url('/fonts/IsophaseSans-Italic-VF.woff2?v=1.302') format('woff2');
 }
 
 /* Isophase Mono — full character set (Latin + box drawing), variable */
@@ -45,7 +45,7 @@
   font-style: normal;
   font-weight: 300 700;
   font-display: swap;
-  src: url('/fonts/IsophaseMono-VF.woff2?v=1.000') format('woff2');
+  src: url('/fonts/IsophaseMono-VF.woff2?v=1.001') format('woff2');
 }
 
 @font-face {
@@ -53,5 +53,5 @@
   font-style: italic;
   font-weight: 300 700;
   font-display: swap;
-  src: url('/fonts/IsophaseMono-Italic-VF.woff2?v=1.000') format('woff2');
+  src: url('/fonts/IsophaseMono-Italic-VF.woff2?v=1.001') format('woff2');
 }

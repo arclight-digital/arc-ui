@@ -74,8 +74,8 @@ importers:
         specifier: workspace:*
         version: link:../packages/vue
       '@arclux/brand':
-        specifier: ^2.2.0
-        version: 2.2.0(lit@3.3.3)
+        specifier: ^2.2.1
+        version: 2.2.1(lit@3.3.3)
       '@arclux/glint':
         specifier: ^1.1.4
         version: 1.1.4
@@ -317,8 +317,8 @@ packages:
       '@angular/animations':
         optional: true
 
-  '@arclux/brand@2.2.0':
-    resolution: {integrity: sha512-r8TlZXE7//4SfZn5OHBbFUDbVAsXb16GfoCAZU0dPGgKRi0e2ATYRteui2tsrBiiHfU8nbOb2vg8Gy9g0pmzSA==}
+  '@arclux/brand@2.2.1':
+    resolution: {integrity: sha512-axAjF8XvrL5qhTfpRfY/J9diiA9SeXq8xxrkLVnh8IGnDqRMDO6nd2wER2v10+gxBndNyQftCme8FIBDgorlVA==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       lit: ^3.3.0
@@ -5487,7 +5487,7 @@ snapshots:
       '@angular/core': 17.3.12(rxjs@7.8.2)(zone.js@0.14.10)
       tslib: 2.8.1
 
-  '@arclux/brand@2.2.0(lit@3.3.3)':
+  '@arclux/brand@2.2.1(lit@3.3.3)':
     dependencies:
       lit: 3.3.3
 
