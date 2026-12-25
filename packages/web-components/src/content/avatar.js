@@ -42,7 +42,9 @@ export class ArcAvatar extends DeclaredPropsMixin(LitElement) {
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        --_bdr: var(--border-default);
         border-radius: var(--radius-full);
+        corner-shape: round;
         border: 1px solid var(--border-default);
         overflow: hidden;
         background: var(--surface-overlay);
@@ -51,6 +53,7 @@ export class ArcAvatar extends DeclaredPropsMixin(LitElement) {
       }
 
       .avatar:hover {
+        --_bdr: var(--border-bright);
         border-color: var(--border-bright);
         box-shadow: var(--interactive-hover);
         transform: scale(1.05);
@@ -110,9 +113,28 @@ export class ArcAvatar extends DeclaredPropsMixin(LitElement) {
 
       /* Shape variants */
       :host([shape="square"]) .avatar,
-      :host([shape="square"]) .avatar__img { border-radius: var(--radius-md); }
+      :host([shape="rounded"]) .avatar {
+        corner-shape: var(--corner-shape, round);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        overflow: var(--_sq-overflow, hidden);
+      }
+      :host([shape="square"]) .avatar::after,
+      :host([shape="rounded"]) .avatar::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        transition: background var(--transition-base);
+      }
+      :host([shape="square"]) .avatar,
+      :host([shape="square"]) .avatar__img { border-radius: calc(var(--radius-md) * var(--_sq-br, 1)); clip-path: var(--_sq-clip-md, none); corner-shape: var(--corner-shape, round); }
+      :host([shape="square"]) .avatar::after { clip-path: var(--_sq-ring-md, none); }
       :host([shape="rounded"]) .avatar,
-      :host([shape="rounded"]) .avatar__img { border-radius: var(--radius-lg); }
+      :host([shape="rounded"]) .avatar__img { border-radius: calc(var(--radius-lg) * var(--_sq-br, 1)); clip-path: var(--_sq-clip-lg, none); corner-shape: var(--corner-shape, round); }
+      :host([shape="rounded"]) .avatar::after { clip-path: var(--_sq-ring-lg, none); }
 
       :host([size="sm"]) .avatar__initials { font-size: var(--_text-xs); }
       :host([size="md"]) .avatar__initials { font-size: var(--_text-sm); }
@@ -126,6 +148,7 @@ export class ArcAvatar extends DeclaredPropsMixin(LitElement) {
         width: 10px;
         height: 10px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         border: 2px solid var(--surface-base);
         box-sizing: border-box;
       }

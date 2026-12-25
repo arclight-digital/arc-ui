@@ -58,16 +58,30 @@ export class ArcCommandBar extends DeclaredPropsMixin(LitElement) {
            and the field rendered transparent. --surface-primary is what the
            other field-like surfaces use. */
         background: var(--surface-primary);
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-md);
+        --_bdr: var(--border-subtle);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         padding: var(--space-xs) var(--space-sm);
         width: 100%;
         min-width: 0;
-        overflow: hidden;
+        overflow: var(--_sq-overflow, hidden);
         transition:
           border-color var(--transition-fast),
           background var(--transition-fast),
           box-shadow var(--transition-fast);
+      }
+
+      .command-bar::before {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
       }
 
       .command-bar::after {
@@ -86,14 +100,17 @@ export class ArcCommandBar extends DeclaredPropsMixin(LitElement) {
       }
 
       .command-bar:hover:not(:focus-within) {
-        border-color: var(--border-default);
+        --_bdr: var(--border-default);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         background: var(--surface-raised);
       }
 
       .command-bar:focus-within {
-        border-color: rgba(var(--interactive-rgb), 0.45);
+        --_bdr: rgba(var(--interactive-rgb), 0.45);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--interactive-focus);
       }
+      :host(:has(.command-bar:focus-within)) { filter: var(--_sq-focus-filter, none); }
 
       .command-bar:focus-within::after {
         opacity: 1;

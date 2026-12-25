@@ -80,7 +80,23 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
 
       .pad__surface {
         position: relative;
+        --_bdr: var(--border-default);
       }
+
+      .pad__surface::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
+      }
+
+      .pad__surface:hover { --_bdr: var(--border-bright); }
+      .pad__surface:focus-within { --_bdr: var(--interactive); }
 
       canvas {
         display: block;
@@ -88,8 +104,9 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
         height: 160px;
         box-sizing: border-box;
         background: var(--surface-primary);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-md);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         /* The pen color: strokes resolve this computed color at pen-down, so a
            consumer theme change or a pen-color var() reference lands without
            the component ever hard-coding a channel. */
@@ -101,11 +118,11 @@ export class ArcSignaturePad extends DeclaredPropsMixin(FormControlMixin(LitElem
         transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
       }
 
-      canvas:hover { border-color: var(--border-bright); }
+      canvas:hover { border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent); }
 
       canvas:focus-visible {
         outline: none;
-        border-color: var(--interactive);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--interactive-focus);
       }
 

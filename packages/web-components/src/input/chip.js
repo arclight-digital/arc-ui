@@ -38,7 +38,8 @@ export class ArcChip extends DeclaredPropsMixin(LitElement) {
       :host([disabled]) { pointer-events: none; }
 
       arc-tag {
-        border-radius: var(--radius-full);
+        border-radius: var(--radius-control);
+        corner-shape: var(--control-corner-shape, round);
         transition: transform var(--transition-fast);
       }
 

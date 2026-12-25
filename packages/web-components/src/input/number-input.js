@@ -71,19 +71,36 @@ export class ArcNumberInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
       }
 
       .number-input__controls {
+        position: relative;
         display: inline-flex;
         align-items: center;
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-md);
+        --_bdr: var(--border-default);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         background: var(--surface-primary);
-        overflow: hidden;
+        overflow: var(--_sq-overflow, hidden);
         transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
       }
 
+      .number-input__controls::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
+      }
+
       .number-input__controls:focus-within {
-        border-color: rgba(var(--interactive-rgb), 0.4);
+        --_bdr: rgba(var(--interactive-rgb), 0.4);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--interactive-focus);
       }
+      :host(:has(.number-input__controls:focus-within)) { filter: var(--_sq-focus-filter, none); }
 
       .number-input__btn {
         display: inline-flex;

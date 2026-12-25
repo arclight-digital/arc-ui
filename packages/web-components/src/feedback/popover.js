@@ -51,8 +51,9 @@ export class ArcPopover extends DeclaredPropsMixin(LitElement) {
         z-index: var(--z-dropdown);
         min-width: 200px;
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-md);
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         padding: var(--space-md);
         box-shadow: var(--shadow-overlay);
         /* Out of layout while closed, not merely invisible: a
@@ -72,6 +73,17 @@ export class ArcPopover extends DeclaredPropsMixin(LitElement) {
           display var(--transition-base);
         transition-behavior: allow-discrete;
         pointer-events: none;
+      }
+
+      .popover__panel::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-md, none);
       }
 
       :host([open]) .popover__panel {

@@ -78,7 +78,8 @@ export class ArcVideo extends DeclaredPropsMixin(LitElement) {
         position: relative;
         overflow: hidden;
         aspect-ratio: 16/9;
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         background: var(--surface-base);
       }
 
@@ -253,6 +254,7 @@ export class ArcVideo extends DeclaredPropsMixin(LitElement) {
         width: 12px;
         height: 12px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--interactive);
         border: 2px solid var(--surface-primary);
         cursor: pointer;
@@ -264,6 +266,7 @@ export class ArcVideo extends DeclaredPropsMixin(LitElement) {
         width: 12px;
         height: 12px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--interactive);
         border: 2px solid var(--surface-primary);
         cursor: pointer;

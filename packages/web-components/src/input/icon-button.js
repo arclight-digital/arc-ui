@@ -48,8 +48,32 @@ export class ArcIconButton extends DeclaredPropsMixin(LitElement) {
     buttonVariantStyles,
     iconBoxStyles,
     css`
-      :host { display: inline-flex; }
+      :host { display: inline-flex; position: relative; }
       :host([disabled]) { pointer-events: none; }
+      :host([variant="secondary"]:has(.btn--has-text))::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-md, none);
+      }
+      :host([variant="secondary"]:has(.btn--has-text)) .btn--has-text {
+        border-color: color-mix(in srgb, var(--_bdr, var(--border-default)) calc(var(--_sq-br, 1) * 100%), transparent);
+      }
+      :host([variant="secondary"]) .btn:not(.btn--has-text)::after {
+        content: '';
+        display: var(--_sq-ctrl-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr, var(--border-default));
+        clip-path: var(--_sq-ctrl-ring, none);
+        transition: background var(--transition-base);
+      }
 
       /* Anchor-adoption form: a lone slotted <a> becomes the control and takes
          the same box styling as .btn; see shared/anchor-adoption.js. The
@@ -57,12 +81,14 @@ export class ArcIconButton extends DeclaredPropsMixin(LitElement) {
          consumer wants lives inside their own anchor. */
       .btn,
       .btn-slot::slotted(a) {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: var(--space-xs);
         border: 1px solid transparent;
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         cursor: pointer;
         transition:
           background var(--transition-base),

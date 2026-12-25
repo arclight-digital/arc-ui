@@ -72,7 +72,8 @@ export class ArcImageCompare extends DeclaredPropsMixin(LitElement) {
       .compare {
         position: relative;
         overflow: hidden;
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         cursor: ew-resize;
         touch-action: none;
         user-select: none;

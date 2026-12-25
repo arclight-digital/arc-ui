@@ -337,9 +337,21 @@ export class ArcCodeBlock extends DeclaredPropsMixin(LitElement) {
       .code-block {
         position: relative;
         background: var(--surface-primary);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-lg);
-        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
+        overflow: var(--_sq-overflow, hidden);
+      }
+
+      .code-block::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       /* ── Header chrome ──────────────────────────────────────────────────
@@ -689,6 +701,7 @@ export class ArcCodeBlock extends DeclaredPropsMixin(LitElement) {
         width: 12px;
         height: 12px;
         border-radius: var(--radius-full);
+        corner-shape: round;
       }
 
       .code-block__orb--close    { background: var(--orb-close); }
@@ -764,8 +777,13 @@ export class ArcCodeBlock extends DeclaredPropsMixin(LitElement) {
       :host([data-grouped]) .code-block {
         border: 0;
         border-radius: 0;
+        clip-path: none;
         box-shadow: none;
         background: transparent;
+      }
+
+      :host([data-grouped]) .code-block::after {
+        display: none;
       }
 
       :host([data-grouped]) .code-block__header,

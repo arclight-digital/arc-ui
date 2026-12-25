@@ -68,15 +68,30 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
   static styles = [
     tokenStyles,
     css`
-      :host { display: block; }
+      :host {
+        display: block;
+        position: relative;
+        clip-path: var(--_sq-clip-md, none);
+      }
+
+      :host::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-subtle);
+        clip-path: var(--_sq-ring-md, none);
+      }
 
       .json-tree {
         font-family: var(--font-mono);
         font-size: var(--code-size);
         line-height: var(--code-lh);
         background: var(--surface-primary);
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-md);
+        border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
         padding: var(--space-sm);
         overflow-x: auto;
         scrollbar-width: thin;

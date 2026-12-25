@@ -13,6 +13,8 @@
     .arc-copy-button *::after,
     .arc-copy-button *::backdrop { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
+  .arc-copy-button .copy-btn::after { content: '' !important; display: none !important; position: absolute !important; inset: -1px !important; z-index: 2 !important; pointer-events: none !important; background: var(--_bdr) !important; clip-path: none !important; transition: background 120ms cubic-bezier(0.4, 0, 0.2, 1) !important; }
+  .arc-copy-button[icon-only] .copy-btn::after { display: none !important; }
   .arc-copy-button .copy-btn:hover { box-shadow: 0 0 8px rgba(77, 126, 247, 0.3) !important; color: rgb(232, 232, 236) !important; background: rgba(255, 255, 255, 0.04) !important; }
   .arc-copy-button .copy-btn:active { transform: scale(0.97) !important; }
   .arc-copy-button .copy-btn:focus-visible { outline: none !important; box-shadow: 0 0 0 1px rgba(77, 126, 247,0.2), 0 0 6px rgba(77, 126, 247,0.35), 0 0 16px rgba(77, 126, 247,0.2), 0 0 40px rgba(148, 104, 255,0.12) !important; }
@@ -22,9 +24,9 @@
   .arc-copy-button[icon-only] .copy-btn:hover { box-shadow: none !important; background: rgba(255, 255, 255, 0.04) !important; }
   .arc-copy-button[icon-only] .copy-btn:focus-visible { box-shadow: 0 0 0 1px rgba(77, 126, 247,0.2), 0 0 6px rgba(77, 126, 247,0.35), 0 0 16px rgba(77, 126, 247,0.2), 0 0 40px rgba(148, 104, 255,0.12) !important; }
 </style>
-<span class="arc-copy-button" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); display: inline-flex">
+<span class="arc-copy-button" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); corner-shape: round; display: inline-flex">
   <button
-    class="copy-btn " style="display: inline-flex; align-items: center; justify-content: center; gap: 4px; background: rgb(17, 17, 22); border: 1px solid rgb(34, 34, 41); border-radius: 9999px; color: rgb(142, 142, 155); cursor: pointer; padding: 4px 8px; min-height: 24px; font-family: 'Isophase Sans', system-ui, sans-serif; font-size: 12px; line-height: 1"
+    class="copy-btn " style="position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px; background: rgb(17, 17, 22); --_bdr: rgb(34, 34, 41); border: 1px solid color-mix(in srgb, var(--_bdr) calc(1 * 100%), transparent); border-radius: calc(9999px * 1); corner-shape: round; clip-path: none; color: rgb(142, 142, 155); cursor: pointer; padding: 4px 8px; min-height: 24px; font-family: 'Isophase Sans', system-ui, sans-serif; font-size: 12px; line-height: 1"
     type="button"
   >
     <span style="display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px">

@@ -60,7 +60,8 @@ export class ArcButton extends DeclaredPropsMixin(LitElement) {
         height: 14px;
         border: 2px solid currentColor;
         border-top-color: transparent;
-        border-radius: var(--radius-full);
+        border-radius: 50%;
+        corner-shape: round;
         animation: arc-btn-spin 600ms linear infinite;
       }
 
@@ -73,6 +74,7 @@ export class ArcButton extends DeclaredPropsMixin(LitElement) {
 
       .btn,
       .btn-slot::slotted(a) {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -82,12 +84,15 @@ export class ArcButton extends DeclaredPropsMixin(LitElement) {
         text-transform: uppercase;
         letter-spacing: var(--label-spacing);
         border: 1px solid transparent;
-        /* Pill by default; arc-button-group overrides individual logical corners
-           via --_btn-radius-{ss,se,es,ee} so joined buttons share seamless edges. */
-        border-start-start-radius: var(--_btn-radius-ss, var(--radius-full));
-        border-start-end-radius: var(--_btn-radius-se, var(--radius-full));
-        border-end-start-radius: var(--_btn-radius-es, var(--radius-full));
-        border-end-end-radius: var(--_btn-radius-ee, var(--radius-full));
+        /* Follows --radius-control (pill in round, finite radius in rounded/squircle);
+           arc-button-group overrides individual logical corners via --_btn-radius-*
+           so joined buttons share seamless edges. */
+        border-start-start-radius: calc(var(--_btn-radius-ss, var(--radius-control)) * var(--_sq-ctrl-br, 1));
+        border-start-end-radius: calc(var(--_btn-radius-se, var(--radius-control)) * var(--_sq-ctrl-br, 1));
+        border-end-start-radius: calc(var(--_btn-radius-es, var(--radius-control)) * var(--_sq-ctrl-br, 1));
+        border-end-end-radius: calc(var(--_btn-radius-ee, var(--radius-control)) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_btn-clip, var(--_sq-ctrl-clip, none));
         cursor: pointer;
         transition:
           background var(--transition-base),
@@ -99,6 +104,18 @@ export class ArcButton extends DeclaredPropsMixin(LitElement) {
         white-space: nowrap;
         box-sizing: border-box;
         min-height: var(--touch-min);
+      }
+
+      :host([variant="secondary"]) .btn::after {
+        content: '';
+        display: var(--_sq-ctrl-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr, var(--border-default));
+        clip-path: var(--_sq-ctrl-ring, none);
+        transition: background var(--transition-base);
       }
 
       /* Sizes */

@@ -78,15 +78,40 @@ export class ArcTextarea extends DeclaredPropsMixin(FormControlMixin(LitElement)
         color: var(--text-muted);
       }
 
+      .textarea-frame {
+        position: relative;
+        --_bdr: var(--border-default);
+      }
+
+      .textarea-frame::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
+      }
+
+      .textarea-frame:hover:not(:focus-within) { --_bdr: var(--border-bright); }
+      .textarea-frame:focus-within { --_bdr: rgba(var(--interactive-rgb), 0.4); }
+      .error .textarea-frame,
+      .error .textarea-frame:focus-within { --_bdr: var(--color-error); }
+      :host(:has(textarea:focus-visible)) { filter: var(--_sq-focus-filter, none); }
+
       textarea {
+        display: block;
         font-family: var(--font-body);
         font-size: var(--_text-sm);
         font-weight: var(--field-weight, 400);
         line-height: var(--ui-lh);
         color: var(--text-primary);
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-md);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         padding: var(--space-sm) var(--space-md);
         outline: none;
         transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -113,13 +138,13 @@ export class ArcTextarea extends DeclaredPropsMixin(FormControlMixin(LitElement)
       }
 
       textarea:hover:not(:disabled):not(:read-only):not(:focus) {
-        border-color: var(--border-bright);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-inset), var(--interactive-hover);
       }
 
       textarea:focus-visible {
         outline: none;
-        border-color: rgba(var(--interactive-rgb), 0.4);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-inset), var(--interactive-focus);
       }
 
@@ -129,7 +154,7 @@ export class ArcTextarea extends DeclaredPropsMixin(FormControlMixin(LitElement)
       }
 
       .error textarea {
-        border-color: var(--color-error);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
       }
 
       .error textarea:focus-visible {
@@ -233,23 +258,25 @@ export class ArcTextarea extends DeclaredPropsMixin(FormControlMixin(LitElement)
         `
             : ''
         }
-        <textarea
-          part="textarea"
-          id=${id}
-          .value=${valueStr}
-          placeholder=${this.placeholder}
-          rows=${this.rows}
-          ?required=${this.required}
-          ?disabled=${this.disabled}
-          ?readonly=${this.readonly}
-          maxlength=${this.maxlength > 0 ? this.maxlength : nothing}
-          aria-required=${this.required ? 'true' : nothing}
-          aria-labelledby=${this.label ? 'textarea-label' : nothing}
-          aria-invalid=${hasError ? 'true' : 'false'}
-          aria-describedby=${hasError ? 'error-msg' : nothing}
-          @input=${this._onInput}
-          @change=${this._onChange}
-        ></textarea>
+        <div class="textarea-frame">
+          <textarea
+            part="textarea"
+            id=${id}
+            .value=${valueStr}
+            placeholder=${this.placeholder}
+            rows=${this.rows}
+            ?required=${this.required}
+            ?disabled=${this.disabled}
+            ?readonly=${this.readonly}
+            maxlength=${this.maxlength > 0 ? this.maxlength : nothing}
+            aria-required=${this.required ? 'true' : nothing}
+            aria-labelledby=${this.label ? 'textarea-label' : nothing}
+            aria-invalid=${hasError ? 'true' : 'false'}
+            aria-describedby=${hasError ? 'error-msg' : nothing}
+            @input=${this._onInput}
+            @change=${this._onChange}
+          ></textarea>
+        </div>
         <div class="footer">
           ${
             hasError

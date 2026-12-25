@@ -56,6 +56,7 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
       }
 
       .kanban__column {
+        position: relative;
         flex: 0 0 auto;
         width: 280px;
         min-width: 280px;
@@ -64,8 +65,20 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
         gap: var(--space-sm);
         padding: var(--space-sm);
         background: var(--surface-primary);
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-lg);
+        border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
+      }
+
+      .kanban__column::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-subtle);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       .kanban__column-header {
@@ -93,6 +106,7 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
         background: var(--surface-hover);
         border: 1px solid var(--border-subtle);
         border-radius: var(--radius-full);
+        corner-shape: round;
         padding: 1px var(--space-sm);
         flex-shrink: 0;
       }
@@ -119,8 +133,10 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
         min-height: var(--touch-min);
         padding: var(--space-sm) calc(var(--space-sm) + var(--space-xs));
         background: var(--surface-raised);
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-md);
+        --_bdr: var(--border-subtle);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         cursor: grab;
         user-select: none;
         -webkit-user-select: none;
@@ -131,8 +147,26 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
                     background var(--transition-fast);
       }
 
+      .kanban__card:not(.kanban__card--over-after)::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
+      }
+
+      .kanban__card--over-before,
+      .kanban__card--over-after {
+        clip-path: none;
+      }
+
       .kanban__card:hover {
-        border-color: var(--border-default);
+        --_bdr: var(--border-default);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-sm);
       }
 
@@ -140,13 +174,16 @@ export class ArcKanban extends DeclaredPropsMixin(LitElement) {
 
       .kanban__card:focus-visible {
         outline: none;
+        --_bdr: var(--interactive);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--interactive-focus-ring);
       }
 
       .kanban__card--dragging { opacity: 0.4; }
 
       .kanban__card--kb-moving {
-        border-color: var(--interactive);
+        --_bdr: var(--interactive);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: 0 0 0 2px var(--interactive), var(--shadow-md);
         background: var(--surface-overlay);
       }

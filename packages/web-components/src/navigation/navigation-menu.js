@@ -87,12 +87,13 @@ export class ArcNavigationMenu extends LitElement {
            floating on a bar, not a hairline between rows, and subtle put its
            outline within a point of the background. */
         border: 1px solid var(--border-default);
-        /* Pill, like every other standalone control in a top bar: the buttons,
-           the version badge, the icon-only toggles. The dropdown rows and the
-           mobile panel links below keep --radius-sm: those are rows inside a
-           container, the same class of thing as a sidebar link, and rounding
-           them would make a list read as a pile of separate objects. */
-        border-radius: var(--radius-full);
+        /* Follows --radius-control (pill in round, finite radius in rounded/squircle).
+           Dropdown rows and mobile panel links keep --radius-sm. */
+        position: relative;
+        --_bdr: transparent;
+        border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_sq-ctrl-clip, none);
         /* The inline padding is asymmetric by half the letter-spacing, which is
            what puts the word in the middle rather than merely putting its *box*
            there. letter-spacing adds its 2px after the final letter too, and
@@ -114,6 +115,18 @@ export class ArcNavigationMenu extends LitElement {
         white-space: nowrap;
       }
 
+      .nav__trigger::after {
+        content: '';
+        display: var(--_sq-ctrl-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ctrl-ring, none);
+        transition: background var(--transition-fast);
+      }
+
       .nav__trigger:hover,
       .nav__trigger--open {
         color: var(--text-primary);
@@ -133,18 +146,21 @@ export class ArcNavigationMenu extends LitElement {
       }
 
       .nav__trigger--active {
+        --_bdr: rgba(var(--interactive-rgb), 0.3);
         color: var(--interactive);
         background: rgba(var(--interactive-rgb), 0.06);
-        border-color: rgba(var(--interactive-rgb), 0.3);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         box-shadow: inset 0 0 8px rgba(var(--interactive-rgb), 0.06), 0 0 8px rgba(var(--interactive-rgb), 0.08);
       }
 
       .nav__trigger--active:hover {
-        border-color: rgba(var(--interactive-rgb), 0.5);
+        --_bdr: rgba(var(--interactive-rgb), 0.5);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         box-shadow: inset 0 0 8px rgba(var(--interactive-rgb), 0.08), 0 0 12px rgba(var(--interactive-rgb), 0.12);
       }
 
       .nav__trigger--muted {
+        --_bdr: transparent;
         color: var(--text-muted);
         font-weight: var(--font-body-weight, 500);
         background: transparent;
@@ -153,6 +169,7 @@ export class ArcNavigationMenu extends LitElement {
 
       .nav__trigger--muted:hover,
       .nav__trigger--muted.nav__trigger--open {
+        --_bdr: transparent;
         color: var(--text-primary);
         background: rgba(var(--text-primary-rgb), 0.12);
         border-color: transparent;
@@ -160,6 +177,7 @@ export class ArcNavigationMenu extends LitElement {
       }
 
       .nav__trigger--muted.nav__trigger--active {
+        --_bdr: transparent;
         color: var(--text-primary);
         background: rgba(var(--interactive-rgb), 0.08);
         border-color: transparent;
@@ -172,28 +190,32 @@ export class ArcNavigationMenu extends LitElement {
       }
 
       .nav__trigger--primary {
+        --_bdr: rgba(var(--interactive-rgb), 0.2);
         color: var(--interactive);
-        border-color: rgba(var(--interactive-rgb), 0.2);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         background: rgba(var(--interactive-rgb), 0.04);
       }
 
       .nav__trigger--primary:hover,
       .nav__trigger--primary.nav__trigger--open {
+        --_bdr: rgba(var(--interactive-rgb), 0.4);
         color: var(--interactive);
         background: rgba(var(--interactive-rgb), 0.1);
-        border-color: rgba(var(--interactive-rgb), 0.4);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         box-shadow: var(--interactive-hover);
       }
 
       .nav__trigger--primary.nav__trigger--active {
+        --_bdr: rgba(var(--interactive-rgb), 0.5);
         color: var(--interactive);
         background: rgba(var(--interactive-rgb), 0.1);
-        border-color: rgba(var(--interactive-rgb), 0.5);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         box-shadow: inset 0 0 10px rgba(var(--interactive-rgb), 0.1), 0 0 14px rgba(var(--interactive-rgb), 0.15);
       }
 
       .nav__trigger--primary.nav__trigger--active:hover {
-        border-color: rgba(var(--interactive-rgb), 0.6);
+        --_bdr: rgba(var(--interactive-rgb), 0.6);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         box-shadow: inset 0 0 12px rgba(var(--interactive-rgb), 0.12), 0 0 18px rgba(var(--interactive-rgb), 0.2);
       }
 
@@ -219,8 +241,9 @@ export class ArcNavigationMenu extends LitElement {
         inset-inline-start: 0;
         min-width: 280px;
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-md);
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_nav-dd-clip, var(--_sq-clip-md, none));
         padding: var(--space-sm);
         box-shadow: var(--shadow-overlay);
         z-index: var(--z-dropdown);
@@ -234,6 +257,17 @@ export class ArcNavigationMenu extends LitElement {
           display var(--transition-fast),
           overlay var(--transition-fast);
         transition-behavior: allow-discrete;
+      }
+
+      .nav__dropdown::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_nav-dd-ring, var(--_sq-ring-md, none));
       }
 
       .nav__dropdown--open {

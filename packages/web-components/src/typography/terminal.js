@@ -68,14 +68,28 @@ export class ArcTerminal extends DeclaredPropsMixin(LitElement) {
     css`
       :host {
         display: block;
+        filter: var(--_sq-shadow-overlay, none);
       }
 
       .terminal {
+        position: relative;
         background: var(--surface-primary);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-lg);
-        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
+        overflow: var(--_sq-overflow, hidden);
         box-shadow: var(--shadow-overlay);
+      }
+
+      .terminal::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       /* The house window chrome: same family as arc-code-block's window
@@ -105,6 +119,7 @@ export class ArcTerminal extends DeclaredPropsMixin(LitElement) {
         width: 12px;
         height: 12px;
         border-radius: var(--radius-full);
+        corner-shape: round;
       }
 
       .terminal__orb--close    { background: var(--orb-close); }

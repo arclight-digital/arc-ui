@@ -63,7 +63,8 @@ export class ArcQrCode extends DeclaredPropsMixin(LitElement) {
         display: inline-block;
         background: rgb(var(--white-rgb));
         padding: var(--space-sm);
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
       }
 
       .card .qr-bg {

@@ -49,8 +49,9 @@ export class ArcHoverCard extends DeclaredPropsMixin(LitElement) {
         position: absolute;
         z-index: var(--z-dropdown);
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-lg);
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
         padding: var(--space-md);
         box-shadow: var(--shadow-overlay);
         min-width: 200px;
@@ -72,6 +73,17 @@ export class ArcHoverCard extends DeclaredPropsMixin(LitElement) {
           transform var(--transition-base),
           display var(--transition-base);
         transition-behavior: allow-discrete;
+      }
+
+      .hovercard__card::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       .hovercard__card--visible {

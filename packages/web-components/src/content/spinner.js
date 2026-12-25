@@ -29,7 +29,8 @@ export class ArcSpinner extends DeclaredPropsMixin(LitElement) {
       }
 
       .spinner {
-        border-radius: var(--radius-full);
+        border-radius: 50%;
+        corner-shape: round;
         border-style: solid;
         border-color: var(--accent-primary);
         border-top-color: transparent;

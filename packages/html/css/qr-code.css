@@ -9,6 +9,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-qr-code {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -114,7 +115,8 @@
         display: inline-block;
         background: rgb(var(--white-rgb));
         padding: var(--space-sm);
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
       }
 
       .arc-qr-code .card .qr-bg {

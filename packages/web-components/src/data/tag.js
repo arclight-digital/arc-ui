@@ -53,6 +53,7 @@ export class ArcTag extends DeclaredPropsMixin(LitElement) {
       :host([disabled]) { pointer-events: none; opacity: 0.5; }
 
       .tag {
+        position: relative;
         display: inline-flex;
         align-items: center;
         gap: var(--space-xs);
@@ -64,8 +65,11 @@ export class ArcTag extends DeclaredPropsMixin(LitElement) {
         color: var(--text-muted);
         min-height: var(--touch-min);
         padding: var(--touch-pad) calc(var(--space-sm) + var(--space-xs));
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-full);
+        --_bdr: var(--border-default);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_sq-ctrl-clip, none);
         background: var(--surface-hover);
         transition:
           box-shadow var(--transition-base),
@@ -76,32 +80,49 @@ export class ArcTag extends DeclaredPropsMixin(LitElement) {
         line-height: var(--ui-lh);
       }
 
+      .tag::after {
+        content: '';
+        display: var(--_sq-ctrl-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ctrl-ring, none);
+        transition: background var(--transition-base);
+      }
+
       :host([variant="primary"]) .tag {
-        border-color: var(--accent-primary-border);
+        --_bdr: var(--accent-primary-border);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--accent-primary);
         background: var(--accent-primary-subtle);
       }
 
       :host([variant="secondary"]) .tag {
-        border-color: var(--accent-secondary-border);
+        --_bdr: var(--accent-secondary-border);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--accent-secondary);
         background: var(--accent-secondary-subtle);
       }
 
       :host([variant="success"]) .tag {
-        border-color: rgba(var(--color-success-rgb), 0.2);
+        --_bdr: rgba(var(--color-success-rgb), 0.2);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--color-success);
         background: rgba(var(--color-success-rgb), 0.06);
       }
 
       :host([variant="warning"]) .tag {
-        border-color: rgba(var(--color-warning-rgb), 0.2);
+        --_bdr: rgba(var(--color-warning-rgb), 0.2);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--color-warning);
         background: rgba(var(--color-warning-rgb), 0.06);
       }
 
       :host([variant="error"]) .tag {
-        border-color: rgba(var(--color-error-rgb), 0.2);
+        --_bdr: rgba(var(--color-error-rgb), 0.2);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--color-error);
         background: rgba(var(--color-error-rgb), 0.06);
       }
@@ -111,7 +132,8 @@ export class ArcTag extends DeclaredPropsMixin(LitElement) {
       }
 
       :host([variant="info"]) .tag {
-        border-color: var(--accent-primary-border);
+        --_bdr: var(--accent-primary-border);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--accent-primary);
         background: var(--accent-primary-subtle);
       }
@@ -143,6 +165,7 @@ export class ArcTag extends DeclaredPropsMixin(LitElement) {
         margin: calc(var(--touch-pad) * -1);
         margin-inline-start: var(--space-xs);
         border-radius: var(--radius-full);
+        corner-shape: round;
         opacity: 0.6;
         transition: opacity var(--transition-fast), background var(--transition-fast);
       }
@@ -190,7 +213,7 @@ export class ArcTag extends DeclaredPropsMixin(LitElement) {
   render() {
     const safeColor = sanitizeRgbTriplet(this.color);
     const colorStyle = safeColor
-      ? `--_status-rgb: ${safeColor}; border-color: rgba(${safeColor}, 0.2); color: color-mix(in srgb, rgb(${safeColor}), var(--text-primary) var(--accent-text-mix, 0%)); background: rgba(${safeColor}, 0.06);`
+      ? `--_status-rgb: ${safeColor}; --_bdr: rgba(${safeColor}, 0.2); border-color: color-mix(in srgb, rgba(${safeColor}, 0.2) calc(var(--_sq-ctrl-br, 1) * 100%), transparent); color: color-mix(in srgb, rgb(${safeColor}), var(--text-primary) var(--accent-text-mix, 0%)); background: rgba(${safeColor}, 0.06);`
       : nothing;
 
     return html`

@@ -60,8 +60,10 @@ export class ArcCheckbox extends DeclaredPropsMixin(FormControlMixin(LitElement)
         position: relative;
         width: 18px;
         height: 18px;
-        border-radius: var(--radius-sm);
-        border: 1px solid var(--border-bright);
+        --_bdr: var(--border-bright);
+        border-radius: calc(var(--radius-sm) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-sm, none);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         background: var(--surface-primary);
         transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
         flex-shrink: 0;
@@ -70,17 +72,32 @@ export class ArcCheckbox extends DeclaredPropsMixin(FormControlMixin(LitElement)
         justify-content: center;
       }
 
+      .checkbox__box::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-sm, none);
+        transition: background var(--transition-fast);
+      }
+
       .checkbox__box:hover {
-        border-color: var(--text-muted);
+        --_bdr: var(--text-muted);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: 0 0 8px rgba(var(--interactive-rgb), 0.1);
       }
 
       :host([checked]) .checkbox__box,
       :host([indeterminate]) .checkbox__box {
+        --_bdr: var(--interactive);
         background: var(--interactive);
-        border-color: var(--interactive);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--glow-sm);
       }
+
+      :host(:has(.checkbox:focus-visible)) { filter: var(--_sq-focus-filter, none); }
 
       @keyframes check-pop {
         0%   { transform: scale(0.5); opacity: 0; }

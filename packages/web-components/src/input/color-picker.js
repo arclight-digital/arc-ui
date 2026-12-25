@@ -68,16 +68,29 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
       :host([disabled]) { pointer-events: none; opacity: 0.5; }
 
       .picker {
+        position: relative;
         display: flex;
         flex-direction: column;
         gap: var(--space-sm);
         padding: var(--space-md);
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-md);
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         width: 260px;
         max-width: 100%;
         box-sizing: border-box;
+      }
+
+      .picker::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-md, none);
       }
 
       .picker__label {
@@ -116,6 +129,7 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
         width: 14px;
         height: 14px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         border: 2px solid var(--picker-thumb-color, #fff);
         /* Functional contrast ring over arbitrary swatch colors; stays black in all themes */
         box-shadow: 0 0 2px rgba(var(--black-rgb), 0.6), inset 0 0 2px rgba(var(--black-rgb), 0.3);
@@ -129,6 +143,7 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
         width: 100%;
         height: 14px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: linear-gradient(
           to right,
           hsl(0, 100%, 50%),

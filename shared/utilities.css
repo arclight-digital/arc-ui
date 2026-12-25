@@ -11,7 +11,7 @@
    Light DOM only: a class cannot cross a shadow boundary, so these style the
    space around ARC components, never anything inside one.
 
-   273 classes. */
+   276 classes. */
 
 /* ── Padding ── */
 .arc-p-xs { padding: var(--space-xs); }
@@ -248,13 +248,16 @@
 .arc-min-h-0 { min-block-size: 0; }
 
 /* ── Radius ── */
-.arc-rounded-xs { border-radius: var(--radius-xs); }
-.arc-rounded-sm { border-radius: var(--radius-sm); }
-.arc-rounded-md { border-radius: var(--radius-md); }
-.arc-rounded-lg { border-radius: var(--radius-lg); }
-.arc-rounded-xl { border-radius: var(--radius-xl); }
-.arc-rounded-full { border-radius: var(--radius-full); }
+.arc-rounded-xs { border-radius: var(--radius-xs); corner-shape: var(--corner-shape, round); }
+.arc-rounded-sm { border-radius: var(--radius-sm); corner-shape: var(--corner-shape, round); }
+.arc-rounded-md { border-radius: var(--radius-md); corner-shape: var(--corner-shape, round); }
+.arc-rounded-lg { border-radius: var(--radius-lg); corner-shape: var(--corner-shape, round); }
+.arc-rounded-xl { border-radius: var(--radius-xl); corner-shape: var(--corner-shape, round); }
+.arc-rounded-full { border-radius: var(--radius-full); corner-shape: round; }
+.arc-rounded-control { border-radius: var(--radius-control); corner-shape: var(--control-corner-shape, round); }
 .arc-rounded-none { border-radius: 0; }
+.arc-corner-round { corner-shape: round; }
+.arc-corner-squircle { corner-shape: superellipse(1.55); }
 
 /* ── Color ── */
 .arc-text-xs { font-size: var(--text-xs); }

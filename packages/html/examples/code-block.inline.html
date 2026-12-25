@@ -13,6 +13,7 @@
     .arc-code-block *::after,
     .arc-code-block *::backdrop { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
+  .arc-code-block .code-block::after { content: '' !important; display: none !important; position: absolute !important; inset: -1px !important; z-index: 2 !important; pointer-events: none !important; background: rgb(34, 34, 41) !important; clip-path: none !important; }
   .arc-code-block .code-block__filename:empty { display: none !important; }
   .arc-code-block .code-block__header > .code-block__lang ~ .code-block__copy.code-block__copy--bar { margin-inline-start: 0 !important; }
   .arc-code-block .code-block__body-wrap:hover .code-block__copy--quiet,
@@ -31,9 +32,10 @@
   .arc-code-block .code-block__expand:hover { color: rgb(232, 232, 236) !important; background: rgba(255, 255, 255, 0.04) !important; }
   .arc-code-block .code-block__expand:focus-visible { outline: none !important; box-shadow: inset 0 0 0 1px rgba(77, 126, 247,0.2), 0 0 6px rgba(77, 126, 247,0.35), 0 0 16px rgba(77, 126, 247,0.2), 0 0 40px rgba(148, 104, 255,0.12) !important; }
   .arc-code-block arc-status-bar [part~="base"] { border-top-color: rgb(24, 24, 30) !important; }
+  .arc-code-block[data-grouped] .code-block::after { display: none !important; }
 </style>
-<div class="arc-code-block" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); display: block">
-  <div style="position: relative; background: rgb(10, 10, 15); border: 1px solid rgb(34, 34, 41); border-radius: 14px; overflow: hidden; --shiki-foreground: rgb(150, 152, 162); --shiki-background: rgb(10, 10, 15); --shiki-token-comment: rgb(133, 133, 154); --shiki-token-keyword: rgb(77, 126, 247); --shiki-token-string: rgb(52, 211, 153); --shiki-token-constant: rgb(148, 104, 255); --shiki-token-function: rgb(232, 232, 236); --shiki-token-parameter: rgb(150, 152, 162); --shiki-token-string-expression: rgb(52, 211, 153); --shiki-token-punctuation: rgb(142, 142, 155); --shiki-token-link: rgb(77, 126, 247); --shiki-token-prefix: rgb(142, 142, 155); --shiki-token-command: rgb(232, 232, 236); --shiki-token-subcommand: rgb(77, 126, 247); --shiki-token-argument: rgb(150, 152, 162); --shiki-token-flag: rgb(148, 104, 255); --shiki-token-variable: rgb(245, 158, 11); --shiki-token-operator: rgb(142, 142, 155); --shiki-token-continuation: rgb(133, 133, 154); --shiki-token-path: rgb(52, 211, 153)">
+<div class="arc-code-block" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); corner-shape: round; display: block">
+  <div class="code-block" style="position: relative; background: rgb(10, 10, 15); border: 1px solid color-mix(in srgb, rgb(34, 34, 41) calc(1 * 100%), transparent); border-radius: calc(14px * 1); clip-path: none; overflow: hidden; --shiki-foreground: rgb(150, 152, 162); --shiki-background: rgb(10, 10, 15); --shiki-token-comment: rgb(133, 133, 154); --shiki-token-keyword: rgb(77, 126, 247); --shiki-token-string: rgb(52, 211, 153); --shiki-token-constant: rgb(148, 104, 255); --shiki-token-function: rgb(232, 232, 236); --shiki-token-parameter: rgb(150, 152, 162); --shiki-token-string-expression: rgb(52, 211, 153); --shiki-token-punctuation: rgb(142, 142, 155); --shiki-token-link: rgb(77, 126, 247); --shiki-token-prefix: rgb(142, 142, 155); --shiki-token-command: rgb(232, 232, 236); --shiki-token-subcommand: rgb(77, 126, 247); --shiki-token-argument: rgb(150, 152, 162); --shiki-token-flag: rgb(148, 104, 255); --shiki-token-variable: rgb(245, 158, 11); --shiki-token-operator: rgb(142, 142, 155); --shiki-token-continuation: rgb(133, 133, 154); --shiki-token-path: rgb(52, 211, 153)">
 
     <div class="code-block__body-wrap" style="position: relative">
 

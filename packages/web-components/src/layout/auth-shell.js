@@ -59,15 +59,27 @@ export class ArcAuthShell extends DeclaredPropsMixin(LitElement) {
 
       .card {
         position: relative;
-        overflow: hidden;
+        overflow: var(--_sq-overflow, hidden);
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-lg);
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
         box-shadow: var(--shadow-overlay);
         padding: var(--space-xl);
         width: 100%;
         max-width: 420px;
         box-sizing: border-box;
+      }
+
+      .card::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       .card::before {

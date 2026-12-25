@@ -27,7 +27,8 @@ export class ArcAspectRatio extends LitElement {
         position: relative;
         width: 100%;
         overflow: hidden;
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
       }
 
       .aspect-ratio__inner {

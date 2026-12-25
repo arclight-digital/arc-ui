@@ -85,9 +85,10 @@ export class ArcDialog extends DeclaredPropsMixin(LitElement) {
         inset: 0;
         margin: auto;
         padding: 0;
-        border: 1px solid var(--border-subtle);
+        border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
         background: var(--surface-raised);
-        border-radius: var(--radius-lg);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
         box-shadow: var(--shadow-overlay);
         width: calc(100% - var(--space-lg) * 2);
         max-height: calc(100vh - var(--space-2xl) * 2);
@@ -100,6 +101,17 @@ export class ArcDialog extends DeclaredPropsMixin(LitElement) {
           overlay var(--transition-base),
           display var(--transition-base);
         transition-behavior: allow-discrete;
+      }
+
+      .dialog__panel::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-subtle);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       /* display is set here rather than on the base rule: a closed <dialog> is

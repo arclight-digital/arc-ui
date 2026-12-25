@@ -9,6 +9,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-avatar-group {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     

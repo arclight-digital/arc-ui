@@ -9,6 +9,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-card {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -91,7 +92,8 @@
 
   .arc-card .card {
     position: relative;
-    border-radius: var(--radius-lg);
+    border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-lg, none);
     padding: 1px;
     background: var(--border-subtle);
     transition: background var(--transition-slow);
@@ -107,7 +109,8 @@
   .arc-card .card__inner {
     position: relative;
     background: var(--surface-raised);
-    border-radius: calc(var(--radius-lg) - 1px);
+    border-radius: calc((var(--radius-lg) - 1px) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-lg-in, none);
     flex: 1;
     min-height: 0;
     display: flex;
@@ -119,15 +122,19 @@
     box-shadow: inset 0 1px 0 var(--surface-hover), var(--glow-card-hover);
   }
 
-  .arc-card .card:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--interactive-focus); border-radius: var(--radius-lg); }
+  .arc-card .card:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--interactive-focus); border-radius: calc(var(--radius-lg) * var(--_sq-br, 1)); }
+  .arc-card:has(.card:focus-visible) { filter: var(--_sq-focus-filter, none); }
 
   @media (forced-colors: active) {
     .arc-card .card {
       padding: 0;
       border: 1px solid CanvasText;
       background: Canvas;
+      clip-path: none;
+      border-radius: var(--radius-lg);
     }
     .arc-card .card__inner {
+      clip-path: none;
       border-radius: var(--radius-lg);
     }
   }

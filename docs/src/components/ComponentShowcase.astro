@@ -47,9 +47,23 @@ function grammar(lang: string) {
 
 <style>
   .showcase {
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    position: relative;
+    border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
+    border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-lg, none);
     background: var(--bg-card);
+    overflow: var(--_sq-overflow, hidden);
+  }
+
+  .showcase::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--border-subtle);
+    clip-path: var(--_sq-ring-lg, none);
   }
 
   .showcase__code-area arc-tab {

@@ -39,25 +39,46 @@ export class ArcCollapsible extends DeclaredPropsMixin(LitElement) {
       :host { display: block; }
 
       .collapsible {
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-lg);
+        position: relative;
+        --_bdr: var(--border-subtle);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
         background: var(--surface-raised);
-        overflow: hidden;
+        overflow: var(--_sq-overflow, hidden);
         transition:
           border-color var(--transition-fast),
           box-shadow var(--transition-fast);
       }
 
+      .collapsible::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-lg, none);
+        transition: background var(--transition-fast);
+      }
+
       :host(:not([disabled])) .collapsible:hover,
       :host([open]:not([disabled])) .collapsible {
-        border-color: var(--border-default);
+        --_bdr: var(--border-default);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
       }
 
       :host([variant="ghost"]) .collapsible {
         border: none;
         border-bottom: 1px solid var(--border-subtle);
         border-radius: 0;
+        clip-path: none;
         background: transparent;
+      }
+
+      :host([variant="ghost"]) .collapsible::after {
+        display: none;
       }
 
       :host([variant="ghost"]:not([disabled])) .collapsible:hover,

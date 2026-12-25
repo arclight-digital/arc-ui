@@ -87,23 +87,38 @@ export class ArcMessage extends DeclaredPropsMixin(LitElement) {
       }
 
       .message__bubble {
+        position: relative;
         padding: var(--space-sm) var(--space-md);
-        border-radius: var(--radius-lg);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
         font-family: var(--font-body);
         font-size: var(--_text-sm);
         line-height: var(--body-lh);
         overflow-wrap: break-word;
         /* State by tint: the speaking user carries the accent wash. */
+        --_bdr: rgba(var(--accent-primary-rgb), 0.15);
         background: rgba(var(--accent-primary-rgb), 0.08);
-        border: 1px solid rgba(var(--accent-primary-rgb), 0.15);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         color: var(--text-primary);
+      }
+
+      .message__bubble::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       /* The assistant answers on a neutral surface; arc-markdown sets its
          prose in --text-secondary, so plain text matches it here. */
       .message--assistant .message__bubble {
+        --_bdr: var(--border-subtle);
         background: var(--surface-raised);
-        border-color: var(--border-subtle);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         color: var(--text-secondary);
       }
 
@@ -114,10 +129,15 @@ export class ArcMessage extends DeclaredPropsMixin(LitElement) {
       .message--system .message__bubble {
         background: none;
         border: none;
+        clip-path: none;
         padding: var(--space-xs) var(--space-md);
         font-size: var(--_text-xs);
         color: var(--text-muted);
         text-align: center;
+      }
+
+      .message--system .message__bubble::after {
+        display: none;
       }
 
       .message__body--hidden { display: none; }

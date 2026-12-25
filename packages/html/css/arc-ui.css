@@ -257,6 +257,32 @@
   --radius-lg: 14px;
   --radius-xl: 20px;
   --radius-full: 9999px;
+  --radius-control: 9999px;
+  --corner-shape: round;
+  --control-corner-shape: round;
+  --_sq-br: 1;
+  --_sq-ring-display: none;
+  --_sq-overflow: hidden;
+  --_sq-overflow-clip: clip;
+  --_sq-shadow-overlay: none;
+  --_sq-shadow-lg: none;
+  --_sq-clip-xs: none;
+  --_sq-clip-sm: none;
+  --_sq-clip-md: none;
+  --_sq-clip-lg: none;
+  --_sq-clip-lg-in: none;
+  --_sq-clip-xl: none;
+  --_sq-ring-sm: none;
+  --_sq-ring-md: none;
+  --_sq-ring-lg: none;
+  --_sq-ring-xl: none;
+  --_sq-focus-filter: none;
+  --_sq-ctrl-br: 1;
+  --_sq-ctrl-ring-display: none;
+  --_sq-ctrl-clip: none;
+  --_sq-ctrl-clip-in: none;
+  --_sq-ctrl-ring: none;
+  --_sq-ctrl-ring-in: none;
 
   --transition-fast: var(--duration-fast) var(--ease-standard);
   --transition-base: var(--duration-base) var(--ease-standard);
@@ -425,6 +451,142 @@
   --space-3xl: 120px;
   --space-4xl: 160px;
   --nav-row-inset: var(--space-sm);
+}
+
+[data-corners="round"] {
+  --corner-shape: round;
+  --control-corner-shape: round;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-control: 9999px;
+  --_sq-br: 1;
+  --_sq-ring-display: none;
+  --_sq-overflow: hidden;
+  --_sq-overflow-clip: clip;
+  --_sq-shadow-overlay: none;
+  --_sq-shadow-lg: none;
+  --_sq-clip-xs: none;
+  --_sq-clip-sm: none;
+  --_sq-clip-md: none;
+  --_sq-clip-lg: none;
+  --_sq-clip-lg-in: none;
+  --_sq-clip-xl: none;
+  --_sq-ring-sm: none;
+  --_sq-ring-md: none;
+  --_sq-ring-lg: none;
+  --_sq-ring-xl: none;
+  --_sq-focus-filter: none;
+  --_sq-ctrl-br: 1;
+  --_sq-ctrl-ring-display: none;
+  --_sq-ctrl-clip: none;
+  --_sq-ctrl-clip-in: none;
+  --_sq-ctrl-ring: none;
+  --_sq-ctrl-ring-in: none;
+}
+
+[data-corners="rounded"] {
+  --corner-shape: round;
+  --control-corner-shape: round;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-control: 10px;
+  --_sq-br: 1;
+  --_sq-ring-display: none;
+  --_sq-overflow: hidden;
+  --_sq-overflow-clip: clip;
+  --_sq-shadow-overlay: none;
+  --_sq-shadow-lg: none;
+  --_sq-clip-xs: none;
+  --_sq-clip-sm: none;
+  --_sq-clip-md: none;
+  --_sq-clip-lg: none;
+  --_sq-clip-lg-in: none;
+  --_sq-clip-xl: none;
+  --_sq-ring-sm: none;
+  --_sq-ring-md: none;
+  --_sq-ring-lg: none;
+  --_sq-ring-xl: none;
+  --_sq-focus-filter: none;
+  --_sq-ctrl-br: 1;
+  --_sq-ctrl-ring-display: none;
+  --_sq-ctrl-clip: none;
+  --_sq-ctrl-clip-in: none;
+  --_sq-ctrl-ring: none;
+  --_sq-ctrl-ring-in: none;
+}
+
+[data-corners="squircle"] {
+  --corner-shape: superellipse(1.55);
+  --control-corner-shape: superellipse(1.55);
+  --radius-control: 10px;
+}
+
+@supports (corner-shape: superellipse(1.55)) {
+[data-corners="squircle"] {
+    --radius-xs: 3px;
+    --radius-sm: 5px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 25px;
+    --radius-control: 12px;
+  }
+}
+
+@supports (not (corner-shape: superellipse(1.55))) and (clip-path: shape(from 0 0, close)) {
+[data-corners="squircle"] {
+    --radius-xs: 3px;
+    --radius-sm: 5px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 25px;
+    --radius-control: 12px;
+    --_sq-br: 0;
+    --_sq-ring-display: block;
+    --_sq-overflow: visible;
+    --_sq-overflow-clip: visible;
+    --_sq-shadow-overlay: drop-shadow(0 10px 24px color-mix(in srgb, var(--overlay-backdrop) 72%, transparent));
+    --_sq-shadow-lg: drop-shadow(0 16px 32px color-mix(in srgb, var(--overlay-backdrop) 52%, transparent));
+    --_sq-clip-xs: shape(from min(var(--radius-xs), 50%) 0, hline to calc(100% - min(var(--radius-xs), 50%)), curve to 100% min(var(--radius-xs), 50%) with calc(100% - calc(min(var(--radius-xs), 50%) * 0.23)) 0 / 100% calc(min(var(--radius-xs), 50%) * 0.23), vline to calc(100% - min(var(--radius-xs), 50%)), curve to calc(100% - min(var(--radius-xs), 50%)) 100% with 100% calc(100% - calc(min(var(--radius-xs), 50%) * 0.23)) / calc(100% - calc(min(var(--radius-xs), 50%) * 0.23)) 100%, hline to min(var(--radius-xs), 50%), curve to 0 calc(100% - min(var(--radius-xs), 50%)) with calc(min(var(--radius-xs), 50%) * 0.23) 100% / 0 calc(100% - calc(min(var(--radius-xs), 50%) * 0.23)), vline to min(var(--radius-xs), 50%), curve to min(var(--radius-xs), 50%) 0 with 0 calc(min(var(--radius-xs), 50%) * 0.23) / calc(min(var(--radius-xs), 50%) * 0.23) 0, close);
+    --_sq-clip-sm: shape(from min(var(--radius-sm), 50%) 0, hline to calc(100% - min(var(--radius-sm), 50%)), curve to 100% min(var(--radius-sm), 50%) with calc(100% - calc(min(var(--radius-sm), 50%) * 0.23)) 0 / 100% calc(min(var(--radius-sm), 50%) * 0.23), vline to calc(100% - min(var(--radius-sm), 50%)), curve to calc(100% - min(var(--radius-sm), 50%)) 100% with 100% calc(100% - calc(min(var(--radius-sm), 50%) * 0.23)) / calc(100% - calc(min(var(--radius-sm), 50%) * 0.23)) 100%, hline to min(var(--radius-sm), 50%), curve to 0 calc(100% - min(var(--radius-sm), 50%)) with calc(min(var(--radius-sm), 50%) * 0.23) 100% / 0 calc(100% - calc(min(var(--radius-sm), 50%) * 0.23)), vline to min(var(--radius-sm), 50%), curve to min(var(--radius-sm), 50%) 0 with 0 calc(min(var(--radius-sm), 50%) * 0.23) / calc(min(var(--radius-sm), 50%) * 0.23) 0, close);
+    --_sq-clip-md: shape(from min(var(--radius-md), 50%) 0, hline to calc(100% - min(var(--radius-md), 50%)), curve to 100% min(var(--radius-md), 50%) with calc(100% - calc(min(var(--radius-md), 50%) * 0.23)) 0 / 100% calc(min(var(--radius-md), 50%) * 0.23), vline to calc(100% - min(var(--radius-md), 50%)), curve to calc(100% - min(var(--radius-md), 50%)) 100% with 100% calc(100% - calc(min(var(--radius-md), 50%) * 0.23)) / calc(100% - calc(min(var(--radius-md), 50%) * 0.23)) 100%, hline to min(var(--radius-md), 50%), curve to 0 calc(100% - min(var(--radius-md), 50%)) with calc(min(var(--radius-md), 50%) * 0.23) 100% / 0 calc(100% - calc(min(var(--radius-md), 50%) * 0.23)), vline to min(var(--radius-md), 50%), curve to min(var(--radius-md), 50%) 0 with 0 calc(min(var(--radius-md), 50%) * 0.23) / calc(min(var(--radius-md), 50%) * 0.23) 0, close);
+    --_sq-clip-lg: shape(from min(var(--radius-lg), 50%) 0, hline to calc(100% - min(var(--radius-lg), 50%)), curve to 100% min(var(--radius-lg), 50%) with calc(100% - calc(min(var(--radius-lg), 50%) * 0.23)) 0 / 100% calc(min(var(--radius-lg), 50%) * 0.23), vline to calc(100% - min(var(--radius-lg), 50%)), curve to calc(100% - min(var(--radius-lg), 50%)) 100% with 100% calc(100% - calc(min(var(--radius-lg), 50%) * 0.23)) / calc(100% - calc(min(var(--radius-lg), 50%) * 0.23)) 100%, hline to min(var(--radius-lg), 50%), curve to 0 calc(100% - min(var(--radius-lg), 50%)) with calc(min(var(--radius-lg), 50%) * 0.23) 100% / 0 calc(100% - calc(min(var(--radius-lg), 50%) * 0.23)), vline to min(var(--radius-lg), 50%), curve to min(var(--radius-lg), 50%) 0 with 0 calc(min(var(--radius-lg), 50%) * 0.23) / calc(min(var(--radius-lg), 50%) * 0.23) 0, close);
+    --_sq-clip-lg-in: shape(from min(max(0px, calc(var(--radius-lg) - 1px)), 50%) 0, hline to calc(100% - min(max(0px, calc(var(--radius-lg) - 1px)), 50%)), curve to 100% min(max(0px, calc(var(--radius-lg) - 1px)), 50%) with calc(100% - calc(min(max(0px, calc(var(--radius-lg) - 1px)), 50%) * 0.23)) 0 / 100% calc(min(max(0px, calc(var(--radius-lg) - 1px)), 50%) * 0.23), vline to calc(100% - min(max(0px, calc(var(--radius-lg) - 1px)), 50%)), curve to calc(100% - min(max(0px, calc(var(--radius-lg) - 1px)), 50%)) 100% with 100% calc(100% - calc(min(max(0px, calc(var(--radius-lg) - 1px)), 50%) * 0.23)) / calc(100% - calc(min(max(0px, calc(var(--radius-lg) - 1px)), 50%) * 0.23)) 100%, hline to min(max(0px, calc(var(--radius-lg) - 1px)), 50%), curve to 0 calc(100% - min(max(0px, calc(var(--radius-lg) - 1px)), 50%)) with calc(min(max(0px, calc(var(--radius-lg) - 1px)), 50%) * 0.23) 100% / 0 calc(100% - calc(min(max(0px, calc(var(--radius-lg) - 1px)), 50%) * 0.23)), vline to min(max(0px, calc(var(--radius-lg) - 1px)), 50%), curve to min(max(0px, calc(var(--radius-lg) - 1px)), 50%) 0 with 0 calc(min(max(0px, calc(var(--radius-lg) - 1px)), 50%) * 0.23) / calc(min(max(0px, calc(var(--radius-lg) - 1px)), 50%) * 0.23) 0, close);
+    --_sq-clip-xl: shape(from min(var(--radius-xl), 50%) 0, hline to calc(100% - min(var(--radius-xl), 50%)), curve to 100% min(var(--radius-xl), 50%) with calc(100% - calc(min(var(--radius-xl), 50%) * 0.23)) 0 / 100% calc(min(var(--radius-xl), 50%) * 0.23), vline to calc(100% - min(var(--radius-xl), 50%)), curve to calc(100% - min(var(--radius-xl), 50%)) 100% with 100% calc(100% - calc(min(var(--radius-xl), 50%) * 0.23)) / calc(100% - calc(min(var(--radius-xl), 50%) * 0.23)) 100%, hline to min(var(--radius-xl), 50%), curve to 0 calc(100% - min(var(--radius-xl), 50%)) with calc(min(var(--radius-xl), 50%) * 0.23) 100% / 0 calc(100% - calc(min(var(--radius-xl), 50%) * 0.23)), vline to min(var(--radius-xl), 50%), curve to min(var(--radius-xl), 50%) 0 with 0 calc(min(var(--radius-xl), 50%) * 0.23) / calc(min(var(--radius-xl), 50%) * 0.23) 0, close);
+    --_sq-ring-sm: shape(evenodd from min(var(--radius-sm), 50%) 0, hline to calc(100% - min(var(--radius-sm), 50%)), curve to 100% min(var(--radius-sm), 50%) with calc(100% - calc(min(var(--radius-sm), 50%) * 0.23)) 0 / 100% calc(min(var(--radius-sm), 50%) * 0.23), vline to calc(100% - min(var(--radius-sm), 50%)), curve to calc(100% - min(var(--radius-sm), 50%)) 100% with 100% calc(100% - calc(min(var(--radius-sm), 50%) * 0.23)) / calc(100% - calc(min(var(--radius-sm), 50%) * 0.23)) 100%, hline to min(var(--radius-sm), 50%), curve to 0 calc(100% - min(var(--radius-sm), 50%)) with calc(min(var(--radius-sm), 50%) * 0.23) 100% / 0 calc(100% - calc(min(var(--radius-sm), 50%) * 0.23)), vline to min(var(--radius-sm), 50%), curve to min(var(--radius-sm), 50%) 0 with 0 calc(min(var(--radius-sm), 50%) * 0.23) / calc(min(var(--radius-sm), 50%) * 0.23) 0, close, move to calc(1px + min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px))) 1px, hline to calc(100% - 1px - min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px))), curve to calc(100% - 1px) calc(1px + min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px))) with calc(100% - 1px - calc(min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px)) * 0.23)) 1px / calc(100% - 1px) calc(1px + calc(min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px)) * 0.23)), vline to calc(100% - 1px - min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px))), curve to calc(100% - 1px - min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px))) calc(100% - 1px) with calc(100% - 1px) calc(100% - 1px - calc(min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px)) * 0.23)) / calc(100% - 1px - calc(min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px)) * 0.23)) calc(100% - 1px), hline to calc(1px + min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px))), curve to 1px calc(100% - 1px - min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px))) with calc(1px + calc(min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px)) * 0.23)) calc(100% - 1px) / 1px calc(100% - 1px - calc(min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px)) * 0.23)), vline to calc(1px + min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px))), curve to calc(1px + min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px))) 1px with 1px calc(1px + calc(min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px)) * 0.23)) / calc(1px + calc(min(max(0px, calc(var(--radius-sm) - 1px)), calc(50% - 1px)) * 0.23)) 1px, close);
+    --_sq-ring-md: shape(evenodd from min(var(--radius-md), 50%) 0, hline to calc(100% - min(var(--radius-md), 50%)), curve to 100% min(var(--radius-md), 50%) with calc(100% - calc(min(var(--radius-md), 50%) * 0.23)) 0 / 100% calc(min(var(--radius-md), 50%) * 0.23), vline to calc(100% - min(var(--radius-md), 50%)), curve to calc(100% - min(var(--radius-md), 50%)) 100% with 100% calc(100% - calc(min(var(--radius-md), 50%) * 0.23)) / calc(100% - calc(min(var(--radius-md), 50%) * 0.23)) 100%, hline to min(var(--radius-md), 50%), curve to 0 calc(100% - min(var(--radius-md), 50%)) with calc(min(var(--radius-md), 50%) * 0.23) 100% / 0 calc(100% - calc(min(var(--radius-md), 50%) * 0.23)), vline to min(var(--radius-md), 50%), curve to min(var(--radius-md), 50%) 0 with 0 calc(min(var(--radius-md), 50%) * 0.23) / calc(min(var(--radius-md), 50%) * 0.23) 0, close, move to calc(1px + min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px))) 1px, hline to calc(100% - 1px - min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px))), curve to calc(100% - 1px) calc(1px + min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px))) with calc(100% - 1px - calc(min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px)) * 0.23)) 1px / calc(100% - 1px) calc(1px + calc(min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px)) * 0.23)), vline to calc(100% - 1px - min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px))), curve to calc(100% - 1px - min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px))) calc(100% - 1px) with calc(100% - 1px) calc(100% - 1px - calc(min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px)) * 0.23)) / calc(100% - 1px - calc(min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px)) * 0.23)) calc(100% - 1px), hline to calc(1px + min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px))), curve to 1px calc(100% - 1px - min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px))) with calc(1px + calc(min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px)) * 0.23)) calc(100% - 1px) / 1px calc(100% - 1px - calc(min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px)) * 0.23)), vline to calc(1px + min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px))), curve to calc(1px + min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px))) 1px with 1px calc(1px + calc(min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px)) * 0.23)) / calc(1px + calc(min(max(0px, calc(var(--radius-md) - 1px)), calc(50% - 1px)) * 0.23)) 1px, close);
+    --_sq-ring-lg: shape(evenodd from min(var(--radius-lg), 50%) 0, hline to calc(100% - min(var(--radius-lg), 50%)), curve to 100% min(var(--radius-lg), 50%) with calc(100% - calc(min(var(--radius-lg), 50%) * 0.23)) 0 / 100% calc(min(var(--radius-lg), 50%) * 0.23), vline to calc(100% - min(var(--radius-lg), 50%)), curve to calc(100% - min(var(--radius-lg), 50%)) 100% with 100% calc(100% - calc(min(var(--radius-lg), 50%) * 0.23)) / calc(100% - calc(min(var(--radius-lg), 50%) * 0.23)) 100%, hline to min(var(--radius-lg), 50%), curve to 0 calc(100% - min(var(--radius-lg), 50%)) with calc(min(var(--radius-lg), 50%) * 0.23) 100% / 0 calc(100% - calc(min(var(--radius-lg), 50%) * 0.23)), vline to min(var(--radius-lg), 50%), curve to min(var(--radius-lg), 50%) 0 with 0 calc(min(var(--radius-lg), 50%) * 0.23) / calc(min(var(--radius-lg), 50%) * 0.23) 0, close, move to calc(1px + min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px))) 1px, hline to calc(100% - 1px - min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px))), curve to calc(100% - 1px) calc(1px + min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px))) with calc(100% - 1px - calc(min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px)) * 0.23)) 1px / calc(100% - 1px) calc(1px + calc(min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px)) * 0.23)), vline to calc(100% - 1px - min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px))), curve to calc(100% - 1px - min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px))) calc(100% - 1px) with calc(100% - 1px) calc(100% - 1px - calc(min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px)) * 0.23)) / calc(100% - 1px - calc(min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px)) * 0.23)) calc(100% - 1px), hline to calc(1px + min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px))), curve to 1px calc(100% - 1px - min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px))) with calc(1px + calc(min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px)) * 0.23)) calc(100% - 1px) / 1px calc(100% - 1px - calc(min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px)) * 0.23)), vline to calc(1px + min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px))), curve to calc(1px + min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px))) 1px with 1px calc(1px + calc(min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px)) * 0.23)) / calc(1px + calc(min(max(0px, calc(var(--radius-lg) - 1px)), calc(50% - 1px)) * 0.23)) 1px, close);
+    --_sq-ring-xl: shape(evenodd from min(var(--radius-xl), 50%) 0, hline to calc(100% - min(var(--radius-xl), 50%)), curve to 100% min(var(--radius-xl), 50%) with calc(100% - calc(min(var(--radius-xl), 50%) * 0.23)) 0 / 100% calc(min(var(--radius-xl), 50%) * 0.23), vline to calc(100% - min(var(--radius-xl), 50%)), curve to calc(100% - min(var(--radius-xl), 50%)) 100% with 100% calc(100% - calc(min(var(--radius-xl), 50%) * 0.23)) / calc(100% - calc(min(var(--radius-xl), 50%) * 0.23)) 100%, hline to min(var(--radius-xl), 50%), curve to 0 calc(100% - min(var(--radius-xl), 50%)) with calc(min(var(--radius-xl), 50%) * 0.23) 100% / 0 calc(100% - calc(min(var(--radius-xl), 50%) * 0.23)), vline to min(var(--radius-xl), 50%), curve to min(var(--radius-xl), 50%) 0 with 0 calc(min(var(--radius-xl), 50%) * 0.23) / calc(min(var(--radius-xl), 50%) * 0.23) 0, close, move to calc(1px + min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px))) 1px, hline to calc(100% - 1px - min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px))), curve to calc(100% - 1px) calc(1px + min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px))) with calc(100% - 1px - calc(min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px)) * 0.23)) 1px / calc(100% - 1px) calc(1px + calc(min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px)) * 0.23)), vline to calc(100% - 1px - min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px))), curve to calc(100% - 1px - min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px))) calc(100% - 1px) with calc(100% - 1px) calc(100% - 1px - calc(min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px)) * 0.23)) / calc(100% - 1px - calc(min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px)) * 0.23)) calc(100% - 1px), hline to calc(1px + min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px))), curve to 1px calc(100% - 1px - min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px))) with calc(1px + calc(min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px)) * 0.23)) calc(100% - 1px) / 1px calc(100% - 1px - calc(min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px)) * 0.23)), vline to calc(1px + min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px))), curve to calc(1px + min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px))) 1px with 1px calc(1px + calc(min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px)) * 0.23)) / calc(1px + calc(min(max(0px, calc(var(--radius-xl) - 1px)), calc(50% - 1px)) * 0.23)) 1px, close);
+    --_sq-focus-filter: drop-shadow(0 0 1px var(--interactive)) drop-shadow(0 0 5px rgba(var(--interactive-rgb), 0.7));
+    --_sq-ctrl-br: 0;
+    --_sq-ctrl-ring-display: block;
+    --_sq-ctrl-clip: shape(from min(var(--radius-control), 50%) 0, hline to calc(100% - min(var(--radius-control), 50%)), curve to 100% min(var(--radius-control), 50%) with calc(100% - calc(min(var(--radius-control), 50%) * 0.23)) 0 / 100% calc(min(var(--radius-control), 50%) * 0.23), vline to calc(100% - min(var(--radius-control), 50%)), curve to calc(100% - min(var(--radius-control), 50%)) 100% with 100% calc(100% - calc(min(var(--radius-control), 50%) * 0.23)) / calc(100% - calc(min(var(--radius-control), 50%) * 0.23)) 100%, hline to min(var(--radius-control), 50%), curve to 0 calc(100% - min(var(--radius-control), 50%)) with calc(min(var(--radius-control), 50%) * 0.23) 100% / 0 calc(100% - calc(min(var(--radius-control), 50%) * 0.23)), vline to min(var(--radius-control), 50%), curve to min(var(--radius-control), 50%) 0 with 0 calc(min(var(--radius-control), 50%) * 0.23) / calc(min(var(--radius-control), 50%) * 0.23) 0, close);
+    --_sq-ctrl-clip-in: shape(from min(max(0px, calc(var(--radius-control) - 3px)), 50%) 0, hline to calc(100% - min(max(0px, calc(var(--radius-control) - 3px)), 50%)), curve to 100% min(max(0px, calc(var(--radius-control) - 3px)), 50%) with calc(100% - calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23)) 0 / 100% calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23), vline to calc(100% - min(max(0px, calc(var(--radius-control) - 3px)), 50%)), curve to calc(100% - min(max(0px, calc(var(--radius-control) - 3px)), 50%)) 100% with 100% calc(100% - calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23)) / calc(100% - calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23)) 100%, hline to min(max(0px, calc(var(--radius-control) - 3px)), 50%), curve to 0 calc(100% - min(max(0px, calc(var(--radius-control) - 3px)), 50%)) with calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23) 100% / 0 calc(100% - calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23)), vline to min(max(0px, calc(var(--radius-control) - 3px)), 50%), curve to min(max(0px, calc(var(--radius-control) - 3px)), 50%) 0 with 0 calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23) / calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23) 0, close);
+    --_sq-ctrl-ring: shape(evenodd from min(var(--radius-control), 50%) 0, hline to calc(100% - min(var(--radius-control), 50%)), curve to 100% min(var(--radius-control), 50%) with calc(100% - calc(min(var(--radius-control), 50%) * 0.23)) 0 / 100% calc(min(var(--radius-control), 50%) * 0.23), vline to calc(100% - min(var(--radius-control), 50%)), curve to calc(100% - min(var(--radius-control), 50%)) 100% with 100% calc(100% - calc(min(var(--radius-control), 50%) * 0.23)) / calc(100% - calc(min(var(--radius-control), 50%) * 0.23)) 100%, hline to min(var(--radius-control), 50%), curve to 0 calc(100% - min(var(--radius-control), 50%)) with calc(min(var(--radius-control), 50%) * 0.23) 100% / 0 calc(100% - calc(min(var(--radius-control), 50%) * 0.23)), vline to min(var(--radius-control), 50%), curve to min(var(--radius-control), 50%) 0 with 0 calc(min(var(--radius-control), 50%) * 0.23) / calc(min(var(--radius-control), 50%) * 0.23) 0, close, move to calc(1px + min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px))) 1px, hline to calc(100% - 1px - min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px))), curve to calc(100% - 1px) calc(1px + min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px))) with calc(100% - 1px - calc(min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px)) * 0.23)) 1px / calc(100% - 1px) calc(1px + calc(min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px)) * 0.23)), vline to calc(100% - 1px - min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px))), curve to calc(100% - 1px - min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px))) calc(100% - 1px) with calc(100% - 1px) calc(100% - 1px - calc(min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px)) * 0.23)) / calc(100% - 1px - calc(min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px)) * 0.23)) calc(100% - 1px), hline to calc(1px + min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px))), curve to 1px calc(100% - 1px - min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px))) with calc(1px + calc(min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px)) * 0.23)) calc(100% - 1px) / 1px calc(100% - 1px - calc(min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px)) * 0.23)), vline to calc(1px + min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px))), curve to calc(1px + min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px))) 1px with 1px calc(1px + calc(min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px)) * 0.23)) / calc(1px + calc(min(max(0px, calc(var(--radius-control) - 1px)), calc(50% - 1px)) * 0.23)) 1px, close);
+    --_sq-ctrl-ring-in: shape(evenodd from min(max(0px, calc(var(--radius-control) - 3px)), 50%) 0, hline to calc(100% - min(max(0px, calc(var(--radius-control) - 3px)), 50%)), curve to 100% min(max(0px, calc(var(--radius-control) - 3px)), 50%) with calc(100% - calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23)) 0 / 100% calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23), vline to calc(100% - min(max(0px, calc(var(--radius-control) - 3px)), 50%)), curve to calc(100% - min(max(0px, calc(var(--radius-control) - 3px)), 50%)) 100% with 100% calc(100% - calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23)) / calc(100% - calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23)) 100%, hline to min(max(0px, calc(var(--radius-control) - 3px)), 50%), curve to 0 calc(100% - min(max(0px, calc(var(--radius-control) - 3px)), 50%)) with calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23) 100% / 0 calc(100% - calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23)), vline to min(max(0px, calc(var(--radius-control) - 3px)), 50%), curve to min(max(0px, calc(var(--radius-control) - 3px)), 50%) 0 with 0 calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23) / calc(min(max(0px, calc(var(--radius-control) - 3px)), 50%) * 0.23) 0, close, move to calc(1px + min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px))) 1px, hline to calc(100% - 1px - min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px))), curve to calc(100% - 1px) calc(1px + min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px))) with calc(100% - 1px - calc(min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px)) * 0.23)) 1px / calc(100% - 1px) calc(1px + calc(min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px)) * 0.23)), vline to calc(100% - 1px - min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px))), curve to calc(100% - 1px - min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px))) calc(100% - 1px) with calc(100% - 1px) calc(100% - 1px - calc(min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px)) * 0.23)) / calc(100% - 1px - calc(min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px)) * 0.23)) calc(100% - 1px), hline to calc(1px + min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px))), curve to 1px calc(100% - 1px - min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px))) with calc(1px + calc(min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px)) * 0.23)) calc(100% - 1px) / 1px calc(100% - 1px - calc(min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px)) * 0.23)), vline to calc(1px + min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px))), curve to calc(1px + min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px))) 1px with 1px calc(1px + calc(min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px)) * 0.23)) / calc(1px + calc(min(max(0px, calc(max(0px, calc(var(--radius-control) - 3px)) - 1px)), calc(50% - 1px)) * 0.23)) 1px, close);
+  }
+}
+
+[data-controls="round"] {
+  --radius-control: 9999px;
+  --control-corner-shape: round;
+  --_sq-ctrl-br: 1;
+  --_sq-ctrl-ring-display: none;
+  --_sq-ctrl-clip: none;
+  --_sq-ctrl-clip-in: none;
+  --_sq-ctrl-ring: none;
+  --_sq-ctrl-ring-in: none;
+}
+
+html:where([data-corners]),
+:where([data-corners]),
+:where([data-corners]) :where(*, *::before, *::after) {
+  corner-shape: var(--corner-shape, round);
 }
 
 [data-theme="dark"] {
@@ -1209,6 +1371,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-alert {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -1364,10 +1527,22 @@
         display: flex;
         gap: var(--space-md);
         padding: var(--space-lg);
-        border-radius: var(--radius-lg);
-        border: 1px solid var(--border-subtle);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
+        border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
         background: var(--surface-raised);
-        overflow: hidden;
+        overflow: var(--_sq-overflow, hidden);
+      }
+
+      .arc-alert .alert::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-subtle);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       /* Top gradient rule */
@@ -1383,19 +1558,31 @@
       }
 
       .arc-alert .alert__icon-wrap {
+        position: relative;
         flex-shrink: 0;
         width: 32px;
         height: 32px;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         font-size: var(--_text-md);
         transition: box-shadow var(--transition-base);
         background: rgba(var(--_status-rgb), 0.08);
-        border: 1px solid rgba(var(--_status-rgb), 0.15);
+        border: 1px solid color-mix(in srgb, rgba(var(--_status-rgb), 0.15) calc(var(--_sq-br, 1) * 100%), transparent);
         color: var(--_status-color);
         box-shadow: 0 0 16px rgba(var(--_status-rgb), 0.1);
+      }
+
+      .arc-alert .alert__icon-wrap::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        pointer-events: none;
+        background: rgba(var(--_status-rgb), 0.15);
+        clip-path: var(--_sq-ring-md, none);
       }
 
       .arc-alert .alert__body { flex: 1; min-width: 0; }
@@ -1434,6 +1621,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-animated-number {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -1556,6 +1744,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-app-shell {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -1896,6 +2085,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-aspect-grid {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -2014,6 +2204,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-aspect-ratio {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -2100,7 +2291,8 @@
         position: relative;
         width: 100%;
         overflow: hidden;
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
       }
 
       .arc-aspect-ratio .aspect-ratio__inner {
@@ -2124,6 +2316,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-auth-shell {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -2230,15 +2423,27 @@
 
       .arc-auth-shell .card {
         position: relative;
-        overflow: hidden;
+        overflow: var(--_sq-overflow, hidden);
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-lg);
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
         box-shadow: var(--shadow-overlay);
         padding: var(--space-xl);
         width: 100%;
         max-width: 420px;
         box-sizing: border-box;
+      }
+
+      .arc-auth-shell .card::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       .arc-auth-shell .card::before {
@@ -2314,6 +2519,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-avatar {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -2400,7 +2606,9 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        --_bdr: var(--border-default);
         border-radius: var(--radius-full);
+        corner-shape: round;
         border: 1px solid var(--border-default);
         overflow: hidden;
         background: var(--surface-overlay);
@@ -2409,6 +2617,7 @@
       }
 
       .arc-avatar .avatar:hover {
+        --_bdr: var(--border-bright);
         border-color: var(--border-bright);
         box-shadow: var(--interactive-hover);
         transform: scale(1.05);
@@ -2468,9 +2677,28 @@
 
       /* Shape variants */
       .arc-avatar[data-shape="square"] .avatar,
-      .arc-avatar[data-shape="square"] .avatar__img { border-radius: var(--radius-md); }
+      .arc-avatar[data-shape="rounded"] .avatar {
+        corner-shape: var(--corner-shape, round);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        overflow: var(--_sq-overflow, hidden);
+      }
+      .arc-avatar[data-shape="square"] .avatar::after,
+      .arc-avatar[data-shape="rounded"] .avatar::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        transition: background var(--transition-base);
+      }
+      .arc-avatar[data-shape="square"] .avatar,
+      .arc-avatar[data-shape="square"] .avatar__img { border-radius: calc(var(--radius-md) * var(--_sq-br, 1)); clip-path: var(--_sq-clip-md, none); corner-shape: var(--corner-shape, round); }
+      .arc-avatar[data-shape="square"] .avatar::after { clip-path: var(--_sq-ring-md, none); }
       .arc-avatar[data-shape="rounded"] .avatar,
-      .arc-avatar[data-shape="rounded"] .avatar__img { border-radius: var(--radius-lg); }
+      .arc-avatar[data-shape="rounded"] .avatar__img { border-radius: calc(var(--radius-lg) * var(--_sq-br, 1)); clip-path: var(--_sq-clip-lg, none); corner-shape: var(--corner-shape, round); }
+      .arc-avatar[data-shape="rounded"] .avatar::after { clip-path: var(--_sq-ring-lg, none); }
 
       .arc-avatar[data-size="sm"] .avatar__initials { font-size: var(--_text-xs); }
       .arc-avatar[data-size="md"] .avatar__initials { font-size: var(--_text-sm); }
@@ -2484,6 +2712,7 @@
         width: 10px;
         height: 10px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         border: 2px solid var(--surface-base);
         box-sizing: border-box;
       }
@@ -2516,6 +2745,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-avatar-group {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -2642,6 +2872,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-badge {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -2770,6 +3001,7 @@
       .arc-badge { display: inline-flex; }
 
       .arc-badge .badge {
+        position: relative;
         display: inline-flex;
         align-items: center;
         gap: var(--space-xs);
@@ -2780,39 +3012,59 @@
         text-transform: none;
         color: var(--text-muted);
         padding: var(--space-xs) var(--space-sm);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-full);
+        --_bdr: var(--border-default);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_sq-ctrl-clip, none);
         background: var(--surface-hover);
         transition: box-shadow var(--transition-base), border-color var(--transition-base);
         line-height: var(--ui-lh);
       }
 
+      .arc-badge .badge::after {
+        content: '';
+        display: var(--_sq-ctrl-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ctrl-ring, none);
+        transition: background var(--transition-base);
+      }
+
       .arc-badge[data-variant="primary"] .badge {
-        border-color: var(--accent-primary-border);
+        --_bdr: var(--accent-primary-border);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--accent-primary);
         background: rgba(var(--accent-primary-rgb), 0.06);
       }
 
       .arc-badge[data-variant="secondary"] .badge {
-        border-color: var(--accent-secondary-border);
+        --_bdr: var(--accent-secondary-border);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--accent-secondary);
         background: rgba(var(--accent-secondary-rgb), 0.06);
       }
 
       .arc-badge[data-variant="success"] .badge {
-        border-color: rgba(var(--color-success-rgb), 0.2);
+        --_bdr: rgba(var(--color-success-rgb), 0.2);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--color-success);
         background: rgba(var(--color-success-rgb), 0.06);
       }
 
       .arc-badge[data-variant="warning"] .badge {
-        border-color: rgba(var(--color-warning-rgb), 0.2);
+        --_bdr: rgba(var(--color-warning-rgb), 0.2);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--color-warning);
         background: rgba(var(--color-warning-rgb), 0.06);
       }
 
       .arc-badge[data-variant="error"] .badge {
-        border-color: rgba(var(--color-error-rgb), 0.2);
+        --_bdr: rgba(var(--color-error-rgb), 0.2);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--color-error);
         background: rgba(var(--color-error-rgb), 0.06);
       }
@@ -2822,7 +3074,8 @@
       }
 
       .arc-badge[data-variant="info"] .badge {
-        border-color: var(--accent-primary-border);
+        --_bdr: var(--accent-primary-border);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--accent-primary);
         background: rgba(var(--accent-primary-rgb), 0.06);
       }
@@ -2848,6 +3101,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-bar-list {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -3031,6 +3285,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-blockquote {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -3120,7 +3375,8 @@
         padding: var(--space-lg) var(--space-xl);
         margin: var(--space-lg) 0;
         background: rgba(var(--accent-primary-rgb), 0.02);
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
       }
 
       /* Top gradient accent line */
@@ -3194,6 +3450,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-breadcrumb {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -3364,6 +3621,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-button {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -3459,13 +3717,15 @@
   /* ── Secondary ── */
   .arc-button[data-variant="secondary"] .btn,
   .arc-button[data-variant="secondary"] a {
+    --_bdr: var(--border-default);
     background: transparent;
     color: var(--text-primary);
-    border-color: var(--border-default);
+    border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
   }
   .arc-button[data-variant="secondary"] .btn:hover,
   .arc-button[data-variant="secondary"] a:hover {
-    border-color: var(--interactive);
+    --_bdr: var(--interactive);
+    border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
     color: var(--interactive);
     box-shadow: 0 0 20px rgba(var(--interactive-rgb), 0.15);
   }
@@ -3517,7 +3777,8 @@
         height: 14px;
         border: 2px solid currentColor;
         border-top-color: transparent;
-        border-radius: var(--radius-full);
+        border-radius: 50%;
+        corner-shape: round;
         animation: arc-button-arc-btn-spin 600ms linear infinite;
       }
 
@@ -3530,6 +3791,7 @@
 
       .arc-button .btn,
       .arc-button a {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -3539,12 +3801,15 @@
         text-transform: uppercase;
         letter-spacing: var(--label-spacing);
         border: 1px solid transparent;
-        /* Pill by default; arc-button-group overrides individual logical corners
-           via --_btn-radius-{ss,se,es,ee} so joined buttons share seamless edges. */
-        border-start-start-radius: var(--_btn-radius-ss, var(--radius-full));
-        border-start-end-radius: var(--_btn-radius-se, var(--radius-full));
-        border-end-start-radius: var(--_btn-radius-es, var(--radius-full));
-        border-end-end-radius: var(--_btn-radius-ee, var(--radius-full));
+        /* Follows --radius-control (pill in round, finite radius in rounded/squircle);
+           arc-button-group overrides individual logical corners via --_btn-radius-*
+           so joined buttons share seamless edges. */
+        border-start-start-radius: calc(var(--_btn-radius-ss, var(--radius-control)) * var(--_sq-ctrl-br, 1));
+        border-start-end-radius: calc(var(--_btn-radius-se, var(--radius-control)) * var(--_sq-ctrl-br, 1));
+        border-end-start-radius: calc(var(--_btn-radius-es, var(--radius-control)) * var(--_sq-ctrl-br, 1));
+        border-end-end-radius: calc(var(--_btn-radius-ee, var(--radius-control)) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_btn-clip, var(--_sq-ctrl-clip, none));
         cursor: pointer;
         transition:
           background var(--transition-base),
@@ -3556,6 +3821,18 @@
         white-space: nowrap;
         box-sizing: border-box;
         min-height: var(--touch-min);
+      }
+
+      .arc-button[data-variant="secondary"] .btn::after {
+        content: '';
+        display: var(--_sq-ctrl-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr, var(--border-default));
+        clip-path: var(--_sq-ctrl-ring, none);
+        transition: background var(--transition-base);
       }
 
       /* Sizes */
@@ -3618,6 +3895,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-button-group {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -3704,11 +3982,14 @@
            pills, so the outer corners of a group of them are pill ends. In
            CSS, where the server's paint has it too; it was written from
            connectedCallback, which only the client runs. */
-        --_group-radius: var(--radius-full);
+        --_group-radius: var(--radius-control);
       }
 
       .arc-button-group .button-group {
         display: inline-flex;
+        border-radius: calc(var(--_group-radius) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_sq-ctrl-clip, none);
       }
 
       .arc-button-group[data-orientation="vertical"] .button-group {
@@ -3723,6 +4004,9 @@
         --_btn-radius-se: 0;
         --_btn-radius-es: 0;
         --_btn-radius-ee: 0;
+        --_btn-clip: none;
+        --_sq-ctrl-br: 1;
+        --_sq-ctrl-ring-display: none;
         border-radius: 0;
       }
 
@@ -3790,6 +4074,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-card {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -3872,7 +4157,8 @@
 
   .arc-card .card {
     position: relative;
-    border-radius: var(--radius-lg);
+    border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-lg, none);
     padding: 1px;
     background: var(--border-subtle);
     transition: background var(--transition-slow);
@@ -3888,7 +4174,8 @@
   .arc-card .card__inner {
     position: relative;
     background: var(--surface-raised);
-    border-radius: calc(var(--radius-lg) - 1px);
+    border-radius: calc((var(--radius-lg) - 1px) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-lg-in, none);
     flex: 1;
     min-height: 0;
     display: flex;
@@ -3900,15 +4187,19 @@
     box-shadow: inset 0 1px 0 var(--surface-hover), var(--glow-card-hover);
   }
 
-  .arc-card .card:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--interactive-focus); border-radius: var(--radius-lg); }
+  .arc-card .card:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--interactive-focus); border-radius: calc(var(--radius-lg) * var(--_sq-br, 1)); }
+  .arc-card:has(.card:focus-visible) { filter: var(--_sq-focus-filter, none); }
 
   @media (forced-colors: active) {
     .arc-card .card {
       padding: 0;
       border: 1px solid CanvasText;
       background: Canvas;
+      clip-path: none;
+      border-radius: var(--radius-lg);
     }
     .arc-card .card__inner {
+      clip-path: none;
       border-radius: var(--radius-lg);
     }
   }
@@ -3998,6 +4289,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-center {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -4105,6 +4397,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-chip {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -4193,7 +4486,8 @@
       .arc-chip[disabled] { pointer-events: none; }
 
       .arc-chip .arc-tag {
-        border-radius: var(--radius-full);
+        border-radius: var(--radius-control);
+        corner-shape: var(--control-corner-shape, round);
         transition: transform var(--transition-fast);
       }
 
@@ -4215,6 +4509,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-clock {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -4413,6 +4708,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-code-block {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -4498,9 +4794,21 @@
       .arc-code-block .code-block {
         position: relative;
         background: var(--surface-primary);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-lg);
-        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
+        overflow: var(--_sq-overflow, hidden);
+      }
+
+      .arc-code-block .code-block::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       /* ── Header chrome ──────────────────────────────────────────────────
@@ -4850,6 +5158,7 @@
         width: 12px;
         height: 12px;
         border-radius: var(--radius-full);
+        corner-shape: round;
       }
 
       .arc-code-block .code-block__orb--close    { background: var(--orb-close); }
@@ -4925,8 +5234,13 @@
       .arc-code-block[data-grouped] .code-block {
         border: 0;
         border-radius: 0;
+        clip-path: none;
         box-shadow: none;
         background: transparent;
+      }
+
+      .arc-code-block[data-grouped] .code-block::after {
+        display: none;
       }
 
       .arc-code-block[data-grouped] .code-block__header,
@@ -4949,6 +5263,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-color-swatch {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -5039,9 +5354,12 @@
       }
 
       .arc-color-swatch .swatch__frame {
-        border-radius: var(--radius-md);
-        border: 1px solid var(--border-default);
-        overflow: hidden;
+        position: relative;
+        --_bdr: var(--border-default);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        overflow: var(--_sq-overflow, hidden);
         background-image: repeating-conic-gradient(
           var(--surface-overlay) 0% 25%,
           var(--surface-raised) 0% 50%
@@ -5053,8 +5371,21 @@
           transform var(--transition-fast);
       }
 
+      .arc-color-swatch .swatch__frame::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-base);
+      }
+
       .arc-color-swatch .swatch__frame:hover {
-        border-color: var(--border-bright);
+        --_bdr: var(--border-bright);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: 0 0 12px rgba(var(--accent-primary-rgb), 0.12);
         transform: translateY(-1px);
       }
@@ -5064,9 +5395,11 @@
         height: 100%;
       }
 
-      .arc-color-swatch[data-size="sm"] .swatch__frame { width: 32px; height: 32px; border-radius: var(--radius-sm); }
+      .arc-color-swatch[data-size="sm"] .swatch__frame { width: 32px; height: 32px; border-radius: calc(var(--radius-sm) * var(--_sq-br, 1)); clip-path: var(--_sq-clip-sm, none); }
+      .arc-color-swatch[data-size="sm"] .swatch__frame::after { clip-path: var(--_sq-ring-sm, none); }
       .arc-color-swatch[data-size="md"] .swatch__frame { width: 48px; height: 48px; }
-      .arc-color-swatch[data-size="lg"] .swatch__frame { width: 64px; height: 64px; border-radius: var(--radius-lg); }
+      .arc-color-swatch[data-size="lg"] .swatch__frame { width: 64px; height: 64px; border-radius: calc(var(--radius-lg) * var(--_sq-br, 1)); clip-path: var(--_sq-clip-lg, none); }
+      .arc-color-swatch[data-size="lg"] .swatch__frame::after { clip-path: var(--_sq-ring-lg, none); }
 
       .arc-color-swatch .swatch__label {
         font-family: var(--font-mono);
@@ -5088,6 +5421,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-comparison {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -5170,11 +5504,24 @@
 
       .arc-comparison {
         display: block;
+        position: relative;
+        clip-path: var(--_sq-clip-md, none);
+      }
+
+      .arc-comparison::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-subtle);
+        clip-path: var(--_sq-ring-md, none);
       }
 
       .arc-comparison .comparison {
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-md);
+        border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
         overflow-x: auto;
       }
 
@@ -5276,6 +5623,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-container {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -5389,6 +5737,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-copy-button {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -5473,13 +5822,17 @@
       .arc-copy-button[disabled] { pointer-events: none; opacity: 0.5; }
 
       .arc-copy-button .copy-btn {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: var(--space-xs);
         background: var(--copy-btn-bg, var(--surface-overlay));
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-full);
+        --_bdr: var(--border-default);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_sq-ctrl-clip, none);
         color: var(--text-muted);
         cursor: pointer;
         padding: var(--touch-pad) var(--space-sm);
@@ -5493,6 +5846,22 @@
           color var(--transition-fast),
           box-shadow var(--transition-fast),
           transform 120ms var(--ease-out-expo);
+      }
+
+      .arc-copy-button .copy-btn::after {
+        content: '';
+        display: var(--_sq-ctrl-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ctrl-ring, none);
+        transition: background var(--transition-fast);
+      }
+
+      .arc-copy-button[icon-only] .copy-btn::after {
+        display: none;
       }
 
       .arc-copy-button .copy-btn:hover {
@@ -5519,7 +5888,8 @@
          which at this size is a few pixels of green. The tint reads at a glance
          and derives from the same token, so it follows the theme. */
       .arc-copy-button .copy-btn.is-copied {
-        border-color: var(--color-success);
+        --_bdr: var(--color-success);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--color-success);
         background: var(--feedback-success-subtle);
       }
@@ -5574,6 +5944,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-cta-banner {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -5762,6 +6133,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-dashboard-grid {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -5866,6 +6238,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-description-item {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -5999,6 +6372,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-description-list {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -6159,6 +6533,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-diff {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -6242,13 +6617,26 @@
       .arc-diff { display: block; }
 
       .arc-diff .diff {
+        position: relative;
         font-family: var(--font-mono);
         font-size: var(--code-size);
         line-height: var(--code-lh);
         background: var(--surface-primary);
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-md);
-        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
+        overflow: var(--_sq-overflow, hidden);
+      }
+
+      .arc-diff .diff::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-subtle);
+        clip-path: var(--_sq-ring-md, none);
       }
 
       .arc-diff .diff__body {
@@ -6336,6 +6724,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-divider {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -6706,6 +7095,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-empty-state {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -6802,17 +7192,30 @@
       }
 
       .arc-empty-state .empty__icon {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         width: 56px;
         height: 56px;
         margin-bottom: var(--space-lg);
-        border-radius: var(--radius-lg);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
         background: var(--surface-overlay);
-        border: 1px solid var(--border-subtle);
+        border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: 0 0 24px rgba(var(--accent-primary-rgb), 0.08);
         color: var(--text-muted);
+      }
+
+      .arc-empty-state .empty__icon::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-subtle);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       .arc-empty-state .empty__icon--empty {
@@ -6857,6 +7260,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-feature-card {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -6939,7 +7343,8 @@
 
   .arc-feature-card .card {
     position: relative;
-    border-radius: var(--radius-lg);
+    border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-lg, none);
     padding: 1px;
     background: var(--border-subtle);
     transition: background var(--transition-slow);
@@ -6955,7 +7360,8 @@
   .arc-feature-card .card__inner {
     position: relative;
     background: var(--surface-raised);
-    border-radius: calc(var(--radius-lg) - 1px);
+    border-radius: calc((var(--radius-lg) - 1px) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-lg-in, none);
     flex: 1;
     min-height: 0;
     display: flex;
@@ -6967,15 +7373,19 @@
     box-shadow: inset 0 1px 0 var(--surface-hover), var(--glow-card-hover);
   }
 
-  .arc-feature-card .card:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--interactive-focus); border-radius: var(--radius-lg); }
+  .arc-feature-card .card:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--interactive-focus); border-radius: calc(var(--radius-lg) * var(--_sq-br, 1)); }
+  .arc-feature-card:has(.card:focus-visible) { filter: var(--_sq-focus-filter, none); }
 
   @media (forced-colors: active) {
     .arc-feature-card .card {
       padding: 0;
       border: 1px solid CanvasText;
       background: Canvas;
+      clip-path: none;
+      border-radius: var(--radius-lg);
     }
     .arc-feature-card .card__inner {
+      clip-path: none;
       border-radius: var(--radius-lg);
     }
   }
@@ -7100,6 +7510,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-fieldset {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -7269,6 +7680,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-footer {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -7444,6 +7856,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-gauge {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -7641,6 +8054,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-gradient-text {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -7806,6 +8220,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-highlight {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -7906,6 +8321,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-icon {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -8030,6 +8446,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-icon-button {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -8125,13 +8542,15 @@
   /* ── Secondary ── */
   .arc-icon-button[data-variant="secondary"] .btn,
   .arc-icon-button[data-variant="secondary"] a {
+    --_bdr: var(--border-default);
     background: transparent;
     color: var(--text-primary);
-    border-color: var(--border-default);
+    border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
   }
   .arc-icon-button[data-variant="secondary"] .btn:hover,
   .arc-icon-button[data-variant="secondary"] a:hover {
-    border-color: var(--interactive);
+    --_bdr: var(--interactive);
+    border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
     color: var(--interactive);
     box-shadow: 0 0 20px rgba(var(--interactive-rgb), 0.15);
   }
@@ -8171,7 +8590,11 @@
      at a glance. This is the shape arc-theme-toggle already had, now applied to
      both rather than to one of them. */
   .arc-icon-button .btn:not(.btn--has-text),
-  .arc-icon-button a { border-radius: var(--radius-full); }
+  .arc-icon-button a {
+    border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+    corner-shape: var(--control-corner-shape, round);
+    clip-path: var(--_sq-ctrl-clip, none);
+  }
 
   .arc-icon-button .btn:not(.btn--has-text) { aspect-ratio: 1; }
 
@@ -8196,8 +8619,32 @@
   .arc-icon-button[data-size="lg"] a { width: 44px; height: 44px; }
 
 
-      .arc-icon-button { display: inline-flex; }
+      .arc-icon-button { display: inline-flex; position: relative; }
       .arc-icon-button[disabled] { pointer-events: none; }
+      .arc-icon-button[data-variant="secondary"]:has(.btn--has-text)::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-md, none);
+      }
+      .arc-icon-button[data-variant="secondary"]:has(.btn--has-text) .btn--has-text {
+        border-color: color-mix(in srgb, var(--_bdr, var(--border-default)) calc(var(--_sq-br, 1) * 100%), transparent);
+      }
+      .arc-icon-button[data-variant="secondary"] .btn:not(.btn--has-text)::after {
+        content: '';
+        display: var(--_sq-ctrl-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr, var(--border-default));
+        clip-path: var(--_sq-ctrl-ring, none);
+        transition: background var(--transition-base);
+      }
 
       /* Anchor-adoption form: a lone slotted <a> becomes the control and takes
          the same box styling as .btn; see shared/anchor-adoption.js. The
@@ -8205,12 +8652,14 @@
          consumer wants lives inside their own anchor. */
       .arc-icon-button .btn,
       .arc-icon-button a {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: var(--space-xs);
         border: 1px solid transparent;
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         cursor: pointer;
         transition:
           background var(--transition-base),
@@ -8311,6 +8760,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-image-hotspots {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -8415,6 +8865,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-input {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -8513,12 +8964,15 @@
       }
 
       .arc-input .input-group__wrapper {
+        position: relative;
         display: flex;
         align-items: center;
         min-height: var(--touch-min);
         background: var(--surface-primary);
-        border: var(--input-border, 1px solid var(--border-default));
-        border-radius: var(--input-radius, var(--radius-md));
+        --_bdr: var(--border-default);
+        border: var(--input-border, 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent));
+        border-radius: calc(var(--input-radius, var(--radius-md)) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         transition:
           border-color var(--transition-fast),
           box-shadow var(--transition-fast),
@@ -8528,25 +8982,41 @@
         box-shadow: var(--input-shadow, var(--shadow-inset));
       }
 
+      .arc-input .input-group__wrapper::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
+      }
+
       .arc-input .input-group__wrapper:hover:not(:focus-within) {
-        border-color: var(--border-bright);
+        --_bdr: var(--border-bright);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--input-shadow, var(--shadow-inset), var(--interactive-hover));
       }
       .arc-input .input-group__wrapper:focus-within {
-        border-color: rgba(var(--interactive-rgb), 0.4);
+        --_bdr: rgba(var(--interactive-rgb), 0.4);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--input-shadow, var(--shadow-inset), var(--interactive-focus));
         background: var(--surface-raised);
       }
+      .arc-input:has(.input-group__wrapper:focus-within) { filter: var(--_sq-focus-filter, none); }
 
       .arc-input[disabled] .input-group__wrapper { opacity: 0.5; cursor: not-allowed; }
 
       /* Error state */
       .arc-input .input-group--error .input-group__wrapper {
-        border-color: var(--color-error);
+        --_bdr: var(--color-error);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
       }
 
       .arc-input .input-group--error .input-group__wrapper:focus-within {
-        border-color: var(--color-error);
+        --_bdr: var(--color-error);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--input-shadow, var(--interactive-focus-error));
       }
 
@@ -8609,6 +9079,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-input-group {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -8694,20 +9165,37 @@
       }
 
       .arc-input-group .input-group {
+        position: relative;
         display: flex;
         align-items: stretch;
         width: 100%;
-        border-radius: var(--radius-md);
-        overflow: hidden;
-        border: 1px solid var(--border-default);
+        --_bdr: var(--border-default);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
+        overflow: var(--_sq-overflow, hidden);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
         background: var(--surface-primary);
       }
 
+      .arc-input-group .input-group::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
+      }
+
       .arc-input-group .input-group:focus-within {
-        border-color: var(--interactive);
+        --_bdr: var(--interactive);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--interactive-focus);
       }
+      .arc-input-group:has(.input-group:focus-within) { filter: var(--_sq-focus-filter, none); }
 
       .arc-input-group .input-group__addon {
         display: flex;
@@ -8751,6 +9239,8 @@
         --input-border: none;
         --input-radius: 0;
         --input-shadow: none;
+        --_sq-clip-md: none;
+        --_sq-ring-display: none;
         flex: 1;
         min-width: 0;
       }
@@ -8781,6 +9271,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-inset {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -8891,6 +9382,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-kbd {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -8974,6 +9466,7 @@
       .arc-kbd { display: inline; }
 
       .arc-kbd .kbd {
+        position: relative;
         display: inline-flex;
         align-items: center;
         font-family: var(--font-mono);
@@ -8981,13 +9474,24 @@
         line-height: var(--glyph-lh);
         color: var(--text-secondary);
         background: var(--surface-overlay);
-        border: 1px solid var(--border-default);
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
         border-bottom-width: 2px;
-        border-radius: var(--radius-sm);
+        border-radius: calc(var(--radius-sm) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-sm, none);
         padding: 2px calc(var(--space-xs) + 2px); /* cosmetic 2px vertical for kbd element */
         white-space: nowrap;
         user-select: none;
         vertical-align: baseline;
+      }
+
+      .arc-kbd .kbd::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px -1px -2px -1px;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-sm, none);
       }
 
 /* arc-keyboard-map */
@@ -8999,6 +9503,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-keyboard-map {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -9169,6 +9674,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-level-meter {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -9356,6 +9862,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-link {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -9541,6 +10048,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-markdown {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -9751,6 +10259,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-masonry {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -9874,6 +10383,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-meter {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -10039,6 +10549,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-number-format {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -10134,6 +10645,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-page-header {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -10304,6 +10816,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-page-layout {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -10456,6 +10969,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-pagination {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -10624,6 +11138,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-progress {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -10835,6 +11350,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-prose {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -11015,6 +11531,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-qr-code {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -11120,7 +11637,8 @@
         display: inline-block;
         background: rgb(var(--white-rgb));
         padding: var(--space-sm);
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
       }
 
       .arc-qr-code .card .qr-bg {
@@ -11140,6 +11658,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-responsive-switcher {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -11259,6 +11778,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-scroll-area {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -11412,6 +11932,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-scroll-indicator {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -11553,6 +12074,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-section {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -11667,6 +12189,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-settings-layout {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -11845,6 +12368,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-settings-nav-item {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -11972,6 +12496,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-sidebar {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -12456,6 +12981,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-skeleton {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -12583,6 +13109,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-skip-link {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -12702,6 +13229,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-slider {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -12855,6 +13383,7 @@
         width: 20px;
         height: 20px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--interactive);
         border: 2px solid var(--surface-primary);
         cursor: pointer;
@@ -12866,6 +13395,7 @@
         width: 20px;
         height: 20px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--interactive);
         border: 2px solid var(--surface-primary);
         cursor: pointer;
@@ -12909,6 +13439,7 @@
       .arc-slider input[type="range"]::-moz-range-track {
         height: 6px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: transparent;
       }
 
@@ -12927,6 +13458,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-sparkline {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -13076,6 +13608,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-spinner {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -13163,7 +13696,8 @@
       }
 
       .arc-spinner .spinner {
-        border-radius: var(--radius-full);
+        border-radius: 50%;
+        corner-shape: round;
         border-style: solid;
         border-color: var(--accent-primary);
         border-top-color: transparent;
@@ -13206,6 +13740,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-stack {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -13331,6 +13866,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-stat {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -13524,6 +14060,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-status-bar {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -13667,6 +14204,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-stepper {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -13916,6 +14454,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-switch-group {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -14042,6 +14581,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-tag {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -14171,6 +14711,7 @@
       .arc-tag[disabled] { pointer-events: none; opacity: 0.5; }
 
       .arc-tag .tag {
+        position: relative;
         display: inline-flex;
         align-items: center;
         gap: var(--space-xs);
@@ -14182,8 +14723,11 @@
         color: var(--text-muted);
         min-height: var(--touch-min);
         padding: var(--touch-pad) calc(var(--space-sm) + var(--space-xs));
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-full);
+        --_bdr: var(--border-default);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_sq-ctrl-clip, none);
         background: var(--surface-hover);
         transition:
           box-shadow var(--transition-base),
@@ -14194,32 +14738,49 @@
         line-height: var(--ui-lh);
       }
 
+      .arc-tag .tag::after {
+        content: '';
+        display: var(--_sq-ctrl-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ctrl-ring, none);
+        transition: background var(--transition-base);
+      }
+
       .arc-tag[data-variant="primary"] .tag {
-        border-color: var(--accent-primary-border);
+        --_bdr: var(--accent-primary-border);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--accent-primary);
         background: var(--accent-primary-subtle);
       }
 
       .arc-tag[data-variant="secondary"] .tag {
-        border-color: var(--accent-secondary-border);
+        --_bdr: var(--accent-secondary-border);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--accent-secondary);
         background: var(--accent-secondary-subtle);
       }
 
       .arc-tag[data-variant="success"] .tag {
-        border-color: rgba(var(--color-success-rgb), 0.2);
+        --_bdr: rgba(var(--color-success-rgb), 0.2);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--color-success);
         background: rgba(var(--color-success-rgb), 0.06);
       }
 
       .arc-tag[data-variant="warning"] .tag {
-        border-color: rgba(var(--color-warning-rgb), 0.2);
+        --_bdr: rgba(var(--color-warning-rgb), 0.2);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--color-warning);
         background: rgba(var(--color-warning-rgb), 0.06);
       }
 
       .arc-tag[data-variant="error"] .tag {
-        border-color: rgba(var(--color-error-rgb), 0.2);
+        --_bdr: rgba(var(--color-error-rgb), 0.2);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--color-error);
         background: rgba(var(--color-error-rgb), 0.06);
       }
@@ -14229,7 +14790,8 @@
       }
 
       .arc-tag[data-variant="info"] .tag {
-        border-color: var(--accent-primary-border);
+        --_bdr: var(--accent-primary-border);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--accent-primary);
         background: var(--accent-primary-subtle);
       }
@@ -14261,6 +14823,7 @@
         margin: calc(var(--touch-pad) * -1);
         margin-inline-start: var(--space-xs);
         border-radius: var(--radius-full);
+        corner-shape: round;
         opacity: 0.6;
         transition: opacity var(--transition-fast), background var(--transition-fast);
       }
@@ -14284,6 +14847,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-text {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -14467,6 +15031,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-textarea {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -14565,15 +15130,40 @@
         color: var(--text-muted);
       }
 
+      .arc-textarea .textarea-frame {
+        position: relative;
+        --_bdr: var(--border-default);
+      }
+
+      .arc-textarea .textarea-frame::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
+      }
+
+      .arc-textarea .textarea-frame:hover:not(:focus-within) { --_bdr: var(--border-bright); }
+      .arc-textarea .textarea-frame:focus-within { --_bdr: rgba(var(--interactive-rgb), 0.4); }
+      .arc-textarea .error .textarea-frame,
+      .arc-textarea .error .textarea-frame:focus-within { --_bdr: var(--color-error); }
+      .arc-textarea:has(textarea:focus-visible) { filter: var(--_sq-focus-filter, none); }
+
       .arc-textarea textarea {
+        display: block;
         font-family: var(--font-body);
         font-size: var(--_text-sm);
         font-weight: var(--field-weight, 400);
         line-height: var(--ui-lh);
         color: var(--text-primary);
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-md);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         padding: var(--space-sm) var(--space-md);
         outline: none;
         transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -14600,13 +15190,13 @@
       }
 
       .arc-textarea textarea:hover:not(:disabled):not(:read-only):not(:focus) {
-        border-color: var(--border-bright);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-inset), var(--interactive-hover);
       }
 
       .arc-textarea textarea:focus-visible {
         outline: none;
-        border-color: rgba(var(--interactive-rgb), 0.4);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-inset), var(--interactive-focus);
       }
 
@@ -14616,7 +15206,7 @@
       }
 
       .arc-textarea .error textarea {
-        border-color: var(--color-error);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
       }
 
       .arc-textarea .error textarea:focus-visible {
@@ -14656,6 +15246,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-time-ago {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -14756,6 +15347,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-timeline {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -14950,6 +15542,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-toolbar {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -15256,6 +15849,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-tooltip {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -15543,6 +16137,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-top-bar {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -15829,7 +16424,9 @@
         color: var(--text-primary);
         cursor: pointer;
         padding: 0;
-        border-radius: var(--radius-full);
+        border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_sq-ctrl-clip, none);
         transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
       }
 
@@ -15944,6 +16541,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-value-card {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -16033,13 +16631,28 @@
         gap: var(--space-lg);
         padding: var(--space-lg);
         flex: 1;
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-lg);
+        --_bdr: var(--border-subtle);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
         transition: border-color var(--transition-base), box-shadow var(--transition-base);
       }
 
+      .arc-value-card .card::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-lg, none);
+        transition: background var(--transition-base);
+      }
+
       .arc-value-card .card:hover {
-        border-color: var(--border-bright);
+        --_bdr: var(--border-bright);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: 0 0 20px rgba(var(--accent-secondary-rgb),0.06);
       }
 

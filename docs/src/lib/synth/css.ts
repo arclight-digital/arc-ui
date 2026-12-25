@@ -18,6 +18,7 @@
 import {
   COLOR_GROUPS,
   DEFAULT_COLORS,
+  DEFAULT_CORNER_SHAPE,
   DEFAULT_FONTS,
   DEFAULT_RANGES,
   FONT_ROLES,
@@ -71,11 +72,30 @@ function fontDecls(state: SynthState, full: boolean): Line[] {
 function rangeDecls(state: SynthState, full: boolean): Line[] {
   const byGroup = new Map<string, Line[]>();
   for (const c of RANGE_CONTROLS) {
+    if (c.token === '--radius-control') {
+      if (state.cornerShape === 'round') {
+        if (full) {
+          if (!byGroup.has('Radii')) byGroup.set('Radii', []);
+          byGroup.get('Radii')!.push('  --radius-control: 9999px;');
+        }
+        continue;
+      }
+      const value = state.ranges[c.token];
+      if (!byGroup.has('Radii')) byGroup.set('Radii', []);
+      byGroup.get('Radii')!.push(`  ${c.token}: ${value}${c.unit};`);
+      continue;
+    }
     const value = state.ranges[c.token];
     if (!full && value === DEFAULT_RANGES[c.token]) continue;
     const label = groupLabelFor(c.token);
     if (!byGroup.has(label)) byGroup.set(label, []);
     byGroup.get(label)!.push(`  ${c.token}: ${value}${c.unit};`);
+  }
+  if (full || state.cornerShape === 'squircle') {
+    if (!byGroup.has('Radii')) byGroup.set('Radii', []);
+    const csValue = state.cornerShape === 'squircle' ? 'superellipse(1.55)' : 'round';
+    byGroup.get('Radii')!.push(`  --corner-shape: ${csValue};`);
+    byGroup.get('Radii')!.push(`  --control-corner-shape: ${csValue};`);
   }
   const out: Line[] = [];
   for (const [label, rows] of byGroup) out.push(`  /* ${label} */`, ...rows, '');
@@ -151,9 +171,22 @@ export function emitJSON(state: SynthState, full = false): string {
 
   const ranges: Record<string, string> = {};
   for (const c of RANGE_CONTROLS) {
+    if (c.token === '--radius-control') {
+      if (state.cornerShape === 'round') {
+        if (full) ranges[c.token] = '9999px';
+        continue;
+      }
+      ranges[c.token] = `${state.ranges[c.token]}${c.unit}`;
+      continue;
+    }
     const v = state.ranges[c.token];
     if (!full && v === DEFAULT_RANGES[c.token]) continue;
     ranges[c.token] = `${v}${c.unit}`;
+  }
+  if (full || state.cornerShape === 'squircle') {
+    const csValue = state.cornerShape === 'squircle' ? 'superellipse(1.55)' : 'round';
+    ranges['--corner-shape'] = csValue;
+    ranges['--control-corner-shape'] = csValue;
   }
 
   const payload: Record<string, unknown> = { $schema: 'https://arcui.dev/theme.schema.json' };

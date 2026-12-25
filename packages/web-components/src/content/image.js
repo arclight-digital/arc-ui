@@ -45,7 +45,8 @@ export class ArcImage extends DeclaredPropsMixin(LitElement) {
         display: block;
         overflow: hidden;
         position: relative;
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
       }
 
       .image-wrapper {

@@ -48,17 +48,30 @@ export class ArcEmptyState extends DeclaredPropsMixin(LitElement) {
       }
 
       .empty__icon {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         width: 56px;
         height: 56px;
         margin-bottom: var(--space-lg);
-        border-radius: var(--radius-lg);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
         background: var(--surface-overlay);
-        border: 1px solid var(--border-subtle);
+        border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: 0 0 24px rgba(var(--accent-primary-rgb), 0.08);
         color: var(--text-muted);
+      }
+
+      .empty__icon::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-subtle);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       .empty__icon--empty {

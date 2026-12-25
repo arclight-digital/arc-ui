@@ -9,6 +9,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-slider {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -162,6 +163,7 @@
         width: 20px;
         height: 20px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--interactive);
         border: 2px solid var(--surface-primary);
         cursor: pointer;
@@ -173,6 +175,7 @@
         width: 20px;
         height: 20px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--interactive);
         border: 2px solid var(--surface-primary);
         cursor: pointer;
@@ -216,6 +219,7 @@
       .arc-slider input[type="range"]::-moz-range-track {
         height: 6px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: transparent;
       }
 

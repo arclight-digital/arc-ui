@@ -9,6 +9,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-chip {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -97,7 +98,8 @@
       .arc-chip[disabled] { pointer-events: none; }
 
       .arc-chip .arc-tag {
-        border-radius: var(--radius-full);
+        border-radius: var(--radius-control);
+        corner-shape: var(--control-corner-shape, round);
         transition: transform var(--transition-fast);
       }
 

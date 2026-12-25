@@ -34,13 +34,17 @@ export class ArcCopyButton extends DeclaredPropsMixin(LitElement) {
       :host([disabled]) { pointer-events: none; opacity: 0.5; }
 
       .copy-btn {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: var(--space-xs);
         background: var(--copy-btn-bg, var(--surface-overlay));
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-full);
+        --_bdr: var(--border-default);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_sq-ctrl-clip, none);
         color: var(--text-muted);
         cursor: pointer;
         padding: var(--touch-pad) var(--space-sm);
@@ -54,6 +58,22 @@ export class ArcCopyButton extends DeclaredPropsMixin(LitElement) {
           color var(--transition-fast),
           box-shadow var(--transition-fast),
           transform 120ms var(--ease-out-expo);
+      }
+
+      .copy-btn::after {
+        content: '';
+        display: var(--_sq-ctrl-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ctrl-ring, none);
+        transition: background var(--transition-fast);
+      }
+
+      :host([icon-only]) .copy-btn::after {
+        display: none;
       }
 
       .copy-btn:hover {
@@ -80,7 +100,8 @@ export class ArcCopyButton extends DeclaredPropsMixin(LitElement) {
          which at this size is a few pixels of green. The tint reads at a glance
          and derives from the same token, so it follows the theme. */
       .copy-btn.is-copied {
-        border-color: var(--color-success);
+        --_bdr: var(--color-success);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--color-success);
         background: var(--feedback-success-subtle);
       }

@@ -33,7 +33,8 @@ export class ArcBlockquote extends DeclaredPropsMixin(LitElement) {
         padding: var(--space-lg) var(--space-xl);
         margin: var(--space-lg) 0;
         background: rgba(var(--accent-primary-rgb), 0.02);
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
       }
 
       /* Top gradient accent line */

@@ -94,6 +94,7 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
         --_edge: var(--space-lg);
         max-width: 400px;
         width: calc(100% - 2 * var(--_edge));
+        filter: var(--_sq-shadow-overlay, none);
       }
 
       /* Positions */
@@ -124,15 +125,27 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
         align-items: center;
         gap: var(--space-sm);
         padding: var(--space-sm);
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         background: var(--surface-overlay);
-        border: 1px solid var(--border-default);
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-overlay);
         animation: toast-in 300ms var(--ease-out-expo);
         font-family: var(--font-body);
         font-size: var(--_text-sm);
         color: var(--text-secondary);
-        overflow: hidden;
+        overflow: var(--_sq-overflow, hidden);
+      }
+
+      .toast::before {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-md, none);
       }
 
       /* Bottom gradient indicator — reads per-toast --_status-rgb set inline

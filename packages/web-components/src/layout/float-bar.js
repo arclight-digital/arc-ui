@@ -37,8 +37,9 @@ export class ArcFloatBar extends DeclaredPropsMixin(LitElement) {
         box-sizing: border-box;
         background: var(--surface-overlay);
         backdrop-filter: blur(12px);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-lg);
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
         box-shadow: var(--shadow-overlay);
         padding: var(--space-sm);
         display: flex;
@@ -52,6 +53,17 @@ export class ArcFloatBar extends DeclaredPropsMixin(LitElement) {
                     visibility var(--duration-base) var(--ease-out-expo);
         opacity: 1;
         visibility: visible;
+      }
+
+      .float-bar::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       /* Bottom (default) */

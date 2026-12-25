@@ -72,10 +72,11 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
         max-width: 520px;
         max-height: none;
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-lg);
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
         box-shadow: var(--shadow-overlay);
-        overflow: hidden;
+        overflow: var(--_sq-overflow, hidden);
         opacity: 0;
         transition:
           opacity var(--transition-base),
@@ -83,6 +84,17 @@ export class ArcCommandPalette extends DeclaredPropsMixin(LitElement) {
           overlay var(--transition-base),
           display var(--transition-base);
         transition-behavior: allow-discrete;
+      }
+
+      .palette__dialog::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       /* display on the open rule: a closed dialog is display:none by UA

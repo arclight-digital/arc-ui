@@ -13,12 +13,13 @@
     .arc-comparison *::after,
     .arc-comparison *::backdrop { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
+  .arc-comparison::after { content: '' !important; display: none !important; position: absolute !important; inset: 0 !important; z-index: 2 !important; pointer-events: none !important; background: rgb(24, 24, 30) !important; clip-path: none !important; }
   .arc-comparison .row:hover > .cell { background: rgba(255, 255, 255, 0.04) !important; }
   .arc-comparison .row:hover > .cell--highlight { background: rgba(77, 126, 247, 0.06) !important; }
   .arc-comparison .row:last-child > .cell { border-bottom: none !important; }
 </style>
-<div class="arc-comparison" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); display: block">
-  <div style="border: 1px solid rgb(24, 24, 30); border-radius: 10px; overflow-x: auto">
+<div class="arc-comparison" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); corner-shape: round; display: block; position: relative; clip-path: none">
+  <div style="border: 1px solid color-mix(in srgb, rgb(24, 24, 30) calc(1 * 100%), transparent); border-radius: calc(10px * 1); overflow-x: auto">
     <div style="display: grid; width: 100%" role="table" aria-label="Comparison">
       <!-- Header row -->
       <div class="row" style="display: contents" role="row">

@@ -14,19 +14,20 @@
     .arc-button *::backdrop { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
   .arc-button[data-variant="primary"] .btn:hover { box-shadow: 0 0 8px rgba(77, 126, 247,0.9), 0 0 20px rgba(77, 126, 247,0.5), 0 0 44px rgba(77, 126, 247,0.25), 0 0 80px rgba(77, 126, 247,0.1) !important; }
-  .arc-button[data-variant="secondary"] .btn:hover { border-color: rgb(77, 126, 247) !important; color: rgb(77, 126, 247) !important; box-shadow: 0 0 20px rgba(77, 126, 247, 0.15) !important; }
+  .arc-button[data-variant="secondary"] .btn:hover { --_bdr: rgb(77, 126, 247) !important; border-color: color-mix(in srgb, var(--_bdr) calc(1 * 100%), transparent) !important; color: rgb(77, 126, 247) !important; box-shadow: 0 0 20px rgba(77, 126, 247, 0.15) !important; }
   .arc-button[data-variant="ghost"] .btn:hover { color: rgb(232, 232, 236) !important; background: rgba(255, 255, 255, 0.04) !important; }
   .arc-button .btn:focus-visible { outline: 2px solid transparent !important; outline-offset: 2px !important; box-shadow: 0 0 0 1px rgba(77, 126, 247,0.2), 0 0 6px rgba(77, 126, 247,0.35), 0 0 16px rgba(77, 126, 247,0.2), 0 0 40px rgba(148, 104, 255,0.12) !important; }
   @media (forced-colors: active) {
     .arc-button[data-variant="primary"] .btn { border-color: ButtonText !important; }
   }
   @keyframes arc-btn-spin { to { transform: rotate(360deg); } }
+  .arc-button[data-variant="secondary"] .btn::after { content: '' !important; display: none !important; position: absolute !important; inset: -1px !important; z-index: 2 !important; pointer-events: none !important; background: rgb(34, 34, 41) !important; clip-path: none !important; transition: background 200ms cubic-bezier(0.4, 0, 0.2, 1) !important; }
   .arc-button:not([data-variant="ghost"]):not([data-variant="secondary"]) .btn:hover { box-shadow: 0 0 8px rgba(77, 126, 247,0.9), 0 0 20px rgba(77, 126, 247,0.5), 0 0 44px rgba(77, 126, 247,0.25), 0 0 80px rgba(77, 126, 247,0.1) !important; }
   .arc-button:not([data-variant="ghost"]):not([data-variant="secondary"]) .btn:active,
   .arc-button[data-variant="primary"] .btn:active { transform: scale(0.97) !important; box-shadow: 0 0 8px rgba(77, 126, 247,0.5) !important; }
   .arc-button[data-variant="secondary"] .btn:active { transform: scale(0.97) !important; background: rgba(77, 126, 247,0.05) !important; }
   .arc-button[data-variant="ghost"] .btn:active { transform: scale(0.97) !important; background: rgb(17, 17, 22) !important; }
 </style>
-<span class="arc-button" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); display: inline-flex">
-  <button class="btn" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Isophase Mono', ui-monospace, monospace; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; border: 1px solid transparent; border-start-start-radius: 9999px; border-start-end-radius: 9999px; border-end-start-radius: 9999px; border-end-end-radius: 9999px; cursor: pointer; text-decoration: none; white-space: nowrap; box-sizing: border-box; min-height: 24px; font-size: 12px; padding: 8px 24px; background: rgb(77, 126, 247); color: rgb(3, 3, 7); border-color: rgb(77, 126, 247)" type="button" aria-busy="false">Button</button>
+<span class="arc-button" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); corner-shape: round; display: inline-flex">
+  <button class="btn" style="position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Isophase Mono', ui-monospace, monospace; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; border: 1px solid transparent; border-start-start-radius: calc(9999px * 1); border-start-end-radius: calc(9999px * 1); border-end-start-radius: calc(9999px * 1); border-end-end-radius: calc(9999px * 1); corner-shape: round; clip-path: none; cursor: pointer; text-decoration: none; white-space: nowrap; box-sizing: border-box; min-height: 24px; font-size: 12px; padding: 8px 24px; background: rgb(77, 126, 247); color: rgb(3, 3, 7); border-color: rgb(77, 126, 247)" type="button" aria-busy="false">Button</button>
 </span>

@@ -77,6 +77,27 @@ export class ArcCombobox extends DeclaredPropsMixin(FormControlMixin(LitElement)
 
       .combobox__wrapper {
         position: relative;
+        --_bdr: var(--border-default);
+      }
+
+      .combobox__wrapper::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
+      }
+
+      .combobox__wrapper:hover:not(:focus-within) {
+        --_bdr: var(--border-bright);
+      }
+
+      .combobox__wrapper:focus-within {
+        --_bdr: rgba(var(--interactive-rgb), 0.4);
       }
 
       .combobox__input {
@@ -87,8 +108,9 @@ export class ArcCombobox extends DeclaredPropsMixin(FormControlMixin(LitElement)
         font-weight: var(--field-weight, 400);
         color: var(--text-primary);
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-md);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         padding: var(--space-sm) var(--space-md);
         outline: none;
         transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -104,13 +126,13 @@ export class ArcCombobox extends DeclaredPropsMixin(FormControlMixin(LitElement)
       }
 
       .combobox__input:hover:not(:focus) {
-        border-color: var(--border-bright);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-inset), var(--interactive-hover);
       }
 
       .combobox__input:focus-visible {
         outline: none;
-        border-color: rgba(var(--interactive-rgb), 0.4);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-inset), var(--interactive-focus);
       }
 

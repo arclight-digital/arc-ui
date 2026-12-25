@@ -13,7 +13,8 @@
     .arc-kbd *::after,
     .arc-kbd *::backdrop { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
+  .arc-kbd .kbd::after { content: '' !important; display: none !important; position: absolute !important; inset: -1px -1px -2px -1px !important; pointer-events: none !important; background: rgb(34, 34, 41) !important; clip-path: none !important; }
 </style>
-<span class="arc-kbd" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); display: inline">
-  <kbd style="display: inline-flex; align-items: center; font-family: 'Isophase Mono', ui-monospace, monospace; font-size: 16px; line-height: 1; color: rgb(150, 152, 162); background: rgb(17, 17, 22); border: 1px solid rgb(34, 34, 41); border-bottom-width: 2px; border-radius: 4px; padding: 2px calc(4px + 2px); white-space: nowrap; user-select: none; vertical-align: baseline">Kbd</kbd>
+<span class="arc-kbd" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); corner-shape: round; display: inline">
+  <kbd class="kbd" style="position: relative; display: inline-flex; align-items: center; font-family: 'Isophase Mono', ui-monospace, monospace; font-size: 16px; line-height: 1; color: rgb(150, 152, 162); background: rgb(17, 17, 22); border: 1px solid color-mix(in srgb, rgb(34, 34, 41) calc(1 * 100%), transparent); border-bottom-width: 2px; border-radius: calc(4px * 1); clip-path: none; padding: 2px calc(4px + 2px); white-space: nowrap; user-select: none; vertical-align: baseline">Kbd</kbd>
 </span>

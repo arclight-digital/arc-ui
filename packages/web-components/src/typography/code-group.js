@@ -70,10 +70,23 @@ export class ArcCodeGroup extends DeclaredPropsMixin(LitElement) {
       :host { display: block; }
 
       .code-group {
+        position: relative;
         background: var(--surface-primary);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-lg);
-        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
+        overflow: var(--_sq-overflow, hidden);
+      }
+
+      .code-group::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       /* The same 36px bar as arc-code-block's header. */

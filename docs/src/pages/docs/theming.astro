@@ -7,6 +7,7 @@ const headings = [
   { id: 'light-mode', label: 'Light mode' },
   { id: 'auto-mode', label: 'Auto mode' },
   { id: 'fixed-regions', label: 'Fixed regions' },
+  { id: 'corners', label: 'Corner geometry' },
   { id: 'density-and-presets', label: 'Density & presets' },
   { id: 'custom-themes', label: 'Custom themes' },
   { id: 'synthesizer', label: 'Theme Synthesizer' },
@@ -145,6 +146,83 @@ document.documentElement.setAttribute('data-theme', saved);`}></arc-code-block><
       </arc-alert>
     </section>
 
+    <section id="corners">
+      <h2 class="docs-heading">Corner geometry</h2>
+      <arc-divider align="left" variant="line-gradient" style="max-width:48px;margin-bottom:var(--space-md)"></arc-divider>
+      <p class="docs-text">
+        ARC UI ships three corner modes on <code>data-corners</code> (on <code>&lt;html&gt;</code>
+        or any subtree): <code>round</code> (default, circular containers with full-circle pills),
+        <code>rounded</code> (circular containers and finite-radius controls), and
+        <code>squircle</code> (continuous <code>superellipse(1.55)</code> corners across containers
+        and controls).
+      </p>
+      <div class="docs-code"><arc-code-block language="html" code={`<!-- Circular containers + full-circle pills (default — no attribute needed) -->
+<html>
+
+<!-- Circular containers + finite-radius controls (--radius-control: 10px) -->
+<html data-corners="rounded">
+
+<!-- Continuous superellipse(1.55) containers and controls (--radius-control: 12px) -->
+<html data-corners="squircle">
+
+<!-- Mix squircle containers with full-circle pills (this docs site uses this) -->
+<html data-corners="squircle" data-controls="round">`}></arc-code-block></div>
+      <p class="docs-text">
+        Three corner modes ship on <code>data-corners</code>: <code>round</code> (default, full-circle
+        pills on buttons, badges, tags, and segmented controls), <code>rounded</code> (circular
+        containers with finite-radius controls via <code>--radius-control</code>), and
+        <code>squircle</code> (continuous <code>superellipse(1.55)</code> corners across both
+        containers and controls, calibrated to <code>3 / 5 / 12 / 18 / 25px</code> and
+        <code>12px</code> controls). Override <code>--radius-control</code> once at <code>:root</code>
+        to tune control radius in both <code>rounded</code> and <code>squircle</code> modes, or pair
+        <code>data-corners="squircle"</code> with <code>data-controls="round"</code> to keep full-circle
+        pills alongside squircle containers. True circles and orbs (toggles, sliders, radios, knobs,
+        spinners, dots) always stay round. Firefox (139+) renders matched superellipse curves and
+        1px borders via pure-CSS <code>clip-path: shape()</code> with zero JavaScript.
+      </p>
+      <div class="corner-compare">
+        <div class="corner-compare__pane" data-corners="round">
+          <span class="corner-compare__label"><code>data-corners="round"</code></span>
+          <arc-card>
+            <div class="corner-compare__controls">
+              <arc-input size="sm" placeholder="Full-circle pills…" style="flex:1;min-width:150px"></arc-input>
+              <arc-checkbox checked label="Check"></arc-checkbox>
+              <arc-button variant="primary" size="sm">Primary</arc-button>
+              <arc-badge variant="primary">Beta</arc-badge>
+              <arc-toggle checked label="Orb"></arc-toggle>
+            </div>
+          </arc-card>
+        </div>
+        <div class="corner-compare__pane" data-corners="rounded">
+          <span class="corner-compare__label"><code>data-corners="rounded"</code></span>
+          <arc-card>
+            <div class="corner-compare__controls">
+              <arc-input size="sm" placeholder="Rounded controls…" style="flex:1;min-width:150px"></arc-input>
+              <arc-checkbox checked label="Check"></arc-checkbox>
+              <arc-button variant="primary" size="sm">Primary</arc-button>
+              <arc-badge variant="primary">Beta</arc-badge>
+              <arc-toggle checked label="Orb"></arc-toggle>
+            </div>
+          </arc-card>
+        </div>
+        <div class="corner-compare__pane" data-corners="squircle">
+          <span class="corner-compare__label"><code>data-corners="squircle"</code></span>
+          <arc-card>
+            <div class="corner-compare__controls">
+              <arc-input size="sm" placeholder="Squircle everything…" style="flex:1;min-width:150px"></arc-input>
+              <arc-checkbox checked label="Check"></arc-checkbox>
+              <arc-button variant="primary" size="sm">Primary</arc-button>
+              <arc-badge variant="primary">Beta</arc-badge>
+              <arc-toggle checked label="Orb"></arc-toggle>
+            </div>
+          </arc-card>
+        </div>
+      </div>
+      <div class="cascade-demo">
+        <arc-button id="corners-toggle" variant="secondary">Cycle page corners</arc-button>
+      </div>
+    </section>
+
     <section id="density-and-presets">
       <h2 class="docs-heading">Density &amp; presets</h2>
       <arc-divider align="left" variant="line-gradient" style="max-width:48px;margin-bottom:var(--space-md)"></arc-divider>
@@ -262,13 +340,47 @@ document.documentElement.setAttribute('data-theme', saved);`}></arc-code-block><
     });
     sync();
   }
+
+  function initCornersDemo() {
+    const btn = document.getElementById('corners-toggle');
+    if (!btn || btn.dataset.bound) return;
+    btn.dataset.bound = 'true';
+    const root = document.documentElement;
+    const modes = [
+      { corners: 'squircle', controls: 'round', label: 'Squircle + pills (docs default)' },
+      { corners: 'round', controls: null, label: 'Round (full-circle pills)' },
+      { corners: 'rounded', controls: null, label: 'Rounded (10px controls)' },
+      { corners: 'squircle', controls: null, label: 'Squircle (12px controls)' },
+    ];
+    let idx = 0;
+    const sync = () => {
+      const next = modes[(idx + 1) % modes.length];
+      btn.textContent = `Switch page to: ${next.label}`;
+    };
+    btn.addEventListener('click', () => {
+      idx = (idx + 1) % modes.length;
+      const m = modes[idx];
+      root.setAttribute('data-corners', m.corners);
+      if (m.controls) root.setAttribute('data-controls', m.controls);
+      else root.removeAttribute('data-controls');
+      sync();
+    });
+    sync();
+  }
+
   initCascadeDemo();
-  document.addEventListener('astro:page-load', initCascadeDemo);
-  // Demo is page-scoped: clean up on client-side navigation away.
+  initCornersDemo();
+  document.addEventListener('astro:page-load', () => {
+    initCascadeDemo();
+    initCornersDemo();
+  });
+  // Demos are page-scoped: clean up on client-side navigation away.
   document.addEventListener('astro:before-swap', () => {
     for (const prop of Object.keys(CASCADE_OVERRIDES)) {
       document.documentElement.style.removeProperty(prop);
     }
+    document.documentElement.setAttribute('data-corners', 'squircle');
+    document.documentElement.setAttribute('data-controls', 'round');
   });
 </script>
 
@@ -340,6 +452,33 @@ document.documentElement.setAttribute('data-theme', saved);`}></arc-code-block><
     color: var(--text-muted);
   }
 
+  /* Corner geometry comparison */
+  .corner-compare {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: var(--space-md);
+    margin-bottom: var(--space-md);
+  }
+
+  .corner-compare__pane {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .corner-compare__label {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .corner-compare__controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+  }
+
   /* Cascade demo */
   .cascade-demo {
     margin-bottom: var(--space-md);
@@ -355,6 +494,7 @@ document.documentElement.setAttribute('data-theme', saved);`}></arc-code-block><
   }
 
   @media (max-width: 768px) {
-    .theme-modes { grid-template-columns: 1fr; }
+    .theme-modes,
+    .corner-compare { grid-template-columns: 1fr; }
   }
 </style>

@@ -19,6 +19,7 @@ export class ArcKbd extends LitElement {
       :host { display: inline; }
 
       .kbd {
+        position: relative;
         display: inline-flex;
         align-items: center;
         font-family: var(--font-mono);
@@ -26,13 +27,24 @@ export class ArcKbd extends LitElement {
         line-height: var(--glyph-lh);
         color: var(--text-secondary);
         background: var(--surface-overlay);
-        border: 1px solid var(--border-default);
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
         border-bottom-width: 2px;
-        border-radius: var(--radius-sm);
+        border-radius: calc(var(--radius-sm) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-sm, none);
         padding: 2px calc(var(--space-xs) + 2px); /* cosmetic 2px vertical for kbd element */
         white-space: nowrap;
         user-select: none;
         vertical-align: baseline;
+      }
+
+      .kbd::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px -1px -2px -1px;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-sm, none);
       }
     `,
   ];

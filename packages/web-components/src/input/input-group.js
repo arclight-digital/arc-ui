@@ -34,20 +34,37 @@ export class ArcInputGroup extends DeclaredPropsMixin(LitElement) {
       }
 
       .input-group {
+        position: relative;
         display: flex;
         align-items: stretch;
         width: 100%;
-        border-radius: var(--radius-md);
-        overflow: hidden;
-        border: 1px solid var(--border-default);
+        --_bdr: var(--border-default);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
+        overflow: var(--_sq-overflow, hidden);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
         background: var(--surface-primary);
       }
 
+      .input-group::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
+      }
+
       .input-group:focus-within {
-        border-color: var(--interactive);
+        --_bdr: var(--interactive);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--interactive-focus);
       }
+      :host(:has(.input-group:focus-within)) { filter: var(--_sq-focus-filter, none); }
 
       .input-group__addon {
         display: flex;
@@ -91,6 +108,8 @@ export class ArcInputGroup extends DeclaredPropsMixin(LitElement) {
         --input-border: none;
         --input-radius: 0;
         --input-shadow: none;
+        --_sq-clip-md: none;
+        --_sq-ring-display: none;
         flex: 1;
         min-width: 0;
       }

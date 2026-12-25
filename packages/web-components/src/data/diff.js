@@ -30,13 +30,26 @@ export class ArcDiff extends DeclaredPropsMixin(LitElement) {
       :host { display: block; }
 
       .diff {
+        position: relative;
         font-family: var(--font-mono);
         font-size: var(--code-size);
         line-height: var(--code-lh);
         background: var(--surface-primary);
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-md);
-        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
+        overflow: var(--_sq-overflow, hidden);
+      }
+
+      .diff::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-subtle);
+        clip-path: var(--_sq-ring-md, none);
       }
 
       .diff__body {

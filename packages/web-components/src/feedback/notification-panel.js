@@ -56,8 +56,9 @@ export class ArcNotificationPanel extends DeclaredPropsMixin(LitElement) {
         position: absolute;
         top: calc(100% + var(--space-sm));
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-lg);
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
         box-shadow: var(--shadow-overlay);
         z-index: var(--z-dropdown);
         min-width: min(340px, calc(100vw - var(--space-md) * 2));
@@ -81,6 +82,17 @@ export class ArcNotificationPanel extends DeclaredPropsMixin(LitElement) {
           display 120ms,
           overlay 120ms;
         transition-behavior: allow-discrete;
+      }
+
+      .panel::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       :host([position='top-left']) .panel {

@@ -29,13 +29,15 @@ export const buttonVariantStyles = css`
   /* ── Secondary ── */
   :host([variant="secondary"]) .btn,
   :host([variant="secondary"]) .btn-slot::slotted(a) {
+    --_bdr: var(--border-default);
     background: transparent;
     color: var(--text-primary);
-    border-color: var(--border-default);
+    border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
   }
   :host([variant="secondary"]) .btn:hover,
   :host([variant="secondary"]) .btn-slot::slotted(a:hover) {
-    border-color: var(--interactive);
+    --_bdr: var(--interactive);
+    border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
     color: var(--interactive);
     box-shadow: 0 0 20px rgba(var(--interactive-rgb), 0.15);
   }
@@ -95,7 +97,11 @@ export const iconBoxStyles = css`
      at a glance. This is the shape arc-theme-toggle already had, now applied to
      both rather than to one of them. */
   .btn:not(.btn--has-text),
-  .btn-slot::slotted(a) { border-radius: var(--radius-full); }
+  .btn-slot::slotted(a) {
+    border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+    corner-shape: var(--control-corner-shape, round);
+    clip-path: var(--_sq-ctrl-clip, none);
+  }
 
   .btn:not(.btn--has-text) { aspect-ratio: 1; }
 

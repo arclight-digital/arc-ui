@@ -57,6 +57,7 @@ export class ArcToggle extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
         width: 44px;
         height: 24px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--surface-overlay);
         border: 1px solid var(--border-bright);
         transition:
@@ -93,6 +94,7 @@ export class ArcToggle extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
         width: 16px;
         height: 16px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--text-primary);
         transition:
           transform 300ms var(--ease-out-expo),

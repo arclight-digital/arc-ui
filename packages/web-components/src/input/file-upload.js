@@ -75,14 +75,17 @@ export class ArcFileUpload extends DeclaredPropsMixin(FormControlMixin(LitElemen
       }
 
       .upload-icon {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         width: 36px;
         height: 36px;
-        border-radius: var(--radius-md);
+        --_bdr: var(--border-subtle);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         background: var(--surface-overlay);
-        border: 1px solid var(--border-subtle);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         color: var(--text-muted);
         transition:
           color var(--transition-fast),
@@ -90,10 +93,23 @@ export class ArcFileUpload extends DeclaredPropsMixin(FormControlMixin(LitElemen
           transform var(--transition-fast);
       }
 
+      .upload-icon::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
+      }
+
       .dropzone:hover .upload-icon,
       .drag-over .upload-icon {
+        --_bdr: var(--accent-primary-border);
         color: var(--interactive);
-        border-color: var(--accent-primary-border);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         transform: translateY(-2px);
       }
 
@@ -125,15 +141,28 @@ export class ArcFileUpload extends DeclaredPropsMixin(FormControlMixin(LitElemen
       }
 
       .file-item {
+        position: relative;
         display: flex;
         align-items: center;
         gap: var(--space-sm);
         padding: var(--space-xs) var(--space-sm);
         background: var(--surface-raised);
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-md);
+        border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         font-size: var(--_text-sm);
         color: var(--text-secondary);
+      }
+
+      .file-item::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-subtle);
+        clip-path: var(--_sq-ring-md, none);
       }
 
       .file-icon {

@@ -246,6 +246,16 @@ const description =
                 <h2 class="rail-group__title">{group.label}</h2>
                 <p class="rail-group__hint">{group.hint}</p>
                 <div class="rail-group__body rail-group__body--stack">
+                  {group.id === 'radii' && (
+                    <div class="corner-row" role="group" aria-label="Corner mode">
+                      <span class="corner-row__label" aria-hidden="true">Corners</span>
+                      <arc-segmented-control size="sm" data-corner-shape value="round">
+                        <arc-option value="round">Round</arc-option>
+                        <arc-option value="rounded">Rounded</arc-option>
+                        <arc-option value="squircle">Squircle</arc-option>
+                      </arc-segmented-control>
+                    </div>
+                  )}
                   {group.controls.map((c) => (
                     <div class="range-row" data-token={c.token}>
                       <arc-slider
@@ -616,14 +626,17 @@ const description =
     COLOR_GROUPS,
     COLOR_TOKENS,
     DEFAULT_COLORS,
+    DEFAULT_CORNER_SHAPE,
     DEFAULT_FONTS,
     DEFAULT_RANGES,
     FONT_ROLES,
     RANGE_CONTROLS,
+    SQUIRCLE_RADII,
     changedCount,
     cloneState,
     defaultState,
     toHex,
+    type CornerShape,
     type SynthState,
     type ThemeMode,
   } from '../lib/synth/schema';
@@ -681,6 +694,9 @@ const description =
         const v = parsed?.ranges?.[key];
         if (typeof v === 'number' && Number.isFinite(v)) next.ranges[key] = v;
       }
+      if (parsed?.cornerShape === 'round' || parsed?.cornerShape === 'squircle') {
+        next.cornerShape = parsed.cornerShape;
+      }
       return next;
     } catch {
       return null;
@@ -736,6 +752,8 @@ const description =
     // opinions. The export stays minimal because it lands on stock ARC UI.
     const live = emitCSS(state, { root: ':root:root', header: false, full: true });
     styleEl().textContent = `${live}\n\n:root:root {${HOST_BRAND_RESET}\n}`;
+    document.documentElement.setAttribute('data-corners', state.cornerShape);
+    document.documentElement.removeAttribute('data-controls');
     render();
     save();
   }
@@ -851,6 +869,12 @@ const description =
   }
 
   function paintRangeRows() {
+    const cornerCtrl = $('[data-corner-shape]') as any;
+    if (cornerCtrl && cornerCtrl.value !== state.cornerShape) {
+      cornerCtrl.value = state.cornerShape;
+    }
+    $('.corner-row')?.classList.toggle('is-changed', state.cornerShape !== DEFAULT_CORNER_SHAPE);
+
     for (const row of $$('.range-row')) {
       const token = row.dataset.token!;
       const control = RANGE_BY_TOKEN.get(token)!;
@@ -859,13 +883,33 @@ const description =
       const label = $('[data-range-value]', row) as HTMLElement;
       const gauge = $('[data-gauge]', row) as HTMLElement | null;
 
+      const isPillControl = token === '--radius-control' && state.cornerShape === 'round';
       if (slider && slider.value !== value) slider.value = value;
-      label.textContent = `${value}${control.unit}`;
-      row.classList.toggle('is-changed', value !== DEFAULT_RANGES[token]);
+      label.textContent = isPillControl ? 'pill' : `${value}${control.unit}`;
+      row.classList.toggle('is-changed', isPillControl ? false : value !== DEFAULT_RANGES[token]);
 
       if (gauge) {
-        if (control.gauge === 'space') gauge.style.inlineSize = `${value}px`;
-        else gauge.style.borderRadius = `${value}px`;
+        if (control.gauge === 'space') {
+          gauge.style.inlineSize = `${value}px`;
+        } else if (isPillControl) {
+          gauge.style.borderRadius = '9999px';
+          gauge.style.clipPath = '';
+        } else if (
+          state.cornerShape === 'squircle' &&
+          !CSS.supports('corner-shape', 'squircle') &&
+          CSS.supports('clip-path', 'shape(from 0 0, close)')
+        ) {
+          const m = `min(${value}px, 50%)`;
+          const c = `calc(${m} * 0.23)`;
+          gauge.style.borderRadius = '0px';
+          gauge.style.clipPath =
+            value <= 0
+              ? 'none'
+              : `shape(from ${m} 0, hline to calc(100% - ${m}), curve to 100% ${m} with calc(100% - ${c}) 0 / 100% ${c}, vline to calc(100% - ${m}), curve to calc(100% - ${m}) 100% with 100% calc(100% - ${c}) / calc(100% - ${c}) 100%, hline to ${m}, curve to 0 calc(100% - ${m}) with ${c} 100% / 0 calc(100% - ${c}), vline to ${m}, curve to ${m} 0 with 0 ${c} / ${c} 0, close)`;
+        } else {
+          gauge.style.borderRadius = `${value}px`;
+          gauge.style.clipPath = '';
+        }
       }
     }
   }
@@ -1116,13 +1160,39 @@ const description =
       bind('[data-font-weight]', `--font-${role}-weight`);
     }
 
+    // Corner mode
+    ($('[data-corner-shape]') as any)?.addEventListener('arc-change', (e: any) => {
+      const v = e.detail?.value;
+      const next = (v === 'squircle' || v === 'rounded' ? v : 'round') as CornerShape;
+      if (state.cornerShape === next) return;
+      const containerKeys = ['--radius-xs', '--radius-sm', '--radius-md', '--radius-lg', '--radius-xl'];
+      const isBaseRadii = containerKeys.every((k) => state.ranges[k] === DEFAULT_RANGES[k]);
+      const isSquircleRadii = containerKeys.every((k) => state.ranges[k] === SQUIRCLE_RADII[k]);
+      const isBaseCtrl = state.ranges['--radius-control'] === DEFAULT_RANGES['--radius-control'];
+      const isSquircleCtrl = state.ranges['--radius-control'] === SQUIRCLE_RADII['--radius-control'];
+      state.cornerShape = next;
+      // Calibrate untouched radii when entering/leaving squircle; preserve custom values across rounded <-> squircle.
+      if (next === 'squircle') {
+        if (isBaseRadii) for (const k of containerKeys) state.ranges[k] = SQUIRCLE_RADII[k];
+        if (isBaseCtrl) state.ranges['--radius-control'] = SQUIRCLE_RADII['--radius-control'];
+      } else {
+        if (isSquircleRadii) for (const k of containerKeys) state.ranges[k] = DEFAULT_RANGES[k];
+        if (isSquircleCtrl) state.ranges['--radius-control'] = DEFAULT_RANGES['--radius-control'];
+      }
+      apply();
+    });
+
     // Ranges
     for (const row of $$('.range-row')) {
       const token = row.dataset.token!;
       const slider = $('[data-slider]', row) as any;
       const onInput = (e: any) => {
         const value = Number(e.detail?.value ?? slider.value);
-        if (state.ranges[token] === value) return;
+        if (token === '--radius-control' && state.cornerShape === 'round') {
+          state.cornerShape = 'rounded';
+        } else if (state.ranges[token] === value) {
+          return;
+        }
         state.ranges[token] = value;
         apply();
       };
@@ -1258,12 +1328,17 @@ const description =
 
   init();
   document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', () => {
+    document.documentElement.setAttribute('data-corners', 'squircle');
+    document.documentElement.setAttribute('data-controls', 'round');
+  });
 
   // The override outlives the page without this: the <style> lives in <head>,
   // which view transitions preserve, so navigating to /docs would carry the
   // user's in-progress theme onto every page after it.
   document.addEventListener('astro:before-swap', () => {
     document.getElementById('synth-live')?.remove();
+    document.documentElement.setAttribute('data-corners', 'squircle');
   });
 </script>
 
@@ -1562,20 +1637,36 @@ const description =
   }
 
   .preset {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
     padding: var(--space-sm);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    --_bdr: var(--border-subtle);
+    border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+    border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-md, none);
     background: var(--bg-card);
     cursor: pointer;
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
   }
 
+  .preset::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--_bdr);
+    clip-path: var(--_sq-ring-md, none);
+    transition: background var(--transition-fast);
+  }
+
   .preset:hover {
-    border-color: var(--border-bright);
+    --_bdr: var(--border-bright);
+    border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
     box-shadow: var(--glow-hover);
   }
 
@@ -1610,12 +1701,25 @@ const description =
   .color-row:hover { background: var(--surface-hover); }
 
   .color-row__swatch {
+    position: relative;
     inline-size: 26px;
     block-size: 26px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-bright);
+    border-radius: calc(var(--radius-sm) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-sm, none);
+    border: 1px solid color-mix(in srgb, var(--border-bright) calc(var(--_sq-br, 1) * 100%), transparent);
     cursor: pointer;
     padding: 0;
+  }
+
+  .color-row__swatch::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--border-bright);
+    clip-path: var(--_sq-ring-sm, none);
   }
 
   .color-row__text {
@@ -1692,13 +1796,26 @@ const description =
   /* ── Font rows ───────────────────────────────────────────────────────── */
 
   .font-row {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 6px;
     padding: var(--space-sm);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
+    border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-md, none);
     background: var(--bg-card);
+  }
+
+  .font-row::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--border-subtle);
+    clip-path: var(--_sq-ring-md, none);
   }
 
   .font-row__head {
@@ -1760,6 +1877,24 @@ const description =
   }
 
   .range-row.is-changed .range-row__value { color: var(--accent-primary); }
+
+  .corner-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .corner-row__label {
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+  }
+
+  .corner-row.is-changed .corner-row__label {
+    color: var(--accent-primary);
+  }
 
   .gauge {
     block-size: 20px;
@@ -1913,10 +2048,23 @@ const description =
   }
 
   .matrix-cell {
+    position: relative;
     padding: var(--space-md);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
+    border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-lg, none);
     background: var(--bg-card);
+  }
+
+  .matrix-cell::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--border-subtle);
+    clip-path: var(--_sq-ring-lg, none);
   }
 
   .matrix-cell--wide { grid-column: 1 / -1; }
@@ -2003,12 +2151,25 @@ const description =
   }
 
   .surface-chip {
+    position: relative;
     block-size: 64px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-subtle);
+    border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-md, none);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
     display: flex;
     align-items: flex-end;
     padding: 6px;
+  }
+
+  .surface-chip::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--border-subtle);
+    clip-path: var(--_sq-ring-md, none);
   }
 
   .surface-chip span {
@@ -2178,10 +2339,23 @@ const description =
   }
 
   .code-frame {
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
+    position: relative;
+    border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
+    border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-lg, none);
+    overflow: var(--_sq-overflow, hidden);
     background: var(--bg-deep);
+  }
+
+  .code-frame::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--border-subtle);
+    clip-path: var(--_sq-ring-lg, none);
   }
 
   .code-frame__bar {

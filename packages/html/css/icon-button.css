@@ -9,6 +9,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-icon-button {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -104,13 +105,15 @@
   /* ── Secondary ── */
   .arc-icon-button[data-variant="secondary"] .btn,
   .arc-icon-button[data-variant="secondary"] a {
+    --_bdr: var(--border-default);
     background: transparent;
     color: var(--text-primary);
-    border-color: var(--border-default);
+    border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
   }
   .arc-icon-button[data-variant="secondary"] .btn:hover,
   .arc-icon-button[data-variant="secondary"] a:hover {
-    border-color: var(--interactive);
+    --_bdr: var(--interactive);
+    border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
     color: var(--interactive);
     box-shadow: 0 0 20px rgba(var(--interactive-rgb), 0.15);
   }
@@ -150,7 +153,11 @@
      at a glance. This is the shape arc-theme-toggle already had, now applied to
      both rather than to one of them. */
   .arc-icon-button .btn:not(.btn--has-text),
-  .arc-icon-button a { border-radius: var(--radius-full); }
+  .arc-icon-button a {
+    border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+    corner-shape: var(--control-corner-shape, round);
+    clip-path: var(--_sq-ctrl-clip, none);
+  }
 
   .arc-icon-button .btn:not(.btn--has-text) { aspect-ratio: 1; }
 
@@ -175,8 +182,32 @@
   .arc-icon-button[data-size="lg"] a { width: 44px; height: 44px; }
 
 
-      .arc-icon-button { display: inline-flex; }
+      .arc-icon-button { display: inline-flex; position: relative; }
       .arc-icon-button[disabled] { pointer-events: none; }
+      .arc-icon-button[data-variant="secondary"]:has(.btn--has-text)::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-md, none);
+      }
+      .arc-icon-button[data-variant="secondary"]:has(.btn--has-text) .btn--has-text {
+        border-color: color-mix(in srgb, var(--_bdr, var(--border-default)) calc(var(--_sq-br, 1) * 100%), transparent);
+      }
+      .arc-icon-button[data-variant="secondary"] .btn:not(.btn--has-text)::after {
+        content: '';
+        display: var(--_sq-ctrl-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr, var(--border-default));
+        clip-path: var(--_sq-ctrl-ring, none);
+        transition: background var(--transition-base);
+      }
 
       /* Anchor-adoption form: a lone slotted <a> becomes the control and takes
          the same box styling as .btn; see shared/anchor-adoption.js. The
@@ -184,12 +215,14 @@
          consumer wants lives inside their own anchor. */
       .arc-icon-button .btn,
       .arc-icon-button a {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: var(--space-xs);
         border: 1px solid transparent;
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         cursor: pointer;
         transition:
           background var(--transition-base),

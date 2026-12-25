@@ -37,16 +37,30 @@ export class ArcSegmentedControl extends DeclaredPropsMixin(FormControlMixin(Lit
       :host([disabled]) { pointer-events: none; opacity: 0.5; }
 
       .segmented {
+        position: relative;
         display: inline-flex;
         align-items: center;
         background: var(--surface-primary);
-        border: 1px solid var(--border-default);
-        /* Pill track, pill thumb: the thumb slides along it, and a capsule is
-           the shape that reads as a track rather than as a row of boxes. */
-        border-radius: var(--radius-full);
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
+        /* Follows --radius-control (pill track in round, concentric rounded/squircle
+           track + inset option in rounded/squircle). */
+        border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_sq-ctrl-clip, none);
         padding: 3px; /* cosmetic inset for pill container */
         gap: 2px; /* cosmetic micro-spacing */
         box-sizing: border-box;
+      }
+
+      .segmented::after {
+        content: '';
+        display: var(--_sq-ctrl-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ctrl-ring, none);
       }
 
       .segmented__option {
@@ -63,10 +77,10 @@ export class ArcSegmentedControl extends DeclaredPropsMixin(FormControlMixin(Lit
         color: var(--text-muted);
         background: transparent;
         border: 1px solid transparent;
-        /* No inset calc needed once both are pills: a capsule nested in a
-           capsule stays concentric at any size, which the md-minus-2px form
-           only approximated. */
-        border-radius: var(--radius-full);
+        /* Concentric inset: pill (9999 - 3) stays pill, finite radius stays concentric. */
+        border-radius: calc(max(0px, calc(var(--radius-control) - 3px)) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_sq-ctrl-clip-in, none);
         cursor: pointer;
         transition:
           background var(--transition-base),

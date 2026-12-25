@@ -53,7 +53,8 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
       .carousel {
         position: relative;
         overflow: hidden;
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
       }
 
       .carousel__viewport {

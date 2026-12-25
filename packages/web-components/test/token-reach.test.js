@@ -3,6 +3,7 @@ import { LitElement, html } from 'lit';
 import { hostTokens } from '../src/generated/host-tokens.js';
 import '../src/input/button.register.js';
 import '../src/content/card.register.js';
+import '../src/content/spinner.register.js';
 import { cleanup } from './helpers.js';
 
 /**
@@ -62,17 +63,23 @@ describe('a :root override reaches components natively (light DOM & nested Shado
     '--label-size',
     '--font-accent',
     '--accent-primary',
+    '--corner-shape',
+    '--radius-control',
   ];
   afterEach(() => {
     for (const t of touched) document.documentElement.style.removeProperty(t);
     document.documentElement.removeAttribute('data-theme');
     document.documentElement.removeAttribute('data-density');
+    document.documentElement.removeAttribute('data-corners');
+    document.documentElement.removeAttribute('data-controls');
     cleanup();
   });
 
   const cases = [
     ['--space-md', '16px', '31px'],
     ['--radius-md', '10px', '3px'],
+    ['--radius-control', '9999px', '6px'],
+    ['--corner-shape', 'round', 'squircle'],
     ['--z-dropdown', '1000', '42'],
     ['--touch-min', '24px', '55px'],
   ];
@@ -124,6 +131,92 @@ describe('a :root override reaches components natively (light DOM & nested Shado
     expect(seen(nested, '--on-accent')).to.equal('rgb(255, 255, 255)');
     expect(seen(nested, '--space-md')).to.equal('12px');
     expect(seen(nested, '--nav-row-inset')).to.equal('6px');
+  });
+
+  it('toggles [data-corners="squircle"] on containers across Shadow DOM while keeping pills and spinners round', async () => {
+    const wrapper = document.createElement('shadow-host-probe');
+    document.body.appendChild(wrapper);
+    await wrapper.updateComplete;
+    const nested = wrapper.shadowRoot.querySelector('arc-button');
+    await nested.updateComplete;
+
+    const card = document.createElement('arc-card');
+    card.textContent = 'Card';
+    document.body.appendChild(card);
+    await card.updateComplete;
+
+    const spinner = document.createElement('arc-spinner');
+    document.body.appendChild(spinner);
+    await spinner.updateComplete;
+
+    expect(seen(nested, '--corner-shape')).to.equal('round');
+    expect(seen(nested, '--radius-md')).to.equal('10px');
+    expect(seen(nested, '--radius-control')).to.equal('9999px');
+
+    const btn = nested.shadowRoot.querySelector('.btn');
+    const cardShell = card.shadowRoot.querySelector('.card');
+    const ring = spinner.shadowRoot.querySelector('.spinner');
+
+    // Rounded mode: circular containers + finite-radius circular controls.
+    document.documentElement.setAttribute('data-corners', 'rounded');
+    await nested.updateComplete;
+    expect(seen(nested, '--corner-shape')).to.equal('round');
+    expect(seen(nested, '--radius-md')).to.equal('10px');
+    expect(seen(nested, '--radius-control')).to.equal('10px');
+    expect(getComputedStyle(btn).borderTopLeftRadius).to.equal('10px');
+    if (CSS.supports('corner-shape', 'superellipse(1.55)')) {
+      expect(getComputedStyle(btn).cornerShape).to.be.oneOf(['round', 'superellipse(1)']);
+    }
+
+    // Shared --radius-control override retunes controls in rounded mode.
+    document.documentElement.style.setProperty('--radius-control', '6px');
+    expect(getComputedStyle(btn).borderTopLeftRadius).to.equal('6px');
+    document.documentElement.style.removeProperty('--radius-control');
+
+    // Squircle mode: superellipse(1.55) across containers and controls; spinners stay round.
+    document.documentElement.setAttribute('data-corners', 'squircle');
+    await nested.updateComplete;
+
+    expect(seen(nested, '--corner-shape')).to.equal('superellipse(1.55)');
+    if (CSS.supports('corner-shape', 'superellipse(1.55)')) {
+      expect(seen(nested, '--radius-md')).to.equal('12px');
+      expect(seen(nested, '--radius-lg')).to.equal('18px');
+      expect(seen(nested, '--radius-control')).to.equal('12px');
+      expect(getComputedStyle(cardShell).cornerShape).to.equal('superellipse(1.55)');
+      expect(getComputedStyle(btn).cornerShape).to.equal('superellipse(1.55)');
+      expect(getComputedStyle(btn).borderTopLeftRadius).to.equal('12px');
+      expect(getComputedStyle(ring).cornerShape).to.be.oneOf(['round', 'superellipse(1)']);
+
+      // Shared --radius-control override retunes controls in squircle mode too.
+      document.documentElement.style.setProperty('--radius-control', '6px');
+      expect(getComputedStyle(btn).borderTopLeftRadius).to.equal('6px');
+      document.documentElement.style.removeProperty('--radius-control');
+
+      // Opt-in data-controls="round" pairs squircle containers with full-circle pills.
+      document.documentElement.setAttribute('data-controls', 'round');
+      expect(getComputedStyle(cardShell).cornerShape).to.equal('superellipse(1.55)');
+      expect(getComputedStyle(btn).cornerShape).to.be.oneOf(['round', 'superellipse(1)']);
+      expect(seen(nested, '--radius-control')).to.equal('9999px');
+      document.documentElement.removeAttribute('data-controls');
+    } else if (CSS.supports('clip-path', 'shape(from 0 0, close)')) {
+      expect(seen(nested, '--radius-md')).to.equal('12px');
+      expect(seen(nested, '--radius-control')).to.equal('12px');
+    } else {
+      expect(seen(nested, '--radius-md')).to.equal('10px');
+    }
+
+    // Scoped [data-corners="round"] subtree resets back inside a squircle page.
+    const roundRegion = document.createElement('div');
+    roundRegion.setAttribute('data-corners', 'round');
+    const innerCard = document.createElement('arc-card');
+    innerCard.textContent = 'Round';
+    roundRegion.appendChild(innerCard);
+    document.body.appendChild(roundRegion);
+    await innerCard.updateComplete;
+
+    expect(seen(innerCard, '--corner-shape')).to.equal('round');
+    expect(seen(innerCard, '--radius-md')).to.equal('10px');
+    expect(seen(innerCard, '--radius-control')).to.equal('9999px');
   });
 
   it('still lets a single instance win over :root', async () => {

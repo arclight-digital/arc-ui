@@ -34,12 +34,25 @@ export class ArcAccordion extends DeclaredPropsMixin(LitElement) {
       :host { display: block; }
 
       .accordion {
+        position: relative;
         display: flex;
         flex-direction: column;
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-lg);
-        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
+        overflow: var(--_sq-overflow, hidden);
         transition: border-color var(--transition-fast);
+      }
+
+      .accordion::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-subtle);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       .accordion__item {

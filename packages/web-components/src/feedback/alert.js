@@ -112,10 +112,22 @@ export class ArcAlert extends DeclaredPropsMixin(LitElement) {
         display: flex;
         gap: var(--space-md);
         padding: var(--space-lg);
-        border-radius: var(--radius-lg);
-        border: 1px solid var(--border-subtle);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
+        border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
         background: var(--surface-raised);
-        overflow: hidden;
+        overflow: var(--_sq-overflow, hidden);
+      }
+
+      .alert::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-subtle);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       /* Top gradient rule */
@@ -131,19 +143,31 @@ export class ArcAlert extends DeclaredPropsMixin(LitElement) {
       }
 
       .alert__icon-wrap {
+        position: relative;
         flex-shrink: 0;
         width: 32px;
         height: 32px;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: var(--radius-md);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         font-size: var(--_text-md);
         transition: box-shadow var(--transition-base);
         background: rgba(var(--_status-rgb), 0.08);
-        border: 1px solid rgba(var(--_status-rgb), 0.15);
+        border: 1px solid color-mix(in srgb, rgba(var(--_status-rgb), 0.15) calc(var(--_sq-br, 1) * 100%), transparent);
         color: var(--_status-color);
         box-shadow: 0 0 16px rgba(var(--_status-rgb), 0.1);
+      }
+
+      .alert__icon-wrap::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        pointer-events: none;
+        background: rgba(var(--_status-rgb), 0.15);
+        clip-path: var(--_sq-ring-md, none);
       }
 
       .alert__body { flex: 1; min-width: 0; }

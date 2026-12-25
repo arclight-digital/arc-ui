@@ -344,6 +344,32 @@ export const tokens = {
     lg: '14px',
     xl: '20px',
     full: '9999px',
+    control: '9999px',
+  },
+
+  /* ── Corners ──
+   * Three corner modes via `data-corners`:
+   *   - `round` (default): circular containers (`--radius-xs..xl`) with
+   *     full-circle pill controls (`--radius-control: 9999px`).
+   *   - `rounded`: circular containers with finite-radius circular controls
+   *     (`--radius-control: 10px`).
+   *   - `squircle`: continuous `superellipse(1.55)` (`n ≈ 2.9`, τ ≈ 0.77) on
+   *     containers (`3/5/12/18/25px`) and controls (`--radius-control: 12px`).
+   * Overriding `--radius-control` retunes buttons, badges, tags, segmented
+   * controls, copy buttons, icon buttons, and nav triggers in both `rounded`
+   * and `squircle`. Add `data-controls="round"` alongside `data-corners="squircle"`
+   * to pair squircle containers with full-circle pills. True circles/orbs
+   * (toggles, sliders, radios, knobs, spinners, dots) always stay pure round. */
+  cornerShape: 'round',
+  squircleCornerShape: 'superellipse(1.55)',
+  roundedControlRadius: '10px',
+  squircleControlRadius: '12px',
+  squircleRadius: {
+    xs: '3px',
+    sm: '5px',
+    md: '12px',
+    lg: '18px',
+    xl: '25px',
   },
 
   /* ── Transitions ──
@@ -1158,6 +1184,32 @@ export const cssVariables = `
   --radius-lg: ${tokens.radius.lg};
   --radius-xl: ${tokens.radius.xl};
   --radius-full: ${tokens.radius.full};
+  --radius-control: ${tokens.radius.control};
+  --corner-shape: ${tokens.cornerShape};
+  --control-corner-shape: round;
+  --_sq-br: 1;
+  --_sq-ring-display: none;
+  --_sq-overflow: hidden;
+  --_sq-overflow-clip: clip;
+  --_sq-shadow-overlay: none;
+  --_sq-shadow-lg: none;
+  --_sq-clip-xs: none;
+  --_sq-clip-sm: none;
+  --_sq-clip-md: none;
+  --_sq-clip-lg: none;
+  --_sq-clip-lg-in: none;
+  --_sq-clip-xl: none;
+  --_sq-ring-sm: none;
+  --_sq-ring-md: none;
+  --_sq-ring-lg: none;
+  --_sq-ring-xl: none;
+  --_sq-focus-filter: none;
+  --_sq-ctrl-br: 1;
+  --_sq-ctrl-ring-display: none;
+  --_sq-ctrl-clip: none;
+  --_sq-ctrl-clip-in: none;
+  --_sq-ctrl-ring: none;
+  --_sq-ctrl-ring-in: none;
 
 ${Object.entries(tokens.transition)
   .map(([k, v]) => `  --transition-${k}: ${v};`)
@@ -2487,6 +2539,184 @@ export function generateHostTokensCSS(indent = '    ') {
 }
 
 /**
+ * Generate a CSS Shapes `shape()` continuous superellipse (`superellipse(1.55)`,
+ * `n ≈ 2.9`, handle tension τ = 0.77 → corner inset 0.23·r) with Y clamped via
+ * `min(R, 50%)` so compact boxes never self-intersect. Accepts a CSS length
+ * expression (e.g. `var(--radius-lg)` or `var(--radius-control)`) so overriding
+ * any radius token updates Firefox `shape()` geometry live with zero JS.
+ */
+function squircleShape(rExpr) {
+  const m = `min(${rExpr}, 50%)`;
+  const c = `calc(${m} * 0.23)`;
+  return (
+    `shape(` +
+    `from ${m} 0, ` +
+    `hline to calc(100% - ${m}), ` +
+    `curve to 100% ${m} with calc(100% - ${c}) 0 / 100% ${c}, ` +
+    `vline to calc(100% - ${m}), ` +
+    `curve to calc(100% - ${m}) 100% with 100% calc(100% - ${c}) / calc(100% - ${c}) 100%, ` +
+    `hline to ${m}, ` +
+    `curve to 0 calc(100% - ${m}) with ${c} 100% / 0 calc(100% - ${c}), ` +
+    `vline to ${m}, ` +
+    `curve to ${m} 0 with 0 ${c} / ${c} 0, ` +
+    `close)`
+  );
+}
+
+/** 1px hollow continuous-corner border ring (`evenodd`) aligned to border-box. */
+function squircleRing(rExpr, bw = 1) {
+  const m = `min(${rExpr}, 50%)`;
+  const c = `calc(${m} * 0.23)`;
+  const mi = `min(max(0px, calc(${rExpr} - ${bw}px)), calc(50% - ${bw}px))`;
+  const ci = `calc(${mi} * 0.23)`;
+  const p = `${bw}px`;
+  const outer =
+    `from ${m} 0, ` +
+    `hline to calc(100% - ${m}), ` +
+    `curve to 100% ${m} with calc(100% - ${c}) 0 / 100% ${c}, ` +
+    `vline to calc(100% - ${m}), ` +
+    `curve to calc(100% - ${m}) 100% with 100% calc(100% - ${c}) / calc(100% - ${c}) 100%, ` +
+    `hline to ${m}, ` +
+    `curve to 0 calc(100% - ${m}) with ${c} 100% / 0 calc(100% - ${c}), ` +
+    `vline to ${m}, ` +
+    `curve to ${m} 0 with 0 ${c} / ${c} 0, close`;
+  const inner =
+    `move to calc(${p} + ${mi}) ${p}, ` +
+    `hline to calc(100% - ${p} - ${mi}), ` +
+    `curve to calc(100% - ${p}) calc(${p} + ${mi}) with calc(100% - ${p} - ${ci}) ${p} / calc(100% - ${p}) calc(${p} + ${ci}), ` +
+    `vline to calc(100% - ${p} - ${mi}), ` +
+    `curve to calc(100% - ${p} - ${mi}) calc(100% - ${p}) with calc(100% - ${p}) calc(100% - ${p} - ${ci}) / calc(100% - ${p} - ${ci}) calc(100% - ${p}), ` +
+    `hline to calc(${p} + ${mi}), ` +
+    `curve to ${p} calc(100% - ${p} - ${mi}) with calc(${p} + ${ci}) calc(100% - ${p}) / ${p} calc(100% - ${p} - ${ci}), ` +
+    `vline to calc(${p} + ${mi}), ` +
+    `curve to calc(${p} + ${mi}) ${p} with ${p} calc(${p} + ${ci}) / calc(${p} + ${ci}) ${p}, close`;
+  return `shape(evenodd ${outer}, ${inner})`;
+}
+
+const SQ_CTRL_RESET_DECLS = [
+  ['--_sq-ctrl-br', '1'],
+  ['--_sq-ctrl-ring-display', 'none'],
+  ['--_sq-ctrl-clip', 'none'],
+  ['--_sq-ctrl-clip-in', 'none'],
+  ['--_sq-ctrl-ring', 'none'],
+  ['--_sq-ctrl-ring-in', 'none'],
+];
+
+const SQ_CTRL_FALLBACK_DECLS = [
+  ['--_sq-ctrl-br', '0'],
+  ['--_sq-ctrl-ring-display', 'block'],
+  ['--_sq-ctrl-clip', squircleShape('var(--radius-control)')],
+  ['--_sq-ctrl-clip-in', squircleShape('max(0px, calc(var(--radius-control) - 3px))')],
+  ['--_sq-ctrl-ring', squircleRing('var(--radius-control)')],
+  ['--_sq-ctrl-ring-in', squircleRing('max(0px, calc(var(--radius-control) - 3px))')],
+];
+
+const SQ_RESET_DECLS = [
+  ['--_sq-br', '1'],
+  ['--_sq-ring-display', 'none'],
+  ['--_sq-overflow', 'hidden'],
+  ['--_sq-overflow-clip', 'clip'],
+  ['--_sq-shadow-overlay', 'none'],
+  ['--_sq-shadow-lg', 'none'],
+  ['--_sq-clip-xs', 'none'],
+  ['--_sq-clip-sm', 'none'],
+  ['--_sq-clip-md', 'none'],
+  ['--_sq-clip-lg', 'none'],
+  ['--_sq-clip-lg-in', 'none'],
+  ['--_sq-clip-xl', 'none'],
+  ['--_sq-ring-sm', 'none'],
+  ['--_sq-ring-md', 'none'],
+  ['--_sq-ring-lg', 'none'],
+  ['--_sq-ring-xl', 'none'],
+  ['--_sq-focus-filter', 'none'],
+  ...SQ_CTRL_RESET_DECLS,
+];
+
+const SQ_FALLBACK_DECLS = [
+  ['--_sq-br', '0'],
+  ['--_sq-ring-display', 'block'],
+  ['--_sq-overflow', 'visible'],
+  ['--_sq-overflow-clip', 'visible'],
+  [
+    '--_sq-shadow-overlay',
+    'drop-shadow(0 10px 24px color-mix(in srgb, var(--overlay-backdrop) 72%, transparent))',
+  ],
+  [
+    '--_sq-shadow-lg',
+    'drop-shadow(0 16px 32px color-mix(in srgb, var(--overlay-backdrop) 52%, transparent))',
+  ],
+  ['--_sq-clip-xs', squircleShape('var(--radius-xs)')],
+  ['--_sq-clip-sm', squircleShape('var(--radius-sm)')],
+  ['--_sq-clip-md', squircleShape('var(--radius-md)')],
+  ['--_sq-clip-lg', squircleShape('var(--radius-lg)')],
+  ['--_sq-clip-lg-in', squircleShape('max(0px, calc(var(--radius-lg) - 1px))')],
+  ['--_sq-clip-xl', squircleShape('var(--radius-xl)')],
+  ['--_sq-ring-sm', squircleRing('var(--radius-sm)')],
+  ['--_sq-ring-md', squircleRing('var(--radius-md)')],
+  ['--_sq-ring-lg', squircleRing('var(--radius-lg)')],
+  ['--_sq-ring-xl', squircleRing('var(--radius-xl)')],
+  [
+    '--_sq-focus-filter',
+    'drop-shadow(0 0 1px var(--interactive)) drop-shadow(0 0 5px rgba(var(--interactive-rgb), 0.7))',
+  ],
+  ...SQ_CTRL_FALLBACK_DECLS,
+];
+
+function renderCornerPresets(pad = '') {
+  const i1 = `${pad}  `;
+  const i2 = `${pad}    `;
+  const roundRadii = Object.entries(tokens.radius)
+    .filter(([step]) => step !== 'full' && step !== 'control')
+    .map(([step, value]) => `${i1}--radius-${step}: ${value};`)
+    .join('\n');
+  const squircleRadii = Object.entries(tokens.squircleRadius)
+    .map(([step, value]) => `${i2}--radius-${step}: ${value};`)
+    .join('\n');
+  return `${pad}[data-corners="round"] {
+${i1}--corner-shape: round;
+${i1}--control-corner-shape: round;
+${roundRadii}
+${i1}--radius-control: ${tokens.radius.control};
+${renderDecls(SQ_RESET_DECLS, i1)}
+${pad}}
+
+${pad}[data-corners="rounded"] {
+${i1}--corner-shape: round;
+${i1}--control-corner-shape: round;
+${roundRadii}
+${i1}--radius-control: ${tokens.roundedControlRadius};
+${renderDecls(SQ_RESET_DECLS, i1)}
+${pad}}
+
+${pad}[data-corners="squircle"] {
+${i1}--corner-shape: ${tokens.squircleCornerShape};
+${i1}--control-corner-shape: ${tokens.squircleCornerShape};
+${i1}--radius-control: ${tokens.roundedControlRadius};
+${pad}}
+
+${pad}@supports (corner-shape: ${tokens.squircleCornerShape}) {
+${i1}[data-corners="squircle"] {
+${squircleRadii}
+${i2}--radius-control: ${tokens.squircleControlRadius};
+${i1}}
+${pad}}
+
+${pad}@supports (not (corner-shape: ${tokens.squircleCornerShape})) and (clip-path: shape(from 0 0, close)) {
+${i1}[data-corners="squircle"] {
+${squircleRadii}
+${i2}--radius-control: ${tokens.squircleControlRadius};
+${renderDecls(SQ_FALLBACK_DECLS, i2)}
+${i1}}
+${pad}}
+
+${pad}[data-controls="round"] {
+${i1}--radius-control: ${tokens.radius.full};
+${i1}--control-corner-shape: round;
+${renderDecls(SQ_CTRL_RESET_DECLS, i1)}
+${pad}}`;
+}
+
+/**
  * Generate the `@layer arc-defaults` `:root` fallback stylesheet prepended as
  * `<style data-arc-defaults>` by `shared-styles.js` (and `ssr.js`).
  *
@@ -2507,6 +2737,8 @@ export function generateRootDefaultsCSS() {
   :root {
 ${out.join('\n')}
   }
+
+${renderCornerPresets('  ')}
 
   @media (pointer: coarse) {
     :root {
@@ -2540,6 +2772,18 @@ export function generateTokensCSS({ tags = [] } = {}) {
   const densityBlocks = [['default', 1], ...Object.entries(tokens.density)]
     .map(([name, factor]) => `[data-density="${name}"] {\n${scaleAt(factor)}\n}`)
     .join('\n\n');
+
+  const cornerBlocks = `${renderCornerPresets('')}
+
+/* Apply --corner-shape inside any [data-corners] light-DOM subtree at zero
+   descendant specificity so spinners and explicit corner-shape: round rules
+   always win. Leading html:where([data-corners]) also keeps this rule in
+   Prism's standalone arc-ui.css bundle. */
+html:where([data-corners]),
+:where([data-corners]),
+:where([data-corners]) :where(*, *::before, *::after) {
+  corner-shape: var(--corner-shape, round);
+}`;
 
   const touchBlock = [
     '@media (pointer: coarse) {',
@@ -2620,6 +2864,13 @@ ${touchBlock}
    move, because tightening a layout and shrinking text are different
    decisions and only one of them is reversible by the reader. */
 ${densityBlocks}
+
+/* Corner geometry presets.
+   Circular (round) is the default; [data-corners="squircle"] switches to CSS
+   corner-shape: squircle (superellipse(2)) and, only where supported, lifts
+   the finite --radius-* steps (~1.4x) to preserve visual roundness. Unsupported
+   browsers keep the base circular radii untouched. */
+${cornerBlocks}
 
 /* Dark Theme Reset (for dark subtrees nested inside a light container) */
 [data-theme="dark"] {

@@ -139,12 +139,15 @@ export class ArcPasswordInput extends DeclaredPropsMixin(FormControlMixin(LitEle
       }
 
       .input-group__wrapper {
+        position: relative;
         display: flex;
         align-items: center;
         min-height: var(--touch-min);
         background: var(--surface-primary);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-md);
+        --_bdr: var(--border-default);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         transition:
           border-color var(--transition-fast),
           box-shadow var(--transition-fast),
@@ -154,25 +157,42 @@ export class ArcPasswordInput extends DeclaredPropsMixin(FormControlMixin(LitEle
         box-shadow: var(--shadow-inset);
       }
 
+      .input-group__wrapper::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
+      }
+
       .input-group__wrapper:hover:not(:focus-within) {
-        border-color: var(--border-bright);
+        --_bdr: var(--border-bright);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-inset), var(--interactive-hover);
       }
       .input-group__wrapper:focus-within {
-        border-color: rgba(var(--interactive-rgb), 0.4);
+        --_bdr: rgba(var(--interactive-rgb), 0.4);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-inset), var(--interactive-focus);
         background: var(--surface-raised);
       }
+      :host(:has(.input-group__wrapper:focus-within)) { filter: var(--_sq-focus-filter, none); }
 
       :host([disabled]) .input-group__wrapper { opacity: 0.5; cursor: not-allowed; }
 
       /* Error state */
       .input-group--error .input-group__wrapper {
-        border-color: var(--color-error);
+        --_bdr: var(--color-error);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
       }
 
       .input-group--error .input-group__wrapper:focus-within {
-        border-color: var(--color-error);
+        --_bdr: var(--color-error);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--interactive-focus-error);
       }
 

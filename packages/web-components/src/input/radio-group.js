@@ -74,6 +74,7 @@ export class ArcRadioGroup extends DeclaredPropsMixin(FormControlMixin(LitElemen
         width: 18px;
         height: 18px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         border: 1px solid var(--border-bright);
         background: var(--surface-primary);
         transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -87,6 +88,7 @@ export class ArcRadioGroup extends DeclaredPropsMixin(FormControlMixin(LitElemen
         width: 8px;
         height: 8px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--interactive);
         opacity: 0;
         transform: scale(0);

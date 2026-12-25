@@ -32,11 +32,14 @@ export class ArcButtonGroup extends DeclaredPropsMixin(LitElement) {
            pills, so the outer corners of a group of them are pill ends. In
            CSS, where the server's paint has it too; it was written from
            connectedCallback, which only the client runs. */
-        --_group-radius: var(--radius-full);
+        --_group-radius: var(--radius-control);
       }
 
       .button-group {
         display: inline-flex;
+        border-radius: calc(var(--_group-radius) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_sq-ctrl-clip, none);
       }
 
       :host([orientation="vertical"]) .button-group {
@@ -51,6 +54,9 @@ export class ArcButtonGroup extends DeclaredPropsMixin(LitElement) {
         --_btn-radius-se: 0;
         --_btn-radius-es: 0;
         --_btn-radius-ee: 0;
+        --_btn-clip: none;
+        --_sq-ctrl-br: 1;
+        --_sq-ctrl-ring-display: none;
         border-radius: 0;
       }
 

@@ -12,6 +12,7 @@
 import { tokens, lightTokens } from '../../../../shared/tokens.js';
 
 export type ThemeMode = 'dark' | 'light';
+export type CornerShape = 'round' | 'rounded' | 'squircle';
 
 /** A color token, edited per theme. */
 export interface ColorControl {
@@ -170,13 +171,14 @@ export const SPACE_GROUPS: RangeGroup[] = [
   {
     id: 'radii',
     label: 'Radii',
-    hint: 'Corner radius for every component. Set them all to zero for square corners.',
+    hint: 'Corner radius for containers and controls. Set them all to zero for square corners.',
     controls: [
       { token: '--radius-xs', label: 'XS', min: 0, max: 8, step: 1, unit: 'px', gauge: 'radius' },
       { token: '--radius-sm', label: 'SM', min: 0, max: 12, step: 1, unit: 'px', gauge: 'radius' },
       { token: '--radius-md', label: 'MD', min: 0, max: 24, step: 1, unit: 'px', gauge: 'radius' },
       { token: '--radius-lg', label: 'LG', min: 0, max: 32, step: 1, unit: 'px', gauge: 'radius' },
       { token: '--radius-xl', label: 'XL', min: 0, max: 40, step: 1, unit: 'px', gauge: 'radius' },
+      { token: '--radius-control', label: 'Control', min: 0, max: 24, step: 1, unit: 'px', gauge: 'radius' },
     ],
   },
   {
@@ -318,6 +320,7 @@ export const DEFAULT_RANGES: Record<string, number> = {
   '--radius-md': num(tokens.radius.md),
   '--radius-lg': num(tokens.radius.lg),
   '--radius-xl': num(tokens.radius.xl),
+  '--radius-control': num(tokens.roundedControlRadius),
   '--max-width': num(tokens.layout.maxWidth),
   '--max-width-sm': num(tokens.layout.maxWidthSm),
   '--nav-height': num(tokens.layout.navHeight),
@@ -328,11 +331,23 @@ export const DEFAULT_RANGES: Record<string, number> = {
   '--duration-exit': num(tokens.duration.exit),
 };
 
+export const DEFAULT_CORNER_SHAPE: CornerShape = tokens.cornerShape as CornerShape;
+
+export const SQUIRCLE_RADII: Record<string, number> = {
+  '--radius-xs': num(tokens.squircleRadius.xs),
+  '--radius-sm': num(tokens.squircleRadius.sm),
+  '--radius-md': num(tokens.squircleRadius.md),
+  '--radius-lg': num(tokens.squircleRadius.lg),
+  '--radius-xl': num(tokens.squircleRadius.xl),
+  '--radius-control': num(tokens.squircleControlRadius),
+};
+
 /** The whole editable surface, as one serialisable object. */
 export interface SynthState {
   colors: Record<ThemeMode, Record<string, string>>;
   fonts: Record<string, string>;
   ranges: Record<string, number>;
+  cornerShape: CornerShape;
 }
 
 export function defaultState(): SynthState {
@@ -340,6 +355,7 @@ export function defaultState(): SynthState {
     colors: { dark: { ...DEFAULT_COLORS.dark }, light: { ...DEFAULT_COLORS.light } },
     fonts: { ...DEFAULT_FONTS },
     ranges: { ...DEFAULT_RANGES },
+    cornerShape: DEFAULT_CORNER_SHAPE,
   };
 }
 
@@ -349,6 +365,7 @@ export function cloneState(s: SynthState): SynthState {
     colors: { dark: { ...s.colors.dark }, light: { ...s.colors.light } },
     fonts: { ...s.fonts },
     ranges: { ...s.ranges },
+    cornerShape: s.cornerShape,
   };
 }
 
@@ -362,5 +379,6 @@ export function changedCount(s: SynthState): number {
   }
   for (const [k, v] of Object.entries(s.fonts)) if (v !== DEFAULT_FONTS[k]) n++;
   for (const [k, v] of Object.entries(s.ranges)) if (v !== DEFAULT_RANGES[k]) n++;
+  if (s.cornerShape !== DEFAULT_CORNER_SHAPE) n++;
   return n;
 }

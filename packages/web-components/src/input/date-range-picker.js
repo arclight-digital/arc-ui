@@ -107,15 +107,32 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
         position: relative;
         display: flex;
         align-items: center;
+        --_bdr: var(--border-default);
       }
+
+      .input-wrapper::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
+      }
+
+      .input-wrapper:hover:not(:focus-within) { --_bdr: var(--border-bright); }
+      .input-wrapper:focus-within { --_bdr: rgba(var(--interactive-rgb), 0.4); }
 
       input {
         font-family: var(--font-body);
         font-size: var(--body-size);
         color: var(--text-primary);
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-md);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         padding: var(--space-sm) var(--space-md);
         padding-inline-end: 36px;
         outline: none;
@@ -131,8 +148,8 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
       :host([size="lg"]) input { padding: var(--space-md) var(--space-lg); padding-inline-end: 40px; font-size: var(--_text-md); }
 
       input::placeholder { color: var(--text-muted); }
-      input:hover:not(:focus) { border-color: var(--border-bright); box-shadow: var(--shadow-inset), var(--interactive-hover); }
-      input:focus-visible { outline: none; border-color: rgba(var(--interactive-rgb), 0.4); box-shadow: var(--interactive-focus); }
+      input:hover:not(:focus) { border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent); box-shadow: var(--shadow-inset), var(--interactive-hover); }
+      input:focus-visible { outline: none; border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent); box-shadow: var(--interactive-focus); }
 
       .calendar-icon {
         position: absolute;
@@ -151,8 +168,9 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
         z-index: var(--z-dropdown);
         margin-top: var(--space-xs);
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-lg);
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
         box-shadow: var(--shadow-overlay);
         padding: var(--space-sm);
         width: max-content;
@@ -165,6 +183,17 @@ export class ArcDateRangePicker extends DeclaredPropsMixin(FormControlMixin(LitE
           transform var(--duration-fast) var(--ease-in),
           display var(--duration-fast) var(--ease-in);
         transition-behavior: allow-discrete;
+      }
+
+      .dropdown::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-lg, none);
       }
 
       :host([open]) .dropdown {

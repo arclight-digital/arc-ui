@@ -241,13 +241,27 @@ const jsonLd = {
     flex-direction: column;
     gap: var(--space-xs);
     padding: var(--space-lg);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    --_bdr: var(--border-subtle);
+    border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+    border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-lg, none);
     background: var(--bg-card);
     text-decoration: none;
     transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-base), transform var(--transition-base);
     position: relative;
-    overflow: hidden;
+    overflow: var(--_sq-overflow, hidden);
+  }
+
+  .component-card::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--_bdr);
+    clip-path: var(--_sq-ring-lg, none);
+    transition: background var(--transition-fast);
   }
 
   .component-card::before {
@@ -263,7 +277,8 @@ const jsonLd = {
   }
 
   .component-card:hover {
-    border-color: var(--accent-primary-border);
+    --_bdr: var(--accent-primary-border);
+    border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
     background: var(--bg-elevated);
     box-shadow: var(--glow-card-hover);
     transform: translateY(-2px);

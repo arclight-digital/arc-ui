@@ -74,7 +74,22 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
         position: relative;
         display: flex;
         align-items: center;
+        --_bdr: var(--border-default);
       }
+
+      .search__wrapper::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
+      }
+
+      .search__wrapper:focus-within { --_bdr: rgba(var(--interactive-rgb), 0.4); }
 
       .search__icon {
         position: absolute;
@@ -95,8 +110,9 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
         font-size: var(--body-size);
         color: var(--text-primary);
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-md);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         padding: var(--space-sm) var(--space-lg) var(--space-sm) calc(var(--space-sm) + 26px);
         outline: none;
         transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -108,7 +124,7 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
 
       .search__input:focus-visible {
         outline: none;
-        border-color: rgba(var(--interactive-rgb), 0.4);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--interactive-focus);
       }
 
@@ -147,7 +163,8 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
         height: 18px;
         border: 2px solid var(--border-default);
         border-top-color: var(--interactive);
-        border-radius: var(--radius-full);
+        border-radius: 50%;
+        corner-shape: round;
         animation: spin 0.7s linear infinite;
       }
 

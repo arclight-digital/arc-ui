@@ -49,6 +49,7 @@ export class ArcBadge extends DeclaredPropsMixin(LitElement) {
       :host { display: inline-flex; }
 
       .badge {
+        position: relative;
         display: inline-flex;
         align-items: center;
         gap: var(--space-xs);
@@ -59,39 +60,59 @@ export class ArcBadge extends DeclaredPropsMixin(LitElement) {
         text-transform: none;
         color: var(--text-muted);
         padding: var(--space-xs) var(--space-sm);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-full);
+        --_bdr: var(--border-default);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_sq-ctrl-clip, none);
         background: var(--surface-hover);
         transition: box-shadow var(--transition-base), border-color var(--transition-base);
         line-height: var(--ui-lh);
       }
 
+      .badge::after {
+        content: '';
+        display: var(--_sq-ctrl-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ctrl-ring, none);
+        transition: background var(--transition-base);
+      }
+
       :host([variant="primary"]) .badge {
-        border-color: var(--accent-primary-border);
+        --_bdr: var(--accent-primary-border);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--accent-primary);
         background: rgba(var(--accent-primary-rgb), 0.06);
       }
 
       :host([variant="secondary"]) .badge {
-        border-color: var(--accent-secondary-border);
+        --_bdr: var(--accent-secondary-border);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--accent-secondary);
         background: rgba(var(--accent-secondary-rgb), 0.06);
       }
 
       :host([variant="success"]) .badge {
-        border-color: rgba(var(--color-success-rgb), 0.2);
+        --_bdr: rgba(var(--color-success-rgb), 0.2);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--color-success);
         background: rgba(var(--color-success-rgb), 0.06);
       }
 
       :host([variant="warning"]) .badge {
-        border-color: rgba(var(--color-warning-rgb), 0.2);
+        --_bdr: rgba(var(--color-warning-rgb), 0.2);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--color-warning);
         background: rgba(var(--color-warning-rgb), 0.06);
       }
 
       :host([variant="error"]) .badge {
-        border-color: rgba(var(--color-error-rgb), 0.2);
+        --_bdr: rgba(var(--color-error-rgb), 0.2);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--color-error);
         background: rgba(var(--color-error-rgb), 0.06);
       }
@@ -101,7 +122,8 @@ export class ArcBadge extends DeclaredPropsMixin(LitElement) {
       }
 
       :host([variant="info"]) .badge {
-        border-color: var(--accent-primary-border);
+        --_bdr: var(--accent-primary-border);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
         color: var(--accent-primary);
         background: rgba(var(--accent-primary-rgb), 0.06);
       }
@@ -128,7 +150,7 @@ export class ArcBadge extends DeclaredPropsMixin(LitElement) {
   render() {
     const safeColor = sanitizeRgbTriplet(this.color);
     const colorStyle = safeColor
-      ? `--_status-rgb: ${safeColor}; border-color: rgba(${safeColor}, 0.2); color: color-mix(in srgb, rgb(${safeColor}), var(--text-primary) var(--accent-text-mix, 0%)); background: rgba(${safeColor}, 0.06);`
+      ? `--_status-rgb: ${safeColor}; --_bdr: rgba(${safeColor}, 0.2); border-color: color-mix(in srgb, rgba(${safeColor}, 0.2) calc(var(--_sq-ctrl-br, 1) * 100%), transparent); color: color-mix(in srgb, rgb(${safeColor}), var(--text-primary) var(--accent-text-mix, 0%)); background: rgba(${safeColor}, 0.06);`
       : nothing;
 
     return html`<span class="badge" part="base badge" style=${colorStyle}><slot></slot></span>`;

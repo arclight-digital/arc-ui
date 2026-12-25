@@ -661,14 +661,27 @@ const headings = removed
 
 
   .component-page__preview {
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
+    border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
     background: var(--bg-deep);
     padding: var(--space-xl);
     min-height: 100px;
     position: relative;
     box-shadow: inset 0 1px 0 var(--bg-hover);
     transition: box-shadow var(--transition-base), border-color var(--transition-base);
+  }
+
+  /* Ring only — no clip-path on the preview container so popups/dropdowns
+     inside live demos are never clipped by the squircle frame. */
+  .component-page__preview::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 1;
+    pointer-events: none;
+    background: var(--border-subtle);
+    clip-path: var(--_sq-ring-lg, none);
   }
 
   .preview-replay {
@@ -802,6 +815,7 @@ const headings = removed
     border: 2px solid var(--border-default);
     border-top-color: var(--accent-primary);
     border-radius: 50%;
+    corner-shape: round;
     animation: skeleton-spin 0.8s linear infinite;
   }
 
@@ -819,14 +833,26 @@ const headings = removed
      shell has left over. */
   .component-page__api {
     max-width: 640px;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
+    border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-lg, none);
     /* No overflow-x. Capping the panel at the prose measure turned a box that
        had never scrolled into one that did, on every page with a long union
        type, and a scroll region containing nothing focusable is an axe
        serious violation (scrollable-region-focusable), which is what broke CI
        on 13 component pages. The signature wraps instead; see ApiList. */
     position: relative;
+  }
+
+  .component-page__api::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--border-subtle);
+    clip-path: var(--_sq-ring-lg, none);
   }
 
   .component-page__api::before {
@@ -942,23 +968,39 @@ const headings = removed
   }
 
   .interactivity-note {
+    position: relative;
     font-size: var(--text-sm);
     line-height: 1.6;
     color: var(--text-secondary);
     padding: var(--space-sm) var(--space-md);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-subtle);
+    --_bdr: var(--border-subtle);
+    border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-md, none);
+    border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
     background: var(--bg-surface);
     margin-bottom: var(--space-md);
   }
 
+  .interactivity-note::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--_bdr);
+    clip-path: var(--_sq-ring-md, none);
+  }
+
   .interactivity-note[data-level="interactive"] {
-    border-color: rgba(var(--accent-secondary-rgb), 0.25);
+    --_bdr: rgba(var(--accent-secondary-rgb), 0.25);
+    border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
     background: rgba(var(--accent-secondary-rgb), 0.04);
   }
 
   .interactivity-note[data-level="hybrid"] {
-    border-color: rgba(var(--accent-primary-rgb), 0.25);
+    --_bdr: rgba(var(--accent-primary-rgb), 0.25);
+    border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
     background: rgba(var(--accent-primary-rgb), 0.04);
   }
 
@@ -975,13 +1017,26 @@ const headings = removed
   }
 
   .deprecation {
+    position: relative;
     font-size: var(--text-sm);
     line-height: 1.6;
     color: var(--text-secondary);
     padding: var(--space-md);
-    border-radius: var(--radius-md);
-    border: 1px solid rgba(var(--color-warning-rgb), 0.25);
+    border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-md, none);
+    border: 1px solid color-mix(in srgb, rgba(var(--color-warning-rgb), 0.25) calc(var(--_sq-br, 1) * 100%), transparent);
     background: rgba(var(--color-warning-rgb), 0.04);
+  }
+
+  .deprecation::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: rgba(var(--color-warning-rgb), 0.25);
+    clip-path: var(--_sq-ring-md, none);
   }
 
   .deprecation p { margin: 0; }
@@ -1011,13 +1066,26 @@ const headings = removed
   }
 
   .tombstone__lede {
+    position: relative;
     font-size: var(--text-md);
     line-height: 1.6;
     color: var(--text-secondary);
     padding: var(--space-md);
-    border-radius: var(--radius-md);
-    border: 1px solid rgba(var(--color-error-rgb), 0.25);
+    border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-md, none);
+    border: 1px solid color-mix(in srgb, rgba(var(--color-error-rgb), 0.25) calc(var(--_sq-br, 1) * 100%), transparent);
     background: rgba(var(--color-error-rgb), 0.04);
+  }
+
+  .tombstone__lede::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: rgba(var(--color-error-rgb), 0.25);
+    clip-path: var(--_sq-ring-md, none);
   }
 
   .tombstone__lede code {

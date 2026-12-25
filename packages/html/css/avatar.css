@@ -9,6 +9,7 @@
      the UA origin but loses to every rule a component writes for itself. */
 
   .arc-avatar {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     
@@ -95,7 +96,9 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        --_bdr: var(--border-default);
         border-radius: var(--radius-full);
+        corner-shape: round;
         border: 1px solid var(--border-default);
         overflow: hidden;
         background: var(--surface-overlay);
@@ -104,6 +107,7 @@
       }
 
       .arc-avatar .avatar:hover {
+        --_bdr: var(--border-bright);
         border-color: var(--border-bright);
         box-shadow: var(--interactive-hover);
         transform: scale(1.05);
@@ -163,9 +167,28 @@
 
       /* Shape variants */
       .arc-avatar[data-shape="square"] .avatar,
-      .arc-avatar[data-shape="square"] .avatar__img { border-radius: var(--radius-md); }
+      .arc-avatar[data-shape="rounded"] .avatar {
+        corner-shape: var(--corner-shape, round);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        overflow: var(--_sq-overflow, hidden);
+      }
+      .arc-avatar[data-shape="square"] .avatar::after,
+      .arc-avatar[data-shape="rounded"] .avatar::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        transition: background var(--transition-base);
+      }
+      .arc-avatar[data-shape="square"] .avatar,
+      .arc-avatar[data-shape="square"] .avatar__img { border-radius: calc(var(--radius-md) * var(--_sq-br, 1)); clip-path: var(--_sq-clip-md, none); corner-shape: var(--corner-shape, round); }
+      .arc-avatar[data-shape="square"] .avatar::after { clip-path: var(--_sq-ring-md, none); }
       .arc-avatar[data-shape="rounded"] .avatar,
-      .arc-avatar[data-shape="rounded"] .avatar__img { border-radius: var(--radius-lg); }
+      .arc-avatar[data-shape="rounded"] .avatar__img { border-radius: calc(var(--radius-lg) * var(--_sq-br, 1)); clip-path: var(--_sq-clip-lg, none); corner-shape: var(--corner-shape, round); }
+      .arc-avatar[data-shape="rounded"] .avatar::after { clip-path: var(--_sq-ring-lg, none); }
 
       .arc-avatar[data-size="sm"] .avatar__initials { font-size: var(--_text-xs); }
       .arc-avatar[data-size="md"] .avatar__initials { font-size: var(--_text-sm); }
@@ -179,6 +202,7 @@
         width: 10px;
         height: 10px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         border: 2px solid var(--surface-base);
         box-sizing: border-box;
       }

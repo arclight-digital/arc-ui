@@ -74,6 +74,7 @@ export class ArcTreeSelect extends DeclaredPropsMixin(FormControlMixin(LitElemen
       }
 
       .tree-select__trigger {
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -86,26 +87,44 @@ export class ArcTreeSelect extends DeclaredPropsMixin(FormControlMixin(LitElemen
         font-weight: var(--field-weight, 400);
         color: var(--text-primary);
         background: var(--surface-primary);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-md);
+        --_bdr: var(--border-default);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         cursor: pointer;
         transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
         box-sizing: border-box;
         box-shadow: var(--shadow-inset);
       }
 
+      .tree-select__trigger::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
+      }
+
       .tree-select__trigger:hover:not(:focus-visible) {
-        border-color: var(--border-bright);
+        --_bdr: var(--border-bright);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-inset), var(--interactive-hover);
       }
       .tree-select__trigger:focus-visible {
         outline: none;
-        border-color: rgba(var(--interactive-rgb), 0.4);
+        --_bdr: rgba(var(--interactive-rgb), 0.4);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-inset), var(--interactive-focus);
       }
+      :host(:has(.tree-select__trigger:focus-visible)) { filter: var(--_sq-focus-filter, none); }
 
       :host([open]) .tree-select__trigger {
-        border-color: rgba(var(--interactive-rgb), 0.4);
+        --_bdr: rgba(var(--interactive-rgb), 0.4);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-inset), var(--interactive-focus);
       }
 

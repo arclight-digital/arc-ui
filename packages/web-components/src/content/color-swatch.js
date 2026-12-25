@@ -38,9 +38,12 @@ export class ArcColorSwatch extends DeclaredPropsMixin(LitElement) {
       }
 
       .swatch__frame {
-        border-radius: var(--radius-md);
-        border: 1px solid var(--border-default);
-        overflow: hidden;
+        position: relative;
+        --_bdr: var(--border-default);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        overflow: var(--_sq-overflow, hidden);
         background-image: repeating-conic-gradient(
           var(--surface-overlay) 0% 25%,
           var(--surface-raised) 0% 50%
@@ -52,8 +55,21 @@ export class ArcColorSwatch extends DeclaredPropsMixin(LitElement) {
           transform var(--transition-fast);
       }
 
+      .swatch__frame::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-base);
+      }
+
       .swatch__frame:hover {
-        border-color: var(--border-bright);
+        --_bdr: var(--border-bright);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: 0 0 12px rgba(var(--accent-primary-rgb), 0.12);
         transform: translateY(-1px);
       }
@@ -63,9 +79,11 @@ export class ArcColorSwatch extends DeclaredPropsMixin(LitElement) {
         height: 100%;
       }
 
-      :host([size="sm"]) .swatch__frame { width: 32px; height: 32px; border-radius: var(--radius-sm); }
+      :host([size="sm"]) .swatch__frame { width: 32px; height: 32px; border-radius: calc(var(--radius-sm) * var(--_sq-br, 1)); clip-path: var(--_sq-clip-sm, none); }
+      :host([size="sm"]) .swatch__frame::after { clip-path: var(--_sq-ring-sm, none); }
       :host([size="md"]) .swatch__frame { width: 48px; height: 48px; }
-      :host([size="lg"]) .swatch__frame { width: 64px; height: 64px; border-radius: var(--radius-lg); }
+      :host([size="lg"]) .swatch__frame { width: 64px; height: 64px; border-radius: calc(var(--radius-lg) * var(--_sq-br, 1)); clip-path: var(--_sq-clip-lg, none); }
+      :host([size="lg"]) .swatch__frame::after { clip-path: var(--_sq-ring-lg, none); }
 
       .swatch__label {
         font-family: var(--font-mono);

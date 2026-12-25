@@ -69,6 +69,7 @@ export class ArcConnectionStatus extends LitElement {
         width: 8px;
         height: 8px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         flex-shrink: 0;
       }
 

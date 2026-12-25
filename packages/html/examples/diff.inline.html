@@ -13,13 +13,14 @@
     .arc-diff *::after,
     .arc-diff *::backdrop { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
+  .arc-diff .diff::after { content: '' !important; display: none !important; position: absolute !important; inset: -1px !important; z-index: 2 !important; pointer-events: none !important; background: rgb(24, 24, 30) !important; clip-path: none !important; }
   .arc-diff[data-mode="side-by-side"] .diff__pane + .diff__pane { border-inline-start: 1px solid rgb(24, 24, 30) !important; }
   @media (prefers-reduced-motion: reduce) {
     .arc-diff { transition: none !important; }
   }
 </style>
-<div class="arc-diff" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); display: block">
-  <div style="font-family: 'Isophase Mono', ui-monospace, monospace; font-size: 14px; line-height: 1.8; background: rgb(10, 10, 15); border: 1px solid rgb(24, 24, 30); border-radius: 10px; overflow: hidden">
+<div class="arc-diff" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); corner-shape: round; display: block">
+  <div class="diff" style="position: relative; font-family: 'Isophase Mono', ui-monospace, monospace; font-size: 14px; line-height: 1.8; background: rgb(10, 10, 15); border: 1px solid color-mix(in srgb, rgb(24, 24, 30) calc(1 * 100%), transparent); border-radius: calc(10px * 1); clip-path: none; overflow: hidden">
     <div style="overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgb(34, 34, 41) transparent">
       Diff
     </div>

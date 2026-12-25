@@ -51,6 +51,7 @@ export class ArcPageIndicator extends DeclaredPropsMixin(LitElement) {
         width: 8px;
         height: 8px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--border-default);
         transition: width var(--transition-base), height var(--transition-base), background var(--transition-base), box-shadow var(--transition-base);
       }
@@ -80,6 +81,7 @@ export class ArcPageIndicator extends DeclaredPropsMixin(LitElement) {
         width: 8px;
         height: 8px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--border-default);
         transition: width var(--transition-base), height var(--transition-base), background var(--transition-base), box-shadow var(--transition-base);
       }

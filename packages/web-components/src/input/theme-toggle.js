@@ -70,12 +70,25 @@ export class ArcThemeToggle extends DeclaredPropsMixin(LitElement) {
       /* The labeled form keeps its border: with a word in it, it reads as a
          control you operate rather than as one of a row of bare glyphs. */
       .btn--has-text {
-        border-color: var(--border-default);
-        border-radius: var(--radius-sm);
+        border-color: color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-sm) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-sm, none);
         padding: var(--space-sm);
         min-width: 90px;
         min-height: var(--touch-min);
       }
+
+      .btn--has-text::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ring-sm, none);
+      }
+
+      :host(:has(.btn:focus-visible)) { filter: var(--_sq-focus-filter, none); }
 
       .btn:hover {
         box-shadow: var(--glow-sm);

@@ -2036,6 +2036,7 @@ const jsonLd = {
     position: absolute;
     inset: 0;
     border-radius: 50%;
+    corner-shape: round;
     will-change: transform, opacity;
   }
 
@@ -2130,6 +2131,10 @@ const jsonLd = {
   /* Over the light a transparent secondary let the plasma run through it,
      its colour fringes tracing the dark outline. Frosted, it sits on the
      page's own ground and takes a faint accent edge instead. */
+  .hero__actions arc-button > a {
+    corner-shape: round;
+  }
+
   .hero__actions arc-button[variant='secondary'] > a {
     background: color-mix(in oklab, var(--bg-card) 70%, rgb(0 0 0 / 0));
     backdrop-filter: blur(12px) saturate(1.2);
@@ -2235,6 +2240,7 @@ const jsonLd = {
     width: 10px;
     height: 10px;
     border-radius: var(--radius-full);
+    corner-shape: round;
     background: var(--orb-close);
   }
 
@@ -2262,8 +2268,9 @@ const jsonLd = {
     gap: var(--space-md);
     width: min(100%, 980px);
     padding: var(--space-md) var(--space-xl) var(--space-lg);
-    border-radius: var(--radius-xl);
-    border: 1px solid var(--border-subtle);
+    border-radius: calc(var(--radius-xl) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-xl, none);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
     background:
       radial-gradient(ellipse 60% 120% at 0% 0%, rgba(var(--accent-primary-rgb), 0.1), rgba(var(--accent-primary-rgb), 0) 70%),
       radial-gradient(ellipse 60% 120% at 100% 100%, rgba(var(--accent-secondary-rgb), 0.08), rgba(var(--accent-secondary-rgb), 0) 70%),
@@ -2288,6 +2295,16 @@ const jsonLd = {
       rgba(var(--accent-secondary-rgb), 0.9) 65%,
       rgba(var(--accent-secondary-rgb), 0));
     filter: drop-shadow(0 0 6px rgba(var(--accent-primary-rgb), 0.7));
+  }
+
+  .mixer::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    background: var(--border-subtle);
+    clip-path: var(--_sq-ring-xl, none);
   }
 
   .mixer__head {
@@ -2356,6 +2373,7 @@ const jsonLd = {
     width: 16px;
     height: 16px;
     border-radius: var(--radius-full);
+    corner-shape: round;
     border: 2px solid var(--bg-card);
     background: var(--accent-primary);
     box-shadow: 0 0 10px rgba(var(--accent-primary-rgb), 0.7);
@@ -2483,22 +2501,38 @@ const jsonLd = {
   }
 
   .spec {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: var(--space-sm);
     min-height: 72px;
     padding: var(--space-md) var(--space-lg);
-    border-radius: var(--radius-xl);
-    border: 1px solid var(--border-subtle);
+    --_bdr: var(--border-subtle);
+    border-radius: calc(var(--radius-xl) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-xl, none);
+    border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
     background: var(--bg-card);
     box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.5), 0 0 40px -18px rgba(var(--accent-primary-rgb), calc(0.35 * var(--glow-a, 1)));
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
     flex-shrink: 0;
   }
 
+  .spec::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--_bdr);
+    clip-path: var(--_sq-ring-xl, none);
+    transition: background var(--transition-fast);
+  }
+
   .spec:hover,
   .spec:focus-within {
-    border-color: rgba(var(--accent-primary-rgb), 0.32);
+    --_bdr: rgba(var(--accent-primary-rgb), 0.32);
+    border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
     box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.5), 0 0 48px -14px rgba(var(--accent-primary-rgb), calc(0.5 * var(--glow-a, 1)));
   }
 
@@ -2661,6 +2695,7 @@ const jsonLd = {
   }
 
   .out {
+    position: relative;
     display: grid;
     align-content: center;
     gap: 2px;
@@ -2669,11 +2704,25 @@ const jsonLd = {
     margin: 0;
     text-align: start;
     background: none;
-    border: 1px solid rgba(var(--accent-secondary-rgb), 0);
-    border-radius: var(--radius-md);
+    --_bdr: rgba(var(--accent-secondary-rgb), 0);
+    border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+    border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-md, none);
     cursor: pointer;
     color: inherit;
     transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+  }
+
+  .out::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--_bdr);
+    clip-path: var(--_sq-ring-md, none);
+    transition: background var(--transition-fast);
   }
 
   .out:hover {
@@ -2681,8 +2730,9 @@ const jsonLd = {
   }
 
   .out.is-on {
+    --_bdr: rgba(var(--accent-secondary-rgb), 0.28);
     background: rgba(var(--accent-secondary-rgb), 0.07);
-    border-color: rgba(var(--accent-secondary-rgb), 0.28);
+    border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
     box-shadow: 0 0 24px -6px rgba(var(--accent-secondary-rgb), 0.35);
   }
 
@@ -2782,14 +2832,26 @@ const jsonLd = {
   }
 
   .app__window {
-    border-radius: var(--radius-xl);
-    border: 1px solid var(--border-subtle);
+    border-radius: calc(var(--radius-xl) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-xl, none);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
     background: var(--bg-card);
-    overflow: clip;
+    overflow: var(--_sq-overflow-clip, clip);
     position: relative;
     box-shadow:
       0 40px 80px -40px rgb(0 0 0 / 0.6),
       0 0 80px -30px rgba(var(--accent-primary-rgb), calc(0.3 * var(--glow-a, 1)));
+  }
+
+  .app__window::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--border-subtle);
+    clip-path: var(--_sq-ring-xl, none);
   }
 
   .app__window::before {
@@ -2947,13 +3009,26 @@ const jsonLd = {
   }
 
   .app__panel {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
     padding: var(--space-md);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border-subtle);
+    border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-lg, none);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
     background: var(--bg-deep);
+  }
+
+  .app__panel::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--border-subtle);
+    clip-path: var(--_sq-ring-lg, none);
   }
 
   .app__panel-title {
@@ -3164,10 +3239,23 @@ const jsonLd = {
   /* One console: every customization control in a single labeled bar, the
      two live outputs (the stylesheet and the components) beneath it */
   .yours__console {
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border-subtle);
+    position: relative;
+    border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-lg, none);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
     background: var(--bg-card);
-    overflow: hidden;
+    overflow: var(--_sq-overflow, hidden);
+  }
+
+  .yours__console::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--border-subtle);
+    clip-path: var(--_sq-ring-lg, none);
   }
 
   .console__controls {

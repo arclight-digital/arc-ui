@@ -228,6 +228,7 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
         width: 20px;
         height: 20px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--interactive);
         border: 2px solid var(--surface-primary);
         cursor: pointer;
@@ -239,6 +240,7 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
         width: 20px;
         height: 20px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--interactive);
         border: 2px solid var(--surface-primary);
         cursor: pointer;
@@ -249,6 +251,7 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
       input[type="range"]::-moz-range-track {
         height: 6px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: transparent;
       }
 

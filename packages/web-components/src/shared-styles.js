@@ -67,6 +67,7 @@ export const tokenStyles = css`
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    corner-shape: var(--corner-shape, round);
   }
 
   /* Neutralise the UA stylesheet for [popover]. PositionController promotes
@@ -88,6 +89,7 @@ export const tokenStyles = css`
   }
 
   :host {
+    corner-shape: var(--corner-shape, round);
     transition: opacity var(--transition-fast);
 
     ${hostTokens}

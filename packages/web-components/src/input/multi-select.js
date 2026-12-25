@@ -80,18 +80,33 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
       }
 
       .ms__control {
+        position: relative;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: var(--space-xs);
         min-height: 38px;
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-md);
+        --_bdr: var(--border-default);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         padding: var(--space-xs) var(--space-sm);
         cursor: text;
         transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
         box-shadow: var(--shadow-inset);
+      }
+
+      .ms__control::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
       }
 
       /* Sizes. The control wraps its chips, so height is a floor rather than a
@@ -102,16 +117,19 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
       :host([size="lg"]) .ms__control { min-height: 46px; padding: var(--space-sm) var(--space-md); }
 
       .ms__control:hover:not(.ms__control--focused) {
-        border-color: var(--border-bright);
+        --_bdr: var(--border-bright);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-inset), var(--interactive-hover);
       }
 
       .ms__control--focused {
-        border-color: rgba(var(--interactive-rgb), 0.4);
+        --_bdr: rgba(var(--interactive-rgb), 0.4);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-inset), var(--interactive-focus);
       }
 
       .ms__tag {
+        position: relative;
         display: inline-flex;
         align-items: center;
         gap: var(--space-xs);
@@ -119,10 +137,23 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
         font-weight: var(--font-body-weight, 500);
         color: var(--text-primary);
         background: var(--surface-overlay);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-full);
+        border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_sq-ctrl-clip, none);
         padding: 2px calc(var(--space-xs) + 2px) 2px calc(var(--space-sm) + 2px); /* cosmetic 2px vertical for inline tag */
         white-space: nowrap;
+      }
+
+      .ms__tag::after {
+        content: '';
+        display: var(--_sq-ctrl-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-default);
+        clip-path: var(--_sq-ctrl-ring, none);
       }
 
       .ms__tag-remove {
@@ -136,6 +167,7 @@ export class ArcMultiSelect extends DeclaredPropsMixin(FormControlMixin(LitEleme
         color: var(--text-muted);
         cursor: pointer;
         border-radius: var(--radius-full);
+        corner-shape: round;
         font-size: var(--_text-sm);
         line-height: var(--glyph-lh);
         padding: 0;

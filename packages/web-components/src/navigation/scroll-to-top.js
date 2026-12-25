@@ -42,8 +42,10 @@ export class ArcScrollToTop extends DeclaredPropsMixin(LitElement) {
         width: 40px;
         height: 40px;
         padding: 0;
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-full);
+        border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_sq-ctrl-clip, none);
         background: var(--surface-overlay);
         box-shadow: var(--shadow-md);
         color: var(--text-muted);
@@ -60,6 +62,17 @@ export class ArcScrollToTop extends DeclaredPropsMixin(LitElement) {
           border-color var(--transition-fast),
           color var(--transition-fast),
           box-shadow var(--transition-fast);
+      }
+
+      .scroll-to-top::after {
+        content: '';
+        display: var(--_sq-ctrl-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--border-subtle);
+        clip-path: var(--_sq-ctrl-ring, none);
       }
 
       .scroll-to-top.visible {

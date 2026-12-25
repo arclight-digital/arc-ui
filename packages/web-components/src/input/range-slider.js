@@ -124,6 +124,7 @@ export class ArcRangeSlider extends DeclaredPropsMixin(FormControlMixin(LitEleme
         width: 20px;
         height: 20px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--interactive);
         border: 2px solid var(--surface-primary);
         cursor: pointer;

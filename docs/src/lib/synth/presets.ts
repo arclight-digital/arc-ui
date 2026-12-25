@@ -6,7 +6,7 @@
  * the same reason the export is partial: it demonstrates how few tokens a
  * recognisable theme actually takes.
  */
-import { defaultState, toHex, type SynthState, type ThemeMode } from './schema';
+import { defaultState, toHex, type CornerShape, type SynthState, type ThemeMode } from './schema';
 
 export interface Preset {
   id: string;
@@ -18,6 +18,7 @@ export interface Preset {
   colors?: Partial<Record<ThemeMode, Record<string, string>>>;
   ranges?: Record<string, number>;
   fonts?: Record<string, string>;
+  cornerShape?: CornerShape;
 }
 
 export const PRESETS: Preset[] = [
@@ -198,5 +199,6 @@ export function applyPreset(preset: Preset): SynthState {
   }
   Object.assign(state.ranges, preset.ranges ?? {});
   Object.assign(state.fonts, preset.fonts ?? {});
+  if (preset.cornerShape) state.cornerShape = preset.cornerShape;
   return state;
 }

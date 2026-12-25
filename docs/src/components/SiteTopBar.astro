@@ -147,34 +147,33 @@ const docsLinks = [
 
   <div slot="actions" class="topbar-actions">
     {search && (
-      <>
-        <button
-          type="button"
-          class="topbar-search"
-          data-site-search-trigger
-          aria-label="Search docs"
-          aria-keyshortcuts="Meta+K Control+K"
-        >
-          <svg class="topbar-search__icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5" />
-            <path d="M10.75 10.75L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-          </svg>
-          <span class="topbar-search__text">Search…</span>
-          <kbd class="topbar-search__kbd" data-search-kbd>⌘K</kbd>
-        </button>
-        <span class="topbar-actions__divider" aria-hidden="true"></span>
-      </>
+      <button
+        type="button"
+        class="topbar-search"
+        data-site-search-trigger
+        aria-label="Search docs"
+        aria-keyshortcuts="Meta+K Control+K"
+      >
+        <svg class="topbar-search__icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5" />
+          <path d="M10.75 10.75L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        <span class="topbar-search__text">Search…</span>
+        <kbd class="topbar-search__kbd" data-search-kbd>⌘K</kbd>
+      </button>
     )}
-    <arc-theme-toggle icon-only></arc-theme-toggle>
-    {/* size matches arc-theme-toggle beside it: both md, both 36px circles. */}
-    <arc-icon-button
-      href="https://github.com/Arclight-Digital/arc-ui"
-      target="_blank"
-      name="github-logo"
-      label="GitHub"
-      variant="ghost"
-      size="md"
-    ></arc-icon-button>
+    <div class="topbar-icons">
+      <arc-theme-toggle icon-only></arc-theme-toggle>
+      {/* size matches arc-theme-toggle beside it: both md, both 36px circles. */}
+      <arc-icon-button
+        href="https://github.com/Arclight-Digital/arc-ui"
+        target="_blank"
+        name="github-logo"
+        label="GitHub"
+        variant="ghost"
+        size="md"
+      ></arc-icon-button>
+    </div>
   </div>
 </arc-top-bar>
 
@@ -267,14 +266,17 @@ const docsLinks = [
   }
 
   .topbar-version {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 2px;
     block-size: 22px;
     padding: 0 6px 0 8px;
     margin-inline-start: 4px;
-    border-radius: 6.5px;
-    border: 1px solid color-mix(in srgb, var(--accent-primary) 28%, var(--border-subtle));
+    --_bdr: color-mix(in srgb, var(--accent-primary) 28%, var(--border-subtle));
+    border-radius: calc(6.5px * var(--_sq-br, 1));
+    clip-path: var(--_sq-clip-sm, none);
+    border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
     background: linear-gradient(
       180deg,
       rgba(var(--accent-primary-rgb), 0.13) 0%,
@@ -318,10 +320,22 @@ const docsLinks = [
       transform 180ms var(--ease-out-expo);
   }
 
+  .topbar-version::after {
+    content: '';
+    display: var(--_sq-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    background: var(--_bdr);
+    clip-path: var(--_sq-ring-sm, none);
+    transition: background var(--transition-fast);
+  }
+
   .topbar-version:hover,
   .topbar-version--active {
+    --_bdr: color-mix(in srgb, var(--accent-primary) 54%, transparent);
     color: var(--text-primary);
-    border-color: color-mix(in srgb, var(--accent-primary) 54%, transparent);
+    border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
     background: linear-gradient(
       135deg,
       rgba(var(--accent-primary-rgb), 0.22) 0%,
@@ -409,6 +423,7 @@ const docsLinks = [
     padding: 3px;
     gap: 2px;
     border-radius: var(--radius-full);
+    corner-shape: round;
     background: color-mix(in srgb, var(--surface-raised) 52%, transparent);
     border: 1px solid color-mix(in srgb, var(--border-subtle) 92%, transparent);
     box-shadow:
@@ -460,11 +475,16 @@ const docsLinks = [
   }
 
   /* Elevated glass dropdown panel for Docs */
+  .topbar-nav {
+    --_nav-dd-clip: var(--_sq-clip-lg, none);
+    --_nav-dd-ring: var(--_sq-ring-lg, none);
+  }
+
   .topbar-nav::part(dropdown) {
     margin-top: 8px;
     min-width: 348px;
     padding: 6px;
-    border-radius: var(--radius-lg);
+    border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
     background:
       radial-gradient(
         ellipse 80% 55% at 25% 0%,
@@ -474,7 +494,7 @@ const docsLinks = [
       color-mix(in srgb, var(--surface-raised) 93%, transparent);
     backdrop-filter: blur(22px) saturate(170%);
     -webkit-backdrop-filter: blur(22px) saturate(170%);
-    border: 1px solid color-mix(in srgb, var(--border-default) 88%, transparent);
+    border: 1px solid color-mix(in srgb, color-mix(in srgb, var(--border-default) 88%, transparent) calc(var(--_sq-br, 1) * 100%), transparent);
     box-shadow:
       0 22px 48px -12px rgba(0, 0, 0, 0.56),
       0 0 0 1px color-mix(in srgb, var(--accent-primary) 10%, transparent),
@@ -533,6 +553,13 @@ const docsLinks = [
     gap: var(--space-xs);
   }
 
+  .topbar-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    flex-shrink: 0;
+  }
+
   .topbar-search {
     display: inline-flex;
     align-items: center;
@@ -542,6 +569,7 @@ const docsLinks = [
     padding: 0 7px 0 12px;
     border: 1px solid color-mix(in srgb, var(--border-subtle) 92%, transparent);
     border-radius: var(--radius-full);
+    corner-shape: round;
     background: color-mix(in srgb, var(--surface-raised) 56%, transparent);
     color: var(--text-muted);
     font-family: var(--font-body);
@@ -598,6 +626,7 @@ const docsLinks = [
     padding: 4px 7px;
     border: 1px solid color-mix(in srgb, var(--border-default) 88%, transparent);
     border-radius: var(--radius-full);
+    corner-shape: round;
     background: color-mix(in srgb, var(--surface-overlay) 70%, transparent);
     color: var(--text-ghost);
     margin-inline-start: auto;
@@ -610,29 +639,49 @@ const docsLinks = [
     border-color: color-mix(in srgb, var(--accent-primary) 35%, transparent);
   }
 
-  /* Separates the command field from the icon utility pair. */
-  .topbar-actions__divider {
-    inline-size: 1px;
-    block-size: 18px;
-    background: var(--divider);
-    margin-inline: 4px;
-    flex-shrink: 0;
-  }
-
-  /* On wide desktop viewports, match brand min-width to the actions cluster
-     (~265px with the 172px search field + divider + two 36px icons) so the
-     centered nav capsule sits on the exact viewport centerline (0px offset)
-     while keeping >= 510px (> 480px navFit) even inside contained="md" (1120px). */
-  @media (min-width: 1141px) {
+  /* Four equally spaced navbar groups on desktop:
+     [Logo + Wordmark + Version] — G — [Nav] — G — [Search] — G — [Buttons].
+     Brand takes its intrinsic width (0 0 auto); center starts at the nav
+     capsule's intrinsic width and takes 2 shares of remaining space (splitting
+     it evenly into G on its left and G on its right); actions starts at
+     Search + Buttons (auto) and takes 1 share via space-between (putting G
+     between Search and Buttons). Keeps every gap equal at all desktop widths
+     while keeping center above arc-navigation-menu's 480px navFit cutoff. */
+  @media (min-width: 901px) {
+    .site-topbar::part(content) {
+      gap: 0;
+    }
     .site-topbar::part(brand) {
-      min-width: 265px;
+      flex: 0 0 auto;
+      min-width: 0;
+    }
+    .site-topbar::part(center) {
+      flex: 2 1 395px;
+    }
+    .site-topbar::part(actions) {
+      flex: 1 0 auto;
+      justify-content: flex-end;
+    }
+    .site-topbar:not(:has(.topbar-search))::part(center) {
+      flex: 1 1 395px;
+    }
+    .site-topbar:not(:has(.topbar-search))::part(actions) {
+      flex: 0 0 auto;
+    }
+    .topbar-actions {
+      width: 100%;
+      justify-content: space-between;
+      gap: 0;
+    }
+    .topbar-actions:not(:has(.topbar-search)) {
+      width: auto;
+      justify-content: flex-end;
     }
   }
 
   /* ── Responsive choreography ──
      Between 901px and 1140px, collapse Search into a compact [🔍 ⌘K] chip so
-     the centered nav rail always stays well above arc-navigation-menu's 480px
-     navFit container threshold (eliminating the desktop nav dead zone). */
+     the nav rail stays well above arc-navigation-menu's 480px navFit threshold. */
   @media (max-width: 1140px) {
     .topbar-search {
       min-width: 0;
@@ -671,9 +720,6 @@ const docsLinks = [
       border-color: transparent;
       background: var(--surface-hover);
       box-shadow: var(--glow-sm);
-    }
-    .topbar-actions__divider {
-      display: none;
     }
   }
 

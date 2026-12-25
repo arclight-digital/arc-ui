@@ -89,18 +89,33 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
       }
 
       .ti__field {
+        position: relative;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: var(--space-xs);
         min-height: var(--touch-min);
         background: var(--surface-raised);
-        border: 1px solid var(--border-default);
-        border-radius: var(--radius-md);
+        --_bdr: var(--border-default);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         padding: var(--space-xs) var(--space-sm);
         cursor: text;
         transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
         box-shadow: var(--shadow-inset);
+      }
+
+      .ti__field::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
       }
 
       /* Sizes. The field wraps its tags, so height is a floor rather than a
@@ -111,14 +126,17 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
       :host([size="lg"]) .ti__field { min-height: 52px; padding: var(--space-sm) var(--space-md); }
 
       .ti__field:hover:not(.ti__field--focused) {
-        border-color: var(--border-bright);
+        --_bdr: var(--border-bright);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-inset), var(--interactive-hover);
       }
 
       .ti__field--focused {
-        border-color: rgba(var(--interactive-rgb), 0.4);
+        --_bdr: rgba(var(--interactive-rgb), 0.4);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--shadow-inset), var(--interactive-focus);
       }
+      :host(:has(.ti__field--focused)) { filter: var(--_sq-focus-filter, none); }
 
       .ti__field--error,
       .ti__field--error.ti__field--focused {

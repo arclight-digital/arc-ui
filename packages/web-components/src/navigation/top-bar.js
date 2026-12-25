@@ -276,7 +276,9 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
         color: var(--text-primary);
         cursor: pointer;
         padding: 0;
-        border-radius: var(--radius-full);
+        border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+        corner-shape: var(--control-corner-shape, round);
+        clip-path: var(--_sq-ctrl-clip, none);
         transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
       }
 

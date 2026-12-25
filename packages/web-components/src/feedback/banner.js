@@ -86,10 +86,22 @@ export class ArcBanner extends DeclaredPropsMixin(LitElement) {
         gap: var(--space-md);
         padding: var(--space-md);
         background: linear-gradient(90deg, rgba(var(--_status-rgb), 0.06), rgba(var(--_status-rgb), 0) 60%);
-        border: 1px solid rgba(var(--_status-rgb), 0.2);
-        border-radius: var(--radius-md);
+        border: 1px solid color-mix(in srgb, rgba(var(--_status-rgb), 0.2) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         position: relative;
-        overflow: hidden;
+        overflow: var(--_sq-overflow, hidden);
+      }
+
+      .banner::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: rgba(var(--_status-rgb), 0.2);
+        clip-path: var(--_sq-ring-md, none);
       }
 
       .banner::before {

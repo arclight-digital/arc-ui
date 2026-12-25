@@ -213,9 +213,25 @@ const spacingTokens = [
             <tr><td><code>--radius-lg</code></td><td>14px</td></tr>
             <tr><td><code>--radius-xl</code></td><td>20px</td></tr>
             <tr><td><code>--radius-full</code></td><td>9999px</td></tr>
+            <tr><td><code>--radius-control</code></td><td>9999px</td></tr>
+            <tr><td><code>--corner-shape</code></td><td>round</td></tr>
+            <tr><td><code>--control-corner-shape</code></td><td>round</td></tr>
           </tbody>
         </table>
       </div>
+      <p class="docs-text" style="margin-top:var(--space-md)">
+        Three corner modes are available via <code>data-corners</code> on <code>&lt;html&gt;</code>
+        or any subtree: <code>round</code> (default, full-circle pills), <code>rounded</code>
+        (circular corners with finite <code>--radius-control: 10px</code> on buttons, badges, tags,
+        segmented controls, and nav triggers), and <code>squircle</code> (continuous
+        <code>superellipse(1.55)</code> corners with calibrated radii
+        <code>3 / 5 / 12 / 18 / 25px</code> and <code>--radius-control: 12px</code>). Override
+        <code>--radius-control</code> to tune control radius in both <code>rounded</code> and
+        <code>squircle</code> modes, or add <code>data-controls="round"</code> alongside
+        <code>data-corners="squircle"</code> to pair squircle containers with full-circle pills.
+        Firefox (139+) renders matched superellipse curves via pure-CSS
+        <code>clip-path: shape()</code>.
+      </p>
     </section>
 
     <!-- Shadows -->

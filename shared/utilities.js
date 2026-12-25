@@ -270,8 +270,19 @@ export function generateUtilitiesCSS() {
   // ── Surface ──────────────────────────────────────────────────────────────
   groups.push(
     section('Radius', [
-      ...RADIUS_KEYS.map((k) => rule(`rounded-${k}`, `border-radius: var(--radius-${k});`)),
+      ...RADIUS_KEYS.map((k) =>
+        rule(
+          `rounded-${k}`,
+          `border-radius: var(--radius-${k}); corner-shape: ${k === 'full' ? 'round' : 'var(--corner-shape, round)'};`,
+        ),
+      ),
+      rule(
+        'rounded-control',
+        'border-radius: var(--radius-control); corner-shape: var(--control-corner-shape, round);',
+      ),
       rule('rounded-none', 'border-radius: 0;'),
+      rule('corner-round', 'corner-shape: round;'),
+      rule('corner-squircle', 'corner-shape: superellipse(1.55);'),
     ]),
   );
 

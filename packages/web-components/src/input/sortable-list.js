@@ -54,8 +54,10 @@ export class ArcSortableList extends DeclaredPropsMixin(LitElement) {
         gap: var(--space-sm);
         padding: var(--space-sm);
         background: var(--surface-raised, var(--surface-primary));
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-md);
+        --_bdr: var(--border-subtle);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-md) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-md, none);
         transition: box-shadow var(--transition-fast),
                     opacity var(--transition-fast),
                     background var(--transition-fast),
@@ -65,8 +67,27 @@ export class ArcSortableList extends DeclaredPropsMixin(LitElement) {
         position: relative;
       }
 
+      .sortable__item:not(.sortable__item--over-after)::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-md, none);
+        transition: background var(--transition-fast);
+      }
+
+      .sortable__item--over-before,
+      .sortable__item--over-after {
+        clip-path: none;
+      }
+
       .sortable__item:focus-visible {
         outline: none;
+        --_bdr: var(--interactive);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: var(--interactive-focus-ring);
       }
 
@@ -76,12 +97,14 @@ export class ArcSortableList extends DeclaredPropsMixin(LitElement) {
       }
 
       .sortable__item--kb-selected {
-        border-color: var(--interactive);
+        --_bdr: var(--interactive);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: 0 0 0 1px var(--interactive);
       }
 
       .sortable__item--kb-moving {
-        border-color: var(--interactive);
+        --_bdr: var(--interactive);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: 0 0 0 2px var(--interactive), var(--shadow-md);
         background: var(--surface-overlay);
       }

@@ -15,12 +15,13 @@
   }
   .arc-feature-card .card:hover { background: linear-gradient(135deg, rgba(77, 126, 247,0.3), rgba(148, 104, 255,0.15), rgb(34, 34, 41)) !important; }
   .arc-feature-card .card:hover .card__inner { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 20px rgba(77, 126, 247,0.08), 0 0 40px rgba(148, 104, 255,0.04) !important; }
-  .arc-feature-card .card:focus-visible { outline: 2px solid transparent !important; outline-offset: 2px !important; box-shadow: 0 0 0 1px rgba(77, 126, 247,0.2), 0 0 6px rgba(77, 126, 247,0.35), 0 0 16px rgba(77, 126, 247,0.2), 0 0 40px rgba(148, 104, 255,0.12) !important; border-radius: 14px !important; }
+  .arc-feature-card .card:focus-visible { outline: 2px solid transparent !important; outline-offset: 2px !important; box-shadow: 0 0 0 1px rgba(77, 126, 247,0.2), 0 0 6px rgba(77, 126, 247,0.35), 0 0 16px rgba(77, 126, 247,0.2), 0 0 40px rgba(148, 104, 255,0.12) !important; border-radius: calc(14px * 1) !important; }
+  .arc-feature-card:has(.card:focus-visible) { filter: none !important; }
   @media (forced-colors: active) {
-    .arc-feature-card .card { padding: 0 !important; border: 1px solid CanvasText !important; background: Canvas !important; }
+    .arc-feature-card .card { padding: 0 !important; border: 1px solid CanvasText !important; background: Canvas !important; clip-path: none !important; border-radius: 14px !important; }
   }
   @media (forced-colors: active) {
-    .arc-feature-card .card__inner { border-radius: 14px !important; }
+    .arc-feature-card .card__inner { clip-path: none !important; border-radius: 14px !important; }
   }
   .arc-feature-card div.card:hover { background: rgb(24, 24, 30) !important; }
   .arc-feature-card div.card:hover .card__inner { box-shadow: none !important; }
@@ -33,8 +34,8 @@
     .arc-feature-card .card__inner { padding: 16px !important; }
   }
 </style>
-<div class="arc-feature-card" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); display: block; height: 100%; --lobe-rgb: 77, 126, 247">
-  <div class="card" style="position: relative; border-radius: 14px; padding: 1px; background: rgb(24, 24, 30); text-decoration: none; display: flex; flex-direction: column; height: 100%"><div class="card__inner" style="position: relative; background: rgb(13, 13, 18); border-radius: calc(14px - 1px); flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 24px; gap: 16px; z-index: 1">
+<div class="arc-feature-card" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); corner-shape: round; display: block; height: 100%; --lobe-rgb: 77, 126, 247">
+  <div class="card" style="position: relative; border-radius: calc(14px * 1); clip-path: none; padding: 1px; background: rgb(24, 24, 30); text-decoration: none; display: flex; flex-direction: column; height: 100%"><div class="card__inner" style="position: relative; background: rgb(13, 13, 18); border-radius: calc((14px - 1px) * 1); clip-path: none; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 24px; gap: 16px; z-index: 1">
     <div class="card__icon" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(77, 126, 247, 0.06); border: 1px solid rgba(77, 126, 247, 0.12); color: rgb(77, 126, 247); font-size: 20px" aria-hidden="true" >
       ★
     </div>

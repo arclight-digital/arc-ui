@@ -46,13 +46,28 @@ export class ArcValueCard extends DeclaredPropsMixin(LitElement) {
         gap: var(--space-lg);
         padding: var(--space-lg);
         flex: 1;
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-lg);
+        --_bdr: var(--border-subtle);
+        border: 1px solid color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
+        border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+        clip-path: var(--_sq-clip-lg, none);
         transition: border-color var(--transition-base), box-shadow var(--transition-base);
       }
 
+      .card::after {
+        content: '';
+        display: var(--_sq-ring-display, none);
+        position: absolute;
+        inset: -1px;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--_bdr);
+        clip-path: var(--_sq-ring-lg, none);
+        transition: background var(--transition-base);
+      }
+
       .card:hover {
-        border-color: var(--border-bright);
+        --_bdr: var(--border-bright);
+        border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-br, 1) * 100%), transparent);
         box-shadow: 0 0 20px rgba(var(--accent-secondary-rgb),0.06);
       }
 

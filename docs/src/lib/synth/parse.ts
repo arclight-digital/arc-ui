@@ -142,6 +142,36 @@ function applyDeclaration(state: SynthState, mode: ThemeMode, token: string, val
     return true;
   }
 
+  if (token === '--corner-shape') {
+    const normalized = value.toLowerCase();
+    if (normalized === 'round') {
+      if (state.cornerShape === 'squircle') state.cornerShape = 'round';
+      return true;
+    }
+    if (normalized === 'squircle' || normalized.startsWith('superellipse(')) {
+      state.cornerShape = 'squircle';
+      return true;
+    }
+    return false;
+  }
+
+  if (token === '--control-corner-shape') {
+    return true;
+  }
+
+  if (token === '--radius-control') {
+    const n = parseFloat(value);
+    if (Number.isNaN(n)) return false;
+    if (n >= 999) {
+      if (state.cornerShape !== 'squircle') state.cornerShape = 'round';
+      return true;
+    }
+    const range = RANGE_BY_TOKEN.get(token)!;
+    state.ranges[token] = Math.min(range.max, Math.max(range.min, n));
+    if (state.cornerShape === 'round') state.cornerShape = 'rounded';
+    return true;
+  }
+
   const range = RANGE_BY_TOKEN.get(token);
   if (range) {
     const n = parseFloat(value);

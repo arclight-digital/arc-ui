@@ -13,6 +13,7 @@
     .arc-auth-shell *::after,
     .arc-auth-shell *::backdrop { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
+  .arc-auth-shell .card::after { content: '' !important; display: none !important; position: absolute !important; inset: -1px !important; z-index: 2 !important; pointer-events: none !important; background: rgb(34, 34, 41) !important; clip-path: none !important; }
   .arc-auth-shell .card::before { content: '' !important; position: absolute !important; top: 0 !important; inset-inline: 24px !important; height: 1px !important; background: linear-gradient(90deg, rgba(77, 126, 247,0), rgb(77, 126, 247), rgb(148, 104, 255), rgba(148, 104, 255,0)) !important; opacity: 0.6 !important; pointer-events: none !important; }
   @media (max-width: 768px) {
     .arc-auth-shell .auth-shell--split { grid-template-columns: minmax(0, 1fr) !important; }
@@ -21,13 +22,13 @@
     .arc-auth-shell .auth-shell--split .aside-side { display: none !important; }
   }
 </style>
-<div class="arc-auth-shell" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); display: block; box-sizing: border-box">
+<div class="arc-auth-shell" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); corner-shape: round; display: block; box-sizing: border-box">
   <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; background: radial-gradient(ellipse at 50% 0%, rgba(77, 126, 247, 0.06), rgba(77, 126, 247, 0) 55%),
             rgb(10, 10, 15); padding: 40px 24px; box-sizing: border-box">
     <div style="margin-bottom: 40px; text-align: center; display: none">
 
     </div>
-    <div class="card" style="position: relative; overflow: hidden; background: rgb(13, 13, 18); border: 1px solid rgb(34, 34, 41); border-radius: 14px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4); padding: 40px; width: 100%; max-width: 420px; box-sizing: border-box">
+    <div class="card" style="position: relative; overflow: hidden; background: rgb(13, 13, 18); border: 1px solid color-mix(in srgb, rgb(34, 34, 41) calc(1 * 100%), transparent); border-radius: calc(14px * 1); clip-path: none; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4); padding: 40px; width: 100%; max-width: 420px; box-sizing: border-box">
       Auth Shell
     </div>
     <div style="margin-top: 24px; color: rgb(142, 142, 155); font-size: 16px; text-align: center; display: none">

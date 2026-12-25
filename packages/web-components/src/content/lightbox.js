@@ -300,6 +300,7 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
         width: 28px;
         height: 28px;
         border-radius: 50%;
+        corner-shape: round;
         border: 2px solid color-mix(in srgb, var(--text-primary) 20%, transparent);
         border-top-color: var(--text-primary);
         animation: lightbox-spin 0.8s linear infinite;
