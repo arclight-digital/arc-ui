@@ -148,7 +148,7 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
         clip-path: var(--_sq-ring-md, none);
       }
 
-      /* Bottom gradient indicator — reads per-toast --_status-rgb set inline
+      /* Bottom gradient indicator: reads per-toast --_status-rgb set inline
          on .toast while still honoring minimal.css's --_arc-lobe-line hook. */
       .toast::after {
         content: '';

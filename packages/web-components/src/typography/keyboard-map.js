@@ -391,9 +391,8 @@ function chordName({ mods, key }, platform) {
  * The board is a stylised diagram, not a keyboard configurator: `compact`
  * (the default) is a 60%-style block without nav cluster or numpad (enough
  * for almost all shortcut documentation), and `ansi` adds the F-row and nav
- * cluster. There is no ISO/JIS machinery; a diagram that
- * chased physical-layout fidelity would trade its one job (making a chord
- * legible at a glance) for configuration surface.
+ * cluster. There is no ISO/JIS machinery; chasing physical-layout fidelity
+ * would add configuration surface without making chords easier to read.
  *
  * It is pure display typography: no slots, no click events, nothing
  * focusable. A shortcut diagram that responded to clicks would imply the

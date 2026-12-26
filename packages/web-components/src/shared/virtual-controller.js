@@ -7,16 +7,16 @@
  * ends by an overscan, clamp to the row count, and it had drifted in three
  * ways, each of which is a decision one copy made and the others never saw:
  *
- *  1. **`arc-data-table` could produce a negative count.** It wrote
+ *  1. `arc-data-table` could produce a negative count: it wrote
  *     `this._visibleCount = endIndex - this._startIndex` with no floor, where
  *     the other two clamped at zero. `end` is `min(total, …)` and `start` is
  *     `max(0, …)`, so any state where the row set shrinks below the current
  *     scroll offset (a filter applied, rows removed, `rows` reassigned)
  *     inverts them, and the slice that follows renders nothing under a
- *     full-height top spacer. A blank table that scrolls.
- *  2. **`overscan` was public on one of the three and hardcoded to 5 in the
- *     other two.** Same default, no way to change it on a grid.
- *  3. **Only `arc-virtual-list` announced the window**, and only when it
+ *     full-height top spacer, leaving a blank scrollable table.
+ *  2. `overscan` was public on one of the three and hardcoded to 5 in the
+ *     other two (same default, no way to change it on a grid).
+ *  3. Only `arc-virtual-list` announced the window, and only when it
  *     actually moved, which is the part that matters, since a scroll handler
  *     fires every frame of a drag and a consumer re-rendering rows on each one
  *     rebuilds an unchanged window sixty times a second.
@@ -25,7 +25,7 @@
  * change-only notification. Adopting it is what fixes (1) in `arc-data-table`
  * and gives (2) and (3) to both tables.
  *
- * **The viewport is a getter, not the host.** `arc-virtual-list` scrolls
+ * The viewport is a getter, not the host: `arc-virtual-list` scrolls
  * itself; the two tables scroll an inner wrapper that does not exist until the
  * first render. A controller that read `host.scrollTop` would have fit exactly
  * one of its three consumers, which is how the three copies happened.

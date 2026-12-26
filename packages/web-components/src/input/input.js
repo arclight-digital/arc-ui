@@ -13,11 +13,11 @@ let inputIdCounter = 0;
  *
  * @tag arc-input
  * @status stable
- * @prop {string} label - Visible label rendered above the input. Automatically associated with the field via a generated id, ensuring screen readers announce it correctly.
+ * @prop {string} label - Visible label rendered above the input. Associated with the field via a generated `id` for screen readers.
  * @prop {string} name - The `name` attribute sent with form data on submission. Also used by the Form component to track field state and validation.
  * @prop {'text' | 'email' | 'tel' | 'url' | 'password'} type - The HTML input type. Controls browser validation behavior and which virtual keyboard appears on mobile devices. Ignored when `multiline` is true.
  * @prop {string} placeholder - Hint text displayed inside the field when it is empty. Use it to show an example value, never as a substitute for the label.
- * @prop {boolean} multiline - When true, renders a `<textarea>` instead of an `<input>`, allowing multi-row text entry. The textarea is vertically resizable by default.
+ * @prop {boolean} multiline - Renders a `<textarea>` instead of an `<input>` for multi-line entry. The textarea is vertically resizable by default.
  * @prop {boolean} disabled - Prevents user interaction and applies a muted visual treatment. The field value is excluded from form submission when disabled.
  * @prop {boolean} required - Marks the field as required. Displays a required indicator next to the label and triggers native constraint validation on form submission.
  * @prop {boolean} readonly - Prevents the user from editing the value while keeping the field focusable, and the value is still submitted with the form.

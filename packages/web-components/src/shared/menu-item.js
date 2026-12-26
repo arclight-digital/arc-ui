@@ -10,7 +10,7 @@ import { notifyOwner, requestOwnerUpdate } from './hydrate-slots.js';
  * @prop {string} label - Display text for the menu item. Settable, and falls back to the element's text content when unset: `<arc-menu-item label="Cut">` and `<arc-menu-item>Cut</arc-menu-item>` are equivalent.
  * @prop {string} shortcut - Keyboard shortcut hint displayed on the right side.
  * @prop {string} icon - Name of the icon to display before the label.
- * @prop {boolean} disabled - Disables the item, preventing interaction.
+ * @prop {boolean} disabled - Disables interaction on this item.
  * @prop {string} value - Stable identifier carried on the arc-select detail. Defaults to the label, which is fine until two items share one. Give anything a handler must act on its own value rather than matching against display text.
  * @slot - Default content.
  */

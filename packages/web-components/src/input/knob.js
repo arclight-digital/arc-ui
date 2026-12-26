@@ -20,7 +20,7 @@ import { DeclaredPropsMixin, list, oneOf, num } from '../shared/props.js';
  * @prop {string} label - Label text displayed above the knob in the label typography role.
  * @prop {number[]} detents - Snap values, as an array from script or a comma-separated attribute (for example "0,50,100"). While dragging, the value snaps magnetically to a detent within 2.5% of the range, and each detent renders as a tick mark around the dial. Keyboard and wheel stepping ignore detents.
  * @prop {Function} format - `(value) => string` shaping the readout and the accessible value text, for example adding a unit suffix. Defaults to the plain number.
- * @prop {boolean} disabled - Disables interaction, reducing opacity and blocking pointer events.
+ * @prop {boolean} disabled - Disables interaction, blocks pointer events, and reduces opacity to 50%.
  * @prop {boolean} readonly - Prevents dragging, wheel, and key changes while the dial stays focusable and the value still submits.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the dial.
  * @fires {CustomEvent<{ value: number }>} arc-input - Fired continuously while the knob is turning: every drag movement, wheel notch, or key step. Use for real-time preview such as a filter cutoff or gain applied live.

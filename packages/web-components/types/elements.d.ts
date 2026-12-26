@@ -111,7 +111,7 @@ export declare class ArcAnnouncement extends LitElement {
 export declare class ArcAppShell extends LitElement {
   /** Viewport width in pixels at which the layout switches between mobile and desktop modes. */
   breakpoint: number;
-  /** Controls whether the sidebar is visible on mobile viewports (below 768 px). On desktop the sidebar is always shown regardless of this attribute. Toggle it from a hamburger button in your TopBar to give mobile users access to navigation. @default false */
+  /** Controls whether the sidebar is visible below `breakpoint` (default 900px, matching `breakpoints.navCollapse`). On wider viewports the sidebar is always shown regardless of this attribute. Toggle it from a hamburger button in your TopBar to give narrow-viewport users access to navigation. @default false */
   sidebarOpen: boolean;
   /** Fills the container instead of the viewport. The shell takes the height you give it (`height: 100%` of a bounded parent, or any length), its content area becomes the scroll context rather than the page, and the sidebar rail is stretched by the body rather than sized from the screen, since a sticky rail has nothing to stick against once the page is not what scrolls. Use it for a shell inside a card, a dashboard cell, a split pane, or a documentation preview; leave it off for the full-page layout, which is what the component is for. @default false */
   embedded: boolean;
@@ -133,7 +133,7 @@ export declare class ArcAspectGrid extends LitElement {
  * `<arc-aspect-ratio>`
  */
 export declare class ArcAspectRatio extends LitElement {
-  /** Aspect ratio as a `W/H` string. Supports integers and decimals. An unparseable value, or one with a zero on either side, is normalised **on the property** to `16/9`, so reading `ratio` back always gives the ratio the component is actually using. @default '16/9' */
+  /** Aspect ratio as a `W/H` string. Supports integers and decimals. An unparseable value, or one with a zero on either side, is normalized on the property itself to `16/9`, so reading `ratio` back matches the rendered ratio. @default '16/9' */
   ratio: string;
   /** `W/H` if the string is a usable ratio, else null. A zero on either side is rejected: `0/5` would reach the CSS as `aspect-ratio: 0 / 5` and collapse the box. */
   static parseRatio(value: string): string | null;
@@ -143,7 +143,7 @@ export declare class ArcAspectRatio extends LitElement {
  * `<arc-auth-shell>`
  */
 export declare class ArcAuthShell extends LitElement {
-  /** Controls the page layout. Centered places a single card in the middle of the viewport, best for focused credential flows. Split divides the viewport into a form side and an aside panel for marketing content or illustrations. On mobile, split collapses to a single-column centered layout automatically. @default 'centered' */
+  /** Controls the page layout. Centered places a single card in the middle of the viewport, best for focused credential flows. Split divides the viewport into a form side and an aside panel for marketing content or illustrations. On mobile, split collapses to a single-column centered layout. @default 'centered' */
   variant: 'centered' | 'split';
 }
 
@@ -268,7 +268,7 @@ export declare class ArcBreadcrumbItem extends LitElement {
   readonly resolvedHref: string;
   /** textContent already reaches through an anchor child, so this needs no special case. */
   readonly label: string;
-  /** Navigation URL for this crumb. When provided, the crumb renders as a clickable link styled in muted text that brightens on hover. Omit this property on the final item to mark it as the current page; it will receive `aria-current="page"` and the primary text color automatically. @default '' */
+  /** Navigation URL for this crumb. When provided, the crumb renders as a clickable link styled in muted text that brightens on hover. Omit this property on the final item to mark it as the current page; it receives `aria-current="page"` and the primary text color. @default '' */
   href: string;
 }
 
@@ -287,11 +287,11 @@ export declare class ArcBreadcrumbMenu extends LitElement {
  * `<arc-button>`
  */
 export declare class ArcButton extends LitElement {
-  /** When provided, the button renders as an <a> element instead of a <button>, making it a navigational link. This is the recommended approach for any action that takes the user to a new page or section. @default '' */
+  /** Renders the control as an `<a>` element instead of a `<button>` for link navigation. Use this for actions that navigate to a new page or section. @default '' */
   href: string;
-  /** Controls the visual weight and emphasis. Primary is a filled button with a neon glow hover suited for the top-level CTA. Secondary uses a bordered outline for supporting actions. Ghost renders with no border or background, ideal for low-priority or tertiary actions. @default 'primary' */
+  /** Visual weight and emphasis: `primary` is filled with an accent glow hover for main actions, `secondary` uses a bordered outline for supporting actions, and `ghost` renders with no border or background for low-priority actions. @default 'primary' */
   variant: 'primary' | 'secondary' | 'ghost';
-  /** Sets the button size. Large (lg) is intended for hero sections and high-impact areas. Medium (md) is the default for general UI. Small (sm) fits compact toolbars, table rows, and inline contexts. @default 'md' */
+  /** Button size: `lg` for hero calls to action, `md` (default) for general UI, and `sm` for dense toolbars and table rows. @default 'md' */
   size: 'sm' | 'md' | 'lg';
   /** When true, dims the button and prevents all pointer and keyboard interaction. Applies reduced opacity and removes hover/focus effects. Consider pairing with a tooltip that explains why the action is unavailable. @default false */
   disabled: boolean;
@@ -340,7 +340,7 @@ export declare class ArcCalendar extends LitElement {
  * `<arc-card>`
  */
 export declare class ArcCard extends LitElement {
-  /** When set, renders the card as an anchor element, making the entire card surface a clickable link. On hover, the border transitions to a blue-to-violet gradient and the inner surface gains a lift shadow. @default '' */
+  /** Renders the card as an anchor element so the entire surface is clickable. On hover, the border transitions to a blue-to-violet gradient and the inner surface gains a lift shadow. @default '' */
   href: string;
   /** Controls internal spacing. Options: 'none', 'sm', 'md', 'lg'. @default 'md' */
   padding: 'none' | 'sm' | 'md' | 'lg';
@@ -390,7 +390,7 @@ export declare class ArcChart extends LitElement {
   type: 'line' | 'area' | 'bar' | 'donut';
   /** The data that drives the chart. Each entry is one series; all series share the x axis defined by `labels`. Set as a property, or as a JSON attribute for a chart that is static. Colors are assigned in fixed order from --chart-1 to --chart-6; series beyond six are summed into an "Other" series noted in the legend. @default [] */
   series: Array<{label:string,data:number[]}>;
-  /** Category labels for the x axis (or donut segment names when a single series is given). Labels that would collide are automatically thinned; every Nth label renders based on available width. @default [] */
+  /** Category labels for the x axis (or donut segment names when a single series is given). Labels that would collide are thinned; every Nth label renders based on available width. @default [] */
   labels: string[];
   /** Bar type only. Stacks series segments on a shared baseline with 2px surface gaps between segments; only the outermost segment gets the rounded value end. Assumes non-negative data. @default false */
   stacked: boolean;
@@ -411,7 +411,7 @@ export declare class ArcChart extends LitElement {
 export declare class ArcCheckbox extends LitElement {
   /** Prevents all pointer and keyboard interaction and applies a dimmed visual treatment. Use this for options that are unavailable due to unmet prerequisites. Pair with a tooltip or helper text to explain why the option is locked. @default false */
   disabled: boolean;
-  /** Visible text rendered beside the checkbox. Clicking the label toggles the checkbox, matching native HTML behavior. Keep labels short, affirmative, and action-oriented for the best readability. @default '' */
+  /** Visible text rendered beside the checkbox. Clicking the label toggles the checkbox, matching native HTML behavior. Use concise, positive phrasing (e.g. "Email notifications"). @default '' */
   label: string;
   /** The form field name submitted when the checkbox lives inside a <form>. Required for native form submission and useful for serializing checkbox group values on the server. @default '' */
   name: string;
@@ -447,7 +447,7 @@ export declare class ArcChip extends LitElement {
   value: string;
   /** Whether the chip is currently selected. Reflected as an attribute and toggled on click or keypress. @default false */
   selected: boolean;
-  /** Disables interaction, reducing opacity to 40% and blocking pointer events. @default false */
+  /** Disables interaction, blocks pointer events, and reduces opacity to 50%. @default false */
   disabled: boolean;
   /** Controls the chip size, forwarded to the inner `arc-tag`. @default 'md' */
   size: 'sm' | 'md' | 'lg';
@@ -539,7 +539,7 @@ export declare class ArcColorPicker extends LitElement {
   value: string;
   /** @default '' */
   name: string;
-  /** Disables all interaction, reducing opacity to 40% and blocking pointer events. @default false */
+  /** Disables interaction, blocks pointer events, and reduces opacity to 50%. @default false */
   disabled: boolean;
   /** Label text displayed above the picker in uppercase accent font. @default '' */
   label: string;
@@ -579,7 +579,7 @@ export declare class ArcColorSwatch extends LitElement {
  * Events: arc-input, arc-change
  */
 export declare class ArcCombobox extends LitElement {
-  /** The currently selected option value. Reflected as an attribute so it can be read from the DOM. Updated automatically when the user selects an option. @default '' */
+  /** The currently selected option value. Reflected as an attribute so it can be read from the DOM. Updated when the user selects an option. @default '' */
   value: string;
   /** Placeholder text shown in the input when no value is entered. @default '' */
   placeholder: string;
@@ -693,7 +693,7 @@ export declare class ArcComparisonColumn extends LitElement {
  * Events: arc-confirm, arc-cancel
  */
 export declare class ArcConfirm extends LitElement {
-  /** Controls whether the confirmation dialog is visible. For declarative usage; the imperative API manages this automatically. @default false */
+  /** Controls whether the confirmation dialog is visible. For declarative usage; `ArcConfirm.open()` manages this state. @default false */
   open: boolean;
   /** The heading text displayed at the top of the confirmation dialog. @default '' */
   heading: string;
@@ -761,7 +761,7 @@ export declare class ArcCopyButton extends LitElement {
   value: string;
   /** Accessible name before copying, such as "Copy code". Defaults to "Copy to clipboard". After copying the name is "Copied". @default '' */
   label: string;
-  /** Disables the button, preventing clicks and reducing visual opacity. @default false */
+  /** Disables clicks and dims the button. @default false */
   disabled: boolean;
   /** Shows the icon alone in a round, borderless 30px button, for a toolbar or a header bar. The icon turns into a check for 1.4 seconds after copying. @default false */
   iconOnly: boolean;
@@ -823,7 +823,7 @@ export declare class ArcDataGrid extends LitElement {
   manualSort: boolean;
   /** Adds a checkbox column with a select-all header checkbox (indeterminate when partially selected). Space toggles selection from the keyboard. Emits `arc-select` with the selected row indices. @default false */
   selectable: boolean;
-  /** Enables virtual scrolling for large datasets. Only visible rows plus an overscan buffer are rendered, keeping performance constant regardless of row count. @default false */
+  /** Enables virtual scrolling for large datasets. Renders only visible rows plus an overscan buffer so DOM size stays bounded as row count grows. @default false */
   virtual: boolean;
   /** Height in pixels of each row when virtual scrolling is enabled. Must match the actual rendered row height for correct scroll calculations. @default 40 */
   rowHeight: number;
@@ -850,7 +850,7 @@ export declare class ArcDatePicker extends LitElement {
   max: string;
   /** Placeholder text displayed in the input when no date is selected. @default 'Select date' */
   placeholder: string;
-  /** Disables the date picker, reducing opacity and preventing the calendar from opening. @default false */
+  /** Disables the date picker, dims it to 50% opacity, and keeps the calendar closed. @default false */
   disabled: boolean;
   /** Label text rendered above the input in uppercase accent font styling. @default '' */
   label: string;
@@ -898,7 +898,7 @@ export declare class ArcDateRangePicker extends LitElement {
   max: string;
   /** Placeholder text shown in the input when no range is selected. @default 'Select date range' */
   placeholder: string;
-  /** Disables the picker, reducing opacity and preventing the popup from opening. @default false */
+  /** Disables the picker, dims it to 50% opacity, and keeps the popup closed. @default false */
   disabled: boolean;
   /** Label text rendered above the input in uppercase accent font styling. @default '' */
   label: string;
@@ -958,7 +958,7 @@ export declare class ArcDialog extends LitElement {
   open: boolean;
   /** Controls the maximum width of the dialog panel. `sm` (400px) is ideal for simple confirmations, `md` (560px) for standard forms, and `lg` (720px) for content-heavy dialogs with tables or multi-column layouts. @default 'md' */
   size: 'sm' | 'md' | 'lg';
-  /** When `true`, renders the built-in X close button and allows dismissal via Escape key and backdrop click. Set to `false` for critical decisions the user must resolve through the footer buttons. Note the default: a dialog is dismissible unless you say otherwise, where an alert is not dismissible unless you say so; the name is the convention, the default belongs to the component. @default true */
+  /** When `true`, renders the built-in X close button and allows dismissal via Escape key and backdrop click. Set to `false` for critical decisions the user must resolve through the footer buttons. Defaults to `true` (unlike `arc-alert`, which defaults to `false`). @default true */
   dismissible: boolean;
   /** Makes the dialog fill the entire viewport. Useful for mobile forms or complex workflows. @default false */
   fullscreen: boolean;
@@ -995,7 +995,7 @@ export declare class ArcDivider extends LitElement {
  * Events: arc-close
  */
 export declare class ArcDrawer extends LitElement {
-  /** Text displayed in the drawer header bar. Also used as the `aria-label` for the dialog panel, ensuring screen readers announce the panel purpose when it opens. @default '' */
+  /** Text displayed in the drawer header bar. Also sets `aria-label` on the dialog panel so screen readers announce it on open. @default '' */
   heading: string;
   /** Controls the visible state of the drawer. Set to `true` to slide the panel into view and activate the backdrop; set to `false` to run the exit animation, remove the backdrop, and restore body scroll. @default false */
   open: boolean;
@@ -1096,7 +1096,7 @@ export declare class ArcFileUpload extends LitElement {
   name: string;
   /** Comma-separated list of accepted file types (MIME types, `type/*` wildcards, or `.ext` extensions), enforced on both browse and drag-and-drop. Examples: "image/*", ".pdf,.docx", "audio/mp3". @default '' */
   accept: string;
-  /** Disables the dropzone, preventing drag-and-drop and click interactions. Reduces opacity to 0.4. @default false */
+  /** Disables drag-and-drop and click selection and reduces opacity to 0.5. @default false */
   disabled: boolean;
   /** Currently selected files. @default [] */
   files: File[];
@@ -1296,7 +1296,7 @@ export declare class ArcIconButton extends LitElement {
   variant: 'ghost' | 'secondary' | 'primary';
   /** Button size controlling dimensions and icon scale. Icon-only sizes are circular: xs=28px, sm=32px, md=36px, lg=44px. The labeled form stays a rounded rectangle. @default 'md' */
   size: 'xs' | 'sm' | 'md' | 'lg';
-  /** Disables the button, reducing opacity to 40% and blocking pointer events. @default false */
+  /** Disables the button, blocks pointer events, and reduces opacity to 50%. @default false */
   disabled: boolean;
   /** HTML button type attribute. Only applies when `href` is not set. @default 'button' */
   type: 'button' | 'submit' | 'reset';
@@ -1388,7 +1388,7 @@ export declare class ArcInfiniteScroll extends LitElement {
   loading: boolean;
   /** When true, disconnects the observer and displays "No more items" text in the footer. @default false */
   finished: boolean;
-  /** Disables the component, disconnects the observer, and reduces opacity to 40%. @default false */
+  /** Disables the component, disconnects the observer, and reduces opacity to 50%. @default false */
   disabled: boolean;
 }
 
@@ -1437,7 +1437,7 @@ export declare class ArcInlineEdit extends LitElement {
 export declare class ArcInput extends LitElement {
   /** The `name` attribute sent with form data on submission. Also used by the Form component to track field state and validation. @default '' */
   name: string;
-  /** Visible label rendered above the input. Automatically associated with the field via a generated id, ensuring screen readers announce it correctly. @default '' */
+  /** Visible label rendered above the input. Associated with the field via a generated `id` for screen readers. @default '' */
   label: string;
   /** Hint text displayed inside the field when it is empty. Use it to show an example value, never as a substitute for the label. @default '' */
   placeholder: string;
@@ -1451,7 +1451,7 @@ export declare class ArcInput extends LitElement {
   rows: number;
   /** The HTML input type. Controls browser validation behavior and which virtual keyboard appears on mobile devices. Ignored when `multiline` is true. @default 'text' */
   type: 'text' | 'email' | 'tel' | 'url' | 'password';
-  /** When true, renders a `<textarea>` instead of an `<input>`, allowing multi-row text entry. The textarea is vertically resizable by default. @default false */
+  /** Renders a `<textarea>` instead of an `<input>` for multi-line entry. The textarea is vertically resizable by default. @default false */
   multiline: boolean;
   /** Marks the field as required. Displays a required indicator next to the label and triggers native constraint validation on form submission. @default false */
   required: boolean;
@@ -1484,7 +1484,7 @@ export declare class ArcInputGroup extends LitElement {
 export declare class ArcInset extends LitElement {
   /** Padding size mapped to a design system spacing token. Controls all four sides equally. @default 'md' */
   space: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
-  /** When true, applies negative margins equal to the space value, allowing children to break out of a parent container's padding for full-bleed layouts. @default false */
+  /** When true, applies negative margins equal to `space` so children extend full-bleed past a parent container's padding. @default false */
   bleed: boolean;
 }
 
@@ -1547,7 +1547,7 @@ export declare class ArcKnob extends LitElement {
   value: number;
   /** @default '' */
   name: string;
-  /** Disables interaction, reducing opacity and blocking pointer events. @default false */
+  /** Disables interaction, blocks pointer events, and reduces opacity to 50%. @default false */
   disabled: boolean;
   /** Label text displayed above the knob in the label typography role. @default '' */
   label: string;
@@ -1685,7 +1685,7 @@ export declare class ArcListItem extends LitElement {
   value: string;
   /** When set, renders the item as an anchor tag for navigation. @default '' */
   href: string;
-  /** Whether this item is currently selected. Managed automatically by a selectable parent list. On an `href` item in a plain list it marks the current page instead (`aria-current="page"`), which is the accessible way to show the current row in a list whose rows carry actions. @default false */
+  /** Whether this item is currently selected. Managed by a selectable parent list. On an `href` item in a plain list it marks the current page instead (`aria-current="page"`), which is the accessible way to show the current row in a list whose rows carry actions. @default false */
   selected: boolean;
   /** Prevents interaction and dims the item. @default false */
   disabled: boolean;
@@ -1738,7 +1738,7 @@ export declare class ArcMaskedInput extends LitElement {
   value: string;
   /** Character rendered in unfilled positions of the in-field hint once typing starts (for example `12/__/____`). Before any input, the native placeholder shows the full mask shape. Defaults to `_`. @default '_' */
   placeholderChar: string;
-  /** Visible label rendered above the field. Automatically associated with the field via a generated id, ensuring screen readers announce it correctly. @default '' */
+  /** Visible label rendered above the field. Associated with the field via a generated `id` for screen readers. @default '' */
   label: string;
   /** The `name` attribute sent with form data on submission. The submitted value is the RAW value, without mask literals. @default '' */
   name: string;
@@ -1797,7 +1797,7 @@ export declare class ArcMenuItem extends LitElement {
   icon: string;
   /** Stable identifier carried on the arc-select detail. Defaults to the label, which is fine until two items share one. Give anything a handler must act on its own value rather than matching against display text. @default '' */
   value: string;
-  /** Disables the item, preventing interaction. @default false */
+  /** Disables interaction on this item. @default false */
   disabled: boolean;
 }
 
@@ -1873,7 +1873,7 @@ export declare class ArcMultiSelect extends LitElement {
   label: string;
   /** @default '' */
   name: string;
-  /** Disables the control, preventing interaction and reducing opacity to 50%. @default false */
+  /** Disables interaction and reduces opacity to 50%. @default false */
   disabled: boolean;
   /** Array of selected option values. Updated when items are toggled and emitted via `arc-change`. @default [] */
   value: string[];
@@ -1969,7 +1969,7 @@ export declare class ArcNumberInput extends LitElement {
   label: string;
   /** @default '' */
   name: string;
-  /** Disables interaction, reducing opacity to 40% and blocking pointer events. @default false */
+  /** Disables interaction, blocks pointer events, and reduces opacity to 50%. @default false */
   disabled: boolean;
   /** Minimum allowed value. The decrement button is disabled when the value reaches this limit. @default 0 */
   min: number | null;
@@ -2067,7 +2067,7 @@ export declare class ArcPagination extends LitElement {
 export declare class ArcPasswordInput extends LitElement {
   /** The `name` attribute sent with form data on submission. Also used by the Form component to track field state. @default '' */
   name: string;
-  /** Visible label rendered above the field. Automatically associated with the input via a generated id. @default '' */
+  /** Visible label rendered above the field. Associated with the input via a generated `id`. @default '' */
   label: string;
   /** Hint text displayed when the field is empty. Use it for guidance, never as a substitute for the label. @default '' */
   placeholder: string;
@@ -2107,7 +2107,7 @@ export declare class ArcPinInput extends LitElement {
   value: string;
   /** @default '' */
   name: string;
-  /** Disables all boxes, reducing opacity to 40% and blocking input. @default false */
+  /** Disables all boxes, blocks input, and reduces opacity to 50%. @default false */
   disabled: boolean;
   /** Inserts a visual dash separator every N boxes. Set to 0 to disable separators. @default 0 */
   separator: number;
@@ -2155,9 +2155,9 @@ export declare class ArcPopover extends LitElement {
  * `<arc-progress>`
  */
 export declare class ArcProgress extends LitElement {
-  /** Accessible label text applied as aria-label on the underlying progressbar role element. This is the only way screen readers can convey the purpose of the indicator. Always provide a meaningful label such as "Uploading report.pdf" rather than a generic "Loading". @default '' */
+  /** Accessible label text applied as aria-label on the underlying progressbar role element. This is the only way screen readers can convey the purpose of the indicator. Provide a specific label such as "Uploading report.pdf" instead of a generic "Loading". @default '' */
   label: string;
-  /** Current completion percentage from 0 to 100. Only meaningful in determinate mode. The bar fills proportionally and aria-valuenow updates to match, giving screen readers a live reading. @default 0 */
+  /** Current completion percentage from 0 to 100. Only meaningful in determinate mode. The bar fills proportionally and updates `aria-valuenow` for screen readers. @default 0 */
   value: number;
   /** Selects the visual shape. Bar renders a horizontal track with a fill that grows from left to right, best for wide containers and known percentages. Spinner renders a circular indicator suited to compact inline or button contexts. @default 'bar' */
   variant: 'bar' | 'spinner';
@@ -2191,7 +2191,7 @@ export declare class ArcQrCode extends LitElement {
   level: 'L' | 'M' | 'Q' | 'H';
   /** Width of the empty border around the code, measured in modules. Scanners rely on this margin to find the code; keep at least 2 against busy backgrounds. @default 2 */
   quietZone: number;
-  /** Renders the code on a white rounded card with forced dark modules, guaranteeing dark-on-light scanability in both themes. Overrides --qr-fg/--qr-bg. Recommended for scan-critical codes. @default false */
+  /** Renders the code on a white rounded card with dark modules for dark-on-light contrast in both themes. Overrides --qr-fg/--qr-bg. Recommended for scan-critical codes. @default false */
   contrast: boolean;
 }
 
@@ -2260,7 +2260,7 @@ export declare class ArcRangeSlider extends LitElement {
   max: number;
   /** @default '' */
   name: string;
-  /** Disables interaction, reducing opacity and blocking pointer events. @default false */
+  /** Disables interaction, blocks pointer events, and reduces opacity to 50%. @default false */
   disabled: boolean;
   /** Label text displayed above the slider with the range values shown on the right. @default '' */
   label: string;
@@ -2300,9 +2300,9 @@ export declare class ArcRating extends LitElement {
   name: string;
   /** Accessible name for the control. Several ratings on one page are indistinguishable without it. Defaults to "Rating". @default '' */
   label: string;
-  /** Disables interaction, reducing opacity to 40% and blocking pointer events. @default false */
+  /** Disables interaction, blocks pointer events, and reduces opacity to 50%. @default false */
   disabled: boolean;
-  /** Current rating value, 0 to `max`. **0 means unrated**; it is a legal state of the control, not a rating of zero: it submits nothing, announces as "No rating", and is what Home and a left-arrow at the first star return to. Clicking the star that is already selected also clears back to it. Reflected as an attribute and updated on user interaction. @default 0 */
+  /** Current rating value, 0 to `max`. A value of `0` means unrated (not a zero-star rating): it submits nothing, announces as "No rating", and is what Home and a left-arrow at the first star return to. Clicking the star that is already selected also clears back to it. Reflected as an attribute and updated on user interaction. @default 0 */
   value: number;
   /** Maximum number of stars to render. Determines the upper bound of the rating scale. @default 5 */
   max: number;
@@ -2383,7 +2383,7 @@ export declare class ArcScrollIndicator extends LitElement {
  * Events: arc-change
  */
 export declare class ArcScrollSpy extends LitElement {
-  /** The id of the currently active section. Reflects to an attribute and updates automatically as the user scrolls. @default '' */
+  /** The id of the currently active section. Reflects to an attribute and updates as the user scrolls. @default '' */
   active: string;
   /** Pixel distance from the top of the viewport at which a section counts as current. Increase it to account for taller sticky headers. @default 80 */
   offset: number;
@@ -2422,7 +2422,7 @@ export declare class ArcSearch extends LitElement {
   placeholder: string;
   /** Accessible label for the search field. Rendered visually above the input when provided. @default '' */
   label: string;
-  /** Disables the input, reducing opacity and blocking interaction. @default false */
+  /** Disables the input, blocks interaction, and reduces opacity to 50%. @default false */
   disabled: boolean;
   /** Shows a spinning indicator in place of the clear button to signal in-progress loading. @default false */
   loading: boolean;
@@ -2449,7 +2449,7 @@ export declare class ArcSegmentedControl extends LitElement {
   value: string;
   /** The form field name submitted with the selected value. Required for native form integration: without it, the selection will not appear in FormData. @default '' */
   name: string;
-  /** Disables the entire control, reducing opacity to 40% and blocking pointer events. @default false */
+  /** Disables the control, blocks pointer events, and reduces opacity to 50%. @default false */
   disabled: boolean;
   readonly form: HTMLFormElement | null;
   readonly validity: ValidityState;
@@ -2485,7 +2485,7 @@ export declare class ArcSelect extends LitElement {
   error: string;
   /** Controls the select trigger size. @default 'md' */
   size: 'sm' | 'md' | 'lg';
-  /** Controls whether the dropdown is visible. Set programmatically to open or close the dropdown. Automatically set to `false` when an option is selected or the user clicks outside. Held at `false` while `disabled`. @default false */
+  /** Controls whether the dropdown is visible. Set programmatically to open or close the dropdown. Resets to `false` when an option is selected or the user clicks outside. Held at `false` while `disabled`. @default false */
   open: boolean;
   readonly form: HTMLFormElement | null;
   readonly validity: ValidityState;
@@ -2560,7 +2560,7 @@ export declare class ArcSidebar extends LitElement {
   position: 'left' | 'right';
   /** When true, collapses the sidebar away entirely: width 0 with its contents clipped, which is the right behaviour for a rail that slides out of the way but is not an icon-only mode. For a persistent icon rail (the VS Code activity-bar shape), use `arc-rail`, which is a different component with its own labels and tooltips. @default false */
   collapsed: boolean;
-  /** Enables an accent glow effect on the active sidebar link for enhanced visual emphasis. @default false */
+  /** Adds an accent glow to the active sidebar link. @default false */
   glow: boolean;
 }
 
@@ -2614,7 +2614,7 @@ export declare class ArcSignaturePad extends LitElement {
   name: string;
   /** Label text displayed above the pad in the label typography role. Also feeds the canvas's accessible name. @default '' */
   label: string;
-  /** Disables interaction, reducing opacity and blocking pointer events. The pad leaves the tab order. @default false */
+  /** Disables interaction, blocks pointer events, reduces opacity to 50%, and removes the pad from the tab order. @default false */
   disabled: boolean;
   /** Pen color as any CSS color, including a `var()` expression, resolved against the canvas at stroke time. Attribute: `pen-color`. Defaults to the resolved value of `--text-primary`. @default '' */
   penColor: string;
@@ -2678,7 +2678,7 @@ export declare class ArcSlider extends LitElement {
   step: number;
   /** @default '' */
   name: string;
-  /** Disables interaction, reducing opacity to 40% and blocking pointer events. @default false */
+  /** Disables interaction, blocks pointer events, and reduces opacity to 50%. @default false */
   disabled: boolean;
   /** Label text displayed above the slider with the current value shown on the right. @default '' */
   label: string;
@@ -2704,7 +2704,7 @@ export declare class ArcSlider extends LitElement {
  * Events: arc-change
  */
 export declare class ArcSortableList extends LitElement {
-  /** Disables all interaction, reducing opacity to 40% and blocking pointer events. @default false */
+  /** Disables interaction, blocks pointer events, and reduces opacity to 50%. @default false */
   disabled: boolean;
 }
 
@@ -2749,9 +2749,9 @@ export declare class ArcSplitPane extends LitElement {
   orientation: 'horizontal' | 'vertical';
   /** The proportion of space allocated to the primary pane, clamped to `minRatio`..`maxRatio` on every path, including assignment from script. From 0 to 1. A value of 0.4 gives the primary pane 40% of the available width (or height in vertical mode). @default 0.5 */
   ratio: number;
-  /** Minimum allowed ratio. The divider cannot be dragged below this value, preventing the primary pane from collapsing. @default 0.15 */
+  /** Lower bound for the divider so the primary pane cannot collapse. @default 0.15 */
   minRatio: number;
-  /** Maximum allowed ratio. The divider cannot be dragged above this value, preventing the secondary pane from collapsing. @default 0.85 */
+  /** Upper bound for the divider so the secondary pane cannot collapse. @default 0.85 */
   maxRatio: number;
 }
 
@@ -2898,7 +2898,7 @@ export declare class ArcTabs extends LitElement {
   align: 'start' | 'center' | 'end';
   /** Visual style of the tabs. Options: 'underline', 'pills'. @default 'underline' */
   variant: 'underline' | 'pills';
-  /** Layout direction of the tab list. Use 'vertical' to place tabs in a sidebar column with the panel to the right. Arrow-key navigation automatically switches to up/down in vertical mode. @default 'horizontal' */
+  /** Layout direction of the tab list. Use 'vertical' to place tabs in a sidebar column with the panel to the right. Arrow-key navigation switches to Up/Down in vertical mode. @default 'horizontal' */
   orientation: 'horizontal' | 'vertical';
 }
 
@@ -2915,7 +2915,7 @@ export declare class ArcTag extends LitElement {
   size: 'sm' | 'md' | 'lg';
   /** When true, shows a close button that fires `arc-remove` when clicked. @default false */
   removable: boolean;
-  /** Disables the tag, reducing opacity to 40% and blocking pointer events including the remove button. @default false */
+  /** Disables the tag (including the remove button), blocks pointer events, and reduces opacity to 50%. @default false */
   disabled: boolean;
 }
 
@@ -2932,7 +2932,7 @@ export declare class ArcTagInput extends LitElement {
   placeholder: string;
   /** Form field name. Each tag is submitted as its own FormData entry under this name. @default '' */
   name: string;
-  /** Disables the control, preventing interaction and reducing opacity to 50%. @default false */
+  /** Disables interaction and reduces opacity to 50%. @default false */
   disabled: boolean;
   /** Error message shown below the field; also applies error styling to the border. @default '' */
   error: string;
@@ -2968,7 +2968,7 @@ export declare class ArcTagInput extends LitElement {
 export declare class ArcTerminal extends LitElement {
   /** Prompt glyph rendered before each command line. @default '$' */
   prompt: string;
-  /** Text centered in the window chrome bar. Empty hides it, leaving only the orbs. @default '' */
+  /** Text centered in the window chrome bar. When empty, only the window orbs render. @default '' */
   title: string;
   /** Milliseconds per character when typing command lines. @default 50 */
   speed: number;
@@ -3005,11 +3005,11 @@ export declare class ArcTextarea extends LitElement {
   name: string;
   /** Hint text displayed inside the field when it is empty. Use it to show example input, never as a substitute for the label. @default '' */
   placeholder: string;
-  /** Visible label rendered above the textarea in uppercase. Automatically linked to the field via `aria-labelledby`, ensuring screen readers announce it correctly. @default '' */
+  /** Visible label rendered above the textarea in uppercase. Linked to the field via `aria-labelledby` for screen readers. @default '' */
   label: string;
   /** The number of visible text rows that set the initial height of the textarea. Does not limit content length; the user can scroll or resize beyond this height. @default 4 */
   rows: number;
-  /** Prevents user interaction and applies a muted visual treatment at 40% opacity. The field value is excluded from form submission when disabled. @default false */
+  /** Prevents user interaction and applies a muted visual treatment at 50% opacity. The field value is excluded from form submission when disabled. @default false */
   disabled: boolean;
   /** Error message string. When non-empty, the textarea border turns red and the message is displayed below the field with `role="alert"` for screen reader announcement. @default '' */
   error: string;
@@ -3021,7 +3021,7 @@ export declare class ArcTextarea extends LitElement {
   readonly: boolean;
   /** Controls the textarea size. Options: 'sm', 'md', 'lg'. @default 'md' */
   size: 'sm' | 'md' | 'lg';
-  /** Automatically grows the textarea height to fit its content. Disables manual resize when enabled. @default false */
+  /** Grows the textarea height to fit its content. Disables manual resize when enabled. @default false */
   autoResize: boolean;
   readonly form: HTMLFormElement | null;
   readonly validity: ValidityState;
@@ -3043,7 +3043,7 @@ export declare class ArcTextarea extends LitElement {
 export declare class ArcThemeToggle extends LitElement {
   /** The current theme mode. Synced in both directions: changing it (by click, by key, or by assigning the property) writes the document root's `data-theme` and localStorage, and a change to that attribute from anywhere else is adopted back, so every toggle on the page agrees. @default 'auto' */
   theme: 'dark' | 'light' | 'auto';
-  /** Prevents cycling and reduces opacity to 40%. @default false */
+  /** Prevents cycling and reduces opacity to 50%. @default false */
   disabled: boolean;
   /** Renders the button as a compact square without the theme name label, matching an icon-only arc-icon-button of the same size. Attribute name is `icon-only`. @default false */
   iconOnly: boolean;
@@ -3078,7 +3078,7 @@ export declare class ArcTimePicker extends LitElement {
   max: string;
   /** Placeholder text displayed in the input when no time is selected. @default 'Select time' */
   placeholder: string;
-  /** Disables the time picker, reducing opacity and preventing the dropdown from opening. @default false */
+  /** Disables the time picker, dims it to 50% opacity, and keeps the dropdown closed. @default false */
   disabled: boolean;
   /** Label text rendered above the input in uppercase accent font styling. @default '' */
   label: string;
@@ -3191,13 +3191,13 @@ export declare class ArcToggle extends LitElement {
 export declare class ArcToolbar extends LitElement {
   /** Accessible name for the toolbar landmark (`aria-label`). Defaults to `"Toolbar"`. @default '' */
   label: string;
-  /** When set, the toolbar uses position: sticky with top: 0 and z-index: 50, keeping it visible as the user scrolls through content below. @default false */
+  /** Applies `position: sticky; top: 0; z-index: 50` so the toolbar stays pinned while scrolling. @default false */
   sticky: boolean;
   /** Controls the toolbar height. `md`, the default, is 48px for primary toolbars; `sm` is 36px for secondary or nested toolbars; `lg` is 60px. @default 'md' */
   size: 'sm' | 'md' | 'lg';
   /** Renders a subtle bottom border (--border-subtle) to visually separate the toolbar from the content below. Enabled by default. @default true */
   border: boolean;
-  /** Enables responsive overflow collapse. A ResizeObserver measures available width; slotted items that do not fit are collapsed (hidden via the reversible hidden attribute) from the end of the item list, and a "More" trigger opens a menu of proxy items that re-dispatch clicks to the hidden originals. Note: because slotted nodes cannot be moved into the overflow panel, complex custom content is represented in the menu only by its text label (or the label attribute on arc-button / arc-icon-button). @default false */
+  /** Enables responsive overflow collapse. A ResizeObserver measures available width; slotted items that do not fit are collapsed (hidden via the reversible hidden attribute) from the end of the item list, and a "More" trigger opens a menu of proxy items that re-dispatch clicks to the hidden originals. Because slotted nodes cannot be moved into the overflow panel, complex custom content is represented in the menu only by its text label (or the label attribute on arc-button / arc-icon-button). @default false */
   overflow: boolean;
 }
 
@@ -3232,7 +3232,7 @@ export declare class ArcTopBar extends LitElement {
   scrolled: boolean;
   /** Renders the bar with no background, blur or border until the page is scrolled, so a hero shows through it. Requires `fixed`. Suits marketing pages whose first screen is one composed image; leave it off in an application layout, where the bar should be a fixed edge among the other panels rather than something that appears and disappears. @default false */
   immersive: boolean;
-  /** When true, the bar uses position: fixed so it stays at the top of the viewport while content scrolls underneath. Automatically applied when TopBar is placed inside an AppShell. Be sure to add matching top padding to the content below to prevent overlap. @default false */
+  /** When true, the bar uses position: fixed so it stays at the top of the viewport while content scrolls underneath. Applied by `arc-app-shell` when slotted into `topbar`. Be sure to add matching top padding to the content below to prevent overlap. @default false */
   fixed: boolean;
   /** Reflects whether the mobile hamburger menu is open. Toggling this value updates the aria-expanded attribute on the menu button. Typically managed by AppShell in response to the arc-sidebar-toggle event rather than set directly. @default false */
   menuOpen: boolean;
@@ -3249,7 +3249,7 @@ export declare class ArcTopBar extends LitElement {
 export declare class ArcTransferList extends LitElement {
   /** Form field name. When set, the component submits one form entry per selected value. @default '' */
   name: string;
-  /** Disables the whole control, preventing interaction and reducing opacity. @default false */
+  /** Disables interaction and dims the control. @default false */
   disabled: boolean;
   /** Heading for the left (available) pane. Attribute: `source-label`. @default 'Available' */
   sourceLabel: string;
@@ -3318,7 +3318,7 @@ export declare class ArcTreeSelect extends LitElement {
   expandedValues: string[];
   /** Controls the trigger size. @default 'md' */
   size: 'sm' | 'md' | 'lg';
-  /** Controls whether the tree panel is visible. Automatically set to false when a leaf is selected, Escape is pressed, or the user clicks outside. Held at `false` while `disabled`. @default false */
+  /** Controls whether the tree panel is visible. Resets to `false` when a leaf is selected, Escape is pressed, or the user clicks outside. Held at `false` while `disabled`. @default false */
   open: boolean;
   readonly form: HTMLFormElement | null;
   readonly validity: ValidityState;

@@ -20,7 +20,7 @@
 
 ARC UI is a set of [Lit](https://lit.dev) Web Components. **Prism**, our generator, produces native packages for React, Vue, Svelte, Angular, Solid, Preact and plain HTML from that one source, so every framework gets the same elements and the same tokens. Changing framework means changing the import path.
 
-It's built AI-first: Claude writes most of the code, and the tests and CI decide what ships. Before anything ships it has to pass over 5,196 browser tests, 214 SSR fuzz/entry tests, 25 Node runtime and security tests, 44 contract checks, and Prism's own suite, and CI mounts every wrapper package in a real browser on every run. Styling is CSS custom properties throughout — dark, light, auto, and density modes work identically across Web Components, all six framework packages, and the zero-JS HTML package.
+It's built AI-first: Claude writes most of the code, and the tests and CI decide what ships. Before anything ships it has to pass 5,369 browser tests, 215 SSR fuzz and entry tests, 28 Node runtime and security tests, 44 contract checks, and Prism's own suite, and CI mounts every wrapper package in a real browser on every run. Styling uses CSS custom properties throughout: dark, light, auto, and density modes work identically across Web Components, all six framework packages, and the zero-JS HTML package.
 
 Lit is a peer dependency. The package depends on `@lit-labs/ssr-client` and `qrcode-generator`, and takes `shiki` and `@shikijs/langs` (for Code Block) and `@lit-labs/ssr` (for server rendering) as optional peers.
 
@@ -176,13 +176,13 @@ Backgrounds, text, borders, accents, spacing (xs–4xl), type scale, shadows, ra
 
 Prism reads the Lit source (properties, styles, slots, events and CSS parts) and generates wrappers for each target:
 
-- **React**: `@lit/react` `createComponent` wrappers with TypeScript types
-- **Vue 3**: Single-file components with prop definitions
-- **Svelte 5**: Native Svelte components
-- **Angular**: Standalone components whose selectors are the `arc-*` tags; form controls implement `ControlValueAccessor`, so `formControlName` and `ngModel` work
-- **Solid**: Solid component wrappers
-- **Preact**: Preact-compatible components
-- **HTML/CSS**: Standalone CSS extracted from Shadow DOM + plain HTML examples
+- React: `@lit/react` `createComponent` wrappers with TypeScript declarations
+- Vue 3: single-file components with typed props and emits
+- Svelte 5: native runes components
+- Angular: standalone components whose selectors are the `arc-*` tags; form controls implement `ControlValueAccessor`, so `formControlName` and `ngModel` work
+- Solid: typed JSX wrappers targeting Solid 2
+- Preact: typed JSX wrappers with ref forwarding
+- HTML/CSS: standalone CSS extracted from Shadow DOM plus plain HTML examples
 
 To regenerate everything:
 

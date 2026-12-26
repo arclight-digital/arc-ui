@@ -24,7 +24,7 @@ import { DeclaredPropsMixin, flag, oneOf, list, int } from '../shared/props.js';
  * @prop {string} label - Label text rendered above the input in uppercase accent font styling.
  * @prop {string} name - Form field name used when the interval value is submitted with a form.
  * @prop {boolean} required - Marks the control invalid (valueMissing) until a complete range is selected.
- * @prop {boolean} disabled - Disables the picker, reducing opacity and preventing the popup from opening.
+ * @prop {boolean} disabled - Disables the picker, dims it to 50% opacity, and keeps the popup closed.
  * @prop {boolean} open - Whether the calendar dropdown is visible. Reflected so it can be opened programmatically or styled from CSS. Held at `false` while `disabled`.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the field padding.
  * @fires {CustomEvent<{ value: string, start: string, end: string }>} arc-change - Fired when a complete range is committed (second day clicked or preset applied). `detail.value` is the ISO 8601 interval string, the same shape as the `value` property; `start` and `end` carry the two ends separately.

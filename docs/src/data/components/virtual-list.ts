@@ -25,7 +25,7 @@ Working with the element directly, you can also drive it yourself. It renders an
     'All rows share one height, `item-height` (40px by default)',
     '`overscan` (5 by default) sets how many extra rows render above and below the window, to cover fast scrolling',
     'Optional `keyFn` stabilizes row identity across scrolls and mutations',
-    'Scales virtual scroll space safely under a 10M px browser spacer cap for massive datasets and recalculates automatically via `ResizeObserver`',
+    'Caps the spacer at 10M px and scales scroll offsets linearly above that limit, and recalculates the visible window on resize via `ResizeObserver`',
     'Exposes `role="list"` / `role="listitem"` with `aria-setsize` and `aria-posinset` so screen readers know the true position in the full array',
   ],
 

@@ -6,9 +6,7 @@ import { isOptionDisabled } from '../shared/option.js';
 import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
 
 /**
- * Single-select option group with arrow-key navigation and ARIA radiogroup semantics. Ideal for
- * pricing tiers, settings panels, and any context where exactly one choice must be made from a
- * visible set of options.
+ * Single-select option group with arrow-key navigation and ARIA radiogroup semantics.
  *
  * @tag arc-radio-group
  * @status stable

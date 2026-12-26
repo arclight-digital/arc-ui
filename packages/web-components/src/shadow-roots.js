@@ -48,8 +48,9 @@ export function attachShadowRoots(root) {
       continue;
     }
     // Move the already-parsed template fragment directly rather than
-    // round-tripping through setHTMLUnsafe (works on older browsers and under
-    // Trusted Types CSP), then recurse so nested declarative shadow roots are
+    // round-tripping through setHTMLUnsafe (works without setHTMLUnsafe in
+    // Chrome <124, Firefox <123, and Safari <17.4, and under Trusted Types CSP),
+    // then recurse so nested declarative shadow roots are attached and counted.
     // attached and counted too.
     shadow.append(template.content);
     template.remove();

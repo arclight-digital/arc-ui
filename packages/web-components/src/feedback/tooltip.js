@@ -8,8 +8,7 @@ import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
 
 /**
- * Contextual hint that appears on hover or focus, providing supplementary information without
- * cluttering the UI. Supports four placement positions and a configurable show delay.
+ * Contextual hover and focus hint with four placement positions and a configurable show delay.
  *
  * @tag arc-tooltip
  * @status stable

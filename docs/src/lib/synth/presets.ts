@@ -3,7 +3,7 @@
  *
  * A blank tool asks the user to have an opinion before it shows them anything.
  * Each preset is a *partial* override applied over the shipped defaults, for
- * the same reason the export is partial: it demonstrates how few tokens a
+ * the same reason the export is partial: it shows how few tokens a
  * recognisable theme actually takes.
  */
 import { defaultState, toHex, type CornerShape, type SynthState, type ThemeMode } from './schema';

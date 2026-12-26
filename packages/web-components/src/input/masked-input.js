@@ -103,7 +103,7 @@ function caretForRaw(mask, formattedLength, rawIndex) {
  * @prop {string} mask - The mask pattern. `#` accepts a digit, `A` an uppercase letter (lowercase input is uppercased), `a` any letter, `*` a letter or digit; every other character is a literal typed for the user. Examples: `##/##/####`, `#### #### #### ####`, `AAA-###`.
  * @prop {string} value - The RAW accepted characters only, with no mask literals: `12042026`, never `12/04/2026`. The formatted string is presentation; read it from `formattedValue`. Programmatic values are conformed against the mask, so setting a formatted string keeps only the characters the mask accepts.
  * @prop {string} placeholderChar - Character rendered in unfilled positions of the in-field hint once typing starts (for example `12/__/____`). Before any input, the native placeholder shows the full mask shape. Defaults to `_`.
- * @prop {string} label - Visible label rendered above the field. Automatically associated with the field via a generated id, ensuring screen readers announce it correctly.
+ * @prop {string} label - Visible label rendered above the field. Associated with the field via a generated `id` for screen readers.
  * @prop {string} name - The `name` attribute sent with form data on submission. The submitted value is the RAW value, without mask literals.
  * @prop {boolean} disabled - Prevents user interaction and applies a muted visual treatment. The field value is excluded from form submission when disabled.
  * @prop {boolean} required - Marks the field as required. An empty field fails validation with valueMissing; a partially filled one fails with an "Incomplete value" pattern error.

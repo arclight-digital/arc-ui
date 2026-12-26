@@ -26,7 +26,7 @@ import { DeclaredPropsMixin, flag } from '../shared/props.js';
  *
  * @tag arc-app-shell
  * @status stable
- * @prop {boolean} sidebarOpen - Controls whether the sidebar is visible on mobile viewports (below 768 px). On desktop the sidebar is always shown regardless of this attribute. Toggle it from a hamburger button in your TopBar to give mobile users access to navigation.
+ * @prop {boolean} sidebarOpen - Controls whether the sidebar is visible below `breakpoint` (default 900px, matching `breakpoints.navCollapse`). On wider viewports the sidebar is always shown regardless of this attribute. Toggle it from a hamburger button in your TopBar to give narrow-viewport users access to navigation.
  * @prop {boolean} embedded - Fills the container instead of the viewport. The shell takes the height you give it (`height: 100%` of a bounded parent, or any length), its content area becomes the scroll context rather than the page, and the sidebar rail is stretched by the body rather than sized from the screen, since a sticky rail has nothing to stick against once the page is not what scrolls. Use it for a shell inside a card, a dashboard cell, a split pane, or a documentation preview; leave it off for the full-page layout, which is what the component is for.
  * @prop {number} breakpoint - Viewport width in pixels at which the layout switches between mobile and desktop modes.
  * @fires {CustomEvent<{ value: boolean }>} arc-sidebar-toggle - Fired when the shell itself opens or closes the mobile sidebar: on a backdrop click, on Escape, on navigation, or when the viewport widens past the breakpoint and the drawer stops existing. Listened to by arc-top-bar so its hamburger stays in step, and by any wrapper binding `sidebarOpen`. Not fired for a toggle the shell merely received, so the two cannot echo each other.
@@ -253,7 +253,7 @@ export class ArcAppShell extends DeclaredPropsMixin(LitElement) {
       }
 
       /* Override arc-sidebar's own sticky/height; the shell wrapper handles it.
-         Exempt [collapsed] so <arc-sidebar collapsed> still collapses cleanly. */
+         Exempt [collapsed] so <arc-sidebar collapsed> still collapses to zero width. */
       ::slotted(arc-sidebar:not([collapsed])) {
         position: static !important;
         height: auto !important;

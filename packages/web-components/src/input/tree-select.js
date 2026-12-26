@@ -23,7 +23,7 @@ import { DeclaredPropsMixin, flag, oneOf, list } from '../shared/props.js';
  * @prop {string} name - Form field name submitted with the selected leaf value via ElementInternals.
  * @prop {boolean} disabled - When true, the trigger becomes non-interactive: it cannot be opened, focused, or clicked, and renders with reduced opacity.
  * @prop {string} error - Error message displayed below the trigger. When set, the trigger border turns red.
- * @prop {boolean} open - Controls whether the tree panel is visible. Automatically set to false when a leaf is selected, Escape is pressed, or the user clicks outside. Held at `false` while `disabled`.
+ * @prop {boolean} open - Controls whether the tree panel is visible. Resets to `false` when a leaf is selected, Escape is pressed, or the user clicks outside. Held at `false` while `disabled`.
  * @fires {CustomEvent<{ value: string, label: string, path: string[] }>} arc-change - Fired when a leaf is selected. `detail.value` is the leaf value, `detail.label` its label, and `detail.path` the array of ancestor group values from root to parent.
  * @slot none
  * @csspart base - The root element.

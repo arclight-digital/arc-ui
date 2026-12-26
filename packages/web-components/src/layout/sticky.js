@@ -115,7 +115,7 @@ export class ArcSticky extends DeclaredPropsMixin(LitElement) {
     this._observer = new IntersectionObserver(
       ([entry]) => {
         // Only stuck when the sentinel exits past the *top* edge of the scroll
-        // root — never when it sits below the fold before scrolling into view.
+        // root, never when it sits below the fold before scrolling into view.
         const rootTop = entry.rootBounds?.top ?? 0;
         const isStuck = !entry.isIntersecting && entry.boundingClientRect.top < rootTop;
         if (this.stuck !== isStuck) {

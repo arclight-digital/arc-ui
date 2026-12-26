@@ -12,7 +12,7 @@ import { css } from 'lit';
  */
 export const hostTokens = css`
     /* Generated from shared/tokens.js by scripts/generate/host-tokens.js. */
-    /* Shadow-local compositions only — all public tokens inherit natively from :root. */
+    /* Shadow-local compositions only; all public tokens inherit natively from :root. */
 
     /* Font role compositions: re-evaluate inherited --font-*-family / --font-*-fallback slots. */
     --font-body: var(--font-body-family, 'Isophase Sans'), var(--font-body-fallback, system-ui, sans-serif);

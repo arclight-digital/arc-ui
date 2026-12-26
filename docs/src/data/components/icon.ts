@@ -13,7 +13,7 @@ export const icon: ComponentDef = {
 
 Each of the 3,400+ icons is its own module (Lucide icons average 500 bytes and Phosphor icons 660), and \`<arc-icon name="star">\` fetches only \`star.js\`. Importing \`arc-icon\` brings no icon library with it, only the eleven built-in glyphs ARC UI's own controls draw (close, chevrons, overflow, edit, play, pause, plus and minus).
 
-The icons ship separately in \`@arclux/arc-ui-icons\`. It has two libraries: **Phosphor Icons** (phosphoricons.com), 1,512 glyphs drawn as filled paths, and **Lucide** (lucide.dev), a community fork of Feather Icons with 1,896 stroke-based glyphs. Click any icon in the browser below to copy its name.
+The icons ship separately in \`@arclux/arc-ui-icons\`. It has two libraries: Phosphor Icons (phosphoricons.com), 1,512 glyphs drawn as filled paths, and Lucide (lucide.dev), a community fork of Feather Icons with 1,896 stroke-based glyphs. Click any icon in the browser below to copy its name.
 
 Install it and import a pack. One line registers it, and if nothing else has been selected it becomes the active library, so \`<arc-icon name="star">\` works on the next line:
 

@@ -70,7 +70,7 @@ The \`centered\` variant puts one card in the middle of the viewport, for sign-i
   <div slot="logo" style="font-size: 22px; font-weight: 700;">ARC UI</div>
 
   <div style="display: flex; flex-direction: column; gap: 16px;">
-    <h2 style="margin: 0;">Sign In</h2>
+    <h2 style="margin: 0;">Sign in</h2>
     <p style="margin: 0; color: var(--text-muted); font-size: 14px;">Enter your credentials to continue</p>
     <arc-input label="Email" type="email" placeholder="you@example.com"></arc-input>
     <arc-input label="Password" type="password" placeholder="••••••••"></arc-input>
@@ -78,13 +78,13 @@ The \`centered\` variant puts one card in the middle of the viewport, for sign-i
       <arc-toggle size="sm" label="Remember me"></arc-toggle>
       <arc-link href="#">Forgot password?</arc-link>
     </div>
-    <arc-button variant="primary" style="width: 100%;">Sign In</arc-button>
+    <arc-button variant="primary" style="width: 100%;">Sign in</arc-button>
   </div>
 
   <div slot="footer">Don't have an account? <arc-link href="#">Sign up</arc-link></div>
   <div slot="aside" style="padding: 40px; text-align: center;">
-    <h3>Secure by default</h3>
-    <p style="color: var(--text-muted);">Enterprise-grade encryption on every layer.</p>
+    <h3>Welcome back</h3>
+    <p style="color: var(--text-muted);">Sign in to see your projects and recent activity.</p>
   </div>
 </arc-auth-shell>`,
     },
@@ -99,7 +99,7 @@ export function SignInPage() {
       <div slot="logo" style={{ fontSize: 22, fontWeight: 700 }}>ARC UI</div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <h2 style={{ margin: 0 }}>Sign In</h2>
+        <h2 style={{ margin: 0 }}>Sign in</h2>
         <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 14 }}>
           Enter your credentials to continue
         </p>
@@ -109,13 +109,13 @@ export function SignInPage() {
           <Toggle size="sm" label="Remember me" />
           <Link href="#">Forgot password?</Link>
         </div>
-        <Button variant="primary" style={{ width: '100%' }}>Sign In</Button>
+        <Button variant="primary" style={{ width: '100%' }}>Sign in</Button>
       </div>
 
       <div slot="footer">Don't have an account? <Link href="#">Sign up</Link></div>
       <div slot="aside" style={{ padding: 40, textAlign: 'center' }}>
-        <h3>Secure by default</h3>
-        <p style={{ color: 'var(--text-muted)' }}>Enterprise-grade encryption on every layer.</p>
+        <h3>Welcome back</h3>
+        <p style={{ color: 'var(--text-muted)' }}>Sign in to see your projects and recent activity.</p>
       </div>
     </AuthShell>
   );
@@ -133,7 +133,7 @@ import { AuthShell, Input, Button, Toggle, Link } from '@arclux/arc-ui-vue';
     <div slot="logo" style="font-size: 22px; font-weight: 700;">ARC UI</div>
 
     <div style="display: flex; flex-direction: column; gap: 16px;">
-      <h2 style="margin: 0;">Sign In</h2>
+      <h2 style="margin: 0;">Sign in</h2>
       <p style="margin: 0; color: var(--text-muted); font-size: 14px;">
         Enter your credentials to continue
       </p>
@@ -143,13 +143,13 @@ import { AuthShell, Input, Button, Toggle, Link } from '@arclux/arc-ui-vue';
         <Toggle size="sm" label="Remember me" />
         <Link href="#">Forgot password?</Link>
       </div>
-      <Button variant="primary" style="width: 100%;">Sign In</Button>
+      <Button variant="primary" style="width: 100%;">Sign in</Button>
     </div>
 
     <div slot="footer">Don't have an account? <Link href="#">Sign up</Link></div>
     <div slot="aside" style="padding: 40px; text-align: center;">
-      <h3>Secure by default</h3>
-      <p style="color: var(--text-muted);">Enterprise-grade encryption on every layer.</p>
+      <h3>Welcome back</h3>
+      <p style="color: var(--text-muted);">Sign in to see your projects and recent activity.</p>
     </div>
   </AuthShell>
 </template>`,
@@ -165,7 +165,7 @@ import { AuthShell, Input, Button, Toggle, Link } from '@arclux/arc-ui-vue';
   <div slot="logo" style="font-size: 22px; font-weight: 700;">ARC UI</div>
 
   <div style="display: flex; flex-direction: column; gap: 16px;">
-    <h2 style="margin: 0;">Sign In</h2>
+    <h2 style="margin: 0;">Sign in</h2>
     <p style="margin: 0; color: var(--text-muted); font-size: 14px;">
       Enter your credentials to continue
     </p>
@@ -175,13 +175,13 @@ import { AuthShell, Input, Button, Toggle, Link } from '@arclux/arc-ui-vue';
       <Toggle size="sm" label="Remember me" />
       <Link href="#">Forgot password?</Link>
     </div>
-    <Button variant="primary" style="width: 100%;">Sign In</Button>
+    <Button variant="primary" style="width: 100%;">Sign in</Button>
   </div>
 
   <div slot="footer">Don't have an account? <Link href="#">Sign up</Link></div>
   <div slot="aside" style="padding: 40px; text-align: center;">
-    <h3>Secure by default</h3>
-    <p style="color: var(--text-muted);">Enterprise-grade encryption on every layer.</p>
+    <h3>Welcome back</h3>
+    <p style="color: var(--text-muted);">Sign in to see your projects and recent activity.</p>
   </div>
 </AuthShell>`,
     },
@@ -198,7 +198,7 @@ import { AuthShell, Input, Button, Toggle, Link } from '@arclux/arc-ui-angular';
       <div slot="logo" style="font-size: 22px; font-weight: 700;">ARC UI</div>
 
       <div style="display: flex; flex-direction: column; gap: 16px;">
-        <h2 style="margin: 0;">Sign In</h2>
+        <h2 style="margin: 0;">Sign in</h2>
         <p style="margin: 0; color: var(--text-muted); font-size: 14px;">
           Enter your credentials to continue
         </p>
@@ -208,13 +208,13 @@ import { AuthShell, Input, Button, Toggle, Link } from '@arclux/arc-ui-angular';
           <arc-toggle size="sm" label="Remember me"></arc-toggle>
           <arc-link href="#">Forgot password?</arc-link>
         </div>
-        <arc-button variant="primary" style="width: 100%;">Sign In</arc-button>
+        <arc-button variant="primary" style="width: 100%;">Sign in</arc-button>
       </div>
 
       <div slot="footer">Don't have an account? <arc-link href="#">Sign up</arc-link></div>
       <div slot="aside" style="padding: 40px; text-align: center;">
-        <h3>Secure by default</h3>
-        <p style="color: var(--text-muted);">Enterprise-grade encryption on every layer.</p>
+        <h3>Welcome back</h3>
+        <p style="color: var(--text-muted);">Sign in to see your projects and recent activity.</p>
       </div>
     </arc-auth-shell>
   \`,
@@ -232,7 +232,7 @@ export function SignInPage() {
       <div slot="logo" style={{ 'font-size': '22px', 'font-weight': '700' }}>ARC UI</div>
 
       <div style={{ display: 'flex', 'flex-direction': 'column', gap: '16px' }}>
-        <h2 style={{ margin: '0' }}>Sign In</h2>
+        <h2 style={{ margin: '0' }}>Sign in</h2>
         <p style={{ margin: '0', color: 'var(--text-muted)', 'font-size': '14px' }}>
           Enter your credentials to continue
         </p>
@@ -242,13 +242,13 @@ export function SignInPage() {
           <Toggle size="sm" label="Remember me" />
           <Link href="#">Forgot password?</Link>
         </div>
-        <Button variant="primary" style={{ width: '100%' }}>Sign In</Button>
+        <Button variant="primary" style={{ width: '100%' }}>Sign in</Button>
       </div>
 
       <div slot="footer">Don't have an account? <Link href="#">Sign up</Link></div>
       <div slot="aside" style={{ padding: '40px', 'text-align': 'center' }}>
-        <h3>Secure by default</h3>
-        <p style={{ color: 'var(--text-muted)' }}>Enterprise-grade encryption on every layer.</p>
+        <h3>Welcome back</h3>
+        <p style={{ color: 'var(--text-muted)' }}>Sign in to see your projects and recent activity.</p>
       </div>
     </AuthShell>
   );
@@ -265,7 +265,7 @@ export function SignInPage() {
       <div slot="logo" style={{ fontSize: 22, fontWeight: 700 }}>ARC UI</div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <h2 style={{ margin: 0 }}>Sign In</h2>
+        <h2 style={{ margin: 0 }}>Sign in</h2>
         <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 14 }}>
           Enter your credentials to continue
         </p>
@@ -275,13 +275,13 @@ export function SignInPage() {
           <Toggle size="sm" label="Remember me" />
           <Link href="#">Forgot password?</Link>
         </div>
-        <Button variant="primary" style={{ width: '100%' }}>Sign In</Button>
+        <Button variant="primary" style={{ width: '100%' }}>Sign in</Button>
       </div>
 
       <div slot="footer">Don't have an account? <Link href="#">Sign up</Link></div>
       <div slot="aside" style={{ padding: 40, textAlign: 'center' }}>
-        <h3>Secure by default</h3>
-        <p style={{ color: 'var(--text-muted)' }}>Enterprise-grade encryption on every layer.</p>
+        <h3>Welcome back</h3>
+        <p style={{ color: 'var(--text-muted)' }}>Sign in to see your projects and recent activity.</p>
       </div>
     </AuthShell>
   );

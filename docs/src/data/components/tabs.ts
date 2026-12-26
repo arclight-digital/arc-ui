@@ -15,7 +15,7 @@ The component follows the WAI-ARIA Tabs pattern. Each button has \`role="tab"\` 
 Switching tabs moves one indicator between them: the underline in the default variant, the ground behind the selection in \`pills\` and in vertical bars. The incoming panel rises into place. Both animations are CSS and stop under \`prefers-reduced-motion\`. When there are more tabs than the bar can show, it scrolls the selected tab into view without scrolling the page. Inactive panels are hidden with \`display: none\`, so they're also out of the accessibility tree.`,
 
   features: [
-    'With `orientation="vertical"`, the up and down arrows replace left and right; horizontal arrow keys mirror automatically under `dir="rtl"`',
+    'With `orientation="vertical"`, the up and down arrows replace left and right; horizontal arrow keys mirror under `dir="rtl"`',
     'A disabled tab stays visible, but the arrow keys skip it and clicking does nothing (roving tabindex falls back to the first enabled tab if the selected tab is disabled)',
     '`label` sets the accessible name (`aria-label`) on the `role="tablist"`',
     '`selected` sets the active tab by zero-based index',
@@ -51,10 +51,10 @@ Switching tabs moves one indicator between them: the underline in the default va
     ARC UI is a framework-agnostic component library built on web standards.
   </arc-tab>
   <arc-tab label="Features">
-    Keyboard navigation, ARIA roles, smooth transitions, and lazy rendering.
+    The arrow keys move between tabs. Home and End jump to the first and last tab.
   </arc-tab>
   <arc-tab label="Changelog">
-    v2.4.0 — Disabled tab support and improved focus-visible ring styling.
+    v2.4.0: disabled tab support and updated focus-visible ring styles.
   </arc-tab>
 </arc-tabs>`,
     },
@@ -70,10 +70,10 @@ export default function Example() {
         ARC UI is a framework-agnostic component library built on web standards.
       </Tab>
       <Tab label="Features">
-        Keyboard navigation, ARIA roles, smooth transitions, and lazy rendering.
+        The arrow keys move between tabs. Home and End jump to the first and last tab.
       </Tab>
       <Tab label="Changelog">
-        v2.4.0 — Disabled tab support and improved focus-visible ring styling.
+        v2.4.0: disabled tab support and updated focus-visible ring styles.
       </Tab>
     </Tabs>
   );
@@ -92,10 +92,10 @@ import { Tabs, Tab } from '@arclux/arc-ui-vue';
       ARC UI is a framework-agnostic component library built on web standards.
     </Tab>
     <Tab label="Features">
-      Keyboard navigation, ARIA roles, smooth transitions, and lazy rendering.
+      The arrow keys move between tabs. Home and End jump to the first and last tab.
     </Tab>
     <Tab label="Changelog">
-      v2.4.0 — Disabled tab support and improved focus-visible ring styling.
+      v2.4.0: disabled tab support and updated focus-visible ring styles.
     </Tab>
   </Tabs>
 </template>`,
@@ -112,10 +112,10 @@ import { Tabs, Tab } from '@arclux/arc-ui-vue';
     ARC UI is a framework-agnostic component library built on web standards.
   </Tab>
   <Tab label="Features">
-    Keyboard navigation, ARIA roles, smooth transitions, and lazy rendering.
+    The arrow keys move between tabs. Home and End jump to the first and last tab.
   </Tab>
   <Tab label="Changelog">
-    v2.4.0 — Disabled tab support and improved focus-visible ring styling.
+    v2.4.0: disabled tab support and updated focus-visible ring styles.
   </Tab>
 </Tabs>`,
     },
@@ -133,10 +133,10 @@ import { Tabs, Tab } from '@arclux/arc-ui-angular';
         ARC UI is a framework-agnostic component library built on web standards.
       </arc-tab>
       <arc-tab label="Features">
-        Keyboard navigation, ARIA roles, smooth transitions, and lazy rendering.
+        The arrow keys move between tabs. Home and End jump to the first and last tab.
       </arc-tab>
       <arc-tab label="Changelog">
-        v2.4.0 — Disabled tab support and improved focus-visible ring styling.
+        v2.4.0: disabled tab support and updated focus-visible ring styles.
       </arc-tab>
     </arc-tabs>
   \`,
@@ -155,10 +155,10 @@ export default function TabsDemo() {
         ARC UI is a framework-agnostic component library built on web standards.
       </Tab>
       <Tab label="Features">
-        Keyboard navigation, ARIA roles, smooth transitions, and lazy rendering.
+        The arrow keys move between tabs. Home and End jump to the first and last tab.
       </Tab>
       <Tab label="Changelog">
-        v2.4.0 — Disabled tab support and improved focus-visible ring styling.
+        v2.4.0: disabled tab support and updated focus-visible ring styles.
       </Tab>
     </Tabs>
   );
@@ -176,10 +176,10 @@ export default function TabsDemo() {
         ARC UI is a framework-agnostic component library built on web standards.
       </Tab>
       <Tab label="Features">
-        Keyboard navigation, ARIA roles, smooth transitions, and lazy rendering.
+        The arrow keys move between tabs. Home and End jump to the first and last tab.
       </Tab>
       <Tab label="Changelog">
-        v2.4.0 — Disabled tab support and improved focus-visible ring styling.
+        v2.4.0: disabled tab support and updated focus-visible ring styles.
       </Tab>
     </Tabs>
   );
@@ -193,10 +193,10 @@ export default function TabsDemo() {
     ARC UI is a framework-agnostic component library built on web standards.
   </arc-tab>
   <arc-tab label="Features">
-    Keyboard navigation, ARIA roles, smooth transitions, and lazy rendering.
+    The arrow keys move between tabs. Home and End jump to the first and last tab.
   </arc-tab>
   <arc-tab label="Changelog">
-    v2.4.0 — Disabled tab support and improved focus-visible ring styling.
+    v2.4.0: disabled tab support and updated focus-visible ring styles.
   </arc-tab>
 </arc-tabs>`,
     },

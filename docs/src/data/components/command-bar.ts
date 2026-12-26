@@ -9,7 +9,7 @@ export const commandBar: ComponentDef = {
   description:
     'Search input that stays visible in a top bar or toolbar. The border turns accent-colored with a glow ring on focus.',
 
-  overview: `CommandBar is a search field for a TopBar or toolbar. It renders an icon, a text input and a \`hint\` slot. It fires \`arc-input\` on every keystroke and \`arc-submit\` on Enter, both with \`{ value }\`. It doesn't render results: show them in a dropdown or popover, or send the submitted value to a results page.
+  overview: `CommandBar is a search field for a TopBar or toolbar. Inside, it renders an icon, a text input and a \`hint\` slot. Typing fires \`arc-input\` on every keystroke and Enter fires \`arc-submit\`, both with \`{ value }\`. Results aren't built in: show them in a dropdown or popover, or send the submitted value to a results page.
 
 Use it where people search all the time, as in an admin dashboard or a docs site. When search is occasional, use CommandPalette, a modal overlay you open on demand.`,
 

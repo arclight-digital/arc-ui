@@ -16,7 +16,7 @@ import { DeclaredPropsMixin, flag, oneOf, num } from '../shared/props.js';
  * @prop {number} high - Upper bound value of the selected range. Reflected as an attribute.
  * @prop {string} label - Label text displayed above the slider with the range values shown on the right.
  * @prop {boolean} showValues - Whether to display the numeric "low – high" readout in the header.
- * @prop {boolean} disabled - Disables interaction, reducing opacity and blocking pointer events.
+ * @prop {boolean} disabled - Disables interaction, blocks pointer events, and reduces opacity to 50%.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the track and thumbs.
  * @fires {CustomEvent<{ value: [number, number], low: number, high: number }>} arc-input - Fired continuously as the user drags either thumb. Detail contains the canonical `value` as `[low, high]`, plus `low` and `high` named separately. Use for real-time filtering or preview. Not fired when a key press leaves the range unchanged.
  * @fires {CustomEvent<{ value: [number, number], low: number, high: number }>} arc-change - Fired once when the user releases a thumb, indicating the final committed range. Detail contains the canonical `value` as `[low, high]`, plus `low` and `high` named separately. Use for persisting to a database or triggering an expensive operation. Not fired when a key press leaves the range unchanged.

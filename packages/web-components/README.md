@@ -109,8 +109,8 @@ attribute, and attribute-value completion (with hover docs) in plain HTML:
 }
 ```
 
-**JetBrains IDEs** (WebStorm, IntelliJ): no setup needed; the bundled
-`web-types.json` is picked up automatically.
+**JetBrains IDEs** (WebStorm, IntelliJ): no setup needed; the IDE reads the
+bundled `web-types.json` on its own.
 
 ### React 19 without the wrapper
 
@@ -124,7 +124,7 @@ opt into typed JSX for all `arc-*` tags by adding a reference in your project's
 ```
 
 (Or add `"node_modules/@arclux/arc-ui/types/react-jsx.d.ts"` to `"include"` in
-`tsconfig.json` — TypeScript's `compilerOptions.types` does not resolve scoped
+`tsconfig.json`; TypeScript's `compilerOptions.types` does not resolve scoped
 subpath exports.)
 
 `<arc-button variant="primry">` then fails to compile with

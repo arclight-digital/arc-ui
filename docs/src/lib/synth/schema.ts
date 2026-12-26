@@ -6,7 +6,7 @@
  * silently drifted: three of the four text colors, every status color in
  * light mode, and the whole font model were wrong, so the tool opened on a
  * theme the library does not ship and exported it as if it were the baseline.
- * Deriving the defaults makes that class of bug impossible — if a token moves
+ * Deriving the defaults makes that class of bug impossible: if a token moves
  * in the source of truth, the app moves with it.
  */
 import { tokens, lightTokens } from '../../../../shared/tokens.js';

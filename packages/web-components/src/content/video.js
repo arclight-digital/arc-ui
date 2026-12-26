@@ -15,8 +15,9 @@ import { sanitizeUrl } from '../shared/sanitize-markup.js';
  * seconds, M toggles mute, F toggles fullscreen.
  *
  * Takes a single `src`. There is no source-element fallback chain for multiple formats.
- * Serve one broadly supported encoding (H.264/MP4 plays everywhere), or reach for the native
- * video element directly when you need format negotiation or adaptive streaming.
+ * Serve one broadly supported encoding (H.264/AAC in MP4 plays across Chrome, Safari, Firefox, and
+ * Edge), or reach for the native video element directly when you need format negotiation or
+ * adaptive streaming.
  *
  * @tag arc-video
  * @status stable

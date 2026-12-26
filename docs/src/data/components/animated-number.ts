@@ -30,7 +30,7 @@ Each update starts from the currently displayed value rather than jumping to an 
     ],
     dont: [
       "Don't animate more than four or five numbers at once",
-      "Don't feed values faster than the human eye can read — for high-frequency ticks, use a shorter duration or plain `arc-number-format`",
+      "Don't feed values faster than the human eye can read. For high-frequency ticks, use a shorter duration or plain `arc-number-format`",
       "Don't set duration below 200ms, where the count is too fast to see",
       "Don't animate between very different magnitudes (1 to 1,000,000), where the count means nothing",
     ],

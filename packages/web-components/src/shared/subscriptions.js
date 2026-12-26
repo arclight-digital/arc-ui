@@ -5,8 +5,8 @@
  * The problem this solves (finding #55): a ResizeObserver or an event listener
  * belongs to the component for as long as it is *connected*, but the natural
  * place to create one is `firstUpdated`, because that is the first moment the
- * shadow-DOM target exists. `firstUpdated` runs **once per element for its
- * entire lifetime**; `disconnectedCallback` runs **once per disconnection**.
+ * shadow-DOM target exists. `firstUpdated` runs once per element for its
+ * entire lifetime; `disconnectedCallback` runs once per disconnection.
  * Pairing them is a leak in reverse (the teardown is correct and repeatable,
  * the setup is not), so the first time the element is reparented it
  * permanently unsubscribes. It keeps rendering and keeps answering every
@@ -21,12 +21,12 @@
  *
  * So the rule is stated once, here, rather than restated per component:
  *
- *   - attach on `hostConnected` **or** on the first `hostUpdated` after it,
+ *   - attach on `hostConnected` or on the first `hostUpdated` after it,
  *     whichever is the first moment the target actually exists;
  *   - detach on `hostDisconnected`, and arm for re-attachment;
  *   - re-attach if the target element is replaced between renders.
  *
- * As in `props.js`, the work runs through a **reactive controller** rather than
+ * As in `props.js`, the work runs through a reactive controller rather than
  * lifecycle overrides. A controller's hooks fire regardless of what the host
  * overrides, so a component that forgets `super.connectedCallback()` cannot
  * silently lose its subscription, which is the same failure mode this file
@@ -224,7 +224,7 @@ export function listen(host, target, type, handler, options) {
  *
  * The third kind, added here rather than hand-rolled per this file's own rule.
  * Its case is different from the other two in one way worth stating: the target
- * is usually **outside** the host: `document.documentElement` for
+ * is usually outside the host: `document.documentElement` for
  * `arc-theme-toggle`, which has to follow the page theme rather than only write
  * it (finding #15). A subscription to shared global state is exactly the kind
  * that must not survive a disconnect, because every stale instance keeps

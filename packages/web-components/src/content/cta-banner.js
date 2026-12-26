@@ -4,8 +4,8 @@ import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
 
 /**
- * Full-width call-to-action banner with gradient background, eyebrow text, headline, body copy,
- * and action buttons. Ideal for landing page CTAs, marketing sections, and page closers.
+ * Full-width call-to-action banner with radial gradient background, eyebrow, headline, body copy,
+ * and action slots.
  *
  * @tag arc-cta-banner
  * @arc-group marketing

@@ -85,7 +85,7 @@ At 768px and below, both sidebar layouts collapse to one stacked column. \`gap\`
   </nav>
   <main>
     <h1>Dashboard</h1>
-    <p>Main content area with full-width access.</p>
+    <p>Main content fills the column beside the sidebar.</p>
   </main>
 </arc-page-layout>`,
     },
@@ -104,7 +104,7 @@ export function DashboardPage() {
       </nav>
       <main>
         <h1>Dashboard</h1>
-        <p>Main content area with full-width access.</p>
+        <p>Main content fills the column beside the sidebar.</p>
       </main>
     </PageLayout>
   );
@@ -126,7 +126,7 @@ import { PageLayout } from '@arclux/arc-ui-vue';
     </nav>
     <main>
       <h1>Dashboard</h1>
-      <p>Main content area with full-width access.</p>
+      <p>Main content fills the column beside the sidebar.</p>
     </main>
   </PageLayout>
 </template>`,
@@ -146,7 +146,7 @@ import { PageLayout } from '@arclux/arc-ui-vue';
   </nav>
   <main>
     <h1>Dashboard</h1>
-    <p>Main content area with full-width access.</p>
+    <p>Main content fills the column beside the sidebar.</p>
   </main>
 </PageLayout>`,
     },
@@ -167,7 +167,7 @@ import { PageLayout } from '@arclux/arc-ui-angular';
       </nav>
       <main>
         <h1>Dashboard</h1>
-        <p>Main content area with full-width access.</p>
+        <p>Main content fills the column beside the sidebar.</p>
       </main>
     </arc-page-layout>
   \`,
@@ -189,7 +189,7 @@ export function DashboardPage() {
       </nav>
       <main>
         <h1>Dashboard</h1>
-        <p>Main content area with full-width access.</p>
+        <p>Main content fills the column beside the sidebar.</p>
       </main>
     </PageLayout>
   );
@@ -210,7 +210,7 @@ export function DashboardPage() {
       </nav>
       <main>
         <h1>Dashboard</h1>
-        <p>Main content area with full-width access.</p>
+        <p>Main content fills the column beside the sidebar.</p>
       </main>
     </PageLayout>
   );

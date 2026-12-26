@@ -124,17 +124,17 @@ import '@arclux/arc-ui/register';`}></arc-code-block>
           <div class="step__content">
             <strong class="step__title">Load the fonts</strong>
             <p class="docs-text">
-              ARC UI ships no font files. <code>base.css</code> names two reference faces —
-              <a href="https://fonts.arclight.build/isophase-sans">Isophase Sans</a> for body and
+              ARC UI ships no font files. <code>base.css</code> names two reference faces
+              (<a href="https://fonts.arclight.build/isophase-sans">Isophase Sans</a> for body and
               display text, and <a href="https://fonts.arclight.build/isophase-mono">Isophase Mono</a>
-              for labels and code — and loads neither. Skip this step and text renders in
+              for labels and code) and loads neither. Skip this step and text renders in
               <code>system-ui</code>, and labels and code in <code>ui-monospace</code>. Download the
               SIL OFL 1.1 variable WOFF2 files from <a href="https://fonts.arclight.build">fonts.arclight.build</a>
               and declare them in CSS:
             </p>
             <arc-code-block language="css" code={fontsSnippet}></arc-code-block>
             <p class="docs-text">
-              Any geometric sans paired with a monospace fits the scale just as well — see
+              Any geometric sans paired with a monospace fits the scale just as well. See
               <a href="/docs/typography#assigning">Assigning a typeface</a> to swap in your own.
             </p>
           </div>
@@ -334,8 +334,8 @@ import { Button, Card } from '@arclux/arc-ui-preact';  // Preact`}></arc-code-bl
       <arc-code-block language="js" code={ownComponentSnippet}></arc-code-block>
       <p class="docs-text">
         Public tokens (colors, fonts, spacing, radii, shadows) are not redeclared on
-        <code>:host</code>, so overrides on <code>:root</code> or any ancestor inherit cleanly
-        through arbitrary Shadow DOM depth. Importing <code>@arclux/arc-ui/shared-styles</code>
+        <code>:host</code>, so overrides on <code>:root</code> or any ancestor inherit through
+        any Shadow DOM depth. Importing <code>@arclux/arc-ui/shared-styles</code>
         also adopts low-priority <code>@layer arc-defaults</code> fallbacks onto
         <code>document.adoptedStyleSheets</code> once, so standalone components stay styled even
         if <code>base.css</code> isn't loaded.

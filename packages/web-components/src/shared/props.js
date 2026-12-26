@@ -9,7 +9,7 @@
  * verify "out-of-range values are clamped to the nearest valid index", which is
  * how arc-tabs shipped a `selected` that clamps nowhere.
  *
- * Here the constraint is a **value, not prose**. `int({ clamp: 'toRange' })`
+ * Here the constraint is a value, not prose. `int({ clamp: 'toRange' })`
  * implements the clamping rather than describing it, so the doc and the code
  * cannot disagree: there is only one of them. `oneOf()` gives every
  * unrecognised value a real fallback. `flag()` fixes the boolean-attribute
@@ -71,7 +71,7 @@ const FALSEY = new Set(['false', '0', 'off']);
  * configuration flags. It fails in three directions at once:
  *
  *   - `<arc-modal closable="false">` cannot express false      (finding #20)
- *   - `<arc-input disabled="false">` reads as **true**         (finding #48)
+ *   - `<arc-input disabled="false">` reads as `true`           (finding #48)
  *   - `el.loop = false` does not survive a serialise/re-parse  (finding #49)
  *
  * `negative` is the answer to the third. Reflection cannot write `="false"`,
@@ -80,7 +80,7 @@ const FALSEY = new Set(['false', '0', 'off']);
  * exists. Instead a true-defaulting flag reflects its false state as a separate
  * presence-only attribute (`no-dots`), which round-trips and keeps CSS simple.
  *
- * **Not for `disabled` on a form-associated element.** A form-associated custom
+ * Not for `disabled` on a form-associated element: a form-associated custom
  * element whose `disabled` content attribute is merely *present* is "actually
  * disabled" per the HTML spec, so the platform calls `formDisabledCallback(true)`
  * and FormControlMixin assigns the property straight back, so no converter can
@@ -89,14 +89,14 @@ const FALSEY = new Set(['false', '0', 'off']);
  * `{ type: Boolean, reflect: true }` on purpose; native semantics are the
  * correct answer there, not a gap in this vocabulary.
  *
- * `blockedBy` states a constraint in terms of *another* prop: while the named
+ * `blockedBy` constrains a prop against *another* prop: while the named
  * prop is truthy this one is held at its declared default, on both paths.
  * `open: flag(false, { blockedBy: 'disabled' })` is the case it was added for:
  * five components documented `disabled` as "preventing the calendar from
  * opening" while guarding only the toggle handler, so `el.open = true` opened a
  * disabled control in all five (finding #58). That is the same shape as findings
- * #1, #14 and #47: **a constraint enforced on the interaction rather than on the
- * state**, which is precisely the failure this file exists to remove. Stating it
+ * #1, #14 and #47: a constraint enforced on the interaction rather than on the
+ * state, which is precisely the failure this file exists to remove. Stating it
  * here moves it onto the controller that already runs on every update, and
  * `conformance.test.js` derives the assertion from the declaration.
  *
@@ -119,7 +119,7 @@ export function flag(
   if (nullable) fallback = fallback === false ? null : fallback;
   if (fallback && !negative) {
     throw new Error(
-      'flag(true) needs a `negative` attribute name — a true default has no ' +
+      'flag(true) needs a `negative` attribute name: a true default has no ' +
         'presence-based markup for its false state. e.g. flag(true, { negative: "no-dots" })',
     );
   }
@@ -242,11 +242,11 @@ export const int = (opts = {}) => num({ ...opts, int: true });
 /**
  * An array-valued prop, parsed from a JSON attribute.
  *
- * The library had **four** spellings of this and no term for it, which is why
+ * The library had four spellings of this and no term for it, which is why
  * V4-PLAN 2.2 creates it before anything else in that item:
  *
  *   1. `{ type: Array }`: Lit's own converter, which calls `JSON.parse` and
- *      lets it **throw**. `<arc-chart series="oops">` raises during attribute
+ *      lets it throw. `<arc-chart series="oops">` raises during attribute
  *      processing, where a custom-element reaction's exception is reported
  *      globally rather than propagated (finding #79's shape).
  *   2. `{ attribute: false }`: property-only, so the prop has no markup form
@@ -260,21 +260,21 @@ export const int = (opts = {}) => num({ ...opts, int: true });
  * `list()` is the fifth spelling only in the sense that it is the one the other
  * four collapse into. What it settles:
  *
- * - **A malformed attribute falls back; it never throws.** That is the whole
+ * - A malformed attribute falls back; it never throws. That is the whole
  *   difference from dialect 1, and it is the reason this cannot be "just use
  *   `type: Array`".
- * - **A removed attribute returns to the declared default**, not to `null`.
+ * - A removed attribute returns to the declared default, not to `null`.
  *   The six hand-rolled converters got this wrong together: `JSON.parse(null)`
  *   coerces to the string `"null"`, parses fine, and returns `null`, so
  *   removing the attribute left a non-array on a prop typed as an array.
- * - **Each element gets its own array.** The default is held as a factory, so
+ * - Each element gets its own array. The default is held as a factory, so
  *   two instances of a component cannot share one mutable list. A literal
  *   `default: [...]` is accepted and copied per element rather than shared.
- * - **`reflect` is off by default.** An array serialises to JSON, and writing a
+ * - `reflect` is off by default. An array serialises to JSON, and writing a
  *   row set back into an attribute on every change is a lot of DOM churn for
  *   something no CSS selector can use. Pass `reflect: true` where a component
  *   genuinely wants it.
- * - **Every list has a markup form.** There is no
+ * - Every list has a markup form. There is no
  *   `attribute: false` here. Dialect 2 is listed above as a *problem* (a prop
  *   static HTML cannot set), and a JSON attribute is the answer to it, so a
  *   list opting out of the attribute would be re-adopting the dialect this
@@ -291,7 +291,7 @@ export const int = (opts = {}) => num({ ...opts, int: true });
  * retired.
  *
  * `of: Number` says every member is a number. The attribute then accepts
- * **either** spelling (`[0,25]` and `0,25` both parse), since JSON is tried
+ * either spelling (`[0,25]` and `0,25` both parse), since JSON is tried
  * first and a comma list is what is left when it fails. Non-numeric members are
  * dropped rather than kept as `NaN`, on both the attribute path and the
  * property path, which is the same "the declaration is the contract on both
@@ -459,7 +459,7 @@ function normalizeDeclared(el, props) {
  * can assert the component agrees with it, rather than re-implementing it.
  */
 export function normalizeValue(el, meta, value) {
-  // A constraint stated in terms of *another* prop. The check is
+  // A constraint against *another* prop. The check is
   // kind-agnostic even though only flag() exposes the option today; extending
   // it to oneOf()/num() is a one-word pass-through when a case turns up, and
   // there is no second implementation to keep in step. See flag()'s docstring.
@@ -467,7 +467,7 @@ export function normalizeValue(el, meta, value) {
 
   // `nullable` is kind-agnostic and sits ahead of every branch,
   // because the thing it expresses is not about numbers or booleans: it is that
-  // **unset is a third state with its own meaning**, distinct from the default.
+  // unset is a third state with its own meaning, distinct from the default.
   //
   // Thirteen numeric props had it and were each handling it by hand:
   // arc-gauge's and arc-meter's `low`/`high`/`optimum` (unset ⇒ derive the zone
@@ -615,7 +615,7 @@ const PATCHED = Symbol('arc.blocked');
  * Wrap the Lit-generated accessor of every `blockedBy` prop, so a blocked
  * assignment is refused at the setter and never reaches `requestUpdate`.
  *
- * **On the prototype, once per class, not on the instance.** An instance-level
+ * On the prototype, once per class, not on the instance. An instance-level
  * `defineProperty` is the obvious implementation and Lit rejects it: its
  * dev-mode `class-field-shadowing` guard scans own properties against
  * `elementProperties` and throws, and it cannot tell an own accessor from the
@@ -625,13 +625,13 @@ const PATCHED = Symbol('arc.blocked');
  * This is the *other half* of the `blockedBy` check in `normalizeValue`, not a
  * replacement for it, and the two cover different moments:
  *
- *   - **Setter**: the prop is assigned *while already blocked*
+ *   - Setter: the prop is assigned *while already blocked*
  *     (`el.disabled = true; el.open = true`). Reverting this in `hostUpdate`
  *     would still leave Lit with `open` in `changedProperties`, so the host's
  *     `updated()` would run its close-side effects and schedule a second render
  *     for a value that never actually changed. Refusing at the setter means no
  *     update is scheduled at all.
- *   - **Controller**: the *blocker* turns on afterwards
+ *   - Controller: the *blocker* turns on afterwards
  *     (`el.open = true; el.disabled = true`), and on the attribute path, where
  *     Lit may apply `open` before `disabled` on the same element. Here the
  *     change is real and the re-render is warranted, so `normalizeValue` doing
@@ -694,7 +694,7 @@ function installBlockedAccessors(Ctor) {
  * Applies the declared contract on every update, for both the attribute path
  * and the property path.
  *
- * The work runs through a **reactive controller**, not through `willUpdate`
+ * The work runs through a reactive controller, not through `willUpdate`
  * and `updated` overrides. That is deliberate, and it is what makes rolling
  * this out across 200+ components safe: a mixin hook only runs if every
  * component that overrides the same method remembers `super.updated(changed)`,

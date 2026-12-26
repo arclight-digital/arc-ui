@@ -8,7 +8,7 @@ import { DeclaredPropsMixin, flag } from '../shared/props.js';
  * @tag arc-copy-button
  * @status stable
  * @prop {string} value - The text string to copy to the clipboard when the button is clicked.
- * @prop {boolean} disabled - Disables the button, preventing clicks and reducing visual opacity.
+ * @prop {boolean} disabled - Disables clicks and dims the button.
  * @prop {boolean} iconOnly - Shows the icon alone in a round, borderless 30px button, for a toolbar or a header bar. The icon turns into a check for 1.4 seconds after copying.
  * @prop {string} label - Accessible name before copying, such as "Copy code". Defaults to "Copy to clipboard". After copying the name is "Copied".
  * @fires {CustomEvent<{ value: string }>} arc-copy - Fired when text is successfully copied to the clipboard. `event.detail.value` contains the copied string.
@@ -97,8 +97,8 @@ export class ArcCopyButton extends DeclaredPropsMixin(LitElement) {
 
       /* Filled, not just outlined. The copied state is the component's only
          piece of feedback and it was carried by border and text color alone,
-         which at this size is a few pixels of green. The tint reads at a glance
-         and derives from the same token, so it follows the theme. */
+         which at this size is a few pixels of green. The tint is legible at
+         small sizes and derives from the same token, so it follows the theme. */
       .copy-btn.is-copied {
         --_bdr: var(--color-success);
         border-color: color-mix(in srgb, var(--_bdr) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);

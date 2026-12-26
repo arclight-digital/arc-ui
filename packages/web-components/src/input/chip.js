@@ -10,7 +10,7 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @status stable
  * @requires arc-tag
  * @prop {boolean} selected - Whether the chip is currently selected. Reflected as an attribute and toggled on click or keypress.
- * @prop {boolean} disabled - Disables interaction, reducing opacity to 40% and blocking pointer events.
+ * @prop {boolean} disabled - Disables interaction, blocks pointer events, and reduces opacity to 50%.
  * @prop {string} value - Machine-readable identifier for this chip, included in the `arc-change` event detail.
  * @prop {'sm' | 'md' | 'lg'} size - Controls the chip size, forwarded to the inner `arc-tag`.
  * @fires {CustomEvent<{ value: string, selected: boolean }>} arc-change - Fired when the chip selected state changes

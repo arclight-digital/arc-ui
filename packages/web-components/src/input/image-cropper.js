@@ -681,7 +681,7 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
     const crop = this.getCrop();
     if (!crop) {
       throw new Error(
-        'arc-image-cropper: no image loaded — set `src` and wait for it to load before exporting.',
+        'arc-image-cropper: no image loaded; set `src` and wait for it to load before exporting.',
       );
     }
     const img = this.shadowRoot.querySelector('.stage__img');
@@ -696,7 +696,7 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
 
   _corsError(err) {
     return new Error(
-      `arc-image-cropper: canvas export failed — \`src\` must be same-origin or served with CORS headers (a cross-origin image taints the canvas). Original error: ${err.message}`,
+      `arc-image-cropper: canvas export failed: \`src\` must be same-origin or served with CORS headers (a cross-origin image taints the canvas). Original error: ${err.message}`,
     );
   }
 
@@ -717,7 +717,7 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
               ? resolve(blob)
               : reject(
                   new Error(
-                    'arc-image-cropper: canvas.toBlob returned null — the crop could not be encoded.',
+                    'arc-image-cropper: canvas.toBlob returned null; the crop could not be encoded.',
                   ),
                 ),
           type,
@@ -818,7 +818,7 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
             tabindex="0"
             role="group"
             aria-roledescription="crop area"
-            aria-label="Crop area — use arrow keys to move, hold Shift to resize"
+            aria-label="Crop area. Use arrow keys to move, Shift plus arrow keys to resize."
             @pointerdown=${this._onCropPointerDown}
             @keydown=${this._onCropKeydown}
             @keyup=${this._onCropKeyup}

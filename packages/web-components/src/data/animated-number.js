@@ -101,7 +101,7 @@ export class ArcAnimatedNumber extends DeclaredPropsMixin(LitElement) {
     }
   }
 
-  /** Ease-out-expo: fast start, satisfying deceleration. */
+  /** Exponential ease-out curve: fast initial change with a long deceleration tail. */
   _easeOutExpo(t) {
     return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
   }

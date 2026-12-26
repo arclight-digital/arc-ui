@@ -81,7 +81,7 @@ To make the whole card a link, set \`href\`, or wrap the content in a single \`<
       <h3 style="margin: 0; font-size: 1.1rem;">Meridian API</h3>
       <arc-badge variant="success">Shipped</arc-badge>
     </div>
-    <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">GraphQL gateway that unifies three internal services behind a single schema. Handles 12k requests per second in production.</p>
+    <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">GraphQL gateway that puts three internal services behind a single schema.</p>
     <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 5 days ago</span>
   </arc-card>
 
@@ -90,7 +90,7 @@ To make the whole card a link, set \`href\`, or wrap the content in a single \`<
       <h3 style="margin: 0; font-size: 1.1rem;">Nightfall Theme</h3>
       <arc-badge variant="warning">Beta</arc-badge>
     </div>
-    <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Dark-mode design system tokens and component skins. Provides WCAG AAA contrast ratios across all interactive states.</p>
+    <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Dark-mode design tokens and component skins for the internal tools.</p>
     <span style="font-size: 0.75rem; color: var(--text-muted);">Updated today</span>
   </arc-card>
 </div>`,
@@ -117,7 +117,7 @@ export default function Example() {
           <h3 style={{ margin: 0, fontSize: '1.1rem' }}>Meridian API</h3>
           <Badge variant="success">Shipped</Badge>
         </div>
-        <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>GraphQL gateway that unifies three internal services behind a single schema. Handles 12k requests per second in production.</p>
+        <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>GraphQL gateway that puts three internal services behind a single schema.</p>
         <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Updated 5 days ago</span>
       </Card>
 
@@ -126,7 +126,7 @@ export default function Example() {
           <h3 style={{ margin: 0, fontSize: '1.1rem' }}>Nightfall Theme</h3>
           <Badge variant="warning">Beta</Badge>
         </div>
-        <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>Dark-mode design system tokens and component skins. Provides WCAG AAA contrast ratios across all interactive states.</p>
+        <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>Dark-mode design tokens and component skins for the internal tools.</p>
         <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Updated today</span>
       </Card>
     </div>
@@ -156,7 +156,7 @@ import { Card, Badge } from '@arclux/arc-ui-vue';
         <h3 style="margin: 0; font-size: 1.1rem;">Meridian API</h3>
         <Badge variant="success">Shipped</Badge>
       </div>
-      <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">GraphQL gateway that unifies three internal services behind a single schema. Handles 12k requests per second in production.</p>
+      <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">GraphQL gateway that puts three internal services behind a single schema.</p>
       <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 5 days ago</span>
     </Card>
 
@@ -165,7 +165,7 @@ import { Card, Badge } from '@arclux/arc-ui-vue';
         <h3 style="margin: 0; font-size: 1.1rem;">Nightfall Theme</h3>
         <Badge variant="warning">Beta</Badge>
       </div>
-      <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Dark-mode design system tokens and component skins. Provides WCAG AAA contrast ratios across all interactive states.</p>
+      <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Dark-mode design tokens and component skins for the internal tools.</p>
       <span style="font-size: 0.75rem; color: var(--text-muted);">Updated today</span>
     </Card>
   </div>
@@ -193,7 +193,7 @@ import { Card, Badge } from '@arclux/arc-ui-vue';
       <h3 style="margin: 0; font-size: 1.1rem;">Meridian API</h3>
       <Badge variant="success">Shipped</Badge>
     </div>
-    <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">GraphQL gateway that unifies three internal services behind a single schema. Handles 12k requests per second in production.</p>
+    <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">GraphQL gateway that puts three internal services behind a single schema.</p>
     <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 5 days ago</span>
   </Card>
 
@@ -202,7 +202,7 @@ import { Card, Badge } from '@arclux/arc-ui-vue';
       <h3 style="margin: 0; font-size: 1.1rem;">Nightfall Theme</h3>
       <Badge variant="warning">Beta</Badge>
     </div>
-    <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Dark-mode design system tokens and component skins. Provides WCAG AAA contrast ratios across all interactive states.</p>
+    <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Dark-mode design tokens and component skins for the internal tools.</p>
     <span style="font-size: 0.75rem; color: var(--text-muted);">Updated today</span>
   </Card>
 </div>`,
@@ -231,7 +231,7 @@ import { Card, Badge } from '@arclux/arc-ui-angular';
           <h3 style="margin: 0; font-size: 1.1rem;">Meridian API</h3>
           <arc-badge variant="success">Shipped</arc-badge>
         </div>
-        <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">GraphQL gateway that unifies three internal services behind a single schema. Handles 12k requests per second in production.</p>
+        <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">GraphQL gateway that puts three internal services behind a single schema.</p>
         <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 5 days ago</span>
       </arc-card>
 
@@ -240,7 +240,7 @@ import { Card, Badge } from '@arclux/arc-ui-angular';
           <h3 style="margin: 0; font-size: 1.1rem;">Nightfall Theme</h3>
           <arc-badge variant="warning">Beta</arc-badge>
         </div>
-        <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Dark-mode design system tokens and component skins. Provides WCAG AAA contrast ratios across all interactive states.</p>
+        <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.875rem;">Dark-mode design tokens and component skins for the internal tools.</p>
         <span style="font-size: 0.75rem; color: var(--text-muted);">Updated today</span>
       </arc-card>
     </div>
@@ -270,7 +270,7 @@ export default function Example() {
           <h3 style={{ margin: 0, 'font-size': '1.1rem' }}>Meridian API</h3>
           <Badge variant="success">Shipped</Badge>
         </div>
-        <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', 'font-size': '0.875rem' }}>GraphQL gateway that unifies three internal services behind a single schema. Handles 12k requests per second in production.</p>
+        <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', 'font-size': '0.875rem' }}>GraphQL gateway that puts three internal services behind a single schema.</p>
         <span style={{ 'font-size': '0.75rem', color: 'var(--text-muted)' }}>Updated 5 days ago</span>
       </Card>
 
@@ -279,7 +279,7 @@ export default function Example() {
           <h3 style={{ margin: 0, 'font-size': '1.1rem' }}>Nightfall Theme</h3>
           <Badge variant="warning">Beta</Badge>
         </div>
-        <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', 'font-size': '0.875rem' }}>Dark-mode design system tokens and component skins. Provides WCAG AAA contrast ratios across all interactive states.</p>
+        <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', 'font-size': '0.875rem' }}>Dark-mode design tokens and component skins for the internal tools.</p>
         <span style={{ 'font-size': '0.75rem', color: 'var(--text-muted)' }}>Updated today</span>
       </Card>
     </div>
@@ -308,7 +308,7 @@ export default function Example() {
           <h3 style={{ margin: 0, fontSize: '1.1rem' }}>Meridian API</h3>
           <Badge variant="success">Shipped</Badge>
         </div>
-        <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>GraphQL gateway that unifies three internal services behind a single schema. Handles 12k requests per second in production.</p>
+        <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>GraphQL gateway that puts three internal services behind a single schema.</p>
         <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Updated 5 days ago</span>
       </Card>
 
@@ -317,7 +317,7 @@ export default function Example() {
           <h3 style={{ margin: 0, fontSize: '1.1rem' }}>Nightfall Theme</h3>
           <Badge variant="warning">Beta</Badge>
         </div>
-        <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>Dark-mode design system tokens and component skins. Provides WCAG AAA contrast ratios across all interactive states.</p>
+        <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>Dark-mode design tokens and component skins for the internal tools.</p>
         <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Updated today</span>
       </Card>
     </div>

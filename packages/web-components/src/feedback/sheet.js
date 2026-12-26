@@ -462,7 +462,7 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
     d.panel.classList.remove('is-dragging');
     if (!heights.length) return;
 
-    // A pause longer than 100ms before release means the pointer stopped — drop
+    // A pause longer than 100ms before release means the pointer stopped; drop
     // the stale velocity from the earlier move rather than treating it as a flick.
     const v = e && e.timeStamp - d.lastT > 100 ? 0 : d.v;
 
@@ -555,7 +555,7 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
    */
   _filled(slot) {
     // Numeric nodeType constants (3 = TEXT_NODE, 8 = COMMENT_NODE) so this runs
-    // cleanly in Node SSR without the browser `Node` global.
+    // in Node SSR without the browser `Node` global.
     return slot
       .assignedNodes()
       .some((n) => n.nodeType !== 8 && (n.nodeType !== 3 || n.textContent.trim()));

@@ -10,8 +10,8 @@ import { DeclaredPropsMixin, num, oneOf } from '../shared/props.js';
  * @prop {'horizontal' | 'vertical'} orientation - Controls the split direction. Horizontal places panes side by side with a vertical divider. Vertical stacks panes top and bottom with a horizontal divider.
  * @prop {number} ratio - The proportion of space allocated to the primary pane, clamped to
  *   `minRatio`..`maxRatio` on every path, including assignment from script. From 0 to 1. A value of 0.4 gives the primary pane 40% of the available width (or height in vertical mode).
- * @prop {number} minRatio - Minimum allowed ratio. The divider cannot be dragged below this value, preventing the primary pane from collapsing.
- * @prop {number} maxRatio - Maximum allowed ratio. The divider cannot be dragged above this value, preventing the secondary pane from collapsing.
+ * @prop {number} minRatio - Lower bound for the divider so the primary pane cannot collapse.
+ * @prop {number} maxRatio - Upper bound for the divider so the secondary pane cannot collapse.
  * @prop {string} label - Accessible name for the divider, applied as `aria-label`. Defaults to "Resize panes".
  * @fires {CustomEvent<{ value: number, ratio: number }>} arc-resize - Fired on every step of a divider drag and on every keyboard step, with the new ratio on both `detail.value` and `detail.ratio`.
  * @slot primary

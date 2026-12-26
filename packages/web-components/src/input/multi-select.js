@@ -19,7 +19,7 @@ import { DeclaredPropsMixin, oneOf, list } from '../shared/props.js';
  * @prop {string[]} value - Array of selected option values. Updated when items are toggled and emitted via `arc-change`.
  * @prop {string} label - Visible label rendered above the control in a small uppercase style.
  * @prop {string} placeholder - Hint text shown inside the control when no items are selected and the input is empty.
- * @prop {boolean} disabled - Disables the control, preventing interaction and reducing opacity to 50%.
+ * @prop {boolean} disabled - Disables interaction and reduces opacity to 50%.
  * @prop {boolean} readonly - Prevents toggling options or removing chips while the control stays focusable; the dropdown can still be opened for viewing and the values still submit.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the control height and padding.
  * @fires {CustomEvent<{ value: string }>} arc-input - Fired on every keystroke in the filter input. `event.detail.value` contains the current query text.

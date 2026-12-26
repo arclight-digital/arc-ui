@@ -16,7 +16,7 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @prop {string} min - Minimum selectable date as an ISO string. Dates before this are visually dimmed and non-interactive.
  * @prop {string} max - Maximum selectable date as an ISO string. Dates after this are visually dimmed and non-interactive.
  * @prop {string} placeholder - Placeholder text displayed in the input when no date is selected.
- * @prop {boolean} disabled - Disables the date picker, reducing opacity and preventing the calendar from opening.
+ * @prop {boolean} disabled - Disables the date picker, dims it to 50% opacity, and keeps the calendar closed.
  * @prop {string} label - Label text rendered above the input in uppercase accent font styling.
  * @prop {boolean} open - Whether the calendar dropdown is visible. Reflected so it can be opened programmatically or styled from CSS. Held at `false` while `disabled`.
  * @prop {string} locale - BCP 47 tag used for month and weekday names. Defaults to the document's `lang`, then the browser's language.

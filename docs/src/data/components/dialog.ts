@@ -51,13 +51,13 @@ export const dialog: ComponentDef = {
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<arc-button id="edit">Edit Profile</arc-button>
+      code: `<arc-button id="edit">Edit profile</arc-button>
 
-<arc-dialog heading="Edit Profile" size="sm">
-  <arc-input label="Display Name"></arc-input>
+<arc-dialog heading="Edit profile" size="sm">
+  <arc-input label="Display name"></arc-input>
   <div slot="footer">
     <arc-button variant="ghost" data-close>Cancel</arc-button>
-    <arc-button variant="primary" data-close>Save Changes</arc-button>
+    <arc-button variant="primary" data-close>Save changes</arc-button>
   </div>
 </arc-dialog>
 
@@ -82,12 +82,12 @@ function EditProfile() {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Edit Profile</Button>
-      <Dialog heading="Edit Profile" size="sm" open={open} onArcClose={() => setOpen(false)}>
-        <Input label="Display Name" />
+      <Button onClick={() => setOpen(true)}>Edit profile</Button>
+      <Dialog heading="Edit profile" size="sm" open={open} onArcClose={() => setOpen(false)}>
+        <Input label="Display name" />
         <div slot="footer">
           <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button variant="primary" onClick={() => setOpen(false)}>Save Changes</Button>
+          <Button variant="primary" onClick={() => setOpen(false)}>Save changes</Button>
         </div>
       </Dialog>
     </>
@@ -105,12 +105,12 @@ const open = ref(false);
 </script>
 
 <template>
-  <Button @click="open = true">Edit Profile</Button>
-  <Dialog heading="Edit Profile" size="sm" :open="open" @arc-close="open = false">
-    <Input label="Display Name" />
+  <Button @click="open = true">Edit profile</Button>
+  <Dialog heading="Edit profile" size="sm" :open="open" @arc-close="open = false">
+    <Input label="Display name" />
     <div slot="footer">
       <Button variant="ghost" @click="open = false">Cancel</Button>
-      <Button variant="primary" @click="open = false">Save Changes</Button>
+      <Button variant="primary" @click="open = false">Save changes</Button>
     </div>
   </Dialog>
 </template>`,
@@ -123,12 +123,12 @@ const open = ref(false);
   let open = false;
 </script>
 
-<Button onclick={() => (open = true)}>Edit Profile</Button>
-<Dialog heading="Edit Profile" size="sm" {open} onarc-close={() => (open = false)}>
-  <Input label="Display Name" />
+<Button onclick={() => (open = true)}>Edit profile</Button>
+<Dialog heading="Edit profile" size="sm" {open} onarc-close={() => (open = false)}>
+  <Input label="Display name" />
   <div slot="footer">
     <Button variant="ghost" onclick={() => (open = false)}>Cancel</Button>
-    <Button variant="primary" onclick={() => (open = false)}>Save Changes</Button>
+    <Button variant="primary" onclick={() => (open = false)}>Save changes</Button>
   </div>
 </Dialog>`,
     },
@@ -141,12 +141,12 @@ import { Dialog, Button, Input } from '@arclux/arc-ui-angular';
 @Component({
   imports: [Dialog, Button, Input],
   template: \`
-    <arc-button (click)="open = true">Edit Profile</arc-button>
-    <arc-dialog heading="Edit Profile" size="sm" [open]="open" (arc-close)="open = false">
-      <arc-input label="Display Name" />
+    <arc-button (click)="open = true">Edit profile</arc-button>
+    <arc-dialog heading="Edit profile" size="sm" [open]="open" (arc-close)="open = false">
+      <arc-input label="Display name" />
       <div slot="footer">
         <arc-button variant="ghost" (click)="open = false">Cancel</arc-button>
-        <arc-button variant="primary" (click)="open = false">Save Changes</arc-button>
+        <arc-button variant="primary" (click)="open = false">Save changes</arc-button>
       </div>
     </arc-dialog>
   \`,
@@ -166,12 +166,12 @@ function EditProfile() {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Edit Profile</Button>
-      <Dialog heading="Edit Profile" size="sm" open={open()} onArcClose={() => setOpen(false)}>
-        <Input label="Display Name" />
+      <Button onClick={() => setOpen(true)}>Edit profile</Button>
+      <Dialog heading="Edit profile" size="sm" open={open()} onArcClose={() => setOpen(false)}>
+        <Input label="Display name" />
         <div slot="footer">
           <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button variant="primary" onClick={() => setOpen(false)}>Save Changes</Button>
+          <Button variant="primary" onClick={() => setOpen(false)}>Save changes</Button>
         </div>
       </Dialog>
     </>
@@ -189,12 +189,12 @@ function EditProfile() {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Edit Profile</Button>
-      <Dialog heading="Edit Profile" size="sm" open={open} onArcClose={() => setOpen(false)}>
-        <Input label="Display Name" />
+      <Button onClick={() => setOpen(true)}>Edit profile</Button>
+      <Dialog heading="Edit profile" size="sm" open={open} onArcClose={() => setOpen(false)}>
+        <Input label="Display name" />
         <div slot="footer">
           <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button variant="primary" onClick={() => setOpen(false)}>Save Changes</Button>
+          <Button variant="primary" onClick={() => setOpen(false)}>Save changes</Button>
         </div>
       </Dialog>
     </>

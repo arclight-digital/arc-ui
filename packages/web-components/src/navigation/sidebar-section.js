@@ -2,9 +2,8 @@ import { LitElement, html, css } from 'lit';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
 
 /**
- * A collapsible group within a Sidebar. Each section renders an optional heading label above its
- * child links, creating a visual and semantic grouping that mirrors your information architecture.
- * Fires an `arc-toggle` event with `{ open }` detail when the section is expanded or collapsed.
+ * Collapsible group of links inside an `arc-sidebar`, with an optional heading label. Fires an
+ * `arc-toggle` event with `{ open }` detail when the section is expanded or collapsed.
  *
  * @tag arc-sidebar-section
  * @status stable

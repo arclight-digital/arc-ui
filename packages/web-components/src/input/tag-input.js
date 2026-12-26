@@ -21,7 +21,7 @@ import { DeclaredPropsMixin, flag, oneOf, list, int } from '../shared/props.js';
  * @prop {string} label - Visible label rendered above the field in a small uppercase style.
  * @prop {string} placeholder - Hint text shown inside the field when no tags exist and the input is empty.
  * @prop {string} name - Form field name. Each tag is submitted as its own FormData entry under this name.
- * @prop {boolean} disabled - Disables the control, preventing interaction and reducing opacity to 50%.
+ * @prop {boolean} disabled - Disables interaction and reduces opacity to 50%.
  * @prop {boolean} readonly - Prevents adding or removing tags while the field stays focusable and the tags still submit with the form.
  * @prop {string} error - Error message shown below the field; also applies error styling to the border.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the field height and padding.

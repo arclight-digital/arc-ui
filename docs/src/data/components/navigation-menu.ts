@@ -155,9 +155,9 @@ import { NavigationMenu, NavItem } from '@arclux/arc-ui-angular';
         <arc-nav-item description="Role-based access and SSO"><a href="/security">Security</a></arc-nav-item>
       </arc-nav-item>
       <arc-nav-item>Solutions
-        <arc-nav-item description="Ship faster with integrated tooling"><a href="/engineering">Engineering Teams</a></arc-nav-item>
-        <arc-nav-item description="Unified observability stack"><a href="/platform">Platform Teams</a></arc-nav-item>
-        <arc-nav-item description="SOC 2 and HIPAA compliance"><a href="/enterprise">Enterprise</a></arc-nav-item>
+        <arc-nav-item description="Shared tooling for product teams"><a href="/engineering">Engineering teams</a></arc-nav-item>
+        <arc-nav-item description="Infrastructure and monitoring"><a href="/platform">Platform teams</a></arc-nav-item>
+        <arc-nav-item description="Support plans and procurement"><a href="/enterprise">Enterprise</a></arc-nav-item>
       </arc-nav-item>
       <arc-nav-item><a href="/pricing">Pricing</a></arc-nav-item>
       <arc-nav-item><a href="/docs">Docs</a></arc-nav-item>

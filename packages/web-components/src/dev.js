@@ -103,7 +103,7 @@ function checkAttr(el, entry, name) {
     warn(
       el,
       `${name}=${value}`,
-      `"${value}" is not a valid ${name} — expected ${entry.enums[name].join(' | ')}` +
+      `"${value}" is not a valid ${name}: expected ${entry.enums[name].join(' | ')}` +
         (fallback ? `; rendering as "${fallback}".` : '.'),
     );
     return;
@@ -116,13 +116,13 @@ function checkAttr(el, entry, name) {
       warn(
         el,
         `attr:${name}`,
-        `attribute "${name}" looks like the ${dekebabed.replace(/-(\w)/g, (_, c) => c.toUpperCase())} property — attributes are kebab-case: use "${dekebabed}".`,
+        `attribute "${name}" looks like the ${dekebabed.replace(/-(\w)/g, (_, c) => c.toUpperCase())} property; attributes are kebab-case, so use "${dekebabed}".`,
       );
       return;
     }
     const near = entry.attrs.find((a) => editDistance(a, name) <= (name.length > 4 ? 2 : 1));
     if (near) {
-      warn(el, `attr:${name}`, `unknown attribute "${name}" — did you mean "${near}"?`);
+      warn(el, `attr:${name}`, `unknown attribute "${name}": did you mean "${near}"?`);
     }
   }
 }
@@ -169,7 +169,7 @@ function checkElement(el) {
     warn(
       el,
       'deprecated',
-      `<${el.localName}> is deprecated and is removed in the next major — use <${entry.mergedInto}>.`,
+      `<${el.localName}> is deprecated and will be removed in the next major; use <${entry.mergedInto}>.`,
     );
   }
   for (const { name } of el.attributes) checkAttr(el, entry, name);
@@ -215,5 +215,5 @@ if (typeof window !== 'undefined' && typeof MutationObserver !== 'undefined') {
     scan(document.documentElement);
   }
 
-  console.info('[arc-ui] dev warnings active — do not import @arclux/arc-ui/dev in production.');
+  console.info('[arc-ui] dev warnings active; do not import @arclux/arc-ui/dev in production.');
 }

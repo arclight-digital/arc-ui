@@ -12,14 +12,11 @@ const attrOf = (name) => name.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`);
  * inert background, Escape handling and top layer, with the library's sizing, header/body/footer
  * structure and cancelable close contract on top.
  *
- * Named `arc-modal` before v4. The rename is V4-SCOPE §2.4; the element is a dialog, the platform
- * calls it a dialog, and `modal` names one of its behaviours rather than what it is. `arc-modal`
- * stays as a deprecated alias for the whole of v4.
+ * Renamed from `arc-modal` in v4.
  *
- * **This is not the confirm prompt that used to be called `arc-dialog`.** That one is
- * `<arc-confirm>` now, and it absorbed both of its old spellings. The tag name is reused here for
- * a different component, so this one throws in dev when it is handed `message` or `confirmLabel`,
- * the two props that would otherwise be silently ignored, leaving an empty panel.
+ * For confirmation prompts (formerly `arc-dialog`), use `<arc-confirm>`. Passing `message`,
+ * `confirmLabel`, or `cancelLabel` here logs a `console.error` so legacy confirm markup does not
+ * fail silently with an empty panel.
  *
  * @tag arc-dialog
  * @status stable
@@ -27,7 +24,7 @@ const attrOf = (name) => name.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`);
  * @prop {boolean} open - Controls the visible state of the dialog. Set to `true` to open it and move focus inside; set to `false` to run the exit animation and restore focus to wherever it came from.
  * @prop {string} heading - Text displayed in the header bar, and the dialog's accessible name. Keep it short and action-oriented (e.g. "Delete Project" rather than "Are you sure?").
  * @prop {'sm' | 'md' | 'lg'} size - Controls the maximum width of the dialog panel. `sm` (400px) is ideal for simple confirmations, `md` (560px) for standard forms, and `lg` (720px) for content-heavy dialogs with tables or multi-column layouts.
- * @prop {boolean} dismissible - When `true`, renders the built-in X close button and allows dismissal via Escape key and backdrop click. Set to `false` for critical decisions the user must resolve through the footer buttons. Note the default: a dialog is dismissible unless you say otherwise, where an alert is not dismissible unless you say so; the name is the convention, the default belongs to the component.
+ * @prop {boolean} dismissible - When `true`, renders the built-in X close button and allows dismissal via Escape key and backdrop click. Set to `false` for critical decisions the user must resolve through the footer buttons. Defaults to `true` (unlike `arc-alert`, which defaults to `false`).
  * @prop {boolean} fullscreen - Makes the dialog fill the entire viewport. Useful for mobile forms or complex workflows.
  * @fires {CustomEvent<void>} arc-open - Fired when the dialog opens
  * @fires {CustomEvent<void>} arc-close - Fired when the dialog closes. Cancelable: `preventDefault()` vetoes the close.
@@ -57,8 +54,8 @@ export class ArcDialog extends DeclaredPropsMixin(LitElement) {
      * because `DismissController` and the central dismissal contract are the
      * architecture's word for it.
      *
-     * **The two dialects differed in polarity as well as spelling, and only the
-     * spelling converges.** A dialog is dismissible unless you say otherwise; an
+     * The two dialects differed in polarity as well as spelling; only the
+     * spelling converges. A dialog is dismissible unless you say otherwise; an
      * alert is not dismissible unless you say so. Both defaults are right for
      * their component: an inescapable dialog is the exception, an alert with an
      * X is the exception, so forcing one default on both would trade a naming

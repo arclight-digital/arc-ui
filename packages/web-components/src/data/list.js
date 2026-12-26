@@ -69,9 +69,9 @@ export class ArcList extends DeclaredPropsMixin(LitElement) {
   // No slotReaders, on purpose: arc-list's own template does not render from
   // `_items`. Its slotchange handler pushes internal `_selectable`/`_size`
   // state onto child `<arc-list-item>` elements, which SSR cannot persist into
-  // light DOM — mutating children before they hydrate would diverge their
+  // light DOM; mutating children before they hydrate would diverge their
   // shadow template (`_renderActions()`) from the server HTML. `hydrateSlots`
-  // runs after first update and syncs the children cleanly.
+  // runs after first update and syncs the children without hydration mismatch.
 
   constructor() {
     super();

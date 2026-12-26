@@ -9,7 +9,7 @@ export const codeBlock: ComponentDef = {
   description:
     'Shows source code in a framed block with a copy button, and colors it when shiki is installed.',
 
-  overview: `CodeBlock shows source code in a framed block. The header has a title (\`label\`, in the body font), an optional \`filename\` in monospace, the \`language\` as a small tag, and an icon-only copy button that copies the code and shows a green check for a moment. Code goes in through the \`code\` property. There is no default slot.
+  overview: `CodeBlock shows source code in a framed block. The header has a title (\`label\`, in the body font), an optional \`filename\` in monospace, the \`language\` as a small tag, and an icon-only copy button that copies the code and shows a green check for 1.4 seconds. Code goes in through the \`code\` property. There is no default slot.
 
 Code renders line by line whether or not it's highlighted, so every reading aid works without the highlighter: \`line-numbers\` adds a gutter, \`highlight="2,4-6"\` emphasizes lines, \`diff\` (or \`language="diff"\`) tints added and removed lines, \`wrap\` soft-wraps long lines, and \`max-lines\` collapses a tall block behind a "Show all" button. None of this reaches the clipboard. The copy button copies \`code\` exactly as given.
 

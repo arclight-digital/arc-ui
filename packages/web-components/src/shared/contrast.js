@@ -41,7 +41,8 @@ const parse = (value) => {
       rgb[4] === undefined ? 1 : Number(rgb[4]),
     ];
   }
-  // Modern browsers serialize `color-mix(in srgb, ...)` as `color(srgb r g b [/ a])`.
+  // CSS Color 4 engines (Chrome 111+, Safari 16.2+, Firefox 113+) serialize
+  // `color-mix(in srgb, ...)` as `color(srgb r g b [/ a])`.
   const srgb =
     /color\(\s*srgb\s+([\d.+-]+)\s+([\d.+-]+)\s+([\d.+-]+)(?:\s*\/\s*([\d.]+%?))?\s*\)/i.exec(
       value,
@@ -165,7 +166,7 @@ export function warnLowContrast(host, el, note) {
       `below the 4.5:1 needed to read at this size` +
       (note ? ` (${note})` : '') +
       `. The theme only mixes accents as far as its own palette needs, so a ` +
-      `color passed in keeps the value you gave it — pick a darker or lighter ` +
+      `color passed in keeps the value you gave it. Pick a darker or lighter ` +
       `one for this background, or set --accent-text-mix higher for this subtree.`,
   );
 }

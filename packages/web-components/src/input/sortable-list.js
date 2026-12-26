@@ -9,7 +9,7 @@ import { DeclaredPropsMixin, flag } from '../shared/props.js';
  *
  * @tag arc-sortable-list
  * @status stable
- * @prop {boolean} disabled - Disables all interaction, reducing opacity to 40% and blocking pointer events.
+ * @prop {boolean} disabled - Disables interaction, blocks pointer events, and reduces opacity to 50%.
  * @fires {CustomEvent<{ value: number[], order: number[] }>} arc-change - Fired when a drag or keyboard move is dropped, with updated order in detail. Escape during a keyboard move restores the order from pick-up and fires nothing.
  * @slot - Default content.
  * @csspart base - The root element.
@@ -199,7 +199,7 @@ export class ArcSortableList extends DeclaredPropsMixin(LitElement) {
    * it, because the consumer authors an ordinary list and this component is
    * what reorders it.
    *
-   * That makes the handler **additive**. Naming a child takes it out of the
+   * That makes the handler additive. Naming a child takes it out of the
    * default slot, so the very next `slotchange` reports an empty assignment;
    * rebuilding `_items` from it would empty the list one frame after filling it.
    */

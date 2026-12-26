@@ -2,12 +2,11 @@ import { LitElement, html, css } from 'lit';
 import { tokenStyles } from '../shared-styles.js';
 
 /**
- * Container that enforces a consistent width-to-height ratio on its content, ideal for images,
- * videos, and embedded media.
+ * Container that enforces a fixed width-to-height ratio on slotted media or layout content.
  *
  * @tag arc-aspect-ratio
  * @status stable
- * @prop {string} ratio - Aspect ratio as a `W/H` string. Supports integers and decimals. An unparseable value, or one with a zero on either side, is normalised **on the property** to `16/9`, so reading `ratio` back always gives the ratio the component is actually using.
+ * @prop {string} ratio - Aspect ratio as a `W/H` string. Supports integers and decimals. An unparseable value, or one with a zero on either side, is normalized on the property itself to `16/9`, so reading `ratio` back matches the rendered ratio.
  * @slot - Default content.
  * @csspart base - The root element.
  * @csspart container
@@ -70,7 +69,7 @@ export class ArcAspectRatio extends LitElement {
   }
 
   /**
-   * Normalise on the **state**, not in the render.
+   * Normalize on state, not in render.
    *
    * Applied where the value is *used*, the fallback let
    * `<arc-aspect-ratio ratio="banana">` draw a 16/9 box while `el.ratio` still

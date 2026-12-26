@@ -5,8 +5,8 @@ import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
 import { sanitizeRgbTriplet } from '../shared/sanitize-markup.js';
 
 /**
- * Compact pill-shaped label for status indicators, category tags, and notification counts. Seven
- * color variants let you encode meaning at a glance across dashboards, tables, and card layouts.
+ * Compact pill-shaped label for status, categories, and counts, with seven semantic and accent
+ * color variants.
  *
  * @tag arc-badge
  * @status stable
@@ -128,7 +128,7 @@ export class ArcBadge extends DeclaredPropsMixin(LitElement) {
         background: rgba(var(--accent-primary-rgb), 0.06);
       }
 
-      /* One hover rule for every variant — and custom color="R, G, B" on
+      /* One hover rule for every variant, and custom color="R, G, B" on
          .badge, so re-compute --glow-status here where inline --_status-rgb
          takes effect. The border is left alone, hover adds light. */
       .badge {

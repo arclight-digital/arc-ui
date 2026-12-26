@@ -26,8 +26,8 @@
  *
  * Only the regions that differ from Monday are listed; Monday is the majority
  * default and the ISO-8601 answer. Used when the browser has no
- * `getWeekInfo` (Firefox still lacks it), so this table is the fallback, not
- * the primary source.
+ * `getWeekInfo` (unimplemented in Firefox as of 2026), so this table is the
+ * fallback, not the primary source.
  */
 const SUNDAY_FIRST = new Set([
   'US',

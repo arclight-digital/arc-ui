@@ -140,7 +140,7 @@ function warnNoLibrary(library, icon) {
     : custom
       ? `[arc-ui] ${missed} is not in the custom icon map and no icon library is selected, so it renders as an empty slot.` +
         ` ${custom} icon${custom === 1 ? '' : 's'} registered by hand resolve normally; this is the first name that did not.`
-      : `[arc-ui] No icon library is selected, so ${missed} — and every other named icon — renders as an empty slot.` +
+      : `[arc-ui] No icon library is selected, so ${missed} (and every other named icon) renders as an empty slot.` +
         " (ARC's own close, chevron and edit glyphs are built in and still draw.)";
 
   const fix = registered.length
@@ -153,7 +153,7 @@ function warnNoLibrary(library, icon) {
         '    npm i @arclux/arc-ui-icons\n' +
         "    import '@arclux/arc-ui-icons/phosphor';\n" +
         '  See https://github.com/arclight-digital/arc-ui/blob/main/MIGRATION.md' +
-        ' — "Icons moved to @arclux/arc-ui-icons".';
+        ' ("Icons moved to @arclux/arc-ui-icons").';
 
   console.warn(problem + fix);
 }

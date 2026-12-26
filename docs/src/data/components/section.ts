@@ -41,7 +41,7 @@ Use Section on its own in a full-bleed layout, since it centers itself, or insid
       label: 'Web Component',
       lang: 'html',
       code: `<arc-section label="Features">
-  <h2>What We Offer</h2>
+  <h2>What we offer</h2>
   <p>Section content here.</p>
 </arc-section>`,
     },
@@ -53,7 +53,7 @@ Use Section on its own in a full-bleed layout, since it centers itself, or insid
 export default function Example() {
   return (
     <Section label="Features">
-      <h2>What We Offer</h2>
+      <h2>What we offer</h2>
       <p>Section content here.</p>
     </Section>
   );
@@ -69,7 +69,7 @@ import { Section } from '@arclux/arc-ui-vue';
 
 <template>
   <Section label="Features">
-    <h2>What We Offer</h2>
+    <h2>What we offer</h2>
     <p>Section content here.</p>
   </Section>
 </template>`,
@@ -82,7 +82,7 @@ import { Section } from '@arclux/arc-ui-vue';
 </script>
 
 <Section label="Features">
-  <h2>What We Offer</h2>
+  <h2>What we offer</h2>
   <p>Section content here.</p>
 </Section>`,
     },
@@ -96,7 +96,7 @@ import { Section } from '@arclux/arc-ui-angular';
   imports: [Section],
   template: \`
     <arc-section label="Features">
-      <h2>What We Offer</h2>
+      <h2>What we offer</h2>
       <p>Section content here.</p>
     </arc-section>
   \`,
@@ -111,7 +111,7 @@ export class MyComponent {}`,
 export default function Example() {
   return (
     <Section label="Features">
-      <h2>What We Offer</h2>
+      <h2>What we offer</h2>
       <p>Section content here.</p>
     </Section>
   );
@@ -125,7 +125,7 @@ export default function Example() {
 export default function Example() {
   return (
     <Section label="Features">
-      <h2>What We Offer</h2>
+      <h2>What we offer</h2>
       <p>Section content here.</p>
     </Section>
   );

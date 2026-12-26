@@ -14,7 +14,7 @@
 
     
     /* Generated from shared/tokens.js by scripts/generate/host-tokens.js. */
-    /* Shadow-local compositions only — all public tokens inherit natively from :root. */
+    /* Shadow-local compositions only; all public tokens inherit natively from :root. */
 
     /* Font role compositions: re-evaluate inherited --font-*-family / --font-*-fallback slots. */
     --font-body: var(--font-body-family, 'Isophase Sans'), var(--font-body-fallback, system-ui, sans-serif);
@@ -44,8 +44,8 @@
   }
 
   /* The hidden attribute hides, on every component. A component's own
-     :host display (block, flex, inline-flex…) — or higher-specificity rules
-     like :host([orientation="vertical"]) — outranked the UA's [hidden] and
+     :host display (block, flex, inline-flex…), or higher-specificity rules
+     like :host([orientation="vertical"]), outranked the UA's [hidden] and
      even plain :host([hidden]). !important guarantees [hidden] always wins. */
   .arc-icon-button[hidden] {
     display: none !important;
@@ -147,11 +147,9 @@
   .arc-icon-button[disabled] a { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
 
 
-  /* Circular. An icon-only control has no text to give it a reading direction,
-     so a square is arbitrary about its corners in a way a circle is not; it
-     also separates the bare-glyph controls from the labeled, rectangular ones
-     at a glance. This is the shape arc-theme-toggle already had, now applied to
-     both rather than to one of them. */
+  /* Square aspect ratio following --radius-control (circular in round mode,
+     rounded or squircle when configured), keeping bare-glyph controls visually
+     distinct from labeled buttons. */
   .arc-icon-button .btn:not(.btn--has-text),
   .arc-icon-button a {
     border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));

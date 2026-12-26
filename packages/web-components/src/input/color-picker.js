@@ -20,7 +20,7 @@ const sameColors = (a, b) =>
  * @prop {string} value - Current color as a 6-digit hex string (e.g. `#4d7ef7`). Reflected as an attribute.
  * @prop {string[]} presets - Array of hex color strings to display as quick-select swatches below the hex input.
  * @prop {string} label - Label text displayed above the picker in uppercase accent font.
- * @prop {boolean} disabled - Disables all interaction, reducing opacity to 40% and blocking pointer events.
+ * @prop {boolean} disabled - Disables interaction, blocks pointer events, and reduces opacity to 50%.
  * @prop {boolean} readonly - Prevents changing the color via the area, hue slider, hex input, or swatches while the picker stays focusable and the value still submits.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the swatch and trigger.
  * @fires {CustomEvent<{ value: string }>} arc-input - Fired continuously as the color changes, including every frame of a drag across the saturation area or hue track. Use for live previews. `event.detail.value` contains the hex string.

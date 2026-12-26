@@ -216,7 +216,7 @@ export const GET: APIRoute = async () => {
     }
   }
 
-  // Group by first name segment, preserving base.css declaration order.
+  // Group by first name segment in base.css declaration order.
   const tokenGroups = new Map<string, string[]>();
   for (const t of allTokens) {
     const prefix = t.slice(2).split('-')[0];

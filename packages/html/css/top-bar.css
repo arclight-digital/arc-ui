@@ -14,7 +14,7 @@
 
     
     /* Generated from shared/tokens.js by scripts/generate/host-tokens.js. */
-    /* Shadow-local compositions only — all public tokens inherit natively from :root. */
+    /* Shadow-local compositions only; all public tokens inherit natively from :root. */
 
     /* Font role compositions: re-evaluate inherited --font-*-family / --font-*-fallback slots. */
     --font-body: var(--font-body-family, 'Isophase Sans'), var(--font-body-fallback, system-ui, sans-serif);
@@ -44,8 +44,8 @@
   }
 
   /* The hidden attribute hides, on every component. A component's own
-     :host display (block, flex, inline-flex…) — or higher-specificity rules
-     like :host([orientation="vertical"]) — outranked the UA's [hidden] and
+     :host display (block, flex, inline-flex…), or higher-specificity rules
+     like :host([orientation="vertical"]), outranked the UA's [hidden] and
      even plain :host([hidden]). !important guarantees [hidden] always wins. */
   .arc-top-bar[hidden] {
     display: none !important;
@@ -108,7 +108,7 @@
         height: var(--nav-height);
         /* Inheritable --_topbar-bg / --_topbar-blur are set by .theme-fixed-*
            in base.css so BOTH wrapper placement (<div class="theme-fixed-dark">
-           <arc-top-bar>) AND direct host placement drop translucency cleanly. */
+           <arc-top-bar>) AND direct host placement drop translucency. */
         background: var(--_topbar-bg, color-mix(in srgb, var(--surface-base) 85%, transparent));
         backdrop-filter: var(--_topbar-blur, blur(12px) saturate(130%));
         -webkit-backdrop-filter: var(--_topbar-blur, blur(12px) saturate(130%));
@@ -254,7 +254,7 @@
          both equalised sides split the remaining space, so a center wider than
          a third of the bar stays centered at W/2 without capping at 33% and
          overflowing into .topbar__actions. min-width: 0 (above) lets it shrink
-         cleanly when the row gets tighter than brand + center + actions.
+         without overflowing when the row gets tighter than brand + center + actions.
          --nav-justify carries the alignment down into arc-navigation-menu. */
       .arc-top-bar:not([data-nav-align="left"]):not([data-nav-align="right"]) .topbar__center,
       .arc-top-bar[data-nav-align="center"] .topbar__center {

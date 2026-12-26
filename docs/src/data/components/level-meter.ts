@@ -14,7 +14,7 @@ export const levelMeter: ComponentDef = {
 
 The value maps linearly between \`min\` and \`max\`, which default to 0 and 1. For dB metering, set the range (\`min="-60" max="0"\`) and pass dB readings as \`value\`. The \`warn\` and \`clip\` thresholds are always fractions of the range (0.75 and 0.9 by default), so the zones fall in the same place on linear and dB scales.
 
-A thin peak line marks the highest recent level. Left alone, the meter tracks its own peak, holds it briefly, then lets it fall toward the current level on an animation frame loop. With \`prefers-reduced-motion\`, the line jumps down instead of sliding. If your audio engine already computes peaks, set the \`peak\` property and the line renders exactly there, with no tracking of its own.
+A thin peak line marks the highest recent level. Left alone, the meter tracks its own peak, holds it for 800ms, then lets it fall toward the current level at 0.7 full-scale per second on an animation frame loop. With \`prefers-reduced-motion\`, the line jumps down instead of sliding. If your audio engine already computes peaks, set the \`peak\` property and the line renders exactly there, with no tracking of its own.
 
 One element is one channel. There's no stereo mode, so put two meters side by side for a stereo pair, or a row of them for a mixer. The meter renders no visible text, so \`label\` is its only accessible name. \`role="meter"\` with \`aria-valuemin\`, \`aria-valuemax\` and \`aria-valuenow\` carries the reading.`,
 

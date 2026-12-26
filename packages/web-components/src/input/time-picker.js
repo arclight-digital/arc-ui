@@ -17,7 +17,7 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @prop {1 | 5 | 15 | 30} step - Minute step increment. Controls the granularity of minute options shown in the dropdown. Unrecognised values fall back to 1.
  * @prop {'12h' | '24h'} format - Display format: "12h" shows hours 1-12 with an AM/PM column, "24h" shows hours 0-23 without AM/PM. Unrecognised values fall back to "12h".
  * @prop {string} placeholder - Placeholder text displayed in the input when no time is selected.
- * @prop {boolean} disabled - Disables the time picker, reducing opacity and preventing the dropdown from opening.
+ * @prop {boolean} disabled - Disables the time picker, dims it to 50% opacity, and keeps the dropdown closed.
  * @prop {string} label - Label text rendered above the input in uppercase accent font styling.
  * @prop {boolean} open - Whether the time dropdown is visible. Reflected so it can be opened programmatically or styled from CSS. Held at `false` while `disabled`.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the field padding.

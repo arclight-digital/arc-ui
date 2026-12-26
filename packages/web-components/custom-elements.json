@@ -127,7 +127,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Expandable content sections with symmetric height and fade animations. Ideal for FAQs, settings\npanels, and any UI that benefits from progressive disclosure.",
+          "description": "Expandable content sections with symmetric height and fade animations for FAQs and collapsible\nsettings.",
           "name": "ArcAccordion",
           "cssParts": [
             {
@@ -228,7 +228,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Container that enforces a consistent width-to-height ratio on its content, ideal for images,\nvideos, and embedded media.",
+          "description": "Container that enforces a fixed width-to-height ratio on slotted media or layout content.",
           "name": "ArcAspectRatio",
           "cssParts": [
             {
@@ -286,7 +286,7 @@
                 "text": "string"
               },
               "default": "'16/9'",
-              "description": "Aspect ratio as a `W/H` string. Supports integers and decimals. An unparseable value, or one with a zero on either side, is normalised **on the property** to `16/9`, so reading `ratio` back always gives the ratio the component is actually using.",
+              "description": "Aspect ratio as a `W/H` string. Supports integers and decimals. An unparseable value, or one with a zero on either side, is normalized on the property itself to `16/9`, so reading `ratio` back matches the rendered ratio.",
               "attribute": "ratio",
               "reflects": true
             }
@@ -298,7 +298,7 @@
                 "text": "string"
               },
               "default": "'16/9'",
-              "description": "Aspect ratio as a `W/H` string. Supports integers and decimals. An unparseable value, or one with a zero on either side, is normalised **on the property** to `16/9`, so reading `ratio` back always gives the ratio the component is actually using.",
+              "description": "Aspect ratio as a `W/H` string. Supports integers and decimals. An unparseable value, or one with a zero on either side, is normalized on the property itself to `16/9`, so reading `ratio` back matches the rendered ratio.",
               "fieldName": "ratio"
             }
           ],
@@ -609,7 +609,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Content container with subtle border styling and hover effects. Links the entire card surface\nwhen an href is provided, making the whole card one clickable area with an animated gradient border.",
+          "description": "Content container with bordered surface styling and hover effects. Setting `href` turns the\nentire card into a clickable link with an animated gradient border.",
           "name": "ArcCard",
           "cssParts": [
             {
@@ -647,7 +647,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "When set, renders the card as an anchor element, making the entire card surface a clickable link. On hover, the border transitions to a blue-to-violet gradient and the inner surface gains a lift shadow.",
+              "description": "Renders the card as an anchor element so the entire surface is clickable. On hover, the border transitions to a blue-to-violet gradient and the inner surface gains a lift shadow.",
               "attribute": "href"
             },
             {
@@ -682,7 +682,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "When set, renders the card as an anchor element, making the entire card surface a clickable link. On hover, the border transitions to a blue-to-violet gradient and the inner surface gains a lift shadow.",
+              "description": "Renders the card as an anchor element so the entire surface is clickable. On hover, the border transitions to a blue-to-violet gradient and the inner surface gains a lift shadow.",
               "fieldName": "href"
             },
             {
@@ -1241,7 +1241,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Full-width call-to-action banner with gradient background, eyebrow text, headline, body copy,\nand action buttons. Ideal for landing page CTAs, marketing sections, and page closers.",
+          "description": "Full-width call-to-action banner with radial gradient background, eyebrow, headline, body copy,\nand action slots.",
           "name": "ArcCtaBanner",
           "cssParts": [
             {
@@ -1383,7 +1383,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Horizontal rule with multiple visual styles from subtle to glowing.",
+          "description": "Horizontal or vertical rule with illuminated gradient and plain line variants.",
           "name": "ArcDivider",
           "cssParts": [
             {
@@ -2732,7 +2732,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables the component, disconnects the observer, and reduces opacity to 40%.",
+              "description": "Disables the component, disconnects the observer, and reduces opacity to 50%.",
               "attribute": "disabled",
               "default": "false",
               "reflects": true
@@ -2780,7 +2780,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables the component, disconnects the observer, and reduces opacity to 40%.",
+              "description": "Disables the component, disconnects the observer, and reduces opacity to 50%.",
               "fieldName": "disabled",
               "default": "false"
             }
@@ -3097,7 +3097,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Continuously scrolling content strip with configurable speed, direction, gap, and pause-on-hover\nbehavior for logos, testimonials, and announcements.",
+          "description": "Continuously scrolling content strip with configurable speed, direction, gap, and pause-on-hover.",
           "name": "ArcMarquee",
           "cssParts": [
             {
@@ -3246,7 +3246,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Client-side QR code renderer that encodes any string into a crisp inline SVG. Themes\nautomatically via currentColor, with an optional contrast card for guaranteed scanability on\ndark backgrounds.",
+          "description": "Client-side QR code renderer that encodes a string into an inline SVG. Inherits `currentColor`,\nwith an optional light contrast card for reliable scanning on dark surfaces.",
           "name": "ArcQrCode",
           "cssParts": [
             {
@@ -3325,7 +3325,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Renders the code on a white rounded card with forced dark modules, guaranteeing dark-on-light scanability in both themes. Overrides --qr-fg/--qr-bg. Recommended for scan-critical codes.",
+              "description": "Renders the code on a white rounded card with dark modules for dark-on-light contrast in both themes. Overrides --qr-fg/--qr-bg. Recommended for scan-critical codes.",
               "attribute": "contrast",
               "default": "false",
               "reflects": true
@@ -3382,7 +3382,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Renders the code on a white rounded card with forced dark modules, guaranteeing dark-on-light scanability in both themes. Overrides --qr-fg/--qr-bg. Recommended for scan-critical codes.",
+              "description": "Renders the code on a white rounded card with dark modules for dark-on-light contrast in both themes. Overrides --qr-fg/--qr-bg. Recommended for scan-critical codes.",
               "fieldName": "contrast",
               "default": "false"
             }
@@ -4089,7 +4089,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "House-styled video player. Before the first play it shows the poster with a large glowing\nplay button; once playback starts, a minimal custom control bar rides the native video:\nplay/pause, a mono time readout, a scrub bar that seeks directly, a mute toggle, and a\nfullscreen button. During playback the bar dims after two seconds of idle rather than\nleaving. It stays visible and clickable, and returns to full strength when the pointer is\nanywhere over the player or a control takes focus. Standard player\nkeys work on the focused player: Space or K toggles playback, the arrow keys seek five\nseconds, M toggles mute, F toggles fullscreen.\n\nTakes a single `src`. There is no source-element fallback chain for multiple formats.\nServe one broadly supported encoding (H.264/MP4 plays everywhere), or reach for the native\nvideo element directly when you need format negotiation or adaptive streaming.",
+          "description": "House-styled video player. Before the first play it shows the poster with a large glowing\nplay button; once playback starts, a minimal custom control bar rides the native video:\nplay/pause, a mono time readout, a scrub bar that seeks directly, a mute toggle, and a\nfullscreen button. During playback the bar dims after two seconds of idle rather than\nleaving. It stays visible and clickable, and returns to full strength when the pointer is\nanywhere over the player or a control takes focus. Standard player\nkeys work on the focused player: Space or K toggles playback, the arrow keys seek five\nseconds, M toggles mute, F toggles fullscreen.\n\nTakes a single `src`. There is no source-element fallback chain for multiple formats.\nServe one broadly supported encoding (H.264/AAC in MP4 plays across Chrome, Safari, Firefox, and\nEdge), or reach for the native video element directly when you need format negotiation or\nadaptive streaming.",
           "name": "ArcVideo",
           "cssParts": [
             {
@@ -4960,7 +4960,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Compact pill-shaped label for status indicators, category tags, and notification counts. Seven\ncolor variants let you encode meaning at a glance across dashboards, tables, and card layouts.",
+          "description": "Compact pill-shaped label for status, categories, and counts, with seven semantic and accent\ncolor variants.",
           "name": "ArcBadge",
           "cssParts": [
             {
@@ -5403,7 +5403,7 @@
               "type": {
                 "text": "string[]"
               },
-              "description": "Category labels for the x axis (or donut segment names when a single series is given). Labels that would collide are automatically thinned; every Nth label renders based on available width.",
+              "description": "Category labels for the x axis (or donut segment names when a single series is given). Labels that would collide are thinned; every Nth label renders based on available width.",
               "attribute": "labels",
               "default": "[]"
             },
@@ -5499,7 +5499,7 @@
               "type": {
                 "text": "string[]"
               },
-              "description": "Category labels for the x axis (or donut segment names when a single series is given). Labels that would collide are automatically thinned; every Nth label renders based on available width.",
+              "description": "Category labels for the x axis (or donut segment names when a single series is given). Labels that would collide are thinned; every Nth label renders based on available width.",
               "fieldName": "labels",
               "default": "[]"
             },
@@ -6276,7 +6276,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Enables virtual scrolling for large datasets. Only visible rows plus an overscan buffer are rendered, keeping performance constant regardless of row count.",
+              "description": "Enables virtual scrolling for large datasets. Renders only visible rows plus an overscan buffer so DOM size stays bounded as row count grows.",
               "attribute": "virtual",
               "default": "false",
               "reflects": true
@@ -6402,7 +6402,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Enables virtual scrolling for large datasets. Only visible rows plus an overscan buffer are rendered, keeping performance constant regardless of row count.",
+              "description": "Enables virtual scrolling for large datasets. Renders only visible rows plus an overscan buffer so DOM size stays bounded as row count grows.",
               "fieldName": "virtual",
               "default": "false"
             },
@@ -7755,7 +7755,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Whether this item is currently selected. Managed automatically by a selectable parent list. On an `href` item in a plain list it marks the current page instead (`aria-current=\"page\"`), which is the accessible way to show the current row in a list whose rows carry actions.",
+              "description": "Whether this item is currently selected. Managed by a selectable parent list. On an `href` item in a plain list it marks the current page instead (`aria-current=\"page\"`), which is the accessible way to show the current row in a list whose rows carry actions.",
               "attribute": "selected",
               "default": "false",
               "reflects": true
@@ -7797,7 +7797,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Whether this item is currently selected. Managed automatically by a selectable parent list. On an `href` item in a plain list it marks the current page instead (`aria-current=\"page\"`), which is the accessible way to show the current row in a list whose rows carry actions.",
+              "description": "Whether this item is currently selected. Managed by a selectable parent list. On an `href` item in a plain list it marks the current page instead (`aria-current=\"page\"`), which is the accessible way to show the current row in a list whose rows carry actions.",
               "fieldName": "selected",
               "default": "false"
             },
@@ -8931,7 +8931,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables the tag, reducing opacity to 40% and blocking pointer events including the remove button.",
+              "description": "Disables the tag (including the remove button), blocks pointer events, and reduces opacity to 50%.",
               "attribute": "disabled",
               "default": "false",
               "reflects": true
@@ -8979,7 +8979,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables the tag, reducing opacity to 40% and blocking pointer events including the remove button.",
+              "description": "Disables the tag (including the remove button), blocks pointer events, and reduces opacity to 50%.",
               "fieldName": "disabled",
               "default": "false"
             },
@@ -9828,7 +9828,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Contextual alert banner with five semantic variants and optional dismiss button for delivering\ntimely, prominent feedback to users.",
+          "description": "Contextual alert banner with five semantic variants, configurable ARIA live behavior, and an\noptional dismiss button.",
           "name": "ArcAlert",
           "cssParts": [
             {
@@ -9870,7 +9870,7 @@
               },
               "static": true,
               "default": "{ error: 'alert', warning: 'alert', success: 'status', info: 'note', tip: 'note', }",
-              "description": "Severity → ARIA role. V4-SCOPE §3.2, ratified 2026-08-13.\n\n`arc-alert` already implemented role-follows-severity, so most of this is a\nratification of what the component did. The exception is `info`, and it is\nthe reason the row needed a decision at all: `info` used to map to\n`role=\"status\"`, which *is* a polite live region. `arc-callout`'s default\nvariant is `info` and it was a static `role=\"note\"` box, so a naive merge\nwould have upgraded every informational callout on every page into an\nannouncement, landing the regression on the single most common variant.\n\n**So `info` is `note` now, and that is a behaviour change for existing\n`arc-alert` users too**, not only for callout's. The reasoning: `info` is\nthe variant most likely to be static page furniture, and an alert that\ngenuinely needs announcing has two ways to say so: pick a severity that\ncarries one, or set `live`."
+              "description": "Severity → ARIA role. V4-SCOPE §3.2, ratified 2026-08-13.\n\n`arc-alert` already implemented role-follows-severity, so most of this is a\nratification of what the component did. The exception is `info`, and it is\nthe reason the row needed a decision at all: `info` used to map to\n`role=\"status\"`, which *is* a polite live region. `arc-callout`'s default\nvariant is `info` and it was a static `role=\"note\"` box, so a naive merge\nwould have upgraded every informational callout on every page into an\nannouncement, landing the regression on the single most common variant.\n\nAs a result, `info` now maps to `role=\"note\"` for existing `arc-alert`\nusers as well as former `arc-callout` users. The reasoning: `info` is\nthe variant most likely to be static page furniture, and an alert that\ngenuinely needs announcing has two ways to say so: pick a severity that\ncarries one, or set `live`."
             },
             {
               "kind": "field",
@@ -10707,7 +10707,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Confirmation prompt, in both of the shapes a confirmation needs.\n\n**Imperative:** `ArcConfirm.open({ heading, message, variant })` returns a `Promise<boolean>`,\nthe shape you want at a call site that has to decide something before continuing.\n**Declarative:** the element itself, with `open` bound and `arc-confirm`/`arc-cancel` listened\nfor: the shape you want when the prompt is part of a template.\n\nV4-SCOPE §3.3: those two are different shapes rather than duplicates of each other, which is why\nboth survive. The duplicate was the old `<arc-dialog>`, a third spelling of this same prompt,\nwith a strict subset of these props and no slot, and it merged in here. The `arc-dialog` tag\nnow names the modal primitive this is built on (renamed from `arc-modal`), and that component\nthrows in dev if it is handed `message` or `confirmLabel`, so the reuse of the name cannot fail\nquietly.",
+          "description": "Confirmation prompt supporting both imperative and declarative usage.\n\nCall `ArcConfirm.open({ heading, message, variant })` for a `Promise<boolean>` at imperative\ncall sites, or render `<arc-confirm>` declaratively with `open` and `arc-confirm`/`arc-cancel`\nlisteners. Replaces the pre-v4 `<arc-dialog>` confirm prompt (`arc-dialog` is now the modal\nprimitive, and logs a `console.error` if passed `message`, `confirmLabel`, or `cancelLabel`).",
           "name": "ArcConfirm",
           "cssParts": [
             {
@@ -10745,7 +10745,7 @@
                   }
                 }
               ],
-              "description": "Controls whether the confirmation dialog is visible. For declarative usage; the imperative API manages this automatically.",
+              "description": "Controls whether the confirmation dialog is visible. For declarative usage; `ArcConfirm.open()` manages this state.",
               "return": {
                 "type": {
                   "text": "Promise<boolean>"
@@ -10867,7 +10867,7 @@
                   }
                 }
               ],
-              "description": "Controls whether the confirmation dialog is visible. For declarative usage; the imperative API manages this automatically.",
+              "description": "Controls whether the confirmation dialog is visible. For declarative usage; `ArcConfirm.open()` manages this state.",
               "return": {
                 "type": {
                   "text": "Promise<boolean>"
@@ -11324,7 +11324,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "General-purpose modal overlay on the platform's `<dialog>`: the browser's focus containment,\ninert background, Escape handling and top layer, with the library's sizing, header/body/footer\nstructure and cancelable close contract on top.\n\nNamed `arc-modal` before v4. The rename is V4-SCOPE §2.4; the element is a dialog, the platform\ncalls it a dialog, and `modal` names one of its behaviours rather than what it is. `arc-modal`\nstays as a deprecated alias for the whole of v4.\n\n**This is not the confirm prompt that used to be called `arc-dialog`.** That one is\n`<arc-confirm>` now, and it absorbed both of its old spellings. The tag name is reused here for\na different component, so this one throws in dev when it is handed `message` or `confirmLabel`,\nthe two props that would otherwise be silently ignored, leaving an empty panel.",
+          "description": "General-purpose modal overlay on the platform's `<dialog>`: the browser's focus containment,\ninert background, Escape handling and top layer, with the library's sizing, header/body/footer\nstructure and cancelable close contract on top.\n\nRenamed from `arc-modal` in v4.\n\nFor confirmation prompts (formerly `arc-dialog`), use `<arc-confirm>`. Passing `message`,\n`confirmLabel`, or `cancelLabel` here logs a `console.error` so legacy confirm markup does not\nfail silently with an empty panel.",
           "name": "ArcDialog",
           "cssParts": [
             {
@@ -11410,7 +11410,7 @@
               "kind": "field",
               "name": "dismissible",
               "privacy": "public",
-              "description": "When `true`, renders the built-in X close button and allows dismissal via Escape key and backdrop click. Set to `false` for critical decisions the user must resolve through the footer buttons. Note the default: a dialog is dismissible unless you say otherwise, where an alert is not dismissible unless you say so; the name is the convention, the default belongs to the component.",
+              "description": "When `true`, renders the built-in X close button and allows dismissal via Escape key and backdrop click. Set to `false` for critical decisions the user must resolve through the footer buttons. Defaults to `true` (unlike `arc-alert`, which defaults to `false`).",
               "type": {
                 "text": "boolean"
               },
@@ -11486,7 +11486,7 @@
             },
             {
               "name": "dismissible",
-              "description": "When `true`, renders the built-in X close button and allows dismissal via Escape key and backdrop click. Set to `false` for critical decisions the user must resolve through the footer buttons. Note the default: a dialog is dismissible unless you say otherwise, where an alert is not dismissible unless you say so; the name is the convention, the default belongs to the component.",
+              "description": "When `true`, renders the built-in X close button and allows dismissal via Escape key and backdrop click. Set to `false` for critical decisions the user must resolve through the footer buttons. Defaults to `true` (unlike `arc-alert`, which defaults to `false`).",
               "type": {
                 "text": "boolean"
               },
@@ -12431,7 +12431,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Progress indicator as a bar or spinner, with determinate and indeterminate modes. Shows\ncompletion state for uploads, installations, and long-running operations.",
+          "description": "Determinate and indeterminate progress indicator rendered as a horizontal bar or circular spinner.",
           "name": "ArcProgress",
           "cssParts": [
             {
@@ -12467,7 +12467,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Accessible label text applied as aria-label on the underlying progressbar role element. This is the only way screen readers can convey the purpose of the indicator. Always provide a meaningful label such as \"Uploading report.pdf\" rather than a generic \"Loading\".",
+              "description": "Accessible label text applied as aria-label on the underlying progressbar role element. This is the only way screen readers can convey the purpose of the indicator. Provide a specific label such as \"Uploading report.pdf\" instead of a generic \"Loading\".",
               "attribute": "label"
             },
             {
@@ -12477,7 +12477,7 @@
               "type": {
                 "text": "number"
               },
-              "description": "Current completion percentage from 0 to 100. Only meaningful in determinate mode. The bar fills proportionally and aria-valuenow updates to match, giving screen readers a live reading.",
+              "description": "Current completion percentage from 0 to 100. Only meaningful in determinate mode. The bar fills proportionally and updates `aria-valuenow` for screen readers.",
               "attribute": "value",
               "default": "0"
             },
@@ -12536,7 +12536,7 @@
               "type": {
                 "text": "number"
               },
-              "description": "Current completion percentage from 0 to 100. Only meaningful in determinate mode. The bar fills proportionally and aria-valuenow updates to match, giving screen readers a live reading.",
+              "description": "Current completion percentage from 0 to 100. Only meaningful in determinate mode. The bar fills proportionally and updates `aria-valuenow` for screen readers.",
               "fieldName": "value",
               "default": "0"
             },
@@ -12582,7 +12582,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Accessible label text applied as aria-label on the underlying progressbar role element. This is the only way screen readers can convey the purpose of the indicator. Always provide a meaningful label such as \"Uploading report.pdf\" rather than a generic \"Loading\".",
+              "description": "Accessible label text applied as aria-label on the underlying progressbar role element. This is the only way screen readers can convey the purpose of the indicator. Provide a specific label such as \"Uploading report.pdf\" instead of a generic \"Loading\".",
               "fieldName": "label"
             }
           ],
@@ -13183,7 +13183,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Contextual hint that appears on hover or focus, providing supplementary information without\ncluttering the UI. Supports four placement positions and a configurable show delay.",
+          "description": "Contextual hover and focus hint with four placement positions and a configurable show delay.",
           "name": "ArcTooltip",
           "cssParts": [
             {
@@ -13327,7 +13327,7 @@
         {
           "kind": "variable",
           "name": "hostTokens",
-          "default": "css` /* Generated from shared/tokens.js by scripts/generate/host-tokens.js. */ /* Shadow-local compositions only — all public tokens inherit natively from :root. */ /* Font role compositions: re-evaluate inherited --font-*-family / --font-*-fallback slots. */ --font-body: var(--font-body-family, 'Isophase Sans'), var(--font-body-fallback, system-ui, sans-serif); --font-label: var(--font-label-family, 'Isophase Mono'), var(--font-label-fallback, ui-monospace, monospace); --font-mono: var(--font-mono-family, 'Isophase Mono'), var(--font-mono-fallback, ui-monospace, monospace); --font-quote: var(--font-quote-family, Georgia), var(--font-quote-fallback, serif); --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif)); /* Private mirrors: components read these, consumers override --text-*. */ --_text-xs: var(--text-xs, 12px); --_text-sm: var(--text-sm, 16px); --_text-md: var(--text-md, 17px); --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px)); --_text-xl: var(--text-xl, clamp(22px, 2.5vw, 26px)); --_text-2xl: var(--text-2xl, clamp(28px, 3vw, 36px)); --_text-3xl: var(--text-3xl, clamp(36px, 5vw, 52px)); /* Status glow (reads shadow-private --_status-rgb + inherited alpha / minimal hook) */ --glow-status: var(--_arc-glow-status, 0 0 12px rgba(var(--_status-rgb), var(--glow-status-alpha, 0.15))); /* Lobes of light (read per-host --lobe-rgb / --lobe-alpha / --lobe-axis / minimal hook) */ --lobe-line: var(--_arc-lobe-line, linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0))); --lobe-start: var(--_arc-lobe-start, linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0))); --lobe-end: var(--_arc-lobe-end, linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)))); --lobe-ambient: var(--_arc-lobe-ambient, radial-gradient(var(--lobe-shape, ellipse), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 0.08)) 0%, rgba(var(--lobe-rgb, var(--border-default-rgb)), 0) var(--lobe-extent, 70%))); `",
+          "default": "css` /* Generated from shared/tokens.js by scripts/generate/host-tokens.js. */ /* Shadow-local compositions only; all public tokens inherit natively from :root. */ /* Font role compositions: re-evaluate inherited --font-*-family / --font-*-fallback slots. */ --font-body: var(--font-body-family, 'Isophase Sans'), var(--font-body-fallback, system-ui, sans-serif); --font-label: var(--font-label-family, 'Isophase Mono'), var(--font-label-fallback, ui-monospace, monospace); --font-mono: var(--font-mono-family, 'Isophase Mono'), var(--font-mono-fallback, ui-monospace, monospace); --font-quote: var(--font-quote-family, Georgia), var(--font-quote-fallback, serif); --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif)); /* Private mirrors: components read these, consumers override --text-*. */ --_text-xs: var(--text-xs, 12px); --_text-sm: var(--text-sm, 16px); --_text-md: var(--text-md, 17px); --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px)); --_text-xl: var(--text-xl, clamp(22px, 2.5vw, 26px)); --_text-2xl: var(--text-2xl, clamp(28px, 3vw, 36px)); --_text-3xl: var(--text-3xl, clamp(36px, 5vw, 52px)); /* Status glow (reads shadow-private --_status-rgb + inherited alpha / minimal hook) */ --glow-status: var(--_arc-glow-status, 0 0 12px rgba(var(--_status-rgb), var(--glow-status-alpha, 0.15))); /* Lobes of light (read per-host --lobe-rgb / --lobe-alpha / --lobe-axis / minimal hook) */ --lobe-line: var(--_arc-lobe-line, linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0))); --lobe-start: var(--_arc-lobe-start, linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0))); --lobe-end: var(--_arc-lobe-end, linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1)))); --lobe-ambient: var(--_arc-lobe-ambient, radial-gradient(var(--lobe-shape, ellipse), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 0.08)) 0%, rgba(var(--lobe-rgb, var(--border-default-rgb)), 0) var(--lobe-extent, 70%))); `",
           "description": "Shadow-local token compositions adopted on `:host` by every component.\n\nPublic tokens (`--space-*`, `--radius-*`, `--focus-*`, `--touch-*`,\n`--interactive*`, `--surface-*`, `--on-accent`, etc.) are deliberately NOT\ndeclared on `:host` so themes, `[data-density]`, presets, and `:root`\noverrides inherit natively across arbitrary Shadow DOM depth."
         },
         {
@@ -13488,7 +13488,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Primary call-to-action element with three visual variants that map to action hierarchy. Supports\nprefix and suffix slots for icons. Renders as an anchor when given an href, making it ideal for\nnavigation-driven actions across landing pages, toolbars, and forms.",
+          "description": "Action button with three visual hierarchy variants and prefix/suffix icon slots. Renders as an\n`<a>` element when given an `href`.",
           "name": "ArcButton",
           "cssParts": [
             {
@@ -13539,7 +13539,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "When provided, the button renders as an <a> element instead of a <button>, making it a navigational link. This is the recommended approach for any action that takes the user to a new page or section.",
+              "description": "Renders the control as an `<a>` element instead of a `<button>` for link navigation. Use this for actions that navigate to a new page or section.",
               "attribute": "href"
             },
             {
@@ -13549,7 +13549,7 @@
               "type": {
                 "text": "'primary' | 'secondary' | 'ghost'"
               },
-              "description": "Controls the visual weight and emphasis. Primary is a filled button with a neon glow hover suited for the top-level CTA. Secondary uses a bordered outline for supporting actions. Ghost renders with no border or background, ideal for low-priority or tertiary actions.",
+              "description": "Visual weight and emphasis: `primary` is filled with an accent glow hover for main actions, `secondary` uses a bordered outline for supporting actions, and `ghost` renders with no border or background for low-priority actions.",
               "attribute": "variant",
               "default": "'primary'",
               "reflects": true
@@ -13561,7 +13561,7 @@
               "type": {
                 "text": "'sm' | 'md' | 'lg'"
               },
-              "description": "Sets the button size. Large (lg) is intended for hero sections and high-impact areas. Medium (md) is the default for general UI. Small (sm) fits compact toolbars, table rows, and inline contexts.",
+              "description": "Button size: `lg` for hero calls to action, `md` (default) for general UI, and `sm` for dense toolbars and table rows.",
               "attribute": "size",
               "default": "'md'",
               "reflects": true
@@ -13608,7 +13608,7 @@
               "type": {
                 "text": "'primary' | 'secondary' | 'ghost'"
               },
-              "description": "Controls the visual weight and emphasis. Primary is a filled button with a neon glow hover suited for the top-level CTA. Secondary uses a bordered outline for supporting actions. Ghost renders with no border or background, ideal for low-priority or tertiary actions.",
+              "description": "Visual weight and emphasis: `primary` is filled with an accent glow hover for main actions, `secondary` uses a bordered outline for supporting actions, and `ghost` renders with no border or background for low-priority actions.",
               "fieldName": "variant",
               "default": "'primary'"
             },
@@ -13617,7 +13617,7 @@
               "type": {
                 "text": "'sm' | 'md' | 'lg'"
               },
-              "description": "Sets the button size. Large (lg) is intended for hero sections and high-impact areas. Medium (md) is the default for general UI. Small (sm) fits compact toolbars, table rows, and inline contexts.",
+              "description": "Button size: `lg` for hero calls to action, `md` (default) for general UI, and `sm` for dense toolbars and table rows.",
               "fieldName": "size",
               "default": "'md'"
             },
@@ -13627,7 +13627,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "When provided, the button renders as an <a> element instead of a <button>, making it a navigational link. This is the recommended approach for any action that takes the user to a new page or section.",
+              "description": "Renders the control as an `<a>` element instead of a `<button>` for link navigation. Use this for actions that navigate to a new page or section.",
               "fieldName": "href"
             },
             {
@@ -13914,7 +13914,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Multi-select form control supporting checked, indeterminate, and disabled states. Ideal for\npreferences, bulk-selection patterns, and consent forms where users need to toggle one or more\nindependent options.",
+          "description": "Form-associated checkbox supporting checked, indeterminate, and disabled states.",
           "name": "ArcCheckbox",
           "cssParts": [
             {
@@ -13957,7 +13957,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Visible text rendered beside the checkbox. Clicking the label toggles the checkbox, matching native HTML behavior. Keep labels short, affirmative, and action-oriented for the best readability.",
+              "description": "Visible text rendered beside the checkbox. Clicking the label toggles the checkbox, matching native HTML behavior. Use concise, positive phrasing (e.g. \"Email notifications\").",
               "attribute": "label"
             },
             {
@@ -14291,7 +14291,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Visible text rendered beside the checkbox. Clicking the label toggles the checkbox, matching native HTML behavior. Keep labels short, affirmative, and action-oriented for the best readability.",
+              "description": "Visible text rendered beside the checkbox. Clicking the label toggles the checkbox, matching native HTML behavior. Use concise, positive phrasing (e.g. \"Email notifications\").",
               "fieldName": "label"
             },
             {
@@ -14441,7 +14441,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "attribute": "disabled",
               "default": "false",
               "reflects": true
@@ -14483,7 +14483,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "fieldName": "disabled",
               "default": "false"
             },
@@ -14599,7 +14599,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables all interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -14925,7 +14925,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables all interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "fieldName": "disabled"
             },
             {
@@ -15037,7 +15037,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The currently selected option value. Reflected as an attribute so it can be read from the DOM. Updated automatically when the user selects an option.",
+              "description": "The currently selected option value. Reflected as an attribute so it can be read from the DOM. Updated when the user selects an option.",
               "attribute": "value",
               "reflects": true
             },
@@ -15355,7 +15355,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The currently selected option value. Reflected as an attribute so it can be read from the DOM. Updated automatically when the user selects an option.",
+              "description": "The currently selected option value. Reflected as an attribute so it can be read from the DOM. Updated when the user selects an option.",
               "fieldName": "value"
             },
             {
@@ -15508,7 +15508,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables the button, preventing clicks and reducing visual opacity.",
+              "description": "Disables clicks and dims the button.",
               "attribute": "disabled",
               "default": "false",
               "reflects": true
@@ -15550,7 +15550,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables the button, preventing clicks and reducing visual opacity.",
+              "description": "Disables clicks and dims the button.",
               "fieldName": "disabled",
               "default": "false"
             },
@@ -15690,7 +15690,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables the date picker, reducing opacity and preventing the calendar from opening.",
+              "description": "Disables the date picker, dims it to 50% opacity, and keeps the calendar closed.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -16050,7 +16050,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables the date picker, reducing opacity and preventing the calendar from opening.",
+              "description": "Disables the date picker, dims it to 50% opacity, and keeps the calendar closed.",
               "fieldName": "disabled"
             },
             {
@@ -16299,7 +16299,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables the picker, reducing opacity and preventing the popup from opening.",
+              "description": "Disables the picker, dims it to 50% opacity, and keeps the popup closed.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -16711,7 +16711,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables the picker, reducing opacity and preventing the popup from opening.",
+              "description": "Disables the picker, dims it to 50% opacity, and keeps the popup closed.",
               "fieldName": "disabled"
             },
             {
@@ -16795,7 +16795,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A repeating set of form rows the user can add to, remove from and reorder, such\nas the options of a poll or the levels of a scale.\n\n**Your application owns the rows.** Each row is an `arc-field-row` you render\nfrom your own array, with whatever inputs it needs. The list never adds, removes\nor moves an element itself: it tells you what the user asked for, with\n`arc-add`, `arc-remove` and `arc-move`, and you update your array. That keeps\none copy of the data, yours, and leaves nothing to drift out of step. The list\nhandles everything around it: the Add button, remove and move controls on each\nrow, keyboard and pointer reordering, focus after each change, the `min` and\n`max` limits, and a spoken confirmation of every change.\n\nName your inputs as your form expects (`option-0`, `option-1`, or a repeated\n`option`); the rows are plain light DOM, so they submit like any other field.",
+          "description": "A repeating set of form rows the user can add to, remove from and reorder, such\nas the options of a poll or the levels of a scale.\n\nYour application owns the rows: render each `arc-field-row` from your own\narray, with whatever inputs it needs. The list never adds, removes\nor moves an element itself: it tells you what the user asked for, with\n`arc-add`, `arc-remove` and `arc-move`, and you update your array. That keeps\none copy of the data, yours, and leaves nothing to drift out of step. The list\nhandles everything around it: the Add button, remove and move controls on each\nrow, keyboard and pointer reordering, focus after each change, the `min` and\n`max` limits, and a spoken confirmation of every change.\n\nName your inputs as your form expects (`option-0`, `option-1`, or a repeated\n`option`); the rows are plain light DOM, so they submit like any other field.",
           "name": "ArcFieldList",
           "cssParts": [
             {
@@ -17315,7 +17315,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables the dropzone, preventing drag-and-drop and click interactions. Reduces opacity to 0.4.",
+              "description": "Disables drag-and-drop and click selection and reduces opacity to 0.5.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -17641,7 +17641,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables the dropzone, preventing drag-and-drop and click interactions. Reduces opacity to 0.4.",
+              "description": "Disables drag-and-drop and click selection and reduces opacity to 0.5.",
               "fieldName": "disabled"
             },
             {
@@ -18177,7 +18177,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables the button, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables the button, blocks pointer events, and reduces opacity to 50%.",
               "attribute": "disabled",
               "default": "false",
               "reflects": true
@@ -18254,7 +18254,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables the button, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables the button, blocks pointer events, and reduces opacity to 50%.",
               "fieldName": "disabled",
               "default": "false"
             },
@@ -19196,7 +19196,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Visible label rendered above the input. Automatically associated with the field via a generated id, ensuring screen readers announce it correctly.",
+              "description": "Visible label rendered above the input. Associated with the field via a generated `id` for screen readers.",
               "attribute": "label"
             },
             {
@@ -19277,7 +19277,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "When true, renders a `<textarea>` instead of an `<input>`, allowing multi-row text entry. The textarea is vertically resizable by default.",
+              "description": "Renders a `<textarea>` instead of an `<input>` for multi-line entry. The textarea is vertically resizable by default.",
               "attribute": "multiline",
               "default": "false",
               "reflects": true
@@ -19543,7 +19543,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Visible label rendered above the input. Automatically associated with the field via a generated id, ensuring screen readers announce it correctly.",
+              "description": "Visible label rendered above the input. Associated with the field via a generated `id` for screen readers.",
               "fieldName": "label"
             },
             {
@@ -19609,7 +19609,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "When true, renders a `<textarea>` instead of an `<input>`, allowing multi-row text entry. The textarea is vertically resizable by default.",
+              "description": "Renders a `<textarea>` instead of an `<input>` for multi-line entry. The textarea is vertically resizable by default.",
               "fieldName": "multiline",
               "default": "false"
             },
@@ -19772,7 +19772,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables interaction, reducing opacity and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -20143,7 +20143,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables interaction, reducing opacity and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "fieldName": "disabled"
             },
             {
@@ -20472,7 +20472,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Visible label rendered above the field. Automatically associated with the field via a generated id, ensuring screen readers announce it correctly.",
+              "description": "Visible label rendered above the field. Associated with the field via a generated `id` for screen readers.",
               "attribute": "label"
             },
             {
@@ -20795,7 +20795,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Visible label rendered above the field. Automatically associated with the field via a generated id, ensuring screen readers announce it correctly.",
+              "description": "Visible label rendered above the field. Associated with the field via a generated `id` for screen readers.",
               "fieldName": "label"
             },
             {
@@ -20975,7 +20975,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables the control, preventing interaction and reducing opacity to 50%.",
+              "description": "Disables interaction and reduces opacity to 50%.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -21299,7 +21299,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables the control, preventing interaction and reducing opacity to 50%.",
+              "description": "Disables interaction and reduces opacity to 50%.",
               "fieldName": "disabled"
             },
             {
@@ -21459,7 +21459,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -21798,7 +21798,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "fieldName": "disabled"
             },
             {
@@ -21925,7 +21925,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Visible label rendered above the field. Automatically associated with the input via a generated id.",
+              "description": "Visible label rendered above the field. Associated with the input via a generated `id`.",
               "attribute": "label"
             },
             {
@@ -22258,7 +22258,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Visible label rendered above the field. Automatically associated with the input via a generated id.",
+              "description": "Visible label rendered above the field. Associated with the input via a generated `id`.",
               "fieldName": "label"
             },
             {
@@ -22435,7 +22435,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables all boxes, reducing opacity to 40% and blocking input.",
+              "description": "Disables all boxes, blocks input, and reduces opacity to 50%.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -22803,7 +22803,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables all boxes, reducing opacity to 40% and blocking input.",
+              "description": "Disables all boxes, blocks input, and reduces opacity to 50%.",
               "fieldName": "disabled"
             },
             {
@@ -22904,7 +22904,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Single-select option group with arrow-key navigation and ARIA radiogroup semantics. Ideal for\npricing tiers, settings panels, and any context where exactly one choice must be made from a\nvisible set of options.",
+          "description": "Single-select option group with arrow-key navigation and ARIA radiogroup semantics.",
           "name": "ArcRadioGroup",
           "cssParts": [
             {
@@ -23501,7 +23501,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables interaction, reducing opacity and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -23884,7 +23884,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables interaction, reducing opacity and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "fieldName": "disabled"
             },
             {
@@ -24015,7 +24015,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -24035,7 +24035,7 @@
               "type": {
                 "text": "number"
               },
-              "description": "Current rating value, 0 to `max`. **0 means unrated**; it is a legal state of the control, not a rating of zero: it submits nothing, announces as \"No rating\", and is what Home and a left-arrow at the first star return to. Clicking the star that is already selected also clears back to it. Reflected as an attribute and updated on user interaction.",
+              "description": "Current rating value, 0 to `max`. A value of `0` means unrated (not a zero-star rating): it submits nothing, announces as \"No rating\", and is what Home and a left-arrow at the first star return to. Clicking the star that is already selected also clears back to it. Reflected as an attribute and updated on user interaction.",
               "attribute": "value",
               "default": "0",
               "reflects": true
@@ -24309,7 +24309,7 @@
               "type": {
                 "text": "number"
               },
-              "description": "Current rating value, 0 to `max`. **0 means unrated**; it is a legal state of the control, not a rating of zero: it submits nothing, announces as \"No rating\", and is what Home and a left-arrow at the first star return to. Clicking the star that is already selected also clears back to it. Reflected as an attribute and updated on user interaction.",
+              "description": "Current rating value, 0 to `max`. A value of `0` means unrated (not a zero-star rating): it submits nothing, announces as \"No rating\", and is what Home and a left-arrow at the first star return to. Clicking the star that is already selected also clears back to it. Reflected as an attribute and updated on user interaction.",
               "fieldName": "value",
               "default": "0"
             },
@@ -24345,7 +24345,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "fieldName": "disabled"
             },
             {
@@ -24509,7 +24509,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables the input, reducing opacity and blocking interaction.",
+              "description": "Disables the input, blocks interaction, and reduces opacity to 50%.",
               "attribute": "disabled",
               "default": "false",
               "reflects": true
@@ -24602,7 +24602,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables the input, reducing opacity and blocking interaction.",
+              "description": "Disables the input, blocks interaction, and reduces opacity to 50%.",
               "fieldName": "disabled",
               "default": "false"
             },
@@ -24711,7 +24711,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables the entire control, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables the control, blocks pointer events, and reduces opacity to 50%.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -24978,7 +24978,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables the entire control, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables the control, blocks pointer events, and reduces opacity to 50%.",
               "fieldName": "disabled"
             },
             {
@@ -25171,7 +25171,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Controls whether the dropdown is visible. Set programmatically to open or close the dropdown. Automatically set to `false` when an option is selected or the user clicks outside. Held at `false` while `disabled`.",
+              "description": "Controls whether the dropdown is visible. Set programmatically to open or close the dropdown. Resets to `false` when an option is selected or the user clicks outside. Held at `false` while `disabled`.",
               "attribute": "open",
               "default": "false",
               "reflects": true
@@ -25474,7 +25474,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Controls whether the dropdown is visible. Set programmatically to open or close the dropdown. Automatically set to `false` when an option is selected or the user clicks outside. Held at `false` while `disabled`.",
+              "description": "Controls whether the dropdown is visible. Set programmatically to open or close the dropdown. Resets to `false` when an option is selected or the user clicks outside. Held at `false` while `disabled`.",
               "fieldName": "open",
               "default": "false"
             },
@@ -25662,7 +25662,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables interaction, reducing opacity and blocking pointer events. The pad leaves the tab order.",
+              "description": "Disables interaction, blocks pointer events, reduces opacity to 50%, and removes the pad from the tab order.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -25960,7 +25960,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables interaction, reducing opacity and blocking pointer events. The pad leaves the tab order.",
+              "description": "Disables interaction, blocks pointer events, reduces opacity to 50%, and removes the pad from the tab order.",
               "fieldName": "disabled"
             },
             {
@@ -26130,7 +26130,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -26463,7 +26463,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "fieldName": "disabled"
             },
             {
@@ -26571,7 +26571,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables all interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "attribute": "disabled",
               "default": "false",
               "reflects": true
@@ -26592,7 +26592,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables all interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "fieldName": "disabled",
               "default": "false"
             }
@@ -26922,7 +26922,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables the control, preventing interaction and reducing opacity to 50%.",
+              "description": "Disables interaction and reduces opacity to 50%.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -27327,7 +27327,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables the control, preventing interaction and reducing opacity to 50%.",
+              "description": "Disables interaction and reduces opacity to 50%.",
               "fieldName": "disabled"
             },
             {
@@ -27475,7 +27475,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Visible label rendered above the textarea in uppercase. Automatically linked to the field via `aria-labelledby`, ensuring screen readers announce it correctly.",
+              "description": "Visible label rendered above the textarea in uppercase. Linked to the field via `aria-labelledby` for screen readers.",
               "attribute": "label"
             },
             {
@@ -27492,7 +27492,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Prevents user interaction and applies a muted visual treatment at 40% opacity. The field value is excluded from form submission when disabled.",
+              "description": "Prevents user interaction and applies a muted visual treatment at 50% opacity. The field value is excluded from form submission when disabled.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -27574,7 +27574,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Automatically grows the textarea height to fit its content. Disables manual resize when enabled.",
+              "description": "Grows the textarea height to fit its content. Disables manual resize when enabled.",
               "attribute": "auto-resize",
               "default": "false",
               "reflects": true
@@ -27834,7 +27834,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Visible label rendered above the textarea in uppercase. Automatically linked to the field via `aria-labelledby`, ensuring screen readers announce it correctly.",
+              "description": "Visible label rendered above the textarea in uppercase. Linked to the field via `aria-labelledby` for screen readers.",
               "fieldName": "label"
             },
             {
@@ -27861,7 +27861,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Prevents user interaction and applies a muted visual treatment at 40% opacity. The field value is excluded from form submission when disabled.",
+              "description": "Prevents user interaction and applies a muted visual treatment at 50% opacity. The field value is excluded from form submission when disabled.",
               "fieldName": "disabled"
             },
             {
@@ -27900,7 +27900,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Automatically grows the textarea height to fit its content. Disables manual resize when enabled.",
+              "description": "Grows the textarea height to fit its content. Disables manual resize when enabled.",
               "fieldName": "autoResize",
               "default": "false"
             },
@@ -28001,7 +28001,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Prevents cycling and reduces opacity to 40%.",
+              "description": "Prevents cycling and reduces opacity to 50%.",
               "attribute": "disabled",
               "default": "false",
               "reflects": true
@@ -28055,7 +28055,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Prevents cycling and reduces opacity to 40%.",
+              "description": "Prevents cycling and reduces opacity to 50%.",
               "fieldName": "disabled",
               "default": "false"
             },
@@ -28195,7 +28195,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables the time picker, reducing opacity and preventing the dropdown from opening.",
+              "description": "Disables the time picker, dims it to 50% opacity, and keeps the dropdown closed.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -28574,7 +28574,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables the time picker, reducing opacity and preventing the dropdown from opening.",
+              "description": "Disables the time picker, dims it to 50% opacity, and keeps the dropdown closed.",
               "fieldName": "disabled"
             },
             {
@@ -29122,7 +29122,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "Disables the whole control, preventing interaction and reducing opacity.",
+              "description": "Disables interaction and dims the control.",
               "privacy": "public",
               "type": {
                 "text": "boolean"
@@ -29476,7 +29476,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables the whole control, preventing interaction and reducing opacity.",
+              "description": "Disables interaction and dims the control.",
               "fieldName": "disabled"
             },
             {
@@ -29710,7 +29710,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Controls whether the tree panel is visible. Automatically set to false when a leaf is selected, Escape is pressed, or the user clicks outside. Held at `false` while `disabled`.",
+              "description": "Controls whether the tree panel is visible. Resets to `false` when a leaf is selected, Escape is pressed, or the user clicks outside. Held at `false` while `disabled`.",
               "attribute": "open",
               "default": "false",
               "reflects": true
@@ -30031,7 +30031,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Controls whether the tree panel is visible. Automatically set to false when a leaf is selected, Escape is pressed, or the user clicks outside. Held at `false` while `disabled`.",
+              "description": "Controls whether the tree panel is visible. Resets to `false` when a leaf is selected, Escape is pressed, or the user clicks outside. Held at `false` while `disabled`.",
               "fieldName": "open",
               "default": "false"
             },
@@ -30156,7 +30156,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Controls whether the sidebar is visible on mobile viewports (below 768 px). On desktop the sidebar is always shown regardless of this attribute. Toggle it from a hamburger button in your TopBar to give mobile users access to navigation.",
+              "description": "Controls whether the sidebar is visible below `breakpoint` (default 900px, matching `breakpoints.navCollapse`). On wider viewports the sidebar is always shown regardless of this attribute. Toggle it from a hamburger button in your TopBar to give narrow-viewport users access to navigation.",
               "attribute": "sidebar-open",
               "default": "false",
               "reflects": true
@@ -30189,7 +30189,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Controls whether the sidebar is visible on mobile viewports (below 768 px). On desktop the sidebar is always shown regardless of this attribute. Toggle it from a hamburger button in your TopBar to give mobile users access to navigation.",
+              "description": "Controls whether the sidebar is visible below `breakpoint` (default 900px, matching `breakpoints.navCollapse`). On wider viewports the sidebar is always shown regardless of this attribute. Toggle it from a hamburger button in your TopBar to give narrow-viewport users access to navigation.",
               "fieldName": "sidebarOpen",
               "default": "false"
             },
@@ -30410,7 +30410,7 @@
               "type": {
                 "text": "'centered' | 'split'"
               },
-              "description": "Controls the page layout. Centered places a single card in the middle of the viewport, best for focused credential flows. Split divides the viewport into a form side and an aside panel for marketing content or illustrations. On mobile, split collapses to a single-column centered layout automatically.",
+              "description": "Controls the page layout. Centered places a single card in the middle of the viewport, best for focused credential flows. Split divides the viewport into a form side and an aside panel for marketing content or illustrations. On mobile, split collapses to a single-column centered layout.",
               "attribute": "variant",
               "default": "'centered'",
               "reflects": true
@@ -30422,7 +30422,7 @@
               "type": {
                 "text": "'centered' | 'split'"
               },
-              "description": "Controls the page layout. Centered places a single card in the middle of the viewport, best for focused credential flows. Split divides the viewport into a form side and an aside panel for marketing content or illustrations. On mobile, split collapses to a single-column centered layout automatically.",
+              "description": "Controls the page layout. Centered places a single card in the middle of the viewport, best for focused credential flows. Split divides the viewport into a form side and an aside panel for marketing content or illustrations. On mobile, split collapses to a single-column centered layout.",
               "fieldName": "variant",
               "default": "'centered'"
             }
@@ -30939,7 +30939,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "When true, applies negative margins equal to the space value, allowing children to break out of a parent container's padding for full-bleed layouts.",
+              "description": "When true, applies negative margins equal to `space` so children extend full-bleed past a parent container's padding.",
               "attribute": "bleed",
               "default": "false",
               "reflects": true
@@ -30960,7 +30960,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "When true, applies negative margins equal to the space value, allowing children to break out of a parent container's padding for full-bleed layouts.",
+              "description": "When true, applies negative margins equal to `space` so children extend full-bleed past a parent container's padding.",
               "fieldName": "bleed",
               "default": "false"
             }
@@ -32037,7 +32037,7 @@
               "type": {
                 "text": "number"
               },
-              "description": "Minimum allowed ratio. The divider cannot be dragged below this value, preventing the primary pane from collapsing.",
+              "description": "Lower bound for the divider so the primary pane cannot collapse.",
               "attribute": "min-ratio",
               "default": "0.15"
             },
@@ -32048,7 +32048,7 @@
               "type": {
                 "text": "number"
               },
-              "description": "Maximum allowed ratio. The divider cannot be dragged above this value, preventing the secondary pane from collapsing.",
+              "description": "Upper bound for the divider so the secondary pane cannot collapse.",
               "attribute": "max-ratio",
               "default": "0.85"
             }
@@ -32086,7 +32086,7 @@
               "type": {
                 "text": "number"
               },
-              "description": "Minimum allowed ratio. The divider cannot be dragged below this value, preventing the primary pane from collapsing.",
+              "description": "Lower bound for the divider so the primary pane cannot collapse.",
               "fieldName": "minRatio",
               "default": "0.15"
             },
@@ -32095,7 +32095,7 @@
               "type": {
                 "text": "number"
               },
-              "description": "Maximum allowed ratio. The divider cannot be dragged above this value, preventing the secondary pane from collapsing.",
+              "description": "Upper bound for the divider so the secondary pane cannot collapse.",
               "fieldName": "maxRatio",
               "default": "0.85"
             },
@@ -32410,7 +32410,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "When set, the toolbar uses position: sticky with top: 0 and z-index: 50, keeping it visible as the user scrolls through content below.",
+              "description": "Applies `position: sticky; top: 0; z-index: 50` so the toolbar stays pinned while scrolling.",
               "attribute": "sticky",
               "default": "false",
               "reflects": true
@@ -32446,7 +32446,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Enables responsive overflow collapse. A ResizeObserver measures available width; slotted items that do not fit are collapsed (hidden via the reversible hidden attribute) from the end of the item list, and a \"More\" trigger opens a menu of proxy items that re-dispatch clicks to the hidden originals. Note: because slotted nodes cannot be moved into the overflow panel, complex custom content is represented in the menu only by its text label (or the label attribute on arc-button / arc-icon-button).",
+              "description": "Enables responsive overflow collapse. A ResizeObserver measures available width; slotted items that do not fit are collapsed (hidden via the reversible hidden attribute) from the end of the item list, and a \"More\" trigger opens a menu of proxy items that re-dispatch clicks to the hidden originals. Because slotted nodes cannot be moved into the overflow panel, complex custom content is represented in the menu only by its text label (or the label attribute on arc-button / arc-icon-button).",
               "attribute": "overflow",
               "default": "false",
               "reflects": true
@@ -32467,7 +32467,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "When set, the toolbar uses position: sticky with top: 0 and z-index: 50, keeping it visible as the user scrolls through content below.",
+              "description": "Applies `position: sticky; top: 0; z-index: 50` so the toolbar stays pinned while scrolling.",
               "fieldName": "sticky",
               "default": "false"
             },
@@ -32494,7 +32494,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Enables responsive overflow collapse. A ResizeObserver measures available width; slotted items that do not fit are collapsed (hidden via the reversible hidden attribute) from the end of the item list, and a \"More\" trigger opens a menu of proxy items that re-dispatch clicks to the hidden originals. Note: because slotted nodes cannot be moved into the overflow panel, complex custom content is represented in the menu only by its text label (or the label attribute on arc-button / arc-icon-button).",
+              "description": "Enables responsive overflow collapse. A ResizeObserver measures available width; slotted items that do not fit are collapsed (hidden via the reversible hidden attribute) from the end of the item list, and a \"More\" trigger opens a menu of proxy items that re-dispatch clicks to the hidden originals. Because slotted nodes cannot be moved into the overflow panel, complex custom content is represented in the menu only by its text label (or the label attribute on arc-button / arc-icon-button).",
               "fieldName": "overflow",
               "default": "false"
             },
@@ -32830,7 +32830,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Navigation URL for this crumb. When provided, the crumb renders as a clickable link styled in muted text that brightens on hover. Omit this property on the final item to mark it as the current page; it will receive `aria-current=\"page\"` and the primary text color automatically.",
+              "description": "Navigation URL for this crumb. When provided, the crumb renders as a clickable link styled in muted text that brightens on hover. Omit this property on the final item to mark it as the current page; it receives `aria-current=\"page\"` and the primary text color.",
               "attribute": "href",
               "reflects": true
             }
@@ -32842,7 +32842,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Navigation URL for this crumb. When provided, the crumb renders as a clickable link styled in muted text that brightens on hover. Omit this property on the final item to mark it as the current page; it will receive `aria-current=\"page\"` and the primary text color automatically.",
+              "description": "Navigation URL for this crumb. When provided, the crumb renders as a clickable link styled in muted text that brightens on hover. Omit this property on the final item to mark it as the current page; it receives `aria-current=\"page\"` and the primary text color.",
               "fieldName": "href"
             }
           ],
@@ -33291,7 +33291,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Slide-out panel with backdrop overlay, keyboard dismissal, and left/right positioning for\noff-canvas navigation, filters, and detail views.",
+          "description": "Slide-out panel from the left or right edge with optional modal backdrop and keyboard dismissal.",
           "name": "ArcDrawer",
           "cssParts": [
             {
@@ -33330,7 +33330,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Text displayed in the drawer header bar. Also used as the `aria-label` for the dialog panel, ensuring screen readers announce the panel purpose when it opens.",
+              "description": "Text displayed in the drawer header bar. Also sets `aria-label` on the dialog panel so screen readers announce it on open.",
               "attribute": "heading"
             },
             {
@@ -33404,7 +33404,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Text displayed in the drawer header bar. Also used as the `aria-label` for the dialog panel, ensuring screen readers announce the panel purpose when it opens.",
+              "description": "Text displayed in the drawer header bar. Also sets `aria-label` on the dialog panel so screen readers announce it on open.",
               "fieldName": "heading"
             },
             {
@@ -34045,7 +34045,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Horizontal navigation bar with hover-triggered dropdown sub-menus and full keyboard\naccessibility. Designed for marketing sites, documentation hubs, and product landing pages where\ntop-level sections expand into categorised link lists.",
+          "description": "Horizontal navigation bar with hover and keyboard dropdown submenus for categorized top-level\nlinks.",
           "name": "ArcNavigationMenu",
           "cssParts": [
             {
@@ -34650,7 +34650,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The id of the currently active section. Reflects to an attribute and updates automatically as the user scrolls.",
+              "description": "The id of the currently active section. Reflects to an attribute and updates as the user scrolls.",
               "attribute": "active",
               "reflects": true
             },
@@ -34716,7 +34716,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The id of the currently active section. Reflects to an attribute and updates automatically as the user scrolls.",
+              "description": "The id of the currently active section. Reflects to an attribute and updates as the user scrolls.",
               "fieldName": "active"
             },
             {
@@ -35119,7 +35119,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A collapsible group within a Sidebar. Each section renders an optional heading label above its\nchild links, creating a visual and semantic grouping that mirrors your information architecture.\nFires an `arc-toggle` event with `{ open }` detail when the section is expanded or collapsed.",
+          "description": "Collapsible group of links inside an `arc-sidebar`, with an optional heading label. Fires an\n`arc-toggle` event with `{ open }` detail when the section is expanded or collapsed.",
           "name": "ArcSidebarSection",
           "slots": [
             {
@@ -35285,7 +35285,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Collapsible navigation sidebar with grouped sections, heading labels, and active link\nhighlighting. Ideal for documentation sites, admin panels, and any layout that needs persistent\nvertical navigation.",
+          "description": "Collapsible vertical navigation sidebar with grouped sections, heading labels, and active-link\nhighlighting.",
           "name": "ArcSidebar",
           "cssParts": [
             {
@@ -35389,7 +35389,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Enables an accent glow effect on the active sidebar link for enhanced visual emphasis.",
+              "description": "Adds an accent glow to the active sidebar link.",
               "attribute": "glow",
               "default": "false",
               "reflects": true
@@ -35446,7 +35446,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Enables an accent glow effect on the active sidebar link for enhanced visual emphasis.",
+              "description": "Adds an accent glow to the active sidebar link.",
               "fieldName": "glow",
               "default": "false"
             },
@@ -35972,7 +35972,7 @@
               "type": {
                 "text": "'horizontal' | 'vertical'"
               },
-              "description": "Layout direction of the tab list. Use 'vertical' to place tabs in a sidebar column with the panel to the right. Arrow-key navigation automatically switches to up/down in vertical mode.",
+              "description": "Layout direction of the tab list. Use 'vertical' to place tabs in a sidebar column with the panel to the right. Arrow-key navigation switches to Up/Down in vertical mode.",
               "attribute": "orientation",
               "default": "'horizontal'",
               "reflects": true
@@ -36020,7 +36020,7 @@
               "type": {
                 "text": "'horizontal' | 'vertical'"
               },
-              "description": "Layout direction of the tab list. Use 'vertical' to place tabs in a sidebar column with the panel to the right. Arrow-key navigation automatically switches to up/down in vertical mode.",
+              "description": "Layout direction of the tab list. Use 'vertical' to place tabs in a sidebar column with the panel to the right. Arrow-key navigation switches to Up/Down in vertical mode.",
               "fieldName": "orientation",
               "default": "'horizontal'"
             },
@@ -36201,7 +36201,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "When true, the bar uses position: fixed so it stays at the top of the viewport while content scrolls underneath. Automatically applied when TopBar is placed inside an AppShell. Be sure to add matching top padding to the content below to prevent overlap.",
+              "description": "When true, the bar uses position: fixed so it stays at the top of the viewport while content scrolls underneath. Applied by `arc-app-shell` when slotted into `topbar`. Be sure to add matching top padding to the content below to prevent overlap.",
               "attribute": "fixed",
               "default": "false",
               "reflects": true
@@ -36300,7 +36300,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "When true, the bar uses position: fixed so it stays at the top of the viewport while content scrolls underneath. Automatically applied when TopBar is placed inside an AppShell. Be sure to add matching top padding to the content below to prevent overlap.",
+              "description": "When true, the bar uses position: fixed so it stays at the top of the viewport while content scrolls underneath. Applied by `arc-app-shell` when slotted into `topbar`. Be sure to add matching top padding to the content below to prevent overlap.",
               "fieldName": "fixed",
               "default": "false"
             },
@@ -37964,7 +37964,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables the item, preventing interaction.",
+              "description": "Disables interaction on this item.",
               "attribute": "disabled",
               "default": "false",
               "reflects": true
@@ -37994,7 +37994,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Disables the item, preventing interaction.",
+              "description": "Disables interaction on this item.",
               "fieldName": "disabled",
               "default": "false"
             },
@@ -38293,7 +38293,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "OverlayController: a modal overlay on the platform's `<dialog>`.\n\nReplaces `OverlayMixin`, and V4-PLAN 4.4 makes the change for two separate\nreasons that happen to have the same fix.\n\n## The mechanism reason\n\nThe mixin did its work in an `updated()` override: the exact pattern\n`props.js`'s docstring rejects, and for the reason recorded there: a hook\nonly runs if every component overriding the same method remembers to call\n`super`. It also could not see a reparent, because moving an element changes\nno property and schedules no update, so `connectedCallback` had to re-arm by\nhand (finding #73, and #55/#64/#72 before it). A controller's hooks run\nregardless of what the host overrides, and `hostConnected` is not a special\ncase bolted on afterwards.\n\n## The platform reason, which is the larger one\n\nFive components hand-rolled what a modal `<dialog>` does natively, and every\none of those hand-rolled pieces has a failure mode the platform does not:\n\n| hand-rolled                        | what `showModal()` gives                |\n| ---------------------------------- | --------------------------------------- |\n| `trapTabKey` on a keydown listener | the background is genuinely inert:      |\n|                                    | untabbable, and also unclickable and    |\n|                                    | unreachable by a screen reader's own    |\n|                                    | navigation, which a Tab trap never was  |\n| `focusFirst(panel)`                | focus placed per spec, honouring        |\n|                                    | `autofocus`, delegatesFocus and slotted |\n|                                    | content                                 |\n| `__previousFocus` + restore        | restored by the browser, and correctly  |\n|                                    | when the previous element has since     |\n|                                    | moved or been re-rendered               |\n| `Escape` on a document listener    | the `cancel` event, which cannot be     |\n|                                    | missed by a stopped-propagation keydown |\n| `z-index: var(--z-modal)`          | the top layer: no stacking context, no  |\n|                                    | `overflow: hidden` ancestor, no ladder  |\n\nThe Tab-trap row is the one worth reading twice. `trapTabKey` moved focus\nback into the panel when Tab would have left it, which is a *keyboard*\nbehaviour; it did nothing about a screen reader user browsing the background\nwith virtual-cursor keys, or about a click landing on a button behind the\nscrim. `inert` is what makes those true, and modal `<dialog>` applies it to\neverything else in the document without the library maintaining a list.\n\n## What is still ours\n\n**Scroll lock.** A modal dialog blocks interaction with the page behind it\nbut does not stop it scrolling, so `scroll-lock.js` stays, per-owner as\nbefore.\n\n**The dismissal decision.** `cancel` is preventDefault-ed and routed to the\nhost's `onRequestClose` rather than allowed to close the dialog, because\nwhether Escape closes an overlay is the component's policy: `arc-modal`\nrefuses when `dismissible` is false, and every consumer can veto through the\ncancelable `arc-close` event. Letting the browser close it and reopening\nafterwards would flash.\n\n## Usage\n\n    this._overlay = new OverlayController(this, {\n      dialog: () => this.shadowRoot?.querySelector('dialog'),\n      isOpen: () => this.open,\n      onRequestClose: () => this._close(),\n    });\n\nThe host renders a `<dialog>` and nothing else about opening: no `open`\nattribute in the template, no `showModal` call. The controller reconciles\nafter every render, which is also what makes it correct across a reparent.\n\n## Non-modal\n\nWith `modal: () => false` the host renders a `<div popover=\"manual\"\nrole=\"dialog\">` instead of a `<dialog>`, and the controller opens it with\n`showPopover()`. That keeps it in the top layer, above everything with no\nz-index, while the page behind stays live: nothing is inert, nothing is\nscroll-locked, and there is no backdrop (test-findings #112).\n\nA popover `<dialog>` was tried first and does not work. `showPopover()` on a\ndialog runs the dialog focusing steps and pulls focus into it, and so does\n`show()`. The agreed behaviour is the opposite: opening a non-modal sheet\nleaves focus where it was, so a peek strip never interrupts someone reading\nor typing on the page. A `<div>` popover does that. It moves focus only for\nan `autofocus` descendant, which is the consumer asking for it.\n\nWhat the platform then no longer does is ours: Escape, only while focus is\ninside the panel (a key press on the page is the page's), and returning\nfocus on close when it was inside, since a hidden popover drops it on the\ndocument. Light dismiss does not apply: a click on the page is a click on\nthe page.",
+          "description": "OverlayController: a modal overlay on the platform's `<dialog>`.\n\nReplaces `OverlayMixin`, and V4-PLAN 4.4 makes the change for two separate\nreasons that happen to have the same fix.\n\n## The mechanism reason\n\nThe mixin did its work in an `updated()` override: the exact pattern\n`props.js`'s docstring rejects, and for the reason recorded there: a hook\nonly runs if every component overriding the same method remembers to call\n`super`. It also could not see a reparent, because moving an element changes\nno property and schedules no update, so `connectedCallback` had to re-arm by\nhand (finding #73, and #55/#64/#72 before it). A controller's hooks run\nregardless of what the host overrides, and `hostConnected` is not a special\ncase bolted on afterwards.\n\n## The platform reason, which is the larger one\n\nFive components hand-rolled what a modal `<dialog>` does natively, and every\none of those hand-rolled pieces has a failure mode the platform does not:\n\n| hand-rolled                        | what `showModal()` gives                |\n| ---------------------------------- | --------------------------------------- |\n| `trapTabKey` on a keydown listener | the background is genuinely inert:      |\n|                                    | untabbable, and also unclickable and    |\n|                                    | unreachable by a screen reader's own    |\n|                                    | navigation, which a Tab trap never was  |\n| `focusFirst(panel)`                | focus placed per spec, honouring        |\n|                                    | `autofocus`, delegatesFocus and slotted |\n|                                    | content                                 |\n| `__previousFocus` + restore        | restored by the browser, and correctly  |\n|                                    | when the previous element has since     |\n|                                    | moved or been re-rendered               |\n| `Escape` on a document listener    | the `cancel` event, which cannot be     |\n|                                    | missed by a stopped-propagation keydown |\n| `z-index: var(--z-modal)`          | the top layer: no stacking context, no  |\n|                                    | `overflow: hidden` ancestor, no ladder  |\n\nThe Tab-trap row is the one worth reading twice. `trapTabKey` moved focus\nback into the panel when Tab would have left it, which is a *keyboard*\nbehaviour; it did nothing about a screen reader user browsing the background\nwith virtual-cursor keys, or about a click landing on a button behind the\nscrim. `inert` is what makes those true, and modal `<dialog>` applies it to\neverything else in the document without the library maintaining a list.\n\n## What is still ours\n\nScroll lock: a modal dialog blocks interaction with the page behind it\nbut does not stop it scrolling, so `scroll-lock.js` stays, per-owner as\nbefore.\n\nDismissal policy: `cancel` is preventDefault-ed and routed to the\nhost's `onRequestClose` rather than allowed to close the dialog, because\nwhether Escape closes an overlay is the component's policy: `arc-modal`\nrefuses when `dismissible` is false, and every consumer can veto through the\ncancelable `arc-close` event. Letting the browser close it and reopening\nafterwards would flash.\n\n## Usage\n\n    this._overlay = new OverlayController(this, {\n      dialog: () => this.shadowRoot?.querySelector('dialog'),\n      isOpen: () => this.open,\n      onRequestClose: () => this._close(),\n    });\n\nThe host renders a `<dialog>` and nothing else about opening: no `open`\nattribute in the template, no `showModal` call. The controller reconciles\nafter every render, which is also what makes it correct across a reparent.\n\n## Non-modal\n\nWith `modal: () => false` the host renders a `<div popover=\"manual\"\nrole=\"dialog\">` instead of a `<dialog>`, and the controller opens it with\n`showPopover()`. That keeps it in the top layer, above everything with no\nz-index, while the page behind stays live: nothing is inert, nothing is\nscroll-locked, and there is no backdrop (test-findings #112).\n\nA popover `<dialog>` was tried first and does not work. `showPopover()` on a\ndialog runs the dialog focusing steps and pulls focus into it, and so does\n`show()`. The agreed behaviour is the opposite: opening a non-modal sheet\nleaves focus where it was, so a peek strip never interrupts someone reading\nor typing on the page. A `<div>` popover does that. It moves focus only for\nan `autofocus` descendant, which is the consumer asking for it.\n\nWhat the platform then no longer does is ours: Escape, only while focus is\ninside the panel (a key press on the page is the page's), and returning\nfocus on close when it was inside, since a hidden popover drops it on the\ndocument. Light dismiss does not apply: a click on the page is a click on\nthe page.",
           "name": "OverlayController",
           "members": [
             {
@@ -38427,7 +38427,7 @@
               }
             }
           ],
-          "description": "A boolean that can actually be turned off from markup.\n\nLit's stock boolean converter is `value !== null` (presence, with the value\nignored), which is correct for native HTML boolean attributes and wrong for\nconfiguration flags. It fails in three directions at once:\n\n  - `<arc-modal closable=\"false\">` cannot express false      (finding #20)\n  - `<arc-input disabled=\"false\">` reads as **true**         (finding #48)\n  - `el.loop = false` does not survive a serialise/re-parse  (finding #49)\n\n`negative` is the answer to the third. Reflection cannot write `=\"false\"`,\nbecause `:host([border])` would then match while the border is off. This\nlibrary styles off attributes heavily, which is why `enum-fallbacks.js`\nexists. Instead a true-defaulting flag reflects its false state as a separate\npresence-only attribute (`no-dots`), which round-trips and keeps CSS simple.\n\n**Not for `disabled` on a form-associated element.** A form-associated custom\nelement whose `disabled` content attribute is merely *present* is \"actually\ndisabled\" per the HTML spec, so the platform calls `formDisabledCallback(true)`\nand FormControlMixin assigns the property straight back, so no converter can\nwin that argument. `<arc-input disabled=\"false\">` is a disabled control for\nexactly the reason `<input disabled=\"false\">` is. Those 27 components keep\n`{ type: Boolean, reflect: true }` on purpose; native semantics are the\ncorrect answer there, not a gap in this vocabulary.\n\n`blockedBy` states a constraint in terms of *another* prop: while the named\nprop is truthy this one is held at its declared default, on both paths.\n`open: flag(false, { blockedBy: 'disabled' })` is the case it was added for:\nfive components documented `disabled` as \"preventing the calendar from\nopening\" while guarding only the toggle handler, so `el.open = true` opened a\ndisabled control in all five (finding #58). That is the same shape as findings\n#1, #14 and #47: **a constraint enforced on the interaction rather than on the\nstate**, which is precisely the failure this file exists to remove. Stating it\nhere moves it onto the controller that already runs on every update, and\n`conformance.test.js` derives the assertion from the declaration.\n\nIt is a name, not a predicate. A `normalize: (v, host) => …` escape hatch was\nconsidered and rejected: an opaque function is prose again: the conformance\nsuite could not derive anything from it, prism could not read it, and the\nvocabulary's whole premise is that the constraint is a value.\n\nThere is no override. A blocked prop cannot be forced; if it could, every\ncaller would have to be trusted to not use the escape hatch, which is the\nsituation before this option existed."
+          "description": "A boolean that can actually be turned off from markup.\n\nLit's stock boolean converter is `value !== null` (presence, with the value\nignored), which is correct for native HTML boolean attributes and wrong for\nconfiguration flags. It fails in three directions at once:\n\n  - `<arc-modal closable=\"false\">` cannot express false      (finding #20)\n  - `<arc-input disabled=\"false\">` reads as `true`           (finding #48)\n  - `el.loop = false` does not survive a serialise/re-parse  (finding #49)\n\n`negative` is the answer to the third. Reflection cannot write `=\"false\"`,\nbecause `:host([border])` would then match while the border is off. This\nlibrary styles off attributes heavily, which is why `enum-fallbacks.js`\nexists. Instead a true-defaulting flag reflects its false state as a separate\npresence-only attribute (`no-dots`), which round-trips and keeps CSS simple.\n\nNot for `disabled` on a form-associated element: a form-associated custom\nelement whose `disabled` content attribute is merely *present* is \"actually\ndisabled\" per the HTML spec, so the platform calls `formDisabledCallback(true)`\nand FormControlMixin assigns the property straight back, so no converter can\nwin that argument. `<arc-input disabled=\"false\">` is a disabled control for\nexactly the reason `<input disabled=\"false\">` is. Those 27 components keep\n`{ type: Boolean, reflect: true }` on purpose; native semantics are the\ncorrect answer there, not a gap in this vocabulary.\n\n`blockedBy` constrains a prop against *another* prop: while the named\nprop is truthy this one is held at its declared default, on both paths.\n`open: flag(false, { blockedBy: 'disabled' })` is the case it was added for:\nfive components documented `disabled` as \"preventing the calendar from\nopening\" while guarding only the toggle handler, so `el.open = true` opened a\ndisabled control in all five (finding #58). That is the same shape as findings\n#1, #14 and #47: a constraint enforced on the interaction rather than on the\nstate, which is precisely the failure this file exists to remove. Stating it\nhere moves it onto the controller that already runs on every update, and\n`conformance.test.js` derives the assertion from the declaration.\n\nIt is a name, not a predicate. A `normalize: (v, host) => …` escape hatch was\nconsidered and rejected: an opaque function is prose again: the conformance\nsuite could not derive anything from it, prism could not read it, and the\nvocabulary's whole premise is that the constraint is a value.\n\nThere is no override. A blocked prop cannot be forced; if it could, every\ncaller would have to be trusted to not use the escape hatch, which is the\nsituation before this option existed."
         },
         {
           "kind": "function",
@@ -38485,7 +38485,7 @@
               }
             }
           ],
-          "description": "An array-valued prop, parsed from a JSON attribute.\n\nThe library had **four** spellings of this and no term for it, which is why\nV4-PLAN 2.2 creates it before anything else in that item:\n\n  1. `{ type: Array }`: Lit's own converter, which calls `JSON.parse` and\n     lets it **throw**. `<arc-chart series=\"oops\">` raises during attribute\n     processing, where a custom-element reaction's exception is reported\n     globally rather than propagated (finding #79's shape).\n  2. `{ attribute: false }`: property-only, so the prop has no markup form\n     at all and static HTML cannot set it.\n  3. A hand-rolled `converter.fromAttribute` with a try/catch: six copies of\n     the same eight lines in `navigation/`.\n  4. JSON-as-String: `arc-comparison.features` declared `{ type: String }`\n     and parsed by hand at the point of use, so the property held a string\n     and the component held an array.\n\n`list()` is the fifth spelling only in the sense that it is the one the other\nfour collapse into. What it settles:\n\n- **A malformed attribute falls back; it never throws.** That is the whole\n  difference from dialect 1, and it is the reason this cannot be \"just use\n  `type: Array`\".\n- **A removed attribute returns to the declared default**, not to `null`.\n  The six hand-rolled converters got this wrong together: `JSON.parse(null)`\n  coerces to the string `\"null\"`, parses fine, and returns `null`, so\n  removing the attribute left a non-array on a prop typed as an array.\n- **Each element gets its own array.** The default is held as a factory, so\n  two instances of a component cannot share one mutable list. A literal\n  `default: [...]` is accepted and copied per element rather than shared.\n- **`reflect` is off by default.** An array serialises to JSON, and writing a\n  row set back into an attribute on every change is a lot of DOM churn for\n  something no CSS selector can use. Pass `reflect: true` where a component\n  genuinely wants it.\n- **Every list has a markup form.** There is no\n  `attribute: false` here. Dialect 2 is listed above as a *problem* (a prop\n  static HTML cannot set), and a JSON attribute is the answer to it, so a\n  list opting out of the attribute would be re-adopting the dialect this\n  replaces. A prop that genuinely cannot round-trip is not a list: a render\n  callback is a function, and stays a plain `{ attribute: false }`.\n\n## `of: Number`, and why the vocabulary needs it\n\n`arc-knob.detents` is the one array prop whose attribute is not JSON: it\ntakes `detents=\"0,25,50,100\"`, because a knob's detents read better as the\ncomma list a patch file would carry. That is a decision about *syntax*, not\na fifth dialect, and before this option the vocabulary could not express it,\nso the component kept a hand-rolled converter and dialect 3 was not actually\nretired.\n\n`of: Number` says every member is a number. The attribute then accepts\n**either** spelling (`[0,25]` and `0,25` both parse), since JSON is tried\nfirst and a comma list is what is left when it fails. Non-numeric members are\ndropped rather than kept as `NaN`, on both the attribute path and the\nproperty path, which is the same \"the declaration is the contract on both\npaths\" rule the rest of this file states. It serialises back as the comma\nlist, so a reflected value round-trips to what was written."
+          "description": "An array-valued prop, parsed from a JSON attribute.\n\nThe library had four spellings of this and no term for it, which is why\nV4-PLAN 2.2 creates it before anything else in that item:\n\n  1. `{ type: Array }`: Lit's own converter, which calls `JSON.parse` and\n     lets it throw. `<arc-chart series=\"oops\">` raises during attribute\n     processing, where a custom-element reaction's exception is reported\n     globally rather than propagated (finding #79's shape).\n  2. `{ attribute: false }`: property-only, so the prop has no markup form\n     at all and static HTML cannot set it.\n  3. A hand-rolled `converter.fromAttribute` with a try/catch: six copies of\n     the same eight lines in `navigation/`.\n  4. JSON-as-String: `arc-comparison.features` declared `{ type: String }`\n     and parsed by hand at the point of use, so the property held a string\n     and the component held an array.\n\n`list()` is the fifth spelling only in the sense that it is the one the other\nfour collapse into. What it settles:\n\n- A malformed attribute falls back; it never throws. That is the whole\n  difference from dialect 1, and it is the reason this cannot be \"just use\n  `type: Array`\".\n- A removed attribute returns to the declared default, not to `null`.\n  The six hand-rolled converters got this wrong together: `JSON.parse(null)`\n  coerces to the string `\"null\"`, parses fine, and returns `null`, so\n  removing the attribute left a non-array on a prop typed as an array.\n- Each element gets its own array. The default is held as a factory, so\n  two instances of a component cannot share one mutable list. A literal\n  `default: [...]` is accepted and copied per element rather than shared.\n- `reflect` is off by default. An array serialises to JSON, and writing a\n  row set back into an attribute on every change is a lot of DOM churn for\n  something no CSS selector can use. Pass `reflect: true` where a component\n  genuinely wants it.\n- Every list has a markup form. There is no\n  `attribute: false` here. Dialect 2 is listed above as a *problem* (a prop\n  static HTML cannot set), and a JSON attribute is the answer to it, so a\n  list opting out of the attribute would be re-adopting the dialect this\n  replaces. A prop that genuinely cannot round-trip is not a list: a render\n  callback is a function, and stays a plain `{ attribute: false }`.\n\n## `of: Number`, and why the vocabulary needs it\n\n`arc-knob.detents` is the one array prop whose attribute is not JSON: it\ntakes `detents=\"0,25,50,100\"`, because a knob's detents read better as the\ncomma list a patch file would carry. That is a decision about *syntax*, not\na fifth dialect, and before this option the vocabulary could not express it,\nso the component kept a hand-rolled converter and dialect 3 was not actually\nretired.\n\n`of: Number` says every member is a number. The attribute then accepts\neither spelling (`[0,25]` and `0,25` both parse), since JSON is tried\nfirst and a comma list is what is left when it fails. Non-numeric members are\ndropped rather than kept as `NaN`, on both the attribute path and the\nproperty path, which is the same \"the declaration is the contract on both\npaths\" rule the rest of this file states. It serialises back as the comma\nlist, so a reflected value round-trips to what was written."
         },
         {
           "kind": "function",
@@ -39041,7 +39041,7 @@
               "name": "callback"
             }
           ],
-          "description": "Observe attribute changes on an element for as long as the host is connected.\n\nThe third kind, added here rather than hand-rolled per this file's own rule.\nIts case is different from the other two in one way worth stating: the target\nis usually **outside** the host: `document.documentElement` for\n`arc-theme-toggle`, which has to follow the page theme rather than only write\nit (finding #15). A subscription to shared global state is exactly the kind\nthat must not survive a disconnect, because every stale instance keeps\nanswering the callback.\n\n`names` is the attribute filter, passed straight to `MutationObserver`.\n`callback` receives the observed element, matching the other two helpers, so\na component never closes over a target that may be replaced.\n\nOne observer per call site, created lazily and reused across connection\ncycles. `disconnect()` rather than an unobserve: MutationObserver has no\nper-target release, and re-`observe()` on the next attach restores it."
+          "description": "Observe attribute changes on an element for as long as the host is connected.\n\nThe third kind, added here rather than hand-rolled per this file's own rule.\nIts case is different from the other two in one way worth stating: the target\nis usually outside the host: `document.documentElement` for\n`arc-theme-toggle`, which has to follow the page theme rather than only write\nit (finding #15). A subscription to shared global state is exactly the kind\nthat must not survive a disconnect, because every stale instance keeps\nanswering the callback.\n\n`names` is the attribute filter, passed straight to `MutationObserver`.\n`callback` receives the observed element, matching the other two helpers, so\na component never closes over a target that may be replaced.\n\nOne observer per call site, created lazily and reused across connection\ncycles. `disconnect()` rather than an unobserve: MutationObserver has no\nper-target release, and re-`observe()` on the next attach restores it."
         }
       ],
       "exports": [
@@ -39541,7 +39541,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Fixed-height row windowing, in one place.\n\nThree components implemented this: `arc-virtual-list`, `arc-data-table` and\n`arc-data-grid`. The arithmetic is the same five lines in all three: floor\nthe scroll offset by row height, ceil the viewport by row height, pad both\nends by an overscan, clamp to the row count, and it had drifted in three\nways, each of which is a decision one copy made and the others never saw:\n\n 1. **`arc-data-table` could produce a negative count.** It wrote\n    `this._visibleCount = endIndex - this._startIndex` with no floor, where\n    the other two clamped at zero. `end` is `min(total, …)` and `start` is\n    `max(0, …)`, so any state where the row set shrinks below the current\n    scroll offset (a filter applied, rows removed, `rows` reassigned)\n    inverts them, and the slice that follows renders nothing under a\n    full-height top spacer. A blank table that scrolls.\n 2. **`overscan` was public on one of the three and hardcoded to 5 in the\n    other two.** Same default, no way to change it on a grid.\n 3. **Only `arc-virtual-list` announced the window**, and only when it\n    actually moved, which is the part that matters, since a scroll handler\n    fires every frame of a drag and a consumer re-rendering rows on each one\n    rebuilds an unchanged window sixty times a second.\n\nThe controller takes the union: the clamp, a configurable overscan, and\nchange-only notification. Adopting it is what fixes (1) in `arc-data-table`\nand gives (2) and (3) to both tables.\n\n**The viewport is a getter, not the host.** `arc-virtual-list` scrolls\nitself; the two tables scroll an inner wrapper that does not exist until the\nfirst render. A controller that read `host.scrollTop` would have fit exactly\none of its three consumers, which is how the three copies happened.",
+          "description": "Fixed-height row windowing, in one place.\n\nThree components implemented this: `arc-virtual-list`, `arc-data-table` and\n`arc-data-grid`. The arithmetic is the same five lines in all three: floor\nthe scroll offset by row height, ceil the viewport by row height, pad both\nends by an overscan, clamp to the row count, and it had drifted in three\nways, each of which is a decision one copy made and the others never saw:\n\n 1. `arc-data-table` could produce a negative count: it wrote\n    `this._visibleCount = endIndex - this._startIndex` with no floor, where\n    the other two clamped at zero. `end` is `min(total, …)` and `start` is\n    `max(0, …)`, so any state where the row set shrinks below the current\n    scroll offset (a filter applied, rows removed, `rows` reassigned)\n    inverts them, and the slice that follows renders nothing under a\n    full-height top spacer, leaving a blank scrollable table.\n 2. `overscan` was public on one of the three and hardcoded to 5 in the\n    other two (same default, no way to change it on a grid).\n 3. Only `arc-virtual-list` announced the window, and only when it\n    actually moved, which is the part that matters, since a scroll handler\n    fires every frame of a drag and a consumer re-rendering rows on each one\n    rebuilds an unchanged window sixty times a second.\n\nThe controller takes the union: the clamp, a configurable overscan, and\nchange-only notification. Adopting it is what fixes (1) in `arc-data-table`\nand gives (2) and (3) to both tables.\n\nThe viewport is a getter, not the host: `arc-virtual-list` scrolls\nitself; the two tables scroll an inner wrapper that does not exist until the\nfirst render. A controller that read `host.scrollTop` would have fit exactly\none of its three consumers, which is how the three copies happened.",
           "name": "VirtualController",
           "members": [
             {
@@ -39637,7 +39637,7 @@
             "text": "object"
           },
           "default": "{}",
-          "description": "Components that cannot be server-rendered *by our own design*, with the reason.\n\n**Empty, and worth keeping empty.** Anything listed here is content a consumer\ncannot get into their initial payload.\n\nIt lives in the package rather than in scripts/ because two things depend on\nit and they are not both build tooling: scripts/check-ssr.js, which asserts\nthe list is neither short nor stale, and src/ssr.js, which must not define a\ncomponent that would throw the moment a page containing it is rendered.\n\n`arc-markdown` was the last entry. Its sanitiser was DOMParser-based and its\nrender used an `.innerHTML` property binding, which the server has nothing\nto serialize, so it emitted an empty div. Both are fixed; see\nsrc/shared/sanitize-markup.js.\n\n**Adding an entry is not just a matter of editing this object.** src/ssr.js\nregisters components through the `./register.js` barrel, which is all-or-\nnothing, so it asserts this list is empty rather than silently defining\nsomething that throws. A new entry has to come with a registration path that\ncan skip it."
+          "description": "Components that cannot be server-rendered *by our own design*, with the reason.\n\nKeep this object empty. Anything listed here is content a consumer\ncannot get into their initial payload.\n\nIt lives in the package rather than in scripts/ because two things depend on\nit and they are not both build tooling: scripts/check-ssr.js, which asserts\nthe list is neither short nor stale, and src/ssr.js, which must not define a\ncomponent that would throw the moment a page containing it is rendered.\n\n`arc-markdown` was the last entry. Its sanitiser was DOMParser-based and its\nrender used an `.innerHTML` property binding, which the server has nothing\nto serialize, so it emitted an empty div. Both are fixed; see\nsrc/shared/sanitize-markup.js.\n\nAdding an entry requires more than editing this object: src/ssr.js\nregisters components through the `./register.js` barrel, which is all-or-\nnothing, so it asserts this list is empty rather than silently defining\nsomething that throws. A new entry has to come with a registration path that\ncan skip it."
         }
       ],
       "exports": [
@@ -40731,7 +40731,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A rendered keyboard with highlighted keys and chords, the visual big\nsibling of arc-kbd and arc-hotkey, for shortcut documentation and editor\ncheat sheets. Every key named in `highlight` lights up with the house\nstate marking: accent tint, glow, accent legend text.\n\nThe board is a stylised diagram, not a keyboard configurator: `compact`\n(the default) is a 60%-style block without nav cluster or numpad (enough\nfor almost all shortcut documentation), and `ansi` adds the F-row and nav\ncluster. There is no ISO/JIS machinery; a diagram that\nchased physical-layout fidelity would trade its one job (making a chord\nlegible at a glance) for configuration surface.\n\nIt is pure display typography: no slots, no click events, nothing\nfocusable. A shortcut diagram that responded to clicks would imply the\nkeys do something; wiring real shortcuts is arc-hotkey's job.",
+          "description": "A rendered keyboard with highlighted keys and chords, the visual big\nsibling of arc-kbd and arc-hotkey, for shortcut documentation and editor\ncheat sheets. Every key named in `highlight` lights up with the house\nstate marking: accent tint, glow, accent legend text.\n\nThe board is a stylised diagram, not a keyboard configurator: `compact`\n(the default) is a 60%-style block without nav cluster or numpad (enough\nfor almost all shortcut documentation), and `ansi` adds the F-row and nav\ncluster. There is no ISO/JIS machinery; chasing physical-layout fidelity\nwould add configuration surface without making chords easier to read.\n\nIt is pure display typography: no slots, no click events, nothing\nfocusable. A shortcut diagram that responded to clicks would imply the\nkeys do something; wiring real shortcuts is arc-hotkey's job.",
           "name": "ArcKeyboardMap",
           "cssParts": [
             {
@@ -41211,7 +41211,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Animated terminal window: a chrome'd frame that types commands\ncharacter-by-character and prints their output line by line.\n\nThe typing machinery mirrors arc-typewriter's setTimeout chain rather than\nimporting it: typewriter animates one string, this sequences many lines\nwith three behaviors, and a shared chain would serve neither cleanly.\n\nServer-side the full completed transcript renders (no animation in Node);\non the client, autoplay blanks it before first paint and replays it when\nthe element scrolls into view. Under prefers-reduced-motion the transcript\nrenders complete immediately and nothing animates, as arc-typewriter\ndoes.",
+          "description": "Animated terminal window: a chrome'd frame that types commands\ncharacter-by-character and prints their output line by line.\n\nThe typing machinery mirrors arc-typewriter's setTimeout chain rather than\nimporting it: typewriter animates one string, this sequences many lines\nwith three behaviors, and a shared chain would fit neither well.\n\nServer-side the full completed transcript renders (no animation in Node);\non the client, autoplay blanks it before first paint and replays it when\nthe element scrolls into view. Under prefers-reduced-motion the transcript\nrenders complete immediately and nothing animates, as arc-typewriter\ndoes.",
           "name": "ArcTerminal",
           "cssParts": [
             {
@@ -41287,7 +41287,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Text centered in the window chrome bar. Empty hides it, leaving only the orbs.",
+              "description": "Text centered in the window chrome bar. When empty, only the window orbs render.",
               "attribute": "title"
             },
             {
@@ -41370,7 +41370,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Text centered in the window chrome bar. Empty hides it, leaving only the orbs.",
+              "description": "Text centered in the window chrome bar. When empty, only the window orbs render.",
               "fieldName": "title"
             },
             {

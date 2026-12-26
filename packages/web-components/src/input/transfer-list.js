@@ -16,7 +16,7 @@ import { DeclaredPropsMixin, flag, oneOf, list } from '../shared/props.js';
  * @prop {boolean} searchable - Adds a filter input to each pane that narrows that pane only, case-insensitively. Move-all respects the filter.
  * @prop {string} sourceLabel - Heading for the left (available) pane. Attribute: `source-label`.
  * @prop {string} targetLabel - Heading for the right (selected) pane. Attribute: `target-label`.
- * @prop {boolean} disabled - Disables the whole control, preventing interaction and reducing opacity.
+ * @prop {boolean} disabled - Disables interaction and dims the control.
  * @prop {boolean} readonly - Prevents moving items between panes while the lists stay focusable and filterable; the selected values still submit with the form.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the row height and list panels.
  * @fires {CustomEvent<{ value: string[] }>} arc-change - Fired after every move with `{ value }`: the current array of selected values.

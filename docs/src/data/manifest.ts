@@ -1,6 +1,6 @@
 /**
  * Build-time loader exposing the component API surface (props, events, slots,
- * CSS parts) from packages/web-components/custom-elements.json — the single
+ * CSS parts) from packages/web-components/custom-elements.json, the single
  * source of truth generated from component JSDoc by `pnpm generate`.
  *
  * Doc pages and llms endpoints must read API data from here, never from
@@ -18,26 +18,26 @@ export interface ApiProp {
 
 export interface ApiEvent {
   name: string;
-  /** Detail payload type, e.g. `{ value: string }` — absent when untyped or void. */
+  /** Detail payload type, e.g. `{ value: string }`; absent when untyped or void. */
   detail?: string;
   description: string;
 }
 
 /**
- * An imperative method on the element — `toaster.show({ … })`.
+ * An imperative method on the element, such as `toaster.show({ … })`.
  *
  * Carried here because until now nothing did: `ComponentApi` had props, events,
  * slots and CSS parts, so a component's whole imperative surface stopped at the
  * JSDoc it was written in. That is 26 methods across 13 components with no
- * documented home — arc-inline-edit's `edit`/`commit`/`cancel`, arc-lightbox's
- * `show`/`close`/`next`/`prev`, arc-toast's progress mode — plus
+ * documented home (arc-inline-edit's `edit`/`commit`/`cancel`, arc-lightbox's
+ * `show`/`close`/`next`/`prev`, arc-toast's progress mode), plus
  * `checkValidity`/`reportValidity` on every form control. Six of those
  * components mentioned no method anywhere in their page prose, and arc-toast's
  * Events table documented `arc-complete` as "fired when a progress toast is
  * completed with complete(id)" on a page that named neither.
  */
 export interface ApiMethod {
-  /** Name with parameter names, `show(options?)` — one string, never broken. */
+  /** Name with parameter names, `show(options?)` (one string, never broken). */
   name: string;
   /** `id: number, changes: { … }`; absent when the method takes no arguments. */
   params?: string;
@@ -56,7 +56,7 @@ export interface ComponentApi {
   tag: string;
   description: string;
   /**
-   * Domain group (V4-SCOPE §1) — `null` for the app catalog, which is most of
+   * Domain group (V4-SCOPE §1): `null` for the app catalog, which is most of
    * it. A grouped component is published from a subpath instead of the default
    * barrel, so this is what `importPath()` answers from.
    */

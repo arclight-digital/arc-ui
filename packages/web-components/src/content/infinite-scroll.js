@@ -13,7 +13,7 @@ import { observeIntersect } from '../shared/subscriptions.js';
  * @prop {number} threshold - How far below the bottom of the viewport, in pixels, the sentinel after the content can be when `arc-load-more` fires. Defaults to 200. Read when the observer attaches and again whenever it changes.
  * @prop {boolean} loading - When true, displays a spinner in the footer and suppresses additional `arc-load-more` events.
  * @prop {boolean} finished - When true, disconnects the observer and displays "No more items" text in the footer.
- * @prop {boolean} disabled - Disables the component, disconnects the observer, and reduces opacity to 40%.
+ * @prop {boolean} disabled - Disables the component, disconnects the observer, and reduces opacity to 50%.
  * @fires {CustomEvent<void>} arc-load-more - Fired when the scroll sentinel enters the viewport, signaling more content should load
  * @slot - Default content.
  * @csspart base - The root element.

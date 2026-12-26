@@ -202,7 +202,7 @@ export class ArcJsonTree extends DeclaredPropsMixin(LitElement) {
       /* Value colors follow the shiki-variables mapping in arc-code-block:
          strings take the success hue, numbers the primary accent, keys the
          secondary accent, booleans and null get the warning hue so absence
-         and flags read at a glance. All base tokens, so themes recolor them. */
+         and boolean flags stand out. All base tokens, so themes recolor them. */
       .json-tree__value--string {
         color: var(--color-success);
       }

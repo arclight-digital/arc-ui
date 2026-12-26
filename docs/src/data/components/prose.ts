@@ -47,10 +47,10 @@ It styles h1 to h4 (not h5 or h6), paragraphs, lists, blockquotes, \`<pre>\` blo
       label: 'Web Component',
       lang: 'html',
       code: `<arc-prose size="md">
-  <h1>Article Title</h1>
+  <h1>Article title</h1>
   <p>Introductory paragraph with <strong>bold text</strong> and <a href="#">links</a>.</p>
-  <h2>Section Heading</h2>
-  <p>More content with proper typographic rhythm applied automatically.</p>
+  <h2>Section heading</h2>
+  <p>Paragraphs, lists, and code blocks inherit spacing and font sizes from ARC UI tokens.</p>
   <ul>
     <li>First item</li>
     <li>Second item</li>
@@ -68,10 +68,10 @@ It styles h1 to h4 (not h5 or h6), paragraphs, lists, blockquotes, \`<pre>\` blo
 export default function Example() {
   return (
     <Prose size="md">
-      <h1>Article Title</h1>
+      <h1>Article title</h1>
       <p>Introductory paragraph with <strong>bold text</strong> and <a href="#">links</a>.</p>
-      <h2>Section Heading</h2>
-      <p>More content with proper typographic rhythm applied automatically.</p>
+      <h2>Section heading</h2>
+      <p>Paragraphs, lists, and code blocks inherit spacing and font sizes from ARC UI tokens.</p>
       <ul>
         <li>First item</li>
         <li>Second item</li>
@@ -89,10 +89,10 @@ import { Prose } from '@arclux/arc-ui-vue';
 
 <template>
   <Prose size="md">
-    <h1>Article Title</h1>
+    <h1>Article title</h1>
     <p>Introductory paragraph with <strong>bold text</strong> and <a href="#">links</a>.</p>
-    <h2>Section Heading</h2>
-    <p>Content with proper typographic rhythm.</p>
+    <h2>Section heading</h2>
+    <p>Paragraphs, lists, and code blocks inherit spacing and font sizes from ARC UI tokens.</p>
   </Prose>
 </template>`,
     },
@@ -104,10 +104,10 @@ import { Prose } from '@arclux/arc-ui-vue';
 </script>
 
 <Prose size="md">
-  <h1>Article Title</h1>
+  <h1>Article title</h1>
   <p>Introductory paragraph with <strong>bold text</strong> and <a href="#">links</a>.</p>
-  <h2>Section Heading</h2>
-  <p>Content with proper typographic rhythm.</p>
+  <h2>Section heading</h2>
+  <p>Paragraphs, lists, and code blocks inherit spacing and font sizes from ARC UI tokens.</p>
 </Prose>`,
     },
     {
@@ -120,10 +120,10 @@ import { Prose } from '@arclux/arc-ui-angular';
   imports: [Prose],
   template: \`
     <arc-prose size="md">
-      <h1>Article Title</h1>
+      <h1>Article title</h1>
       <p>Introductory paragraph with <strong>bold text</strong> and <a href="#">links</a>.</p>
-      <h2>Section Heading</h2>
-      <p>Content with proper typographic rhythm.</p>
+      <h2>Section heading</h2>
+      <p>Paragraphs, lists, and code blocks inherit spacing and font sizes from ARC UI tokens.</p>
     </arc-prose>
   \`,
 })
@@ -137,10 +137,10 @@ export class MyComponent {}`,
 export default function Example() {
   return (
     <Prose size="md">
-      <h1>Article Title</h1>
+      <h1>Article title</h1>
       <p>Introductory paragraph with <strong>bold text</strong> and <a href="#">links</a>.</p>
-      <h2>Section Heading</h2>
-      <p>Content with proper typographic rhythm.</p>
+      <h2>Section heading</h2>
+      <p>Paragraphs, lists, and code blocks inherit spacing and font sizes from ARC UI tokens.</p>
     </Prose>
   );
 }`,
@@ -153,10 +153,10 @@ export default function Example() {
 export default function Example() {
   return (
     <Prose size="md">
-      <h1>Article Title</h1>
+      <h1>Article title</h1>
       <p>Introductory paragraph with <strong>bold text</strong> and <a href="#">links</a>.</p>
-      <h2>Section Heading</h2>
-      <p>Content with proper typographic rhythm.</p>
+      <h2>Section heading</h2>
+      <p>Paragraphs, lists, and code blocks inherit spacing and font sizes from ARC UI tokens.</p>
     </Prose>
   );
 }`,

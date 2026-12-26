@@ -87,7 +87,7 @@ export function hydrateSlots(host) {
  * It was found three times in one pass (findings #4, #6 and #32) and is the
  * same three lines each time, so it lives here rather than in three components.
  *
- * Guarded on the previous value being **defined**, which is the part that is
+ * Guarded on the previous value being defined, which is the part that is
  * easy to get wrong: on an element's first update every entry's old value is
  * `undefined`, and asking the owner to re-render then would add a second render
  * per child on every mount, during the owner's own render, at that.

@@ -1,5 +1,5 @@
 /**
- * color.js — the contrast solver behind the theme.
+ * color.js: the contrast solver behind the theme.
  *
  * The two palettes used to be written by eye and corrected by incident. The
  * comments they accumulated read as a log: status colors darkened after an
@@ -9,12 +9,10 @@
  * generalised, because a hand-picked hex answers one pairing and says nothing
  * about the next.
  *
- * A role does not want a color. It wants a contrast against the thing it sits
- * on — 4.5:1 for body text, 3:1 for a large or non-text mark — and a hue that
- * still looks like the brand. So the palette states the contract and this
- * solves for it: hold hue and chroma from the seed, move lightness until the
- * ratio is met, in OKLCH so equal steps look equal rather than merely
- * measuring equal.
+ * Each role declares a target contrast against its surface (4.5:1 for body
+ * text, 3:1 for large or non-text marks) while keeping its brand hue. The
+ * solver holds hue and chroma from the seed and adjusts OKLCH lightness until
+ * the ratio is met, so equal steps look perceptually uniform.
  *
  * Lightness is the only axis touched on purpose. Rotating hue would change the
  * brand; dropping chroma would grey it out. Moving lightness keeps a blue a
@@ -61,7 +59,7 @@ export function contrast(a, b) {
 }
 
 /**
- * Composite a translucent color over an opaque one — the background a role
+ * Composite a translucent color over an opaque one: the background a role
  * actually sits on when the surface under it is tinted. The accent-on-its-own
  * tint pairing is the strictest in the system and is invisible to anyone
  * checking the accent against the page color.
@@ -130,7 +128,7 @@ export function oklchToRgb({ l: L, c: C, h: H }) {
  * keeping hue and chroma (chroma-reducing gamut mapped only when sRGB clips).
  *
  * `background` may be a single color (CSS string or `[r, g, b]`) or an array
- * of `[r, g, b]` / CSS color grounds — when multiple grounds are passed, the
+ * of `[r, g, b]` / CSS color grounds; when multiple grounds are passed, the
  * returned color clears `target` against every one of them.
  *
  * Returns null when the target is unreachable in this hue.
@@ -164,8 +162,8 @@ export function solveContrast(seed, background, target) {
   }
 
   /* The search runs in continuous lightness and the answer ships as three
-     8-bit channels, so the rounding can walk the ratio back under the target —
-     by a hundredth, but under. Walk in small increments until the rounded
+     8-bit channels, so the rounding can push the ratio back under the target
+     (by a hundredth, still under). Walk in small increments until the rounded
      color clears every ground, clamping at the 0/1 boundary rather than
      overshooting it into a false null. */
   let l = darker ? lo : hi;
@@ -185,8 +183,8 @@ export function solveContrast(seed, background, target) {
 /**
  * Solve the `color-mix` percentage that carries a color to its contract.
  *
- * The theme already had this mechanism — --accent-text-mix, a percentage of
- * --text-primary blended into an accent so it stays legible as text — but the
+ * The theme already had this mechanism (`--accent-text-mix`, blending
+ * `--text-primary` into an accent for text legibility), but the
  * percentage was chosen by eye: 55% in the light theme, 0% in the dark. One
  * number covering six accents on an unstated background is a guess that
  * happens to be right about some of them.
@@ -196,7 +194,7 @@ export function solveContrast(seed, background, target) {
  * active, and because color-mix resolves in the browser it applies to a
  * consumer's brand color as readily as to ours. So this keeps the mechanism
  * and computes the number, returning the smallest percentage that satisfies
- * every pairing it is asked about — least change to the hue that clears the
+ * every pairing it is asked about: least change to the hue that clears the
  * bar, in 5% steps because a percentage nobody can see the difference of is
  * false precision in a stylesheet.
  *
@@ -222,8 +220,8 @@ export function solveMixPercent(pairings, toward, target) {
         break;
       }
     }
-    // Unreachable means mixing toward the text color cannot save this pairing
-    // — the surface is the problem, not the accent. Reported as the ceiling so
+    // Unreachable means mixing toward the text color cannot save this pairing:
+    // the surface is the problem, not the accent. Reported as the ceiling so
     // the caller sees it rather than silently shipping an almost.
     worst = Math.max(worst, need ?? 100);
   }

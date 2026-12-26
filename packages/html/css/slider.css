@@ -14,7 +14,7 @@
 
     
     /* Generated from shared/tokens.js by scripts/generate/host-tokens.js. */
-    /* Shadow-local compositions only — all public tokens inherit natively from :root. */
+    /* Shadow-local compositions only; all public tokens inherit natively from :root. */
 
     /* Font role compositions: re-evaluate inherited --font-*-family / --font-*-fallback slots. */
     --font-body: var(--font-body-family, 'Isophase Sans'), var(--font-body-fallback, system-ui, sans-serif);
@@ -44,8 +44,8 @@
   }
 
   /* The hidden attribute hides, on every component. A component's own
-     :host display (block, flex, inline-flex…) — or higher-specificity rules
-     like :host([orientation="vertical"]) — outranked the UA's [hidden] and
+     :host display (block, flex, inline-flex…), or higher-specificity rules
+     like :host([orientation="vertical"]), outranked the UA's [hidden] and
      even plain :host([hidden]). !important guarantees [hidden] always wins. */
   .arc-slider[hidden] {
     display: none !important;

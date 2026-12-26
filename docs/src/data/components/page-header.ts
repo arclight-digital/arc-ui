@@ -51,13 +51,13 @@ The \`heading\` and \`description\` props render plain text. To put markup there
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<arc-page-header heading="Team Settings" description="Manage roles, permissions, and invitations for your team." border>
+      code: `<arc-page-header heading="Team settings" description="Manage roles, permissions, and invitations for your team." border>
   <arc-breadcrumb slot="above">
     <arc-breadcrumb-item href="/">Home</arc-breadcrumb-item>
     <arc-breadcrumb-item href="/settings">Settings</arc-breadcrumb-item>
     <arc-breadcrumb-item>Team</arc-breadcrumb-item>
   </arc-breadcrumb>
-  <arc-button slot="aside" variant="primary" size="sm">Invite Member</arc-button>
+  <arc-button slot="aside" variant="primary" size="sm">Invite member</arc-button>
 </arc-page-header>`,
     },
     {
@@ -67,13 +67,13 @@ The \`heading\` and \`description\` props render plain text. To put markup there
 
 export function TeamSettings() {
   return (
-    <PageHeader heading="Team Settings" description="Manage roles, permissions, and invitations for your team." border>
+    <PageHeader heading="Team settings" description="Manage roles, permissions, and invitations for your team." border>
       <Breadcrumb slot="above">
         <BreadcrumbItem href="/">Home</BreadcrumbItem>
         <BreadcrumbItem href="/settings">Settings</BreadcrumbItem>
         <BreadcrumbItem>Team</BreadcrumbItem>
       </Breadcrumb>
-      <Button slot="aside" variant="primary" size="sm">Invite Member</Button>
+      <Button slot="aside" variant="primary" size="sm">Invite member</Button>
     </PageHeader>
   );
 }`,
@@ -86,13 +86,13 @@ import { Breadcrumb, BreadcrumbItem, Button, PageHeader } from '@arclux/arc-ui-v
 </script>
 
 <template>
-  <PageHeader heading="Team Settings" description="Manage roles, permissions, and invitations for your team." border>
+  <PageHeader heading="Team settings" description="Manage roles, permissions, and invitations for your team." border>
     <Breadcrumb slot="above">
       <BreadcrumbItem href="/">Home</BreadcrumbItem>
       <BreadcrumbItem href="/settings">Settings</BreadcrumbItem>
       <BreadcrumbItem>Team</BreadcrumbItem>
     </Breadcrumb>
-    <Button slot="aside" variant="primary" size="sm">Invite Member</Button>
+    <Button slot="aside" variant="primary" size="sm">Invite member</Button>
   </PageHeader>
 </template>`,
     },
@@ -103,13 +103,13 @@ import { Breadcrumb, BreadcrumbItem, Button, PageHeader } from '@arclux/arc-ui-v
   import { Breadcrumb, BreadcrumbItem, Button, PageHeader } from '@arclux/arc-ui-svelte';
 </script>
 
-<PageHeader heading="Team Settings" description="Manage roles, permissions, and invitations for your team." border>
+<PageHeader heading="Team settings" description="Manage roles, permissions, and invitations for your team." border>
   <Breadcrumb slot="above">
     <BreadcrumbItem href="/">Home</BreadcrumbItem>
     <BreadcrumbItem href="/settings">Settings</BreadcrumbItem>
     <BreadcrumbItem>Team</BreadcrumbItem>
   </Breadcrumb>
-  <Button slot="aside" variant="primary" size="sm">Invite Member</Button>
+  <Button slot="aside" variant="primary" size="sm">Invite member</Button>
 </PageHeader>`,
     },
     {
@@ -121,13 +121,13 @@ import { Breadcrumb, BreadcrumbItem, Button, PageHeader } from '@arclux/arc-ui-a
 @Component({
   imports: [Breadcrumb, BreadcrumbItem, Button, PageHeader],
   template: \`
-    <arc-page-header heading="Team Settings" description="Manage roles, permissions, and invitations for your team." border>
+    <arc-page-header heading="Team settings" description="Manage roles, permissions, and invitations for your team." border>
       <arc-breadcrumb slot="above">
         <arc-breadcrumb-item href="/">Home</arc-breadcrumb-item>
         <arc-breadcrumb-item href="/settings">Settings</arc-breadcrumb-item>
         <arc-breadcrumb-item>Team</arc-breadcrumb-item>
       </arc-breadcrumb>
-      <arc-button slot="aside" variant="primary" size="sm">Invite Member</arc-button>
+      <arc-button slot="aside" variant="primary" size="sm">Invite member</arc-button>
     </arc-page-header>
   \`,
 })
@@ -140,13 +140,13 @@ export class TeamSettingsComponent {}`,
 
 export function TeamSettings() {
   return (
-    <PageHeader heading="Team Settings" description="Manage roles, permissions, and invitations for your team." border>
+    <PageHeader heading="Team settings" description="Manage roles, permissions, and invitations for your team." border>
       <Breadcrumb slot="above">
         <BreadcrumbItem href="/">Home</BreadcrumbItem>
         <BreadcrumbItem href="/settings">Settings</BreadcrumbItem>
         <BreadcrumbItem>Team</BreadcrumbItem>
       </Breadcrumb>
-      <Button slot="aside" variant="primary" size="sm">Invite Member</Button>
+      <Button slot="aside" variant="primary" size="sm">Invite member</Button>
     </PageHeader>
   );
 }`,
@@ -158,13 +158,13 @@ export function TeamSettings() {
 
 export function TeamSettings() {
   return (
-    <PageHeader heading="Team Settings" description="Manage roles, permissions, and invitations for your team." border>
+    <PageHeader heading="Team settings" description="Manage roles, permissions, and invitations for your team." border>
       <Breadcrumb slot="above">
         <BreadcrumbItem href="/">Home</BreadcrumbItem>
         <BreadcrumbItem href="/settings">Settings</BreadcrumbItem>
         <BreadcrumbItem>Team</BreadcrumbItem>
       </Breadcrumb>
-      <Button slot="aside" variant="primary" size="sm">Invite Member</Button>
+      <Button slot="aside" variant="primary" size="sm">Invite member</Button>
     </PageHeader>
   );
 }`,
@@ -186,9 +186,9 @@ export function TeamSettings() {
     </nav>
    </div>
    <div class="page-header__title-row">
-   <h1 class="page-header__heading">Team Settings</h1>
+   <h1 class="page-header__heading">Team settings</h1>
    <div class="page-header__aside">
-    <a class="btn btn--primary btn--sm" href="#">Invite Member</a>
+    <a class="btn btn--primary btn--sm" href="#">Invite member</a>
    </div>
    </div>
    <p class="page-header__description">Manage roles, permissions, and invitations for your team.</p>
@@ -212,9 +212,9 @@ export function TeamSettings() {
     </nav>
    </div>
    <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
-   <h1 style="margin: 0; font-size: 28px; font-weight: 700; color: rgb(232, 232, 236); line-height: 1.2">Team Settings</h1>
+   <h1 style="margin: 0; font-size: 28px; font-weight: 700; color: rgb(232, 232, 236); line-height: 1.2">Team settings</h1>
    <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0">
-    <a href="#" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Isophase Mono', ui-monospace, monospace; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; border: 1px solid transparent; border-radius: 10px; cursor: pointer; text-decoration: none; white-space: nowrap; padding: 6px 14px; font-size: 13px; background: rgb(77, 126, 247); color: rgb(232, 232, 236)">Invite Member</a>
+    <a href="#" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Isophase Mono', ui-monospace, monospace; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; border: 1px solid transparent; border-radius: 10px; cursor: pointer; text-decoration: none; white-space: nowrap; padding: 6px 14px; font-size: 13px; background: rgb(77, 126, 247); color: rgb(232, 232, 236)">Invite member</a>
    </div>
    </div>
    <p style="margin-top: 8px; margin-bottom: 0; color: rgb(160, 160, 176); font-size: 15px; line-height: 1.5">Manage roles, permissions, and invitations for your team.</p>

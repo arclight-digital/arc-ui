@@ -1,6 +1,6 @@
 /**
  * Arclight Design Tokens
- * Single source of truth — extracted from arclight.build
+ * Single source of truth, extracted from arclight.build.
  */
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -8,18 +8,18 @@
  *
  * The curve carries the meaning, not the duration:
  *
- *   standard — a state change on an element that stays put: a hover recolor, a
+ *   standard: a state change on an element that stays put: a hover recolor, a
  *     border shift. Symmetric, because nothing is arriving or leaving.
- *   out — something entering or expanding. Covers most of its distance
+ *   out: something entering or expanding. Covers most of its distance
  *     immediately and settles, which is what makes an entrance read as already
  *     having been on its way rather than starting when you looked at it.
- *   in — the mirror, for something leaving. Paired with a shorter duration:
+ *   in: the mirror, for something leaving. Paired with a shorter duration:
  *     an exit the user has already decided on should not have to be re-watched.
- *   spring — a slight overshoot, reserved for a control confirming a discrete
+ *   spring: a slight overshoot, reserved for a control confirming a discrete
  *     action (a toggle landing, a checkbox filling). Motivated motion only.
  *
- * Before this, all three transition tokens ended in the CSS keyword `ease` —
- * the browser default — across 356 uses, while the two curves the tree already
+ * Before this, all three transition tokens ended in the CSS keyword `ease`
+ * (the browser default) across 356 uses, while the two curves the tree already
  * published were spelled four times in the entire component library.
  * ──────────────────────────────────────────────────────────────────────────── */
 const duration = {
@@ -79,7 +79,7 @@ export const tokens = {
     warning: 'rgb(245, 158, 11)',
     info: 'rgb(59, 130, 246)',
 
-    /* Chart series — categorical palette, fixed order, never cycled.
+    /* Chart series: categorical palette, fixed order, never cycled.
        Validated (OKLCH lightness band, chroma floor, CVD adjacent-pair
        separation, ≥3:1 contrast) against bg-card in both themes.
        Status colors (success/error/warning/info) are reserved for state
@@ -101,8 +101,8 @@ export const tokens = {
     /* Published for one reason: nine component gradients fade a hairline out
        from --border-default, and a fade needs the adjacent stop's own color at
        zero alpha. Without a channel the only spelling available was the
-       `transparent` keyword, which is transparent *black* — see the gradient
-       block below. */
+       `transparent` keyword, which is transparent *black* (see the gradient
+       block below). */
     borderDefault: '34, 34, 41',
     error: '239, 68, 68',
     success: '52, 211, 153',
@@ -129,16 +129,16 @@ export const tokens = {
    * inheriting every decision that sits around it.
    *
    * The roles are drawn from how the library actually uses them:
-   *   text    — prose, inputs, descriptions, headings. The default for everything.
-   *   label   — form labels, table headers, eyebrows. Small, uppercase, tracked.
-   *   mono    — code, keyboard hints, and tabular numerics.
-   *   display — large headings. Follows `text` until assigned separately.
-   *   quote   — the decorative glyph on arc-blockquote.
+   *   text:    prose, inputs, descriptions, headings. The default for everything.
+   *   label:   form labels, table headers, eyebrows. Small, uppercase, tracked.
+   *   mono:    code, keyboard hints, and tabular numerics.
+   *   display: large headings. Follows `text` until assigned separately.
+   *   quote:   the decorative glyph on arc-blockquote.
    *
    * Each role carries a weight alongside its family. A face assigned to a role
-   * does not necessarily ship the weight the role is used at — plenty of display
-   * faces have no semibold, and the label role is set at 600 in fifty-odd
-   * components — so the weight has to be adjustable at the role, not compiled
+   * does not necessarily ship the weight the role is used at (many display
+   * faces ship only 400/700 rather than 600, while ~50 components set labels
+   * at 600), so the weight has to be adjustable at the role, not compiled
    * into each component. Values below are the weights those roles are already
    * used at, so assigning nothing changes nothing.
    */
@@ -153,16 +153,16 @@ export const tokens = {
     },
     mono: { family: "'Isophase Mono'", fallback: 'ui-monospace, monospace', weight: 400 },
     quote: { family: 'Georgia', fallback: 'serif', weight: 200 },
-    // display has no family of its own — it follows body until assigned — but
-    // it does have its own weight, since large type usually wants a different
-    // one from body text even when it is the same face.
+    // display inherits body's family until overridden, but has its own weight,
+    // since large type usually wants a different one from body text even when
+    // it is the same face.
     display: { weight: 500 },
   },
 
   /**
    * Type sizes, emitted as `--text-*`.
    *
-   * **`--text-*` deliberately carries two kinds of thing**, and it is the only
+   * `--text-*` deliberately carries two kinds of tokens, and is the only
    * prefix in the tree that does: `--text-md` is a size from here, while
    * `--text-primary` is a foreground color from `color` below. Reading
    * base.css that looks like an inconsistency; it is load-bearing. The class
@@ -170,15 +170,15 @@ export const tokens = {
    * `.arc-text-primary` colors, and both read the variable a consumer would
    * override.
    *
-   * That only works while the two key sets stay disjoint **by shape** — sizes
+   * That only works while the two key sets stay disjoint by shape: sizes
    * are scale steps (`xs`, `md`, `2xl`), colors are semantic words
    * (`primary`, `muted`). Adding a color called `md`, or a size called
    * `primary`, breaks it. `shared/utilities.js` asserts both directions and
    * fails the build, so this is a rule with a check behind it rather than a
    * convention to remember.
    *
-   * The entries below the scale — `heading`, `body`, `wordmark` and friends —
-   * are for components to describe their own roles. They are deliberately not
+   * The entries below the scale (`heading`, `body`, `wordmark`, etc.) are
+   * for components to describe their own roles. They are deliberately not
    * exposed as utilities: a consumer reaching for `.arc-text-heading` is
    * reaching past the component for something it already decides.
    */
@@ -194,20 +194,20 @@ export const tokens = {
     heading: 'var(--text-xl)',
     body: 'var(--text-md)',
     wordmark: 'clamp(20px, 2.5vw, 28px)',
-    /* The uppercase tracked label — a form label, a table header, an eyebrow
+    /* The uppercase tracked label: a form label, a table header, an eyebrow
        over a section. One treatment, and until this entry existed it was
        written out by hand in some fifty components: 12px, the label role's
        weight, uppercase, tracked. `sectionTitle` below is the name that
        shipped for it first and now points here rather than restating it. */
     label: 'var(--text-xs)',
     /* The figure itself, at the size arc-clock and arc-countdown-timer had
-       independently arrived at — the same clamp, character for character, in
+       independently arrived at: the same clamp, character for character, in
        two files with no name between them. arc-stat's is deliberately larger
        and stays its own; this names the step two components already shared. */
     numeral: 'clamp(24px, 3vw, 36px)',
     sectionTitle: 'var(--label-size)',
     uiAccent: '16px',
-    /* Dense interface text — a chip, a toolbar button, a meta line, a mono
+    /* Dense interface text: a chip, a toolbar button, a meta line, a mono
        label beside body copy. The scale steps from 12px straight to 16px, and
        the only name in between was --code-size, which is named for code.
        Paired with --ui-lh. A role, not a scale step: nothing fits between
@@ -216,8 +216,8 @@ export const tokens = {
     code: '14px',
     // 10px, not var(--text-xs) (12px). The two sources disagreed: shared-styles
     // declared 10px on :host, which shadows :root, so web-component consumers
-    // saw 10px while the standalone CSS build — which has no shadow root and
-    // read this token — saw 12px. Same component, two label sizes depending on
+    // saw 10px while the standalone CSS build (which has no shadow root and
+    // read this token) saw 12px. Same component, two label sizes depending on
     // which package you installed. Settled on 10px because that is what the
     // canonical Lit components have been rendering; if 12px was the intent, this
     // is the one line to change.
@@ -237,16 +237,16 @@ export const tokens = {
     sectionTitle: 'var(--label-weight)',
     uiAccent: 'var(--font-label-weight)',
     /* The large figure a stat, a clock, a countdown or a gauge displays.
-       Light on purpose — a 48px number at the body weight reads as shouting —
-       and its own context because the four components that draw one had it
+       Light on purpose (a 48px number at body weight looks heavy), and
+       its own context because the four components that draw one had it
        written out at 200 three times and 300 once, which is a difference
        nobody chose and nobody can see until two of them share a dashboard. */
     numeral: 200,
     /* Field text: what the user typed, in the four text inputs. Its own context
        rather than the body weight, because a form value wants the weight a
        native input has (400) and body prose here is 500. Before this it was
-       hardcoded three different ways — 300 in arc-input, 400 in arc-select and
-       arc-textarea, 500 in arc-number-input — for the same kind of text. */
+       hardcoded three ways (300 in arc-input, 400 in arc-select and
+       arc-textarea, 500 in arc-number-input) for the same text role. */
     field: 400,
   },
 
@@ -268,7 +268,7 @@ export const tokens = {
    * Three of these are new, and the reason is the census that produced them:
    * the tree shipped three line-heights and the components used ten. `body`,
    * `code` and `heading` covered display type and prose and named nothing for
-   * the two most common boxes in a component library —
+   * the two most common boxes in a component library:
    *
    *   `glyph`  a box whose whole content is one mark: an icon, a badge, a
    *            counter, a kbd cap. Leading has to add nothing or the box grows
@@ -276,7 +276,7 @@ export const tokens = {
    *            wrote `line-height: 1`.
    *   `ui`     running text inside a control: a field, a list row, a menu item,
    *            a table cell, a label. Thirty components wrote this one, twenty
-   *            at 1.4 and ten at 1.5 — 1.7px apart on a 17px face, invisible in
+   *            at 1.4 and ten at 1.5 (1.7px apart on a 17px face), invisible in
    *            any one component and plainly uneven in a form that uses four.
    *
    * The uppercase tracked label has no leading of its own: it is the same text
@@ -307,19 +307,19 @@ export const tokens = {
    * `[data-density="compact"]` and `[data-density="comfortable"]` restate the
    * spacing scale at a multiple of itself. Two decisions are load-bearing:
    *
-   * **It restates the scale rather than multiplying it.** A `--space-md:
-   * calc(16px * var(--density))` would resolve at :root, because base.css
-   * forwards the scale into shadow DOM with `inherit` and a composition
-   * arrives already substituted — so density would work on `<html>` and
-   * silently do nothing on a section. Restating gives a plain length at every
-   * level, which `inherit` carries correctly, so a compact region inside a
-   * default page works. Same shape as the light scheme's override block, and
-   * the same trap the lobes hit; see NOT_FORWARDED.
+   * Restated, not multiplied: a `--space-md: calc(16px * var(--density))`
+   * would resolve at :root, because base.css forwards the scale into shadow
+   * DOM with `inherit` and a composition arrives already substituted, so
+   * density would work on `<html>` and silently do nothing on a section.
+   * Restating gives a plain length at every level, which `inherit` carries
+   * correctly, so a compact region inside a default page works. Same shape as
+   * the light scheme's override block, and the same trap the lobes hit; see
+   * NOT_FORWARDED.
    *
-   * **Touch targets do not scale.** --touch-min is 24px because WCAG 2.2
+   * Touch targets do not scale: `--touch-min` is 24px because WCAG 2.2
    * target size (minimum) is 24×24, and a density preset is not a licence to
    * go under it. Density moves the padding around a control, never the hit
-   * area inside it. Type does not scale either — shrinking text is a different
+   * area inside it. Type does not scale either: shrinking text is a different
    * decision from tightening layout, and only one of them is reversible by the
    * reader.
    *
@@ -378,8 +378,8 @@ export const tokens = {
      Composed with var(), same rule as the gradients and glows: compound tokens
      reference base tokens, so overriding --duration-base or --ease-standard at
      :root retunes every shorthand with it. That works because --ease-* and
-     --duration-* are forwarded by the :where(arc-*) rule in base.css — the
-     :host copies yield to the inherited :root value — and the shorthands
+     --duration-* are forwarded by the :where(arc-*) rule in base.css (so the
+     :host copies yield to the inherited :root value), and the shorthands
      themselves are forwarded too, so the reference resolves on the element
      against whatever the page declares. */
   transition: {
@@ -429,16 +429,16 @@ export const tokens = {
     /**
      * The width at which the primary navigation collapses to a hamburger.
      *
-     * Deliberately off the xs–2xl scale: it is not a layout step, it is the
+     * Deliberately off the xs–2xl scale: rather than a layout step, it is the
      * point where the nav stops fitting, which depends on how many top-level
      * items there are rather than on any device class.
      *
-     * It was written out four times — a media query in arc-top-bar, another in
+     * It was written out four times: a media query in arc-top-bar, another in
      * arc-navigation-menu, a window.innerWidth comparison in the same file, and
      * arc-app-shell's `breakpoint` default. They have to agree: move one and
      * you get two hamburgers at once or none at all. A media query cannot read
      * a CSS custom property, so the shared value has to reach the components as
-     * a build-time constant — see scripts/generate/breakpoints.js.
+     * a build-time constant (see scripts/generate/breakpoints.js).
      */
     navCollapse: '900px',
     /**
@@ -448,14 +448,14 @@ export const tokens = {
      * Split from `navCollapse` after 4.4 moved the nav's collapse from a media
      * query onto a container query. The two numbers answer different
      * questions: `navCollapse` is the viewport point where the mobile
-     * affordances begin — the hamburger, the panel, app-shell's sidebar
-     * behaviour — and `navFit` is the point where the pills themselves stop
+     * affordances begin (hamburger, panel, app-shell sidebar), and `navFit`
+     * is the point where the pills themselves stop
      * fitting in whatever column the bar's other occupants leave them.
      * Carrying the viewport number into the container query collapsed the nav
      * on every docs page at every desktop width: the bar's content is capped
      * at 1280px, search and actions take ~410px of it, and the ~860px left is
      * "mobile" by a 900px reading while the viewport-keyed hamburger reads
-     * the same moment as "desktop" — no navigation rendered at all.
+     * the same moment as "desktop", leaving no navigation rendered.
      */
     navFit: '480px',
   },
@@ -484,8 +484,8 @@ export const tokens = {
     /**
      * Inline inset from a highlighted navigation row's edge to its content.
      *
-     * Every component that paints a selectable row — the sidebar link, the
-     * scroll-spy entry — reads this rather than reaching for a spacing step
+     * Every component that paints a selectable row (sidebar link, scroll-spy
+     * entry) reads this rather than reaching for a spacing step
      * directly. Those two drifted to 4px and 8px, which is invisible in either
      * one alone and obvious the moment both are on screen, as they are on every
      * docs page. A shared name is what makes the two *have* to agree; a lint
@@ -503,8 +503,8 @@ export const tokens = {
 
   /* ── Gradients ──
    *
-   * Never the `transparent` keyword in a stop list. It is `rgba(0, 0, 0, 0)` —
-   * transparent *black* — so a stop fading to it darkens on the way out
+   * Never the `transparent` keyword in a stop list. It is `rgba(0, 0, 0, 0)`
+   * (transparent *black*), so a stop fading to it darkens on the way out
    * instead of thinning, and where the gradient meets its element's box you
    * get a visible edge rather than nothing. Every fade-out is the adjacent
    * stop's own color at zero alpha.
@@ -512,7 +512,7 @@ export const tokens = {
    * This was invisible for as long as every surface was near-black, which is
    * the same thing the fade was drifting toward. The softened schemes put a
    * divider and a page wash on a navy ground and the cuts showed up as hard
-   * rectangles — first noticed under the footer wordmark, where two of these
+   * rectangles, first noticed under the footer wordmark, where two of these
    * overlap. `check gradient-stops` fails the build on a bare keyword.
    */
   gradient: {
@@ -523,8 +523,8 @@ export const tokens = {
     dividerGlow:
       'linear-gradient(90deg, rgba(var(--accent-primary-rgb),0), rgba(var(--accent-primary-rgb),0.2), rgba(var(--accent-secondary-rgb),0.12), rgba(var(--accent-secondary-rgb),0))',
     /* arc-gradient-text's two decorative presets. Not brand colors and not
-       derived from the accents — the component's whole purpose is to offer
-       named gradients that are not the house pair — but tokens all the same,
+       derived from the accents (the component exists to offer named gradients
+       that are not the house pair), but tokens all the same,
        because a hex in a stylesheet is a color no theme can reach. */
     sunset: 'linear-gradient(135deg, #ff6b6b, #ffa500, #ff4757)',
     ocean: 'linear-gradient(135deg, #00d2ff, #3a7bd5, #6dd5fa)',
@@ -532,7 +532,7 @@ export const tokens = {
 
   /* The three lights on a mock window title bar, in arc-code-block and
      arc-terminal. Both drew them from the same six hex literals, and they are
-     the macOS palette rather than anything of ours — which is exactly why they
+     the macOS palette rather than anything of ours, which is why they
      want names: a consumer building a Windows or Linux-flavoured mock has no
      other way to change them, and the two components have to keep agreeing. */
   orb: {
@@ -545,8 +545,8 @@ export const tokens = {
    *
    * The house's own description of its surfaces is "lobes of light and soft
    * gradients", and until 4.5 that was a sentence rather than a vocabulary. The
-   * tree published three lit hairlines — --glow-line-white, --glow-line-blue,
-   * --glow-line-gradient — and the components wrote forty-two gradients by
+   * tree published three lit hairlines (`--glow-line-white`, `--glow-line-blue`,
+   * `--glow-line-gradient`) and the components wrote forty-two gradients by
    * hand, several of them the published token character for character with one
    * difference: they faded to the `transparent` keyword and the tokens fade to
    * zero alpha. See the gradient note above for why that is not cosmetic.
@@ -569,24 +569,24 @@ export const tokens = {
    *
    * ── Two rules, both learned the hard way ──
    *
-   * **The inputs go on `:host`.** A custom property substitutes its own var()s
+   * Inputs go on `:host`: a custom property substitutes its own var()s
    * when *it* is computed, at the element that declares it, and inheritance
    * carries the substituted result down. Every component declares the lobes on
    * `:host` through the generated token layer, so that is where the decision is
    * made; `--lobe-rgb` on an inner node arrives too late. `check gradient-stops`
    * fails the build on one set anywhere else, because nothing about it fails at
-   * runtime — the declaration is valid, the gradient is valid, and the element
+   * runtime: the declaration is valid, the gradient is valid, and the element
    * paints in the fallback color.
    *
-   * **They are held out of the forwarding rule** (see NOT_FORWARDED). That rule
-   * exists so a `:root` override reaches into shadow DOM, and it works by
-   * winning the cascade against `:host` from the outer tree — which means it
-   * would also beat the inputs a component sets on its own host, and hand every
+   * Held out of the forwarding rule (see NOT_FORWARDED). That rule exists so a
+   * `:root` override reaches into shadow DOM, and it works by winning the
+   * cascade against `:host` from the outer tree, which means it would also
+   * beat the inputs a component sets on its own host, and hand every
    * component `:root`'s already-resolved hairline. The forwarding docstring
    * names this trade in the abstract; a lobe is the case where it is fatal.
    *
-   * The fallback is spelled inline — `var(--lobe-rgb, var(--border-default-rgb))`
-   * — rather than declared, for the same reason: a declared default would have
+   * The fallback is spelled inline (`var(--lobe-rgb, var(--border-default-rgb))`)
+   * rather than declared, for the same reason: a declared default would have
    * to live on `:host`, where it would beat a consumer's `:root` value.
    */
   lobe: {
@@ -596,7 +596,7 @@ export const tokens = {
     end: 'var(--_arc-lobe-end, linear-gradient(var(--lobe-axis, 90deg), rgba(var(--lobe-rgb, var(--border-default-rgb)), 0), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 1))))',
     /* The soft wash behind a section rather than the lit edge of one. Sized and
        placed by the caller, because where the light comes from is the whole
-       design decision — `--lobe-shape` takes anything radial-gradient's first
+       design decision: `--lobe-shape` takes anything radial-gradient's first
        argument does. */
     ambient:
       'var(--_arc-lobe-ambient, radial-gradient(var(--lobe-shape, ellipse), rgba(var(--lobe-rgb, var(--border-default-rgb)), var(--lobe-alpha, 0.08)) 0%, rgba(var(--lobe-rgb, var(--border-default-rgb)), 0) var(--lobe-extent, 70%)))',
@@ -615,7 +615,7 @@ export const tokens = {
   /* ── Glow scale ──
      Three accent steps, for the emphasis a component adds on hover, on an
      active item, on a selected cell. Distinct from the `glow` block above,
-     which is display work — a wordmark, a hero rule — at alphas no interface
+     which is display work (a wordmark, a hero rule) at alphas no interface
      surface should carry.
 
      The values are not new. Sixty-two hand-written glows were counted across
@@ -630,7 +630,7 @@ export const tokens = {
 
      ── What hover does, and why it is two rules rather than one ──
 
-     A surface — a badge, a tag, a toolbar button, a table checkbox — glows on
+     A surface (a badge, tag, toolbar button, or table checkbox) glows on
      hover and leaves its border alone. An edge that moves reads as the element
      resizing, and these sit in tables and toolbars where that fires on every
      row the pointer crosses.
@@ -653,7 +653,7 @@ export const tokens = {
 
        The alpha is a token of its own because this is the one glow that cannot
        be forwarded: --_status-rgb is shadow-private, guaranteed-invalid at
-       :root, so --glow-status must stay a :host declaration — which would strand
+       :root, so --glow-status must stay a :host declaration, which would strand
        its light-theme retune at :root, unreachable. The themable part is only
        the alpha, so that is what crosses the boundary: --glow-status-alpha is a
        bare number, forwarded like any literal, overridden per theme below. */
@@ -661,13 +661,13 @@ export const tokens = {
       'var(--_arc-glow-status, 0 0 12px rgba(var(--_status-rgb), var(--glow-status-alpha, 0.15)))',
   },
 
-  /* The themable half of --glow-status — see the note on glowScale.status. */
+  /* The themable half of --glow-status (see the note on glowScale.status). */
   glowStatusAlpha: '0.15',
 
-  /* ── Hover Glow ── */
+  /* ── Hover glow ── */
   glowHover: '0 0 12px rgba(var(--accent-primary-rgb), 0.15)',
 
-  /* ── Card / Ambient Glow ── */
+  /* ── Card / ambient glow ── */
   glowCard: {
     hover:
       '0 0 20px rgba(var(--accent-primary-rgb),0.08), 0 0 40px rgba(var(--accent-secondary-rgb),0.04)',
@@ -677,28 +677,28 @@ export const tokens = {
      Two treatments, and which one a component takes is a property of the
      target rather than of the component:
 
-       glow — a bounded control. A field, a button, a checkbox, a card: an
+       glow: a bounded control. A field, a button, a checkbox, a card: an
          element with its own box, where light gathering around that box reads
          as the box being addressed.
-       ring — an inline or dense target. A link in running text, a tab, a table
+       ring: an inline or dense target. A link in running text, a tab, a table
          cell, a row in a list. These sit close to their neighbours, and a
          four-layer glow reaching 40px would wash over whatever is beside them
          instead of marking what is focused.
-       error — the glow's shape in the error color, with an inner 2px in the
+       error: the glow's shape in the error color, with an inner 2px in the
          surface color so the ring stays legible against a red border. This
          was written out by hand identically in four components before it was a
          token.
-       inset — a full-bleed row inside a bordered container, where an outer
+       inset: a full-bleed row inside a bordered container, where an outer
          glow would be clipped by the container it sits in and a 1px ring on
          the edge would be indistinguishable from the container's own border.
          arc-accordion and arc-collapsible triggers.
-       thumb — a range input's thumb, which has no box to gather light around.
+       thumb: a range input's thumb, which has no box to gather light around.
          Two tight layers on the circle itself. Repeated by hand across
          arc-slider and arc-image-cropper, hover and focus alike.
 
      The rule was latent in the library before it was written down: forty-eight
      components had picked the glow and thirteen the ring, and every one of them
-     agreed with this except arc-carousel, which had them inverted — the thin
+     agreed with this except arc-carousel, which had them inverted: the thin
      ring on its arrow buttons and the 40px glow on an 8px dot. */
   focus: {
     ring: '0 0 0 1px rgba(var(--accent-primary-rgb),0.25)',
@@ -710,19 +710,19 @@ export const tokens = {
   },
 };
 
-/** CSS custom properties string — inject into :host or :root */
+/** CSS custom properties string, injected into :host or :root. */
 /* ── Derived roles: solved, not chosen ──────────────────────────────────────
  *
  * A role that carries text states a contrast, and shared/color.js solves for
- * it — same hue, same chroma, lightness moved only as far as the contract
+ * it: same hue, same chroma, lightness moved only as far as the contract
  * needs. What used to happen instead was a hex picked against one background
  * and corrected later against another: the light accent shipped at 3.99 on its
  * own 6% tint, which is the strictest surface it ever sits on and the one
  * nobody checks, because the accent looks fine against the page.
  *
  * The solver is a floor. A seed that already clears its contract comes back
- * untouched, which is why the dark theme is unchanged by any of this — its
- * accent was already at 5.29 — and why this is a correction of the light
+ * untouched, which is why the dark theme is unchanged by any of this (its
+ * accent was already at 5.29) and why this is a correction of the light
  * palette rather than a re-baseline of the design.
  */
 /* Both tints a text accent is ever laid on: 0.06 for --accent-primary-subtle,
@@ -732,15 +732,15 @@ export const tokens = {
 const ACCENT_TINT_ALPHAS = [0.06, 0.1];
 const BODY_TEXT_CONTRAST = 4.5; // WCAG AA, normal-size text
 
-/* The accents that are ever set as text, each on the subtle tint of itself —
+/* The accents that are ever set as text, each on the subtle tint of itself:
  * the background they actually sit on in a badge, a callout, a current-page
  * link. Status fills use 0.1 alpha, the accent pair 0.06; the stricter of the
  * two is what the percentage has to satisfy. */
 const textAccentKeys = ['accentPrimary', 'accentSecondary', 'success', 'warning', 'error', 'info'];
 
 /* This percentage is not applied to our palette. It is applied to whatever
- * color a consumer hands a component — arc-tag takes one as a prop, and this
- * site passes it greys for the component tiers — so solving it against the six
+ * color a consumer hands a component (arc-tag takes one as a prop, and this
+ * site passes it greys for the component tiers), so solving it against the six
  * accents we happen to ship answers a question nobody asked. Two attempts did
  * exactly that: against the accents' own tints it came out 15%, against every
  * surface 20%, and both broke twenty-seven pairings that the hand-picked 55%
@@ -749,10 +749,10 @@ const textAccentKeys = ['accentPrimary', 'accentSecondary', 'success', 'warning'
  * So the contract is the hard case rather than our case: any hue, at any
  * lightness a brand color plausibly uses, on any surface the theme defines.
  * The worst of that space is a mid-tone with little chroma sitting near the
- * surface's own luminance — a grey, which is precisely what failed. Sampling
+ * surface's own luminance: a grey, which is precisely what failed. Sampling
  * it is cheap and it is honest about what the token has to survive.
  *
- * The surfaces are ours to know; the seeds are not, so they are swept — but
+ * The surfaces are ours to know; the seeds are not, so they are swept, but
  * only across seeds a designer could plausibly have meant. A color already
  * below 3:1 on the page was never going to be read; carrying it to AA would
  * mean mixing every accent halfway to the text color, which is what the sweep
@@ -775,16 +775,16 @@ for (let l = 0.35; l <= 0.8; l += 0.05) {
  * Two different questions, and pretending they are one is what produced a 55%
  * in the light theme and a 0% in the dark with nothing written down about why.
  *
- * On a light page the failure is ordinary: any mid-tone hue at all — the greys
- * this site passes arc-tag for its component tiers were the ones that broke —
- * so the percentage has to survive the sweep, and it lands on 55%, which is
- * where the hand-picked value already was. Derived now, and it will move if
- * the surfaces do.
+ * On a light page the failure is ordinary: any mid-tone hue at all (the greys
+ * this site passes arc-tag for its component tiers broke), so the percentage
+ * has to survive the sweep, and it lands on 55%, which is where the
+ * hand-picked value already was. Derived now, and it will move if the
+ * surfaces do.
  *
  * On a near-black page the accents we ship clear AA with room, and the sweep's
  * answer of 50% would wash every one of them out to rescue dark-saturated hues
- * that were marginal before any of this — 4.2:1 as a dark green on its own
- * tint. So the dark theme solves against the palette rather than the sweep,
+ * that were marginal before any of this (4.2:1 as a dark green on its own
+ * tint). So the dark theme solves against the palette rather than the sweep,
  * and the open question is deliberately left open: how much the library owes a
  * consumer who hands a component a color that was never going to read on
  * their background. Answering it silently, in a number, is how this token got
@@ -814,8 +814,8 @@ const paletteAccents = (palette) => textAccentKeys.filter((k) => palette[k]).map
  * a special case and none of them needs a rescue.
  *
  * That is the lesson the fixed regions taught, expensively. The light theme
- * shipped at the AA line with nothing to spare — its accent measured 4.30:1 as
- * text on its own page, already under AA — and every variation attempted on
+ * shipped at the AA line with nothing to spare (its accent measured 4.30:1 as
+ * text on its own page, already under AA), and every variation attempted on
  * top of it had to be hand-rescued: a pinned accent literal for the navy
  * island, a 55% text mix, a white --on-accent exception, a container-scoped
  * accent that only half-recolored. All of them were the same missing headroom
@@ -825,7 +825,7 @@ const paletteAccents = (palette) => textAccentKeys.filter((k) => palette[k]).map
  *
  * The seed values in the trees below stay what a designer chose. The contract
  * only ever raises a seed that falls short of it, by the least change that
- * clears the bar and without moving its hue — so this reads as a floor under
+ * clears the bar and without moving its hue, so this reads as a floor under
  * the palette, not a replacement for it.
  */
 const CONTRAST_FLOOR = 5.5; // AA + ~1.0 of headroom, which is what dark already carried
@@ -849,13 +849,13 @@ const SURFACE_KEYS = ['bgDeep', 'bgSurface', 'bgBase', 'bgCard', 'bgElevated'];
  * three. Two of them can't be a flat floor:
  *
  *   The text ramp is a hierarchy. Flooring secondary/muted/ghost at one number
- *   collapses them into each other — which is exactly the failure mode the
+ *   collapses them into each other, which is the failure mode the
  *   ramp already has in places, three steps within seventeen rgb points of one
  *   another. Taking dark's three ratios keeps the spacing that makes them mean
  *   different things.
  *
  *   Borders are not text and AA does not apply. They get dark's own ratios too
- *   — around 1.16 to 1.66 — because the contract for a divider is "as visible
+ *   (around 1.16 to 1.66) because the contract for a divider is "as visible
  *   as it is in dark mode", not a WCAG number. Without this the dark scheme's
  *   border-subtle on a softened ground measured 1.06: present in the
  *   stylesheet, invisible on screen.
@@ -928,17 +928,17 @@ function solvePalette(palette, label, contract = {}) {
 /* ── Softened schemes ───────────────────────────────────────────────────────
  *
  * A region pinned to one scheme inside a page using the other is the only case
- * that needs anything beyond the two schemes, and what it needs is not a
- * palette — it is the same scheme, laid over the page's extreme so the boundary
- * is a transition rather than a slab. Pinning dark inside a light page with no
- * softening is white-on-black; the softened variant is the escape hatch from
- * that, and it is opt-in because plenty of designs want the slab.
+ * that needs anything beyond the two schemes: it reuses the same scheme laid
+ * over the page's extreme so the boundary transitions instead of forming a
+ * hard slab. Pinning dark inside a light page without softening is
+ * white-on-black; softening stays opt-in for layouts that want an unsoftened
+ * panel.
  *
  * The rule is the plainest statement of what "soften" means here: the accent
  * drawn over black for a dark region, over white for a light one, at a fixed
  * percentage per surface step. One table, `SOFT_MIX`, holds those percentages
- * and both consumers read it — the baked palette computed here and the
- * color-mix() emitted into the stylesheet — so the two cannot drift. They were
+ * and both consumers read it (the baked palette computed here and the
+ * color-mix() emitted into the stylesheet), so the two cannot drift. They were
  * separate derivations once, an OKLCH lift and a mix, fitted to agree; that
  * agreement lasted exactly until the percentages moved.
  *
@@ -959,12 +959,12 @@ function softenSurfaces(palette, variant) {
 }
 
 /* The dark scheme, brought to the contract before anything reads it. Only
-   accentSecondary moves — it measured 4.86:1, the one value in the dark tree
+   accentSecondary moves: it measured 4.86:1, the one value in the dark tree
    that was under the floor the rest of it already cleared. */
 Object.assign(tokens.color, solvePalette(tokens.color, 'dark'));
 
 /* Channel copies exist for alpha compositing and are a separate set of tokens,
-   so a solved color has to be written back into them or the two desync — the
+   so a solved color has to be written back into them or the two desync: the
    fill tints one color while the text renders another. Derived rather than
    restated, for exactly that reason. */
 const syncChannels = (palette, channels) => {
@@ -995,7 +995,7 @@ export const cssVariables = `
 
   /* The accent captured under a name pinned regions never redeclare, so they
      can derive from it without referencing a property they are themselves
-     declaring — which would be a cycle, and would invalidate both. Private and
+     declaring, which would be a cycle and would invalidate both. Private and
      not part of the public token surface: override --accent-primary as usual
      and this follows, including into a pinned nav or footer. */
   --_brand-primary: var(--accent-primary);
@@ -1073,7 +1073,7 @@ export const cssVariables = `
   --opacity-visible: ${tokens.opacity.visible};
 
   /* Font role slots. Override only the -family token to assign a typeface;
-     the fallback and every component using the role follow automatically.
+     the fallback and every component using the role follow.
      Each role also carries a -weight, for faces that do not ship the weight
      the role is set at. */
   --font-body-family: ${tokens.font.body.family};
@@ -1120,7 +1120,7 @@ export const cssVariables = `
      default on :host and a token cannot fall back to itself:
      --text-md: var(--text-md, 17px) is a self-reference and invalid. Declaring
      the public name on :host instead is what made an override at :root
-     unreachable — a value set on the host always beats one inherited into it.
+     unreachable: a value set on the host always beats one inherited into it.
      The indirection gives components a name that is only ever declared, and
      consumers a name that is only ever read.
 
@@ -1280,19 +1280,19 @@ ${Object.entries(tokens.glowScale)
   --overlay-backdrop: rgba(${tokens.rgb.black}, 0.6);
   --accent-text-mix: ${solveTextMix(tokens.color, paletteAccents(tokens.color))}%;
 
-  /* Text painted ON an accent fill — the primary button's label, the active
+  /* Text painted ON an accent fill: the primary button's label, the active
      segment, the selected day in a picker.
 
-     Not simply --surface-base, which is what those five call sites used to
-     read. That works in dark, where the ground is near-black against a bright
+     Separate from --surface-base (which those five call sites used to read).
+     That works in dark, where the ground is near-black against a bright
      accent (5.53:1), but light mode pairs its near-white ground with a darker
-     accent and lands at 4.30:1 — under AA, on the most-used control in the
+     accent and lands at 4.30:1, under AA on the most-used control in the
      library. The light theme overrides this to pure white (4.79:1); the dark
      value stays exactly what it was, since white on the dark accent would be
      3.72:1 and strictly worse. */
   --on-accent: var(--surface-base);
 
-  /* ── Semantic: Interactive ── */
+  /* ── Semantic: interactive ── */
   --interactive: var(--accent-primary);
   --interactive-rgb: var(--accent-primary-rgb);
   --interactive-hover: var(--glow-hover);
@@ -1304,18 +1304,18 @@ ${Object.entries(tokens.glowScale)
   --interactive-focus-thumb: var(--focus-thumb);
   --interactive-muted: var(--text-ghost);
 
-  /* ── Semantic: Surface ── */
+  /* ── Semantic: surface ── */
   --surface-base: var(--bg-deep);
   --surface-primary: var(--bg-surface);
   --surface-raised: var(--bg-card);
   --surface-overlay: var(--bg-elevated);
   --surface-hover: var(--bg-hover);
 
-  /* ── Semantic: Divider ── */
+  /* ── Semantic: divider ── */
   --divider: var(--border-subtle);
   --divider-glow: var(--glow-line-gradient);
 
-  /* ── Semantic: Feedback composites ── */
+  /* ── Semantic: feedback composites ── */
   --feedback-error-subtle: var(--color-error-subtle);
   --feedback-error-border: rgba(var(--color-error-rgb), 0.2);
   --feedback-error-glow: 0 0 12px rgba(var(--color-error-rgb), 0.15);
@@ -1351,12 +1351,12 @@ export const lightTokens = {
      *
      * The dark-theme values are pitched to glow against near-black and were
      * never given light equivalents, so on rgb(242,242,248) they landed at
-     * 1.50 to 2.48 — every one of them failing AA as text, and warning the
+     * 1.50 to 2.48, every one of them failing AA as text, and warning the
      * worst of the four. An install command rendered in `success` green came
      * out at 1.81 on the landing page, which is what surfaced this.
      *
      * Same hues, retuned: success 4.64, error 5.30, warning 4.55, info 5.91.
-     * Only the solid colors move. The separate `rgb` set stays as it is —
+     * Only the solid colors move. The separate `rgb` set stays as it is:
      * those are used at 0.1 alpha for subtle fills, where a light tint of the
      * brighter hue is exactly what a light surface wants, and the darkened
      * text now sits on it with contrast to spare. */
@@ -1364,7 +1364,7 @@ export const lightTokens = {
     error: 'rgb(190, 42, 42)',
     warning: 'rgb(147, 102, 0)',
     info: 'rgb(27, 88, 190)',
-    /* Chart series — light-mode steps (brand accents shift; lime darkens
+    /* Chart series: light-mode steps (brand accents shift; lime darkens
        to clear 3:1 on the light surface). Validated like the dark set. */
     chart1: '#3769eb',
     chart4: '#7846e6',
@@ -1397,7 +1397,7 @@ export const lightTokens = {
 
   /* The interface tier, which had no light values at all.
 
-     Every glow the light theme overrode was display work — the hero emission,
+     Every glow the light theme overrode was display work: the hero emission,
      the card ambient, the divider lines. --glow-hover was not among them, and
      it is the one components actually spend: it backs --interactive-hover on
      the form fields. The scale added in the v3 glow pass inherited the same
@@ -1406,7 +1406,7 @@ export const lightTokens = {
 
      Ratio taken from glowCard.hover, the one precedent in the tree for a
      subtle accent glow crossing themes: 0.08 dark to 0.12 light, ×1.5. A faint
-     wash needs more alpha on a light ground, not less — the bright emissions
+     wash needs more alpha on a light ground, not less; the bright emissions
      above go the other way (primary drops 0.9 to 0.5) because at high alpha the
      problem reverses and they glare. These are a starting point from that rule,
      not a judgement made by looking. */
@@ -1423,7 +1423,7 @@ export const lightTokens = {
 
   /* Focus recipes, retuned by the same ×1.5 rule as the glow scale above:
      subtle accent washes need more alpha on a light ground. Structure is
-     identical to the dark recipes — layers, radii and solid rings unchanged,
+     identical to the dark recipes: layers, radii and solid rings unchanged,
      only the alphas move. focus.inset carries no alpha and needs no override.
      The thumb's tight 0.5 layer already reads on a light ground; only its
      outer wash steps up. */
@@ -1467,7 +1467,7 @@ export const lightTokens = {
     bgHover: 'rgba(var(--accent-primary-rgb), 0.04)',
     overlayBackdrop: 'rgba(20, 20, 40, 0.25)',
     /* White, not the light ground. The near-white surface this theme would
-       otherwise supply sits at 4.30:1 on the light accent — under AA for the
+       otherwise supply sits at 4.30:1 on the light accent, under AA for the
        primary button label and the active segment. Pure white clears it at
        4.79:1 without moving the brand color. */
     onAccent: 'rgb(var(--white-rgb))',
@@ -1484,14 +1484,14 @@ Object.assign(
 );
 syncChannels(lightTokens.color, lightTokens.rgb);
 
-/* The softening rule, and the only definition of it — the baked palettes below
+/* The softening rule, and the only definition of it: the baked palettes below
  * and the derived CSS both read this table, so the two cannot disagree. They
  * were separate derivations fitted to agree once, which is a thing that stays
  * true until someone edits one of them.
  *
  * `sourceL` normalizes the brand before mixing, and it is doing real work. The
  * mix source is whatever accent the page carries, and the light scheme's accent
- * is deliberately darker than the dark scheme's — so mixing the same percentage
+ * is deliberately darker than the dark scheme's, so mixing the same percentage
  * of it over black produced a *darker* ground in light mode than in dark, which
  * is precisely the mode the softening exists for. The region ended up darker
  * than the hand-tuned navy it replaced, defeating the point. Pinning the source
@@ -1513,10 +1513,10 @@ const SOFT_MIX = {
       bgCard: 34,
       bgElevated: 37,
       /* Above every surface step, and spaced to reproduce the dark scheme's own
-         border-to-card ratios — 1.10, 1.23, 1.56. Taken from the contrast solve
+         border-to-card ratios (1.10, 1.23, 1.56). Taken from the contrast solve
          alone they landed at 34/40/51, which put border-subtle at exactly
          bg-card: a card outlined in its own fill. A border has to clear the
-         surface it outlines, not merely satisfy a ratio against the deepest
+         surface it outlines, not only satisfy a ratio against the deepest
          ground. */
       borderSubtle: 40,
       borderDefault: 45,
@@ -1563,21 +1563,21 @@ const softPalettes = {
  *
  * `themes/high-contrast.css` shipped as a hand-written file whose header
  * claimed "WCAG AAA compliance (7:1+ contrast ratios)". Measured against its
- * own grounds, ten of its thirty foreground pairings did not reach 7:1 —
+ * own grounds, ten of its thirty foreground pairings did not reach 7:1:
  * `--text-ghost` at 6.37 in dark and 6.71 in light, `--color-error` at 6.86 and
  * 6.88, `--accent-secondary` at 6.73, and in light mode `--color-success` at
  * 4.87 and `--color-warning` at 4.86, both of which clear AA and nothing more.
  *
  * A claim nobody can check is a claim that drifts, and this one had. So the
  * preset is derived here instead: the same solver, the same palettes, the same
- * `solvePalette` throw when a target is unreachable — the assertion that keeps
+ * `solvePalette` throw when a target is unreachable, so the assertion that keeps
  * the four shipped schemes honest now keeps this one honest too. V4-PLAN 4.5's
  * scheme-parity row.
  *
  * Two contracts rather than one floor:
  *
  *   The text ramp is *lifted*, not floored. Flooring it would collapse three
- *   levels into one — dark's own steps sit at 7.17, 6.37 and 5.71, so `max(r,
+ *   levels into one: dark's own steps sit at 7.17, 6.37 and 5.71, so `max(r,
  *   7)` produces 7.17, 7.00, 7.00, which is the failure the base contract's
  *   comment warns about and is what the first version of this did. Instead
  *   every step is multiplied by whatever the *lowest* step needs to reach AAA,
@@ -1610,7 +1610,7 @@ const HIGH_CONTRAST = {
 
 /* The grounds, which are what make AAA reachable at all: a scheme cannot carry
    7:1 across a ramp without going to its extreme. These stay hand-picked, from
-   the file this replaces — the elevation steps above the page are a design
+   the file this replaces: the elevation steps above the page are a design
    decision, not something a contrast solver has an opinion about. */
 const HIGH_CONTRAST_GROUNDS = {
   dark: {
@@ -1645,27 +1645,27 @@ const highContrastPalettes = {
 /* ── Following a consumer's accent into a pinned region ─────────────────────
  *
  * A pinned region declares its scheme on its own element, and a value set on an
- * element beats one inherited into it. That is what makes the pin hold — and it
+ * element beats one inherited into it. That is what makes the pin hold, and it
  * is also why `:root { --accent-primary: orange }` never reached inside one.
  * The theme synthesizer showed this plainly: the page went orange and both
  * pinned bars stayed ARC blue.
  *
- * The region cannot simply derive its accent from --accent-primary, because it
+ * The region cannot derive its accent directly from --accent-primary, because it
  * declares that property; a declaration that references itself is a cycle and
  * both halves go invalid. So :root captures the accent under a private name the
  * pinned blocks never shadow, and they derive from that instead. It costs no
- * public API — override --accent-primary as before and the capture follows.
+ * public API: override --accent-primary as before and the capture follows.
  *
  * Two derivations, each using the mechanism that suits it:
  *
- *   Grounds are the accent drawn over the scheme's extreme — over black for a
- *   dark region, over white for a light one — at a fixed percentage per step.
+ *   Grounds are the accent drawn over the scheme's extreme (over black for a
+ *   dark region, over white for a light one) at a fixed percentage per step.
  *   That is a plain color-mix, it is what "soften the accent into a surface"
  *   actually means, and the percentages below were fitted to reproduce the
  *   lightness ramp the deep blue already had in production.
  *
  *   Accents need their lightness moved without losing the hue, which a mix
- *   toward white cannot do — carrying the light accent to the dark accent's
+ *   toward white cannot do: carrying the light accent to the dark accent's
  *   lightness that way lands on rgb(212, …), a wash rather than a blue. So they
  *   use relative color, pinning the scheme's own lightness and chroma onto
  *   whatever hue the consumer supplied.
@@ -1673,18 +1673,6 @@ const highContrastPalettes = {
 const BRAND_PRIMARY = '--_brand-primary';
 const BRAND_SECONDARY = '--_brand-secondary';
 
-/**
- * Re-light the brand to a scheme's accent lightness, keeping everything else
- * the consumer chose.
- *
- * Only the lightness is pinned. Chroma and hue pass through from the source —
- * `c` and `h`, not literals — because the scheme's contract is about how light
- * the accent is against its ground, and nothing else. Pinning ARC's chroma
- * here instead was a real bug with an obvious tell: a monochrome brand has
- * near-zero chroma and therefore an arbitrary hue, so forcing 0.19 of chroma
- * onto it manufactured a saturated color out of a grey. Monochrome came out
- * pink.
- */
 /**
  * Re-light the brand to a scheme's accent lightness, keeping the consumer's
  * hue and capping chroma at the level `L` was solved for (`min(c, maxC)`).
@@ -1724,14 +1712,14 @@ const accentShape = (palette) => {
 };
 
 /**
- * Ground and border steps as the brand laid over the scheme's extreme — the
+ * Ground and border steps as the brand laid over the scheme's extreme: the
  * runtime twin of `softenSurfaces`, reading the same table.
  *
  * The source is re-lit to the scheme's own accent lightness before mixing, for
  * the same reason the baked side does it: the page's accent supplies the hue,
  * the scheme supplies how light the result is. Mixing the raw
- * `var(--_brand-primary)` meant a light page — whose accent is deliberately
- * darker — produced a darker softened region than a dark page did, which is
+ * `var(--_brand-primary)` meant a light page (whose accent is deliberately
+ * darker) produced a darker softened region than a dark page did, which is
  * backwards for the one mode the softening exists to serve.
  */
 const groundMix = (variant) =>
@@ -1743,7 +1731,7 @@ const groundMix = (variant) =>
   );
 
 /* The accent's channel triplet cannot be derived. Relative color produces a
-   color, and `rgba(var(--accent-primary-rgb), 0.2)` needs three bare numbers —
+   color, and `rgba(var(--accent-primary-rgb), 0.2)` needs three bare numbers;
    there is no syntax that turns one into the other. So a pinned region cannot
    restate these and still follow a consumer's brand, and every glow, focus
    ring and tint in the library is built from them rather than from the solid
@@ -1752,7 +1740,7 @@ const groundMix = (variant) =>
    Left to inherit instead. On a page of the same scheme that is exactly right.
    On the opposite one it carries the other scheme's tuning of the same hue,
    which at the 0.06–0.2 alphas these are used at is a shade of dimness, not a
-   wrong color — and far better than a hue that ignores the theme outright. */
+   wrong color, and far better than a hue that ignores the theme outright. */
 const BRAND_CHANNELS = new Set(['--accent-primary-rgb', '--accent-secondary-rgb']);
 const withoutBrandChannels = (pairs) => pairs.filter(([name]) => !BRAND_CHANNELS.has(name));
 
@@ -1770,7 +1758,7 @@ const softTokens = (palette) => ({
 
 /* Solving and then checking are not the same act, and the check is the one
    that survives a future edit. A hand-picked value dropped into any of these
-   trees, a surface moved, a status recolored — all of it lands here rather
+   trees, a surface moved, a status recolored: all of it lands here rather
    than on a page. The 0.1 slack is 8-bit rounding: the solver works in OKLCH
    and the last binary-search step can land a thousandth under once it is
    quantized to a channel. */
@@ -1794,7 +1782,7 @@ for (const [label, palette] of [
 
   if (failures.length) {
     throw new Error(
-      `tokens.js: the ${label} scheme breaks its contrast contract on ${palette.bgDeep} — ` +
+      `tokens.js: the ${label} scheme breaks its contrast contract on ${palette.bgDeep}: ` +
         failures
           .map((f) => `${f.key} ${f.got.toFixed(2)} (needs ${f.want.toFixed(2)})`)
           .join(', ') +
@@ -1809,7 +1797,7 @@ lightTokens.utility.accentTextMix = `${solveTextMix({ ...tokens.color, ...lightT
   ...paletteAccents({ ...tokens.color, ...lightTokens.color }),
 ])}%`;
 
-/* ── CSS Generator ── */
+/* ── CSS generator ── */
 
 const colorVarMap = {
   bgDeep: '--bg-deep',
@@ -1969,7 +1957,7 @@ function collectOverrides(t, label = 'theme') {
     throw new Error(
       `tokens.js: ${label} declares ${unknown.length} value(s) with nowhere to go: ` +
         `${unknown.join(', ')}. Add them to the matching var map in tokens.js, or ` +
-        `remove them from the theme — silently dropping them is how themes end up ` +
+        `remove them from the theme; silently dropping them is how themes end up ` +
         `half-applied.`,
     );
   }
@@ -1986,14 +1974,14 @@ const renderOverrides = (t, indent = '  ', label = 'theme') =>
 
 /* ── Fixed-scheme regions ──
  *
- * A nav that stays dark on a light page — or a panel that stays light on a
- * dark one — is not a palette. It is one of the two schemes the library
- * already generates, applied to a subtree instead of to :root. So it is
- * emitted from the same token data rather than hand-picked beside it.
+ * A dark nav on a light page (or a light panel on a dark page) reuses one of
+ * the two generated schemes on a subtree rather than introducing a third
+ * palette. It is emitted from the same token data rather than hand-picked
+ * beside it.
  *
  * What used to live here was a third palette (near-black) and a fourth (deep
  * navy, for the dark region on a light page), each hand-tuned, each free to
- * drift from the theme it stood in for — and the navy one needed a lifted
+ * drift from the theme it stood in for, and the navy one needed a lifted
  * accent literal of its own, because a light-tuned accent on a dark ground
  * lands at 3.55–4.00 and had to be pinned by hand. The dark scheme's accent on
  * the dark scheme's ground is 5.53 with nothing pinned. The island stopped
@@ -2002,13 +1990,13 @@ const renderOverrides = (t, indent = '  ', label = 'theme') =>
  * Two mechanisms, because a custom property substitutes its var() references
  * in the scope where it is DECLARED and then inherits the resolved value:
  *
- *   1. The scheme's own values — everything the light theme retunes — restated
+ *   1. The scheme's own values (everything the light theme retunes) restated
  *      on the region, so they beat a [data-theme] sitting on an ancestor.
  *   2. Every *other* :root property whose value transitively references one of
  *      those, restated too. Without it --surface-base, --glow-md, --focus-glow
  *      and friends arrive pre-substituted with the page theme's colors and
  *      quietly ignore the scheme forced above them. That set is computed to a
- *      fixpoint rather than hand-listed — the hand-list is what left
+ *      fixpoint rather than hand-listed; the hand-list is what left
  *      --divider-glow and the ambient gradients leaking across the boundary.
  */
 
@@ -2115,10 +2103,10 @@ function schemeBlock(
  *
  *  1. It must not apply when scripting is unavailable. Without JS nothing ever
  *     becomes `:defined`, so an unconditional rule hides the entire library
- *     forever — a blank page for no-JS visitors. `scripting: enabled` is
- *     unsupported on older engines, where the query simply doesn't match and
- *     the guard switches off: a brief FOUC rather than invisible content, which
- *     is the safe direction to fail in.
+ *     forever (a blank page for no-JS visitors). `scripting: enabled` is
+ *     unsupported before Chrome 120, Firefox 113, and Safari 17, where the
+ *     query does not match and the guard switches off: a brief FOUC rather
+ *     than invisible content, which is the safe direction to fail in.
  *
  *  2. It must be scoped to tags we own. A bare `:not(:defined)` matches *any*
  *     undefined element, so the shipped stylesheet would hide the consumer's
@@ -2146,14 +2134,14 @@ function wrapTagList(tags) {
 function renderUndefinedGuard(tags) {
   if (!tags.length) return '';
 
-  return `/* Prevent FOUC — hide ARC elements until they upgrade.
+  return `/* Prevent FOUC: hide ARC elements until they upgrade.
    Fade-in transition provided by :host styles in each component.
    Gated on scripting so no-JS visitors get visible content instead of a blank
    page, and scoped to ARC tags so we never hide elements we don't own.
 
    Opted out of by \`<html data-arc-ssr>\`. A server-rendered element arrives
    with its shadow root already attached and its content already painted, but
-   it stays :not(:defined) until the JS upgrades it — so this rule would hide
+   it stays :not(:defined) until the JS upgrades it, so this rule would hide
    finished content for the whole of that window, which is precisely the
    opposite of what server rendering is for. CSS cannot detect a declarative
    shadow root (the browser consumes the <template> during parsing, leaving no
@@ -2163,11 +2151,11 @@ function renderUndefinedGuard(tags) {
    *partly* server-rendered and then the root attribute alone makes one claim
    about elements in two different states.
 
-   \`data-arc-defer\` marks an element the build chose not to render — long
-   repeated lists, where only the first screenful can matter. It keeps the
+   \`data-arc-defer\` marks an element the build chose not to render (long
+   repeated lists, where only the first screenful matters). It keeps the
    guard's \`opacity: 0\`, which holds the element's layout so nothing shifts
-   when it upgrades; it simply fades in like it would on a page with no server
-   rendering at all. Set by the build, never by hand. */
+   when it upgrades; it fades in as it does without server rendering. Set by
+   the build, never by hand. */
 @media (scripting: enabled) {
   :root:not([data-arc-ssr]) :is(
 ${wrapTagList(tags)}
@@ -2179,8 +2167,8 @@ ${wrapTagList(tags)}
   /* A closed overlay, left un-rendered by the build because nothing inside one
      can reach a first paint. \`opacity: 0\` is wrong here and measurably so: it
      keeps the element in layout, so an un-upgraded command palette held 174
-     items' worth of page until its JS arrived and collapsed them — LCP 784ms to
-     2540ms. Closed means occupying nothing, which is what it will be once it
+     items' worth of page until its JS arrived and collapsed them (LCP 784ms to
+     2540ms). Closed means occupying nothing, which is what it will be once it
      upgrades. Set by the build, never by hand. */
   [data-arc-closed]:not(:defined) {
     display: none;
@@ -2192,9 +2180,9 @@ ${wrapTagList(tags)}
  * The :host static token layer
  *
  * Every component adopts these into its shadow root, so they are what makes a
- * component render correctly when base.css is not loaded at all — which is the
- * documented quick start: `npm install @arclux/arc-ui lit` and use the tags. The
- * declarations therefore cannot simply be deleted in favour of :root.
+ * component render when base.css is not loaded at all (the documented quick
+ * start: `npm install @arclux/arc-ui lit` and use the tags). The declarations
+ * therefore cannot be deleted in favour of :root.
  *
  * They used to be hand-written in packages/web-components/src/shared-styles.js,
  * a second copy of values that also live here. Nineteen of the eighty-one had
@@ -2207,7 +2195,7 @@ ${wrapTagList(tags)}
  *
  *   1. A reference to the public size scale, var(--text-N), becomes a reference
  *      to the private mirror, var(--_text-N). Components must never read the
- *      public name — see the note beside the mirrors above.
+ *      public name (see the note beside the mirrors above).
  *   2. A reference to a role weight, var(--font-X-weight), gains that role's
  *      literal as a fallback, because base.css is what declares the slot.
  *   3. Anything else is emitted unchanged.
@@ -2267,7 +2255,7 @@ export function generateHighContrastCSS() {
     return renderDecls([...lines, ...deps], indent);
   };
 
-  /* Not colors, so nothing above verifies them — and nothing needs to. A wider
+  /* Not colors, so nothing above verifies them, and nothing needs to. A wider
      ring and a larger touch target are the non-color half of "high contrast". */
   const structural = [
     ['--focus-ring', '0 0 0 3px var(--accent-primary)'],
@@ -2294,7 +2282,7 @@ export function generateHighContrastCSS() {
   return `/* Generated from shared/tokens.js — do not edit by hand */
 
 /**
- * ARC UI — High Contrast Theme Preset
+ * ARC UI high-contrast theme preset
  *
  * Import AFTER base.css. Every foreground below clears 7:1 (WCAG AAA) across
  * every surface step (\`--bg-deep\` through \`--bg-elevated\`), including pinned
@@ -2450,7 +2438,7 @@ export function generateMinimalCSS() {
   return `/* Generated from shared/tokens.js — do not edit by hand */
 
 /**
- * ARC UI — Minimal Theme Preset
+ * ARC UI minimal theme preset
  * Import AFTER base.css to strip glows, gradients, lobes, and depth effects.
  * Applies to \`:root\` and pinned \`.theme-fixed-*\` subtrees alike.
  *
@@ -2495,7 +2483,7 @@ export function generateHostTokensCSS(indent = '    ') {
   const note = (text) => out.push(`${indent}/* ${text} */`);
 
   note('Generated from shared/tokens.js by scripts/generate/host-tokens.js.');
-  note('Shadow-local compositions only — all public tokens inherit natively from :root.');
+  note('Shadow-local compositions only; all public tokens inherit natively from :root.');
   blank();
 
   note('Font role compositions: re-evaluate inherited --font-*-family / --font-*-fallback slots.');
@@ -2721,7 +2709,7 @@ ${pad}}`;
  * `<style data-arc-defaults>` by `shared-styles.js` (and `ssr.js`).
  *
  * Mirrors every `:root` declaration from `base.css` (dark palette, shadows,
- * glows, typography, spacing, layout, semantic aliases — everything except the
+ * glows, typography, spacing, layout, semantic aliases (everything except the
  * shadow-private `--glow-status`) so standalone components used without
  * `base.css` have zero IACVT tokens while staying strictly beneath Tailwind v4
  * layers, unlayered `base.css`, theme presets, and consumer `:root` rules.
@@ -2866,19 +2854,21 @@ ${touchBlock}
 ${densityBlocks}
 
 /* Corner geometry presets.
-   Circular (round) is the default; [data-corners="squircle"] switches to CSS
-   corner-shape: squircle (superellipse(2)) and, only where supported, lifts
-   the finite --radius-* steps (~1.4x) to preserve visual roundness. Unsupported
-   browsers keep the base circular radii untouched. */
+   Circular (round) is the default; [data-corners="rounded"] sets finite
+   circular control radii (--radius-control: 10px); [data-corners="squircle"]
+   switches to CSS corner-shape: superellipse(1.55) in Chromium 139+ (with a
+   CSS Shapes clip-path: shape() fallback in Firefox/Safari) and lifts the
+   finite --radius-* steps (~1.4x) to match visual roundness. Engines
+   supporting neither keep the base circular radii. */
 ${cornerBlocks}
 
-/* Dark Theme Reset (for dark subtrees nested inside a light container) */
+/* Dark theme reset (for dark subtrees nested inside a light container) */
 [data-theme="dark"] {
   color-scheme: dark;
 ${darkVars}
 }
 
-/* Light Theme Overrides */
+/* Light theme overrides */
 [data-theme="light"] {
   color-scheme: light;
 ${lightVars}
@@ -2891,10 +2881,10 @@ ${lightVarsNested}
   }
 }
 
-/* Fixed Scheme — a subtree pinned to one scheme regardless of the page theme.
+/* Fixed scheme: a subtree pinned to one scheme regardless of the page theme.
 
    Two classes, each with two landing points. A pinned dark region is plain
-   near-black on a dark page — nothing to do, the page is already there — and on
+   near-black on a dark page (nothing to do; the page is already dark), and on
    a light page it lands on an accent-lifted deep color instead, because it is
    not allowed to go full light and a raw black slab against near-white is the
    thing this exists to avoid. .theme-fixed-light is the same in mirror.
@@ -2941,7 +2931,7 @@ ${forced.softLightNested}
 
 /* Carry the consumer's accent into a pinned region.
    A region declares its own accent, so it cannot derive from the property it
-   declares — :root captures the accent privately and these read that. Behind
+   declares: :root captures the accent privately and these read that. Behind
    @supports because relative color syntax is what moves a hue to another
    scheme's lightness without washing it out; without it a region keeps the
    baked palette above, which is right for ARC's own accent and merely fixed. */

@@ -15,7 +15,7 @@
  * part to the node already there, and renders nothing. From then on updates
  * are ordinary Lit updates.
  *
- * **Import order matters.** Hydration support patches LitElement's update
+ * Import order matters: hydration support patches LitElement's update
  * path, so it has to be in place before any component class is defined. Import
  * it first, or from its own module ahead of everything else. Importing it
  * after a component has already upgraded does nothing for that component.
@@ -29,7 +29,7 @@
  * beyond the import, but it is meaningless without declarative shadow DOM in
  * the payload.
  *
- * **This module must not import anything that reaches lit-element.** It looks
+ * Do not import anything that reaches `lit-element` from this module. It looks
  * like a safe convenience (importing `LitElement` to check the hook landed, say)
  * and it is the one thing that breaks it. The support module works by setting
  * `globalThis.litElementHydrateSupport`, which lit-element reads once while its
@@ -111,7 +111,7 @@ if (typeof customElements !== 'undefined' && typeof document !== 'undefined') {
       `[arc-ui] Hydration support loaded too late: <${name}> was defined ` +
         'without it, so Lit will render a second copy of every component over ' +
         "the server's markup instead of adopting it.\n" +
-        'Importing @arclux/arc-ui/hydrate first is not sufficient on its own — ' +
+        'Importing @arclux/arc-ui/hydrate first is not sufficient on its own: ' +
         "a bundler hoists a chunk's cross-chunk imports above its own inlined " +
         'code, so a small module gets inlined into the entry and runs after the ' +
         'component chunks it was meant to precede.\n' +

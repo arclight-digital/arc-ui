@@ -121,7 +121,7 @@ export class ArcForm extends DeclaredPropsMixin(LitElement) {
     // messages without clobbering ones the consumer set.
     this._flagged = new WeakSet();
     // Submit buttons this form put in their loading state, so clearing
-    // `loading` releases only those — even if a button's `type` changed.
+    // `loading` releases only those, even if a button's `type` changed.
     this._loadingButtons = new Set();
     // The entries an action-mode submit validated, held for the `formdata`
     // event that follows it.

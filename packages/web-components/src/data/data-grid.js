@@ -23,7 +23,7 @@ const _gridCollator =
  * @prop {Array<{key:string,direction:'asc'|'desc'}>} sort - Multi-sort state in priority order. Clicking a sortable header cycles it asc → desc → none; Shift+click appends it as a secondary sort. When more than one sort is active, headers show a direction arrow plus priority number. Set this property to pre-sort the grid.
  * @prop {boolean} manualSort - Skips internal sorting. Rows render in the order given, while headers still cycle the `sort` state and emit `arc-sort`; use this to implement server-side sorting.
  * @prop {boolean} selectable - Adds a checkbox column with a select-all header checkbox (indeterminate when partially selected). Space toggles selection from the keyboard. Emits `arc-select` with the selected row indices.
- * @prop {boolean} virtual - Enables virtual scrolling for large datasets. Only visible rows plus an overscan buffer are rendered, keeping performance constant regardless of row count.
+ * @prop {boolean} virtual - Enables virtual scrolling for large datasets. Renders only visible rows plus an overscan buffer so DOM size stays bounded as row count grows.
  * @prop {number} rowHeight - Height in pixels of each row when virtual scrolling is enabled. Must match the actual rendered row height for correct scroll calculations.
  * @prop {number} overscan - Rows rendered above and below the visible window when `virtual` is on, to cover fast scrolling. Raising it trades DOM nodes for fewer blank rows on a fling; lowering it does the reverse. Never negative.
  * @prop {'default' | 'compact'} density - Row density. `compact` reduces cell padding for dense data displays. Absorbed from `arc-table`.

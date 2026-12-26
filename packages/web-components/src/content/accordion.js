@@ -4,8 +4,8 @@ import { hydrateSlots } from '../shared/hydrate-slots.js';
 import { DeclaredPropsMixin, flag } from '../shared/props.js';
 
 /**
- * Expandable content sections with symmetric height and fade animations. Ideal for FAQs, settings
- * panels, and any UI that benefits from progressive disclosure.
+ * Expandable content sections with symmetric height and fade animations for FAQs and collapsible
+ * settings.
  *
  * @tag arc-accordion
  * @status stable

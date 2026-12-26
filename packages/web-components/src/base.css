@@ -1,14 +1,14 @@
 /* Generated from shared/tokens.js — do not edit by hand */
 @layer arc-defaults;
 
-/* Prevent FOUC — hide ARC elements until they upgrade.
+/* Prevent FOUC: hide ARC elements until they upgrade.
    Fade-in transition provided by :host styles in each component.
    Gated on scripting so no-JS visitors get visible content instead of a blank
    page, and scoped to ARC tags so we never hide elements we don't own.
 
    Opted out of by `<html data-arc-ssr>`. A server-rendered element arrives
    with its shadow root already attached and its content already painted, but
-   it stays :not(:defined) until the JS upgrades it — so this rule would hide
+   it stays :not(:defined) until the JS upgrades it, so this rule would hide
    finished content for the whole of that window, which is precisely the
    opposite of what server rendering is for. CSS cannot detect a declarative
    shadow root (the browser consumes the <template> during parsing, leaving no
@@ -18,11 +18,11 @@
    *partly* server-rendered and then the root attribute alone makes one claim
    about elements in two different states.
 
-   `data-arc-defer` marks an element the build chose not to render — long
-   repeated lists, where only the first screenful can matter. It keeps the
+   `data-arc-defer` marks an element the build chose not to render (long
+   repeated lists, where only the first screenful matters). It keeps the
    guard's `opacity: 0`, which holds the element's layout so nothing shifts
-   when it upgrades; it simply fades in like it would on a page with no server
-   rendering at all. Set by the build, never by hand. */
+   when it upgrades; it fades in as it does without server rendering. Set by
+   the build, never by hand. */
 @media (scripting: enabled) {
   :root:not([data-arc-ssr]) :is(
   arc-accordion, arc-accordion-item, arc-activity-heatmap, arc-alert, arc-anchor-nav,
@@ -67,8 +67,8 @@
   /* A closed overlay, left un-rendered by the build because nothing inside one
      can reach a first paint. `opacity: 0` is wrong here and measurably so: it
      keeps the element in layout, so an un-upgraded command palette held 174
-     items' worth of page until its JS arrived and collapsed them — LCP 784ms to
-     2540ms. Closed means occupying nothing, which is what it will be once it
+     items' worth of page until its JS arrived and collapsed them (LCP 784ms to
+     2540ms). Closed means occupying nothing, which is what it will be once it
      upgrades. Set by the build, never by hand. */
   [data-arc-closed]:not(:defined) {
     display: none;
@@ -98,7 +98,7 @@
 
   /* The accent captured under a name pinned regions never redeclare, so they
      can derive from it without referencing a property they are themselves
-     declaring — which would be a cycle, and would invalidate both. Private and
+     declaring, which would be a cycle and would invalidate both. Private and
      not part of the public token surface: override --accent-primary as usual
      and this follows, including into a pinned nav or footer. */
   --_brand-primary: var(--accent-primary);
@@ -176,7 +176,7 @@
   --opacity-visible: 1;
 
   /* Font role slots. Override only the -family token to assign a typeface;
-     the fallback and every component using the role follow automatically.
+     the fallback and every component using the role follow.
      Each role also carries a -weight, for faces that do not ship the weight
      the role is set at. */
   --font-body-family: 'Isophase Sans';
@@ -223,7 +223,7 @@
      default on :host and a token cannot fall back to itself:
      --text-md: var(--text-md, 17px) is a self-reference and invalid. Declaring
      the public name on :host instead is what made an override at :root
-     unreachable — a value set on the host always beats one inherited into it.
+     unreachable: a value set on the host always beats one inherited into it.
      The indirection gives components a name that is only ever declared, and
      consumers a name that is only ever read.
 
@@ -389,19 +389,19 @@
   --overlay-backdrop: rgba(0, 0, 0, 0.6);
   --accent-text-mix: 0%;
 
-  /* Text painted ON an accent fill — the primary button's label, the active
+  /* Text painted ON an accent fill: the primary button's label, the active
      segment, the selected day in a picker.
 
-     Not simply --surface-base, which is what those five call sites used to
-     read. That works in dark, where the ground is near-black against a bright
+     Separate from --surface-base (which those five call sites used to read).
+     That works in dark, where the ground is near-black against a bright
      accent (5.53:1), but light mode pairs its near-white ground with a darker
-     accent and lands at 4.30:1 — under AA, on the most-used control in the
+     accent and lands at 4.30:1, under AA on the most-used control in the
      library. The light theme overrides this to pure white (4.79:1); the dark
      value stays exactly what it was, since white on the dark accent would be
      3.72:1 and strictly worse. */
   --on-accent: var(--surface-base);
 
-  /* ── Semantic: Interactive ── */
+  /* ── Semantic: interactive ── */
   --interactive: var(--accent-primary);
   --interactive-rgb: var(--accent-primary-rgb);
   --interactive-hover: var(--glow-hover);
@@ -413,18 +413,18 @@
   --interactive-focus-thumb: var(--focus-thumb);
   --interactive-muted: var(--text-ghost);
 
-  /* ── Semantic: Surface ── */
+  /* ── Semantic: surface ── */
   --surface-base: var(--bg-deep);
   --surface-primary: var(--bg-surface);
   --surface-raised: var(--bg-card);
   --surface-overlay: var(--bg-elevated);
   --surface-hover: var(--bg-hover);
 
-  /* ── Semantic: Divider ── */
+  /* ── Semantic: divider ── */
   --divider: var(--border-subtle);
   --divider-glow: var(--glow-line-gradient);
 
-  /* ── Semantic: Feedback composites ── */
+  /* ── Semantic: feedback composites ── */
   --feedback-error-subtle: var(--color-error-subtle);
   --feedback-error-border: rgba(var(--color-error-rgb), 0.2);
   --feedback-error-glow: 0 0 12px rgba(var(--color-error-rgb), 0.15);
@@ -488,10 +488,12 @@
 }
 
 /* Corner geometry presets.
-   Circular (round) is the default; [data-corners="squircle"] switches to CSS
-   corner-shape: squircle (superellipse(2)) and, only where supported, lifts
-   the finite --radius-* steps (~1.4x) to preserve visual roundness. Unsupported
-   browsers keep the base circular radii untouched. */
+   Circular (round) is the default; [data-corners="rounded"] sets finite
+   circular control radii (--radius-control: 10px); [data-corners="squircle"]
+   switches to CSS corner-shape: superellipse(1.55) in Chromium 139+ (with a
+   CSS Shapes clip-path: shape() fallback in Firefox/Safari) and lifts the
+   finite --radius-* steps (~1.4x) to match visual roundness. Engines
+   supporting neither keep the base circular radii. */
 [data-corners="round"] {
   --corner-shape: round;
   --control-corner-shape: round;
@@ -632,7 +634,7 @@ html:where([data-corners]),
   corner-shape: var(--corner-shape, round);
 }
 
-/* Dark Theme Reset (for dark subtrees nested inside a light container) */
+/* Dark theme reset (for dark subtrees nested inside a light container) */
 [data-theme="dark"] {
   color-scheme: dark;
   --bg-deep: rgb(3, 3, 7);
@@ -747,7 +749,7 @@ html:where([data-corners]),
   --interactive-focus-inset: var(--focus-inset);
 }
 
-/* Light Theme Overrides */
+/* Light theme overrides */
 [data-theme="light"] {
   color-scheme: light;
   --bg-deep: rgb(242, 242, 248);
@@ -972,10 +974,10 @@ html:where([data-corners]),
   }
 }
 
-/* Fixed Scheme — a subtree pinned to one scheme regardless of the page theme.
+/* Fixed scheme: a subtree pinned to one scheme regardless of the page theme.
 
    Two classes, each with two landing points. A pinned dark region is plain
-   near-black on a dark page — nothing to do, the page is already there — and on
+   near-black on a dark page (nothing to do; the page is already dark), and on
    a light page it lands on an accent-lifted deep color instead, because it is
    not allowed to go full light and a raw black slab against near-white is the
    thing this exists to avoid. .theme-fixed-light is the same in mirror.
@@ -1357,7 +1359,7 @@ html:where([data-corners]),
 
 /* Carry the consumer's accent into a pinned region.
    A region declares its own accent, so it cannot derive from the property it
-   declares — :root captures the accent privately and these read that. Behind
+   declares: :root captures the accent privately and these read that. Behind
    @supports because relative color syntax is what moves a hue to another
    scheme's lightness without washing it out; without it a region keeps the
    baked palette above, which is right for ARC's own accent and merely fixed. */

@@ -7,15 +7,14 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
 import { sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
- * Primary call-to-action element with three visual variants that map to action hierarchy. Supports
- * prefix and suffix slots for icons. Renders as an anchor when given an href, making it ideal for
- * navigation-driven actions across landing pages, toolbars, and forms.
+ * Action button with three visual hierarchy variants and prefix/suffix icon slots. Renders as an
+ * `<a>` element when given an `href`.
  *
  * @tag arc-button
  * @status stable
- * @prop {'primary' | 'secondary' | 'ghost'} variant - Controls the visual weight and emphasis. Primary is a filled button with a neon glow hover suited for the top-level CTA. Secondary uses a bordered outline for supporting actions. Ghost renders with no border or background, ideal for low-priority or tertiary actions.
- * @prop {'sm' | 'md' | 'lg'} size - Sets the button size. Large (lg) is intended for hero sections and high-impact areas. Medium (md) is the default for general UI. Small (sm) fits compact toolbars, table rows, and inline contexts.
- * @prop {string} href - When provided, the button renders as an <a> element instead of a <button>, making it a navigational link. This is the recommended approach for any action that takes the user to a new page or section.
+ * @prop {'primary' | 'secondary' | 'ghost'} variant - Visual weight and emphasis: `primary` is filled with an accent glow hover for main actions, `secondary` uses a bordered outline for supporting actions, and `ghost` renders with no border or background for low-priority actions.
+ * @prop {'sm' | 'md' | 'lg'} size - Button size: `lg` for hero calls to action, `md` (default) for general UI, and `sm` for dense toolbars and table rows.
+ * @prop {string} href - Renders the control as an `<a>` element instead of a `<button>` for link navigation. Use this for actions that navigate to a new page or section.
  * @prop {boolean} disabled - When true, dims the button and prevents all pointer and keyboard interaction. Applies reduced opacity and removes hover/focus effects. Consider pairing with a tooltip that explains why the action is unavailable.
  * @prop {boolean} loading - Shows a spinner and disables the button. Use for async operations like form submission or API calls.
  * @prop {'button' | 'submit' | 'reset'} type - Sets the HTML button type attribute. Use `submit` inside forms to trigger native form submission, or `reset` to clear form fields. Only applies when no `href` is set (link buttons ignore this).
@@ -86,7 +85,7 @@ export class ArcButton extends DeclaredPropsMixin(LitElement) {
         border: 1px solid transparent;
         /* Follows --radius-control (pill in round, finite radius in rounded/squircle);
            arc-button-group overrides individual logical corners via --_btn-radius-*
-           so joined buttons share seamless edges. */
+           so joined buttons share flush edges. */
         border-start-start-radius: calc(var(--_btn-radius-ss, var(--radius-control)) * var(--_sq-ctrl-br, 1));
         border-start-end-radius: calc(var(--_btn-radius-se, var(--radius-control)) * var(--_sq-ctrl-br, 1));
         border-end-start-radius: calc(var(--_btn-radius-es, var(--radius-control)) * var(--_sq-ctrl-br, 1));
@@ -154,7 +153,7 @@ export class ArcButton extends DeclaredPropsMixin(LitElement) {
         background: var(--surface-overlay);
       }
 
-      /* Prefix / Suffix */
+      /* Prefix / suffix */
       .btn__prefix,
       .btn__suffix {
         display: inline-flex;

@@ -49,11 +49,11 @@ export const text: ComponentDef = {
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<arc-text variant="display">Display Headline</arc-text>
-<arc-text variant="heading">Section Heading</arc-text>
+      code: `<arc-text variant="display">Display headline</arc-text>
+<arc-text variant="heading">Section heading</arc-text>
 <arc-text variant="body">Body paragraph text.</arc-text>
 <arc-text variant="accent">Accent gradient</arc-text>
-<arc-text variant="label">Section Label</arc-text>
+<arc-text variant="label">Section label</arc-text>
 <arc-text variant="code">const x = 42;</arc-text>`,
     },
     {
@@ -64,8 +64,8 @@ export const text: ComponentDef = {
 export default function Example() {
   return (
     <>
-      <Text variant="display">Display Headline</Text>
-      <Text variant="heading">Section Heading</Text>
+      <Text variant="display">Display headline</Text>
+      <Text variant="heading">Section heading</Text>
       <Text variant="body">Body paragraph text.</Text>
     </>
   );
@@ -80,11 +80,11 @@ import { Text } from '@arclux/arc-ui-vue';
 </script>
 
 <template>
-  <Text variant="display">Display Headline</Text>
-  <Text variant="heading">Section Heading</Text>
+  <Text variant="display">Display headline</Text>
+  <Text variant="heading">Section heading</Text>
   <Text variant="body">Body paragraph text.</Text>
   <Text variant="accent">Accent gradient</Text>
-  <Text variant="label">Section Label</Text>
+  <Text variant="label">Section label</Text>
   <Text variant="code">const x = 42;</Text>
 </template>`,
     },
@@ -95,11 +95,11 @@ import { Text } from '@arclux/arc-ui-vue';
   import { Text } from '@arclux/arc-ui-svelte';
 </script>
 
-<Text variant="display">Display Headline</Text>
-<Text variant="heading">Section Heading</Text>
+<Text variant="display">Display headline</Text>
+<Text variant="heading">Section heading</Text>
 <Text variant="body">Body paragraph text.</Text>
 <Text variant="accent">Accent gradient</Text>
-<Text variant="label">Section Label</Text>
+<Text variant="label">Section label</Text>
 <Text variant="code">const x = 42;</Text>`,
     },
     {
@@ -111,11 +111,11 @@ import { Text } from '@arclux/arc-ui-angular';
 @Component({
   imports: [Text],
   template: \`
-    <arc-text variant="display">Display Headline</arc-text>
-    <arc-text variant="heading">Section Heading</arc-text>
+    <arc-text variant="display">Display headline</arc-text>
+    <arc-text variant="heading">Section heading</arc-text>
     <arc-text variant="body">Body paragraph text.</arc-text>
     <arc-text variant="accent">Accent gradient</arc-text>
-    <arc-text variant="label">Section Label</arc-text>
+    <arc-text variant="label">Section label</arc-text>
     <arc-text variant="code">const x = 42;</arc-text>
   \`,
 })
@@ -129,11 +129,11 @@ export class MyComponent {}`,
 export default function Example() {
   return (
     <>
-      <Text variant="display">Display Headline</Text>
-      <Text variant="heading">Section Heading</Text>
+      <Text variant="display">Display headline</Text>
+      <Text variant="heading">Section heading</Text>
       <Text variant="body">Body paragraph text.</Text>
       <Text variant="accent">Accent gradient</Text>
-      <Text variant="label">Section Label</Text>
+      <Text variant="label">Section label</Text>
       <Text variant="code">const x = 42;</Text>
     </>
   );
@@ -147,11 +147,11 @@ export default function Example() {
 export default function Example() {
   return (
     <>
-      <Text variant="display">Display Headline</Text>
-      <Text variant="heading">Section Heading</Text>
+      <Text variant="display">Display headline</Text>
+      <Text variant="heading">Section heading</Text>
       <Text variant="body">Body paragraph text.</Text>
       <Text variant="accent">Accent gradient</Text>
-      <Text variant="label">Section Label</Text>
+      <Text variant="label">Section label</Text>
       <Text variant="code">const x = 42;</Text>
     </>
   );

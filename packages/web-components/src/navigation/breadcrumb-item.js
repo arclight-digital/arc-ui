@@ -8,7 +8,7 @@ import { resolveCarrierHref } from '../shared/anchor-adoption.js';
  *
  * @tag arc-breadcrumb-item
  * @status stable
- * @prop {string} href - Navigation URL for this crumb. When provided, the crumb renders as a clickable link styled in muted text that brightens on hover. Omit this property on the final item to mark it as the current page; it will receive `aria-current="page"` and the primary text color automatically.
+ * @prop {string} href - Navigation URL for this crumb. When provided, the crumb renders as a clickable link styled in muted text that brightens on hover. Omit this property on the final item to mark it as the current page; it receives `aria-current="page"` and the primary text color.
  * @slot - Default content.
  */
 export class ArcBreadcrumbItem extends LitElement {

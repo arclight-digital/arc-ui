@@ -13,7 +13,7 @@ export const fieldset: ComponentDef = {
 
 The default variant is a bordered box with rounded corners, and \`variant="card"\` adds a surface background and a small shadow. \`error\` shows a message below the controls with \`role="alert"\`, for group-level problems such as "Select at least one option". The \`actions\` slot puts buttons or links, such as "Select all" or "Reset", on the legend's line.
 
-\`disabled\` dims the group to 50% opacity and cascades \`disabled\` to every ARC form control, \`arc-button\`, \`arc-icon-button\`, \`arc-search\`, and native \`<input>\`, \`<select>\`, \`<textarea>\`, and \`<button>\` inside it, however deeply nested. Re-enabling removes \`disabled\` only from the controls it disabled itself, so a control you disabled directly — or one disabled by an enclosing \`arc-form\` — stays disabled.`,
+\`disabled\` dims the group to 50% opacity and cascades \`disabled\` to every ARC form control, \`arc-button\`, \`arc-icon-button\`, \`arc-search\`, and native \`<input>\`, \`<select>\`, \`<textarea>\`, and \`<button>\` inside it, however deeply nested. Re-enabling removes \`disabled\` only from the controls it disabled itself, so a control you disabled directly (or one disabled by an enclosing \`arc-form\`) stays disabled.`,
 
   features: ['CSS parts: `fieldset`, `legend`, `description`, `content`, `error`'],
 

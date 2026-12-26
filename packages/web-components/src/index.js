@@ -9,18 +9,18 @@
 // Safe to keep here: barrel updates are append-only, and the prune resolves
 // `./content/index.js` and finds both names still exported by it.
 //
-// One export block per line, however long the line gets — now a formatting
+// One export block per line, however long the line gets, so a formatting
 // preference rather than a constraint. It was a constraint through prism
 // 2.13.0: both the root-merge append and the prune matched
 // `export { … } from '…';` against a single line, so a block wrapped across
-// lines was invisible to them. The effect was silent — appends still worked,
+// lines was invisible to them. The effect was silent: appends still worked,
 // because an unmatched tier line just gets a new one appended, but
 // `barrelExclude` could not *remove* anything from this file. It went unnoticed
 // for as long as the only excluded component was arc-code-block, which was
 // excluded before it was ever added and so never needed removing; the v4 domain
 // groups (V4-SCOPE §1.1) excluded 15 that were already here, which surfaced it.
 //
-// **Fixed in prism 2.13.1**, which reads barrels by export statement and keeps
+// Fixed in prism 2.13.1, which reads barrels by export statement and keeps
 // whatever layout it found. Verified here rather than taken from the changelog:
 // wrapping every block across lines, reinjecting an excluded name and running
 // the prune removes it, reports it, and leaves the wrapping alone. The file

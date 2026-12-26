@@ -11,7 +11,7 @@ import { sanitizeUrl } from '../shared/sanitize-markup.js';
  * @tag arc-list-item
  * @status stable
  * @prop {string} value - Unique identifier used for selection tracking.
- * @prop {boolean} selected - Whether this item is currently selected. Managed automatically by a selectable parent list. On an `href` item in a plain list it marks the current page instead (`aria-current="page"`), which is the accessible way to show the current row in a list whose rows carry actions.
+ * @prop {boolean} selected - Whether this item is currently selected. Managed by a selectable parent list. On an `href` item in a plain list it marks the current page instead (`aria-current="page"`), which is the accessible way to show the current row in a list whose rows carry actions.
  * @prop {boolean} disabled - Prevents interaction and dims the item.
  * @prop {string} href - When set, renders the item as an anchor tag for navigation.
  * @fires {CustomEvent<{ value: string }>} arc-select - Fired when the item is activated: by click, or by Enter or Space on a focused row (in a selectable list the parent dispatches it from this element). Cancelable: on an `href` row, cancelling it stops the link navigating, which is how a single-page app routes the click itself. A modified click (Ctrl, Cmd, Shift, a middle click) is left to the browser and does not fire it.
@@ -175,7 +175,7 @@ export class ArcListItem extends DeclaredPropsMixin(LitElement) {
       /* Revealed by hover or by focus anywhere in the row, never by hover
          alone: opacity rather than visibility, because a hidden action cannot
          take focus, and focus is what reveals it for a keyboard user. No hover
-         at all, as on a phone, and they simply stay shown (finding #113). */
+         at all, as on a phone, and they stay visible (finding #113). */
       .item__actions {
         display: inline-flex;
         align-items: center;

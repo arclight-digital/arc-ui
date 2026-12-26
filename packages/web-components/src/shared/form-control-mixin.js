@@ -99,7 +99,7 @@ export const FormControlMixin = (superClass) =>
           }
         },
       });
-      // Bound once so the same reference removes cleanly on disconnect.
+      // Bound once so the same reference is removed on disconnect.
       this.__onEditingFocusIn = (e) => {
         setEditingMarker(this, isEditingNode(e.composedPath()[0]));
       };

@@ -13,8 +13,8 @@ export const collapsible: ComponentDef = {
 The heading is a \`<button>\` with \`aria-expanded\`, so Enter and Space toggle it. The body is a \`region\` labeled with the heading text. \`open\` is reflected, so you can set it in HTML or change it from code. \`arc-toggle\` fires with \`{ open }\` when the user toggles the section, not when code sets \`open\`.`,
 
   features: [
-    'Symmetric open and close height animation via `grid-template-rows` paired with a subtle content fade and vertical lift',
-    'Crisp SVG chevron rotates 90 degrees and tints to the accent color when expanded, separated from the body by a subtle glow hairline',
+    'Symmetric open and close height animation via `grid-template-rows` with an opacity fade and vertical shift',
+    'SVG chevron rotates 90 degrees and shifts to the accent color when expanded, separated from the body by a 1px glow hairline',
     'Supports `variant="ghost"` for flush inline disclosures, `disabled` state, and a `meta` slot for trailing badges or counts',
   ],
 
@@ -33,14 +33,14 @@ The heading is a \`<button>\` with \`aria-expanded\`, so Enter and Space toggle 
   },
 
   previewHtml: `<arc-collapsible heading="Advanced options" open>
-  <p>These settings control fine-grained behavior that most users will not need to change.</p>
+  <p>Override the request timeout, retry count, and log level for this workspace.</p>
 </arc-collapsible>`,
 
   tabs: [
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<arc-collapsible heading="More Details">
+      code: `<arc-collapsible heading="More details">
   <p>Hidden content revealed on click.</p>
 </arc-collapsible>`,
     },
@@ -51,7 +51,7 @@ The heading is a \`<button>\` with \`aria-expanded\`, so Enter and Space toggle 
 
 export default function Example() {
   return (
-    <Collapsible heading="More Details">
+    <Collapsible heading="More details">
       <p>Hidden content revealed on click.</p>
     </Collapsible>
   );
@@ -65,7 +65,7 @@ import { Collapsible } from '@arclux/arc-ui-vue';
 </script>
 
 <template>
-  <Collapsible heading="More Details">
+  <Collapsible heading="More details">
     <p>Hidden content revealed on click.</p>
   </Collapsible>
 </template>`,
@@ -77,7 +77,7 @@ import { Collapsible } from '@arclux/arc-ui-vue';
   import { Collapsible } from '@arclux/arc-ui-svelte';
 </script>
 
-<Collapsible heading="More Details">
+<Collapsible heading="More details">
   <p>Hidden content revealed on click.</p>
 </Collapsible>`,
     },
@@ -90,7 +90,7 @@ import { Collapsible } from '@arclux/arc-ui-angular';
 @Component({
   imports: [Collapsible],
   template: \`
-    <arc-collapsible heading="More Details">
+    <arc-collapsible heading="More details">
       <p>Hidden content revealed on click.</p>
     </arc-collapsible>
   \`,
@@ -104,7 +104,7 @@ export class MyComponent {}`,
 
 export default function Example() {
   return (
-    <Collapsible heading="More Details">
+    <Collapsible heading="More details">
       <p>Hidden content revealed on click.</p>
     </Collapsible>
   );
@@ -117,7 +117,7 @@ export default function Example() {
 
 export default function Example() {
   return (
-    <Collapsible heading="More Details">
+    <Collapsible heading="More details">
       <p>Hidden content revealed on click.</p>
     </Collapsible>
   );

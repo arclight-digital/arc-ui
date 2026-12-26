@@ -151,12 +151,14 @@ document.documentElement.setAttribute('data-theme', saved);`}></arc-code-block><
       <arc-divider align="left" variant="line-gradient" style="max-width:48px;margin-bottom:var(--space-md)"></arc-divider>
       <p class="docs-text">
         ARC UI ships three corner modes on <code>data-corners</code> (on <code>&lt;html&gt;</code>
-        or any subtree): <code>round</code> (default, circular containers with full-circle pills),
-        <code>rounded</code> (circular containers and finite-radius controls), and
+        or any subtree): <code>round</code> (default: circular containers with full-circle pills),
+        <code>rounded</code> (circular containers with finite-radius controls via
+        <code>--radius-control</code>, default <code>10px</code>), and
         <code>squircle</code> (continuous <code>superellipse(1.55)</code> corners across containers
-        and controls).
+        and controls, calibrated to <code>3 / 5 / 12 / 18 / 25px</code> and
+        <code>12px</code> controls).
       </p>
-      <div class="docs-code"><arc-code-block language="html" code={`<!-- Circular containers + full-circle pills (default — no attribute needed) -->
+      <div class="docs-code"><arc-code-block language="html" code={`<!-- Circular containers + full-circle pills (default; no attribute needed) -->
 <html>
 
 <!-- Circular containers + finite-radius controls (--radius-control: 10px) -->
@@ -168,17 +170,13 @@ document.documentElement.setAttribute('data-theme', saved);`}></arc-code-block><
 <!-- Mix squircle containers with full-circle pills (this docs site uses this) -->
 <html data-corners="squircle" data-controls="round">`}></arc-code-block></div>
       <p class="docs-text">
-        Three corner modes ship on <code>data-corners</code>: <code>round</code> (default, full-circle
-        pills on buttons, badges, tags, and segmented controls), <code>rounded</code> (circular
-        containers with finite-radius controls via <code>--radius-control</code>), and
-        <code>squircle</code> (continuous <code>superellipse(1.55)</code> corners across both
-        containers and controls, calibrated to <code>3 / 5 / 12 / 18 / 25px</code> and
-        <code>12px</code> controls). Override <code>--radius-control</code> once at <code>:root</code>
-        to tune control radius in both <code>rounded</code> and <code>squircle</code> modes, or pair
-        <code>data-corners="squircle"</code> with <code>data-controls="round"</code> to keep full-circle
-        pills alongside squircle containers. True circles and orbs (toggles, sliders, radios, knobs,
-        spinners, dots) always stay round. Firefox (139+) renders matched superellipse curves and
-        1px borders via pure-CSS <code>clip-path: shape()</code> with zero JavaScript.
+        Override <code>--radius-control</code> once at <code>:root</code> to tune buttons, badges,
+        tags, and segmented controls in both <code>rounded</code> and <code>squircle</code> modes,
+        or pair <code>data-corners="squircle"</code> with <code>data-controls="round"</code> to
+        keep full-circle pills alongside squircle containers. True circles and orbs (toggles,
+        sliders, radios, knobs, spinners, dots) stay round in every mode. Firefox (139+) renders
+        matched superellipse curves and 1px borders via pure-CSS <code>clip-path: shape()</code>
+        with no JavaScript.
       </p>
       <div class="corner-compare">
         <div class="corner-compare__pane" data-corners="round">

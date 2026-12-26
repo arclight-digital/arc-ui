@@ -49,11 +49,11 @@ import { deepActiveElement } from './focus-trap.js';
  *
  * ## What is still ours
  *
- * **Scroll lock.** A modal dialog blocks interaction with the page behind it
+ * Scroll lock: a modal dialog blocks interaction with the page behind it
  * but does not stop it scrolling, so `scroll-lock.js` stays, per-owner as
  * before.
  *
- * **The dismissal decision.** `cancel` is preventDefault-ed and routed to the
+ * Dismissal policy: `cancel` is preventDefault-ed and routed to the
  * host's `onRequestClose` rather than allowed to close the dialog, because
  * whether Escape closes an overlay is the component's policy: `arc-modal`
  * refuses when `dismissible` is false, and every consumer can veto through the

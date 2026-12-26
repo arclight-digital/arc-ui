@@ -10,7 +10,7 @@ export const timeAgo: ComponentDef = {
 
   overview: `TimeAgo shows how far a date is from now, as in "3 minutes ago", "yesterday" or "in 2 hours". \`datetime\` takes an ISO 8601 string, or anything \`new Date()\` can parse. The text is recalculated every minute while the date is within an hour, every 5 minutes within a day, and every hour after that. Set \`no-live\` to stop the updates.
 
-It renders a \`<time>\` element that keeps the exact \`datetime\` attribute, with the full formatted date in \`title\` for hover. Formatting uses \`Intl.RelativeTimeFormat\`, so \`locale="de-DE"\` gives "vor 3 Minuten" and times under a minute use localized \`format(0, 'second')\` phrasing ("now", "jetzt", etc.), falling back safely if an invalid locale is passed.`,
+It renders a \`<time>\` element that keeps the exact \`datetime\` attribute, with the full formatted date in \`title\` for hover. Formatting uses \`Intl.RelativeTimeFormat\`, so \`locale="de-DE"\` gives "vor 3 Minuten" and times under a minute use localized \`format(0, 'second')\` phrasing ("now", "jetzt", etc.). An invalid \`locale\` falls back to \`en-US\` (or plain English strings if \`Intl.RelativeTimeFormat\` is unavailable).`,
 
   features: ['Set in `--font-mono`, with the size and color of the surrounding text'],
 

@@ -10,7 +10,7 @@ export const emptyState: ComponentDef = {
 
   overview: `EmptyState fills a list, table, search result or dashboard that has nothing to show, and points to a next step. It stacks an \`icon\` slot, a \`heading\`, a \`description\` and an \`actions\` slot for buttons, centered in a box with a dashed border on the raised surface color.
 
-The icon slot takes an SVG or icon, framed inside a subtle raised badge in \`--text-muted\` and hidden from screen readers. The heading renders as an \`<h3>\`, and the description is capped at 360px wide. Empty \`icon\` and \`actions\` slots collapse cleanly without leaving extra margin.
+The icon slot takes an SVG or icon inside a raised badge in \`--text-muted\` and is hidden from screen readers. The heading renders as an \`<h3>\`, and the description is capped at 360px wide. Empty \`icon\` and \`actions\` slots collapse without leaving extra margin.
 
 It's quiet by default. Set \`announce\` to make it a polite live region (\`role="status"\`) when the empty state answers something the user just did, such as a search with no results. Leave it off for a list that's empty on page load, since a live region reads out everything that changes inside it.`,
 

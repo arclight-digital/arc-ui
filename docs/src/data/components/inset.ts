@@ -53,7 +53,7 @@ The \`space\` prop picks the token. The \`bleed\` prop adds a negative margin eq
       lang: 'html',
       code: `<arc-card>
   <arc-inset space="lg">
-    <h3>Card Title</h3>
+    <h3>Card title</h3>
     <p>Content with consistent padding from the Inset primitive.</p>
   </arc-inset>
 </arc-card>
@@ -76,7 +76,7 @@ function CardWithInset() {
   return (
     <Card>
       <Inset space="lg">
-        <h3>Card Title</h3>
+        <h3>Card title</h3>
         <p>Content with consistent padding.</p>
       </Inset>
     </Card>
@@ -106,7 +106,7 @@ import { Inset, Card } from '@arclux/arc-ui-vue';
 <template>
   <Card>
     <Inset space="lg">
-      <h3>Card Title</h3>
+      <h3>Card title</h3>
       <p>Content with consistent padding.</p>
     </Inset>
   </Card>
@@ -130,7 +130,7 @@ import { Inset, Card } from '@arclux/arc-ui-vue';
 
 <Card>
   <Inset space="lg">
-    <h3>Card Title</h3>
+    <h3>Card title</h3>
     <p>Content with consistent padding.</p>
   </Inset>
 </Card>
@@ -155,7 +155,7 @@ import { Inset, Card } from '@arclux/arc-ui-angular';
   template: \`
     <arc-card>
       <arc-inset space="lg">
-        <h3>Card Title</h3>
+        <h3>Card title</h3>
         <p>Content with consistent padding.</p>
       </arc-inset>
     </arc-card>
@@ -181,7 +181,7 @@ function CardWithInset() {
   return (
     <Card>
       <Inset space="lg">
-        <h3>Card Title</h3>
+        <h3>Card title</h3>
         <p>Content with consistent padding.</p>
       </Inset>
     </Card>
@@ -197,7 +197,7 @@ function CardWithInset() {
   return (
     <Card>
       <Inset space="lg">
-        <h3>Card Title</h3>
+        <h3>Card title</h3>
         <p>Content with consistent padding.</p>
       </Inset>
     </Card>

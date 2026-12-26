@@ -56,8 +56,8 @@ export class ArcDescriptionList extends DeclaredPropsMixin(LitElement) {
 
       /* Pure CSS responsive, RTL-native grid dividers: each slotted item draws
          its block-end and inline-end divider, and negative 1px outer margins
-         inside the clipped frame trim the trailing outer edges automatically —
-         including when @media collapses multi-column grids to 1fr on mobile. */
+         inside the clipped frame trim the trailing outer edges, including
+         when @media collapses multi-column grids to 1fr on mobile. */
       :host([dividers]) .list {
         margin-block-end: -1px;
         margin-inline-end: -1px;

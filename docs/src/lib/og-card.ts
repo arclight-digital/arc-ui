@@ -1,5 +1,5 @@
 /**
- * og-card.ts — shared satori scaffolding for every OG image on the site.
+ * og-card.ts: shared satori scaffolding for every OG image on the site.
  *
  * The homepage card (src/pages/og-image.png.ts) and the per-page cards
  * (src/pages/og/[card].png.ts) both build on the primitives here so the
@@ -13,7 +13,7 @@ import { version } from '../data/site-stats';
 
 /* The docs site is not the library's default theme. global.css overrides
    --accent-secondary to teal for this site, so the palette people actually
-   see is blue → teal — while tokens.color.accentSecondary is the library
+   see is blue → teal, while tokens.color.accentSecondary is the library
    default, violet. Reading the library token here painted every card in a
    color the site never shows, and then hardcoded teal beside it, so the
    cards carried three accents to the site's two.
@@ -39,7 +39,7 @@ export const tealRgb = secondary.rgb;
 
 type Node = { type: string; props: Record<string, unknown> };
 
-// Generate dot grid — brighter near center, fading to edges
+// Generate dot grid (brighter near center, fading to edges)
 export function dotGrid(cols: number, rows: number, spacing: number, offsetX: number, offsetY: number) {
   const dots: Node[] = [];
   for (let r = 0; r < rows; r++) {
@@ -82,12 +82,12 @@ function layer(background: string): Node {
 
    Streaks radiating from a vanishing point were tried here and taken out.
    The tunnel reads as depth on the site because it moves and because the
-   canvas blooms it; satori has neither — no filters, no animation — so what
+   canvas blooms it; satori has neither (no filters, no animation), so what
    survives the render is thin diagonal lines across the type, which is
    scratches, not depth. The parts of the treatment that do survive a static
    render are the color and the falloff, and those are what is left.
 
-   The lobes are the site's, at the site's positions — blue from the left,
+   The lobes are the site's, at the site's positions: blue from the left,
    teal from the lower right, and the floor glow the whole thing sits on. The
    card used to light its own corners instead (10% 10%, 90% 90%), which put
    the brightest pixels exactly where a social platform crops and rounds.
@@ -98,9 +98,9 @@ function layer(background: string): Node {
 export function backgroundLayers(): Node[] {
   return [
     ...dotGrid(40, 22, 30, 0, 0),
-    // Ambient — blue from the left
+    // Ambient: blue from the left
     layer(`radial-gradient(ellipse 80% 62% at 20% 38%, rgba(${blueRgb},0.2) 0%, transparent 70%)`),
-    // Ambient — teal from the lower right
+    // Ambient: teal from the lower right
     layer(`radial-gradient(ellipse 62% 80% at 82% 58%, rgba(${tealRgb},0.18) 0%, transparent 70%)`),
     // The floor it sits on
     layer(`radial-gradient(ellipse 64% 34% at 50% 102%, rgba(${blueRgb},0.14) 0%, transparent 64%)`),
@@ -289,8 +289,8 @@ export interface PageCard {
 }
 
 /* Three pill treatments out of a two-color palette. There used to be a
-   third color to spend — the tier pill was violet and the interactivity
-   pill teal — but the site only has blue and teal, so those two rendered
+   third color to spend (the tier pill was violet and the interactivity
+   pill teal), but the site only has blue and teal, so those two rendered
    identically once the palette was corrected. The distinction is carried by
    whether the text takes the accent, not by adding a color the brand does
    not have: neutral reads as a label, the two accent treatments read as

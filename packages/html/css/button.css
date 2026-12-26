@@ -14,7 +14,7 @@
 
     
     /* Generated from shared/tokens.js by scripts/generate/host-tokens.js. */
-    /* Shadow-local compositions only — all public tokens inherit natively from :root. */
+    /* Shadow-local compositions only; all public tokens inherit natively from :root. */
 
     /* Font role compositions: re-evaluate inherited --font-*-family / --font-*-fallback slots. */
     --font-body: var(--font-body-family, 'Isophase Sans'), var(--font-body-fallback, system-ui, sans-serif);
@@ -44,8 +44,8 @@
   }
 
   /* The hidden attribute hides, on every component. A component's own
-     :host display (block, flex, inline-flex…) — or higher-specificity rules
-     like :host([orientation="vertical"]) — outranked the UA's [hidden] and
+     :host display (block, flex, inline-flex…), or higher-specificity rules
+     like :host([orientation="vertical"]), outranked the UA's [hidden] and
      even plain :host([hidden]). !important guarantees [hidden] always wins. */
   .arc-button[hidden] {
     display: none !important;
@@ -191,7 +191,7 @@
         border: 1px solid transparent;
         /* Follows --radius-control (pill in round, finite radius in rounded/squircle);
            arc-button-group overrides individual logical corners via --_btn-radius-*
-           so joined buttons share seamless edges. */
+           so joined buttons share flush edges. */
         border-start-start-radius: calc(var(--_btn-radius-ss, var(--radius-control)) * var(--_sq-ctrl-br, 1));
         border-start-end-radius: calc(var(--_btn-radius-se, var(--radius-control)) * var(--_sq-ctrl-br, 1));
         border-end-start-radius: calc(var(--_btn-radius-es, var(--radius-control)) * var(--_sq-ctrl-br, 1));
@@ -259,7 +259,7 @@
         background: var(--surface-overlay);
       }
 
-      /* Prefix / Suffix */
+      /* Prefix / suffix */
       .arc-button .btn__prefix,
       .arc-button .btn__suffix {
         display: inline-flex;

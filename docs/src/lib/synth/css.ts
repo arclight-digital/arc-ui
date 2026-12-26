@@ -1,17 +1,17 @@
 /**
- * css.ts — turn a SynthState into the stylesheet a consumer actually pastes.
+ * css.ts: turn a SynthState into the stylesheet a consumer actually pastes.
  *
  * Two rules govern the output, and the old synthesizer broke both.
  *
- * 1. **Only base tokens are emitted.** In v3 the compound tokens — every glow,
- *    gradient, focus ring and shadow — are already composed at `:root` from
+ * 1. Only base tokens are emitted. In v3 the compound tokens (every glow,
+ *    gradient, focus ring and shadow) are already composed at `:root` from
  *    `var(--accent-primary-rgb)` and friends. Overriding a base token
  *    re-substitutes all of them for free. The old tool emitted forty lines of
  *    derived tokens with the channels baked in, which froze them at the values
  *    they had at export time and contradicted the library's central claim right
  *    on the page where it was being sold.
  *
- * 2. **Only what changed is emitted.** A theme that moves two accents should be
+ * 2. Only what changed is emitted. A theme that moves two accents should be
  *    four lines long. Dumping the entire token set as an "override" file buries
  *    the two decisions the user made in eighty they didn't.
  */

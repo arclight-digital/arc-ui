@@ -52,9 +52,9 @@ Add \`disabled\` to one \`<arc-radio>\` to rule out that option and leave the re
 
 <!-- Vertical (default) -->
 <arc-radio-group name="plan" value="starter">
-  <arc-radio value="starter">Starter — Free for individuals</arc-radio>
-  <arc-radio value="pro">Pro — $12/mo for teams</arc-radio>
-  <arc-radio value="enterprise">Enterprise — Custom pricing</arc-radio>
+  <arc-radio value="starter">Starter (free for individuals)</arc-radio>
+  <arc-radio value="pro">Pro ($12/mo for teams)</arc-radio>
+  <arc-radio value="enterprise">Enterprise (custom pricing)</arc-radio>
 </arc-radio-group>
 
 <!-- Horizontal layout -->
@@ -87,9 +87,9 @@ function PricingPlan() {
       value={plan}
       onArcChange={(e) => setPlan(e.detail.value)}
     >
-      <Radio value="starter">Starter — Free for individuals</Radio>
-      <Radio value="pro">Pro — $12/mo for teams</Radio>
-      <Radio value="enterprise">Enterprise — Custom pricing</Radio>
+      <Radio value="starter">Starter (free for individuals)</Radio>
+      <Radio value="pro">Pro ($12/mo for teams)</Radio>
+      <Radio value="enterprise">Enterprise (custom pricing)</Radio>
     </RadioGroup>
   );
 }
@@ -117,9 +117,9 @@ const plan = ref('starter');
 
 <template>
   <RadioGroup name="plan" :value="plan" @arc-change="plan = $event.detail.value">
-    <Radio value="starter">Starter — Free for individuals</Radio>
-    <Radio value="pro">Pro — $12/mo for teams</Radio>
-    <Radio value="enterprise">Enterprise — Custom pricing</Radio>
+    <Radio value="starter">Starter (free for individuals)</Radio>
+    <Radio value="pro">Pro ($12/mo for teams)</Radio>
+    <Radio value="enterprise">Enterprise (custom pricing)</Radio>
   </RadioGroup>
 </template>`,
     },
@@ -149,9 +149,9 @@ import { RadioGroup, Radio } from '@arclux/arc-ui-angular';
   imports: [RadioGroup, Radio],
   template: \`
     <arc-radio-group name="plan" [value]="plan" (arc-change)="plan = $event.detail.value">
-      <arc-radio value="starter">Starter — Free for individuals</arc-radio>
-      <arc-radio value="pro">Pro — $12/mo for teams</arc-radio>
-      <arc-radio value="enterprise">Enterprise — Custom pricing</arc-radio>
+      <arc-radio value="starter">Starter (free for individuals)</arc-radio>
+      <arc-radio value="pro">Pro ($12/mo for teams)</arc-radio>
+      <arc-radio value="enterprise">Enterprise (custom pricing)</arc-radio>
     </arc-radio-group>
   \`,
 })
@@ -171,9 +171,9 @@ function ShippingMethod() {
   return (
     <RadioGroup name="shipping" value={method()}
       onArcChange={(e) => setMethod(e.detail.value)}>
-      <Radio value="standard">Standard — 5-7 business days</Radio>
-      <Radio value="express">Express — 2-3 business days</Radio>
-      <Radio value="overnight">Overnight — Next business day</Radio>
+      <Radio value="standard">Standard (5-7 business days)</Radio>
+      <Radio value="express">Express (2-3 business days)</Radio>
+      <Radio value="overnight">Overnight (next business day)</Radio>
     </RadioGroup>
   );
 }`,

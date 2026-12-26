@@ -91,11 +91,9 @@ export const buttonVariantStyles = css`
  * form marks it with `.btn--has-text` and keeps its own sizing for that.
  */
 export const iconBoxStyles = css`
-  /* Circular. An icon-only control has no text to give it a reading direction,
-     so a square is arbitrary about its corners in a way a circle is not; it
-     also separates the bare-glyph controls from the labeled, rectangular ones
-     at a glance. This is the shape arc-theme-toggle already had, now applied to
-     both rather than to one of them. */
+  /* Square aspect ratio following --radius-control (circular in round mode,
+     rounded or squircle when configured), keeping bare-glyph controls visually
+     distinct from labeled buttons. */
   .btn:not(.btn--has-text),
   .btn-slot::slotted(a) {
     border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));

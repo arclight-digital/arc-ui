@@ -15,7 +15,7 @@ export const typewriter: ComponentDef = {
 
 \`replay()\` restarts the animation from the beginning. Use it for a "watch again" control, or to run a one-shot reveal again after the content around it changes. Called mid-type, it cancels the pending step first, so two sequences never run at once.
 
-A blinking \`|\` cursor in \`--accent-primary\` is on by default, and \`no-cursor\` turns it off. Once typing finishes, the cursor fades out after about 3 seconds, or keeps blinking with \`loop\`. Under \`prefers-reduced-motion\` the full text shows at once.`,
+A blinking \`|\` cursor in \`--accent-primary\` is on by default, and \`no-cursor\` turns it off. Once typing finishes, the cursor fades out after 3 seconds, or keeps blinking with \`loop\`. Under \`prefers-reduced-motion\` the full text shows at once.`,
 
   features: [
     'Fires `arc-complete` when typing finishes',
@@ -29,7 +29,7 @@ A blinking \`|\` cursor in \`--accent-primary\` is on by default, and \`no-curso
       'Use it in hero sections and on landing pages',
       'Set `speed` between 30 and 80ms for typing that looks natural',
       'Use `delay` to run several typewriters one after another',
-      'Keep important headings concise — screen readers receive the full text immediately even while the animation runs',
+      'Keep important headings concise. Screen readers receive the full text immediately even while the animation runs',
     ],
     dont: [
       "Don't use it for text readers need to read right away. The animation holds it back",
@@ -46,11 +46,11 @@ A blinking \`|\` cursor in \`--accent-primary\` is on by default, and \`no-curso
       label: 'Web Component',
       lang: 'html',
       code: `<!-- Simple typewriter -->
-<arc-typewriter text="Welcome to the future of UI." speed="60" cursor></arc-typewriter>
+<arc-typewriter text="This line types itself one character at a time." speed="60" cursor></arc-typewriter>
 
 <!-- With delay and loop -->
 <arc-typewriter
-  text="Build faster. Ship sooner."
+  text="Import one component or the whole package."
   speed="40"
   delay="500"
   loop
@@ -58,7 +58,7 @@ A blinking \`|\` cursor in \`--accent-primary\` is on by default, and \`no-curso
 ></arc-typewriter>
 
 <!-- No cursor -->
-<arc-typewriter text="Clean and simple." no-cursor></arc-typewriter>`,
+<arc-typewriter text="Plain text without a blinking cursor." no-cursor></arc-typewriter>`,
     },
     {
       label: 'React',
@@ -70,14 +70,14 @@ function Hero() {
     <div>
       <h1>
         <Typewriter
-          text="Welcome to the future of UI."
+          text="This line types itself one character at a time."
           speed={60}
           cursor
           onArcComplete={() => console.log('done')}
         />
       </h1>
       <Typewriter
-        text="Build faster. Ship sooner."
+        text="Import one component or the whole package."
         speed={40}
         delay={1800}
         loop
@@ -101,7 +101,7 @@ function onComplete() {
 <template>
   <h1>
     <Typewriter
-      text="Welcome to the future of UI."
+      text="This line types itself one character at a time."
       :speed="60"
       cursor
       @arc-complete="onComplete"
@@ -118,7 +118,7 @@ function onComplete() {
 
 <h1>
   <Typewriter
-    text="Welcome to the future of UI."
+    text="This line types itself one character at a time."
     speed={60}
     cursor
     onarc-complete={() => console.log('done')}
@@ -136,7 +136,7 @@ import { Typewriter } from '@arclux/arc-ui-angular/Typewriter';
   template: \`
     <h1>
       <arc-typewriter
-        text="Welcome to the future of UI."
+        text="This line types itself one character at a time."
         [speed]="60"
         cursor
         (arc-complete)="onComplete()"
@@ -159,7 +159,7 @@ function Hero() {
   return (
     <h1>
       <Typewriter
-        text="Welcome to the future of UI."
+        text="This line types itself one character at a time."
         speed={60}
         cursor
       />
@@ -176,7 +176,7 @@ function Hero() {
   return (
     <h1>
       <Typewriter
-        text="Welcome to the future of UI."
+        text="This line types itself one character at a time."
         speed={60}
         cursor
       />

@@ -342,7 +342,7 @@ v4 entirely, and had been rendering as neutral `info` notices since the day they
 were written.
 
 That case is why the enum warning names the destination as well as the
-expectation: *"danger" is not a valid variant — expected info | tip | success |
+expectation: *"danger" is not a valid variant: expected info | tip | success |
 warning | error; rendering as "info".* The fallback is recorded per attribute in
 `custom-elements.json` (as the attribute's `default`) and in
 `src/dev-schema.js`, so a codemod can be written against the coercion rather
@@ -539,7 +539,7 @@ polite live region. It now renders `role="note"`, which is not.
 `arc-callout`'s default variant is `info` and it was a static `role="note"` box.
 Merging the two without this correction would have upgraded every informational
 callout on every page into an announcement: the exact regression the merge was
-decided in order to prevent, landing on the single most common variant.
+decided to prevent, landing on the single most common variant.
 
 The full mapping, and it is what the component now derives:
 
@@ -1525,7 +1525,7 @@ and the built-in components resolve against your set too.
 registered, so a server build that wants glyphs in its HTML imports a pack the
 same way a browser bundle does. Without one, icons render their fallback, and
 that is the same tree the client produces under the same conditions, so the page
-still hydrates cleanly. It is a page with no icons, not a broken one.
+still hydrates without mismatch. It is a page with no icons, not a broken one.
 
 ## Wrappers: four defects that were shipping
 

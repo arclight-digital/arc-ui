@@ -23,7 +23,7 @@ import { sanitizeCssValue } from '../shared/sanitize-markup.js';
  * @prop {string} value - The signature as a PNG data-URL, empty string while the pad is blank. Updated after every completed stroke. Setting it from script draws the image onto the canvas (client-side only). Not reflected: a data-URL is far too large to live in an attribute.
  * @prop {string} name - Form field name the data-URL submits under.
  * @prop {string} label - Label text displayed above the pad in the label typography role. Also feeds the canvas's accessible name.
- * @prop {boolean} disabled - Disables interaction, reducing opacity and blocking pointer events. The pad leaves the tab order.
+ * @prop {boolean} disabled - Disables interaction, blocks pointer events, reduces opacity to 50%, and removes the pad from the tab order.
  * @prop {boolean} readonly - Prevents drawing and hides the clear button while the pad stays focusable and the value still submits.
  * @prop {boolean} required - When true and the pad is blank, the control is invalid with `valueMissing`.
  * @prop {string} penColor - Pen color as any CSS color, including a `var()` expression, resolved against the canvas at stroke time. Attribute: `pen-color`. Defaults to the resolved value of `--text-primary`.

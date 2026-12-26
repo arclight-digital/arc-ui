@@ -8,7 +8,7 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @tag arc-inset
  * @status stable
  * @prop {'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'} space - Padding size mapped to a design system spacing token. Controls all four sides equally.
- * @prop {boolean} bleed - When true, applies negative margins equal to the space value, allowing children to break out of a parent container's padding for full-bleed layouts.
+ * @prop {boolean} bleed - When true, applies negative margins equal to `space` so children extend full-bleed past a parent container's padding.
  * @slot - Default content.
  */
 export class ArcInset extends DeclaredPropsMixin(LitElement) {

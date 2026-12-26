@@ -20,7 +20,7 @@ const LOOP_PAUSE = 2000;
  *
  * The typing machinery mirrors arc-typewriter's setTimeout chain rather than
  * importing it: typewriter animates one string, this sequences many lines
- * with three behaviors, and a shared chain would serve neither cleanly.
+ * with three behaviors, and a shared chain would fit neither well.
  *
  * Server-side the full completed transcript renders (no animation in Node);
  * on the client, autoplay blanks it before first paint and replays it when
@@ -32,7 +32,7 @@ const LOOP_PAUSE = 2000;
  * @status stable
  * @prop {Array<{ type: 'command' | 'output' | 'comment', text: string, delay?: number }>} lines - The transcript, as objects of shape { type: 'command' | 'output' | 'comment', text: string, delay?: number }. Commands get the prompt glyph and type character-by-character; output lines appear whole; comments render muted. `delay` is milliseconds before the line starts (default 500 for commands, 150 otherwise). Set it from script, a framework binding, or a JSON attribute.
  * @prop {string} prompt - Prompt glyph rendered before each command line.
- * @prop {string} title - Text centered in the window chrome bar. Empty hides it, leaving only the orbs.
+ * @prop {string} title - Text centered in the window chrome bar. When empty, only the window orbs render.
  * @prop {number} speed - Milliseconds per character when typing command lines.
  * @prop {boolean} autoplay - Start the animation when the element scrolls into view. Defaults to true; disable from JS or a framework wrapper with a false property value, then drive it with play().
  * @prop {boolean} loop - Replay the transcript indefinitely, pausing briefly at the end of each cycle.
@@ -95,7 +95,7 @@ export class ArcTerminal extends DeclaredPropsMixin(LitElement) {
       /* The house window chrome: same family as arc-code-block's window
          variant: three orbs, hairline divider, centered mono title.
          3-column grid keeps the title centered while space is available and
-         truncates it cleanly instead of colliding with the orbs on narrow
+         truncates it with ellipsis instead of colliding with the orbs on narrow
          viewports. */
       .terminal__titlebar {
         display: grid;

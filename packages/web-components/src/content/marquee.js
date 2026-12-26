@@ -6,8 +6,7 @@ import { DeclaredPropsMixin, flag, oneOf, num } from '../shared/props.js';
 import { sanitizeCssValue } from '../shared/sanitize-markup.js';
 
 /**
- * Continuously scrolling content strip with configurable speed, direction, gap, and pause-on-hover
- * behavior for logos, testimonials, and announcements.
+ * Continuously scrolling content strip with configurable speed, direction, gap, and pause-on-hover.
  *
  * @tag arc-marquee
  * @arc-group marketing

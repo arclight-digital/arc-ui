@@ -16,7 +16,7 @@ let numberInputIdCounter = 0;
  * @prop {number | null} max - Maximum allowed value. The increment button is disabled when the value reaches this limit.
  * @prop {number} step - Increment and decrement step size. Arrow keys use this value, Shift+Arrow uses 10x this value.
  * @prop {string} label - Label text displayed above the control in uppercase accent font.
- * @prop {boolean} disabled - Disables interaction, reducing opacity to 40% and blocking pointer events.
+ * @prop {boolean} disabled - Disables interaction, blocks pointer events, and reduces opacity to 50%.
  * @prop {boolean} readonly - Prevents value changes from typing, stepper buttons, and arrow keys while keeping the field focusable and its value submitted.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the field padding.
  * @fires {CustomEvent<{ value: number }>} arc-input - Fired on every edit, including each keystroke while typing. Use for live previews.

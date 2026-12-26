@@ -3,7 +3,7 @@ import { tokenStyles } from '../shared-styles.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
 
 /**
- * Horizontal rule with multiple visual styles from subtle to glowing.
+ * Horizontal or vertical rule with illuminated gradient and plain line variants.
  *
  * @tag arc-divider
  * @status stable

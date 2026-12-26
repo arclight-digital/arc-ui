@@ -6,7 +6,7 @@
  *   const { html, stylesheets } = await renderDeclarativeShadowDOM(pageHtml);
  *   // write each stylesheet under /_arc, serve `html`
  *
- * **Server-only.** Requires `@lit-labs/ssr`, which is an optional peer: install
+ * Server-only. Requires `@lit-labs/ssr`, which is an optional peer: install
  * it alongside if you server-render, and nothing changes for anyone who does
  * not.
  *
@@ -283,7 +283,7 @@ export async function renderDeclarativeShadowDOM(source, options = {}) {
     // Without it every name misses, the registry says so once, and each icon
     // renders its empty-slot fallback. That fallback is the *same* tree the
     // client produces under the same conditions, so the page still hydrates
-    // cleanly: it is a page with no icons, not a broken one.
+    // without mismatch: it is a page with no icons, not a broken one.
     await iconRegistry.preload(
       collectIconNames(sourceAst, { includeTemplates: false, includeIconAttr: true }),
     );
@@ -302,7 +302,7 @@ export async function renderDeclarativeShadowDOM(source, options = {}) {
       const ownIds = [];
       try {
         const marked = snapshotSlots(htmlSource, token, ownIds, preParsedAst);
-        // Fresh server-only TemplateResult — never memoized in lit/static-html's
+        // Fresh server-only TemplateResult, never memoized in lit/static-html's
         // unbounded Map, so per-request dynamic HTML is immediately collectible.
         const strings = Object.assign([marked], { raw: [marked] });
         const raw = await lit.collectResult(lit.render(lit.html(strings)));
@@ -660,7 +660,7 @@ function readServerSlots(element) {
  * Define the components a page uses that the barrel doesn't carry.
  *
  * Only real component subpaths listed in package.json#exports are ever
- * dynamically imported — utility entries like `./hydrate`, `./dev`, `./ssr`,
+ * dynamically imported; utility entries like `./hydrate`, `./dev`, `./ssr`,
  * or `./register` are never reachable from markup. Unknown tags are recorded
  * in a negative cache so repeated requests never re-attempt module resolution.
  */
@@ -897,7 +897,7 @@ function finalizeRenderedDocument(
             const at = loc.startTag.endOffset - 1;
             edits.push([at, at, ' data-arc-defer']);
             deferred++;
-            // Walk remaining non-template children cleanly without visiting dropped tpl.
+            // Walk remaining non-template children without visiting the dropped template.
             for (const child of node.childNodes ?? []) {
               if (child === tpl) continue;
               if (child.tagName) visitLightDom({ childNodes: [child] });

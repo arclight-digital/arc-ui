@@ -7,25 +7,18 @@ import { ArcIconButton } from '../input/icon-button.js';
 import { ArcIcon } from '../content/icon.js';
 
 /**
- * Confirmation prompt, in both of the shapes a confirmation needs.
+ * Confirmation prompt supporting both imperative and declarative usage.
  *
- * **Imperative:** `ArcConfirm.open({ heading, message, variant })` returns a `Promise<boolean>`,
- * the shape you want at a call site that has to decide something before continuing.
- * **Declarative:** the element itself, with `open` bound and `arc-confirm`/`arc-cancel` listened
- * for: the shape you want when the prompt is part of a template.
- *
- * V4-SCOPE §3.3: those two are different shapes rather than duplicates of each other, which is why
- * both survive. The duplicate was the old `<arc-dialog>`, a third spelling of this same prompt,
- * with a strict subset of these props and no slot, and it merged in here. The `arc-dialog` tag
- * now names the modal primitive this is built on (renamed from `arc-modal`), and that component
- * throws in dev if it is handed `message` or `confirmLabel`, so the reuse of the name cannot fail
- * quietly.
+ * Call `ArcConfirm.open({ heading, message, variant })` for a `Promise<boolean>` at imperative
+ * call sites, or render `<arc-confirm>` declaratively with `open` and `arc-confirm`/`arc-cancel`
+ * listeners. Replaces the pre-v4 `<arc-dialog>` confirm prompt (`arc-dialog` is now the modal
+ * primitive, and logs a `console.error` if passed `message`, `confirmLabel`, or `cancelLabel`).
  *
  * @tag arc-confirm
  * @status stable
  * @requires arc-dialog
  * @requires arc-button
- * @prop {boolean} open - Controls whether the confirmation dialog is visible. For declarative usage; the imperative API manages this automatically.
+ * @prop {boolean} open - Controls whether the confirmation dialog is visible. For declarative usage; `ArcConfirm.open()` manages this state.
  * @prop {string} heading - The heading text displayed at the top of the confirmation dialog.
  * @prop {string} message - The body message explaining what the user is confirming. Used as the fallback for the default slot, so it is the simplest way to set the body and the only one available to the imperative `ArcConfirm.open()` API.
  * @prop {string} confirmLabel - Label for the confirm button. Use a specific verb like "Delete" or "Publish" instead of generic "OK".

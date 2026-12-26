@@ -3,7 +3,7 @@
  *
  * One card per component (slug = component slug) plus one per docs page
  * (slug = "docs-<page>"). Card data lives in src/lib/og-pages.ts; DocsLayout
- * points pages at their card automatically via ogPathFor().
+ * points pages at their card via ogPathFor().
  */
 import type { APIRoute } from 'astro';
 import { docsCards, componentCard, allCardSlugs } from '../../lib/og-pages';

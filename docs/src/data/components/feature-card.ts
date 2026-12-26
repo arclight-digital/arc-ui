@@ -48,7 +48,7 @@ The \`icon\` slot takes an SVG or other markup. Without it, the \`icon\` propert
       lang: 'html',
       code: `<arc-feature-card
   heading="Performance"
-  description="Optimized builds for lightning-fast load times."
+  description="Import individual components so unused code stays out of the bundle."
 ></arc-feature-card>`,
     },
     {
@@ -60,7 +60,7 @@ export default function Example() {
   return (
     <FeatureCard
       heading="Performance"
-      description="Optimized builds for lightning-fast load times."
+      description="Import individual components so unused code stays out of the bundle."
     />
   );
 }`,
@@ -76,7 +76,7 @@ import FeatureCard from '@arclux/arc-ui-vue/FeatureCard';
 <template>
   <FeatureCard
     heading="Performance"
-    description="Optimized builds for lightning-fast load times." />
+    description="Import individual components so unused code stays out of the bundle." />
 </template>`,
     },
     {
@@ -88,7 +88,7 @@ import FeatureCard from '@arclux/arc-ui-vue/FeatureCard';
 
 <FeatureCard
   heading="Performance"
-  description="Optimized builds for lightning-fast load times." />`,
+  description="Import individual components so unused code stays out of the bundle." />`,
     },
     {
       label: 'Angular',
@@ -101,7 +101,7 @@ import { FeatureCard } from '@arclux/arc-ui-angular/FeatureCard';
   template: \`
     <arc-feature-card
       heading="Performance"
-      description="Optimized builds for lightning-fast load times."
+      description="Import individual components so unused code stays out of the bundle."
     ></arc-feature-card>
   \`,
 })
@@ -116,7 +116,7 @@ export default function Example() {
   return (
     <FeatureCard
       heading="Performance"
-      description="Optimized builds for lightning-fast load times." />
+      description="Import individual components so unused code stays out of the bundle." />
   );
 }`,
     },
@@ -129,7 +129,7 @@ export default function Example() {
   return (
     <FeatureCard
       heading="Performance"
-      description="Optimized builds for lightning-fast load times." />
+      description="Import individual components so unused code stays out of the bundle." />
   );
 }`,
     },

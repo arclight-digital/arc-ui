@@ -15,7 +15,7 @@ import { sanitizeRgbTriplet } from '../shared/sanitize-markup.js';
  * @prop {string} color - Custom color as an RGB triplet (e.g. `"77, 126, 247"`). When set, overrides the variant colors for border, text, background, and hover glow. Useful for data-driven category colors.
  * @prop {'sm' | 'md' | 'lg'} size - Controls the tag size.
  * @prop {boolean} removable - When true, shows a close button that fires `arc-remove` when clicked.
- * @prop {boolean} disabled - Disables the tag, reducing opacity to 40% and blocking pointer events including the remove button.
+ * @prop {boolean} disabled - Disables the tag (including the remove button), blocks pointer events, and reduces opacity to 50%.
  * @fires {CustomEvent<void>} arc-remove - Fired when the remove button on a removable tag is clicked
  * @slot - Default content.
  * @csspart base - The root element.

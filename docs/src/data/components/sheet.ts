@@ -113,7 +113,7 @@ By default the sheet is modal. A backdrop with a 4px blur covers the page, and c
       lang: 'html',
       code: `<!-- Bottom sheet for filters -->
 <arc-button id="open-filters" variant="secondary">Filters</arc-button>
-<arc-sheet id="filter-sheet" heading="Filter Results" side="bottom">
+<arc-sheet id="filter-sheet" heading="Filter results" side="bottom">
   <div style="display:flex;flex-direction:column;gap:16px;">
     <div>
       <strong style="font-size:13px;">Status</strong>
@@ -133,7 +133,7 @@ By default the sheet is modal. A backdrop with a 4px blur covers the page, and c
 
 <!-- Right sheet for detail pane -->
 <arc-button id="open-details" variant="secondary">Details</arc-button>
-<arc-sheet id="detail-sheet" heading="Project Details" side="right">
+<arc-sheet id="detail-sheet" heading="Project details" side="right">
   <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
     <div style="display:flex;justify-content:space-between;">
       <span style="color:var(--text-muted);">Framework</span>
@@ -145,7 +145,7 @@ By default the sheet is modal. A backdrop with a 4px blur covers the page, and c
     </div>
   </div>
   <div slot="footer">
-    <arc-button variant="primary">Open Project</arc-button>
+    <arc-button variant="primary">Open project</arc-button>
   </div>
 </arc-sheet>
 
@@ -170,7 +170,7 @@ function FilterSheet() {
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>Filters</Button>
-      <Sheet heading="Filter Results" side="bottom" open={open} onArcClose={() => setOpen(false)}>
+      <Sheet heading="Filter results" side="bottom" open={open} onArcClose={() => setOpen(false)}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
             <strong style={{ fontSize: 13 }}>Status</strong>
@@ -197,7 +197,7 @@ function DetailSheet() {
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>Details</Button>
-      <Sheet heading="Project Details" side="right" open={open} onArcClose={() => setOpen(false)}>
+      <Sheet heading="Project details" side="right" open={open} onArcClose={() => setOpen(false)}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <span style={{ color: 'var(--text-muted)' }}>Framework</span>
@@ -209,7 +209,7 @@ function DetailSheet() {
           </div>
         </div>
         <div slot="footer">
-          <Button variant="primary">Open Project</Button>
+          <Button variant="primary">Open project</Button>
         </div>
       </Sheet>
     </>
@@ -229,7 +229,7 @@ const detailsOpen = ref(false);
 
 <template>
   <Button variant="secondary" @click="filtersOpen = true">Filters</Button>
-  <Sheet heading="Filter Results" side="bottom" :open="filtersOpen" @arc-close="filtersOpen = false">
+  <Sheet heading="Filter results" side="bottom" :open="filtersOpen" @arc-close="filtersOpen = false">
     <div style="display:flex;flex-direction:column;gap:16px;">
       <div>
         <strong style="font-size:13px;">Status</strong>
@@ -246,7 +246,7 @@ const detailsOpen = ref(false);
   </Sheet>
 
   <Button variant="secondary" @click="detailsOpen = true">Details</Button>
-  <Sheet heading="Project Details" side="right" :open="detailsOpen" @arc-close="detailsOpen = false">
+  <Sheet heading="Project details" side="right" :open="detailsOpen" @arc-close="detailsOpen = false">
     <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
       <div style="display:flex;justify-content:space-between;">
         <span>Framework</span>
@@ -258,7 +258,7 @@ const detailsOpen = ref(false);
       </div>
     </div>
     <template #footer>
-      <Button variant="primary">Open Project</Button>
+      <Button variant="primary">Open project</Button>
     </template>
   </Sheet>
 </template>`,
@@ -274,7 +274,7 @@ const detailsOpen = ref(false);
 </script>
 
 <Button variant="secondary" onclick={() => filtersOpen = true}>Filters</Button>
-<Sheet heading="Filter Results" side="bottom" open={filtersOpen} onarc-close={() => filtersOpen = false}>
+<Sheet heading="Filter results" side="bottom" open={filtersOpen} onarc-close={() => filtersOpen = false}>
   <div style="display:flex;flex-direction:column;gap:16px;">
     <strong style="font-size:13px;">Status</strong>
     <div style="display:flex;gap:6px;">
@@ -289,13 +289,13 @@ const detailsOpen = ref(false);
 </Sheet>
 
 <Button variant="secondary" onclick={() => detailsOpen = true}>Details</Button>
-<Sheet heading="Project Details" side="right" open={detailsOpen} onarc-close={() => detailsOpen = false}>
+<Sheet heading="Project details" side="right" open={detailsOpen} onarc-close={() => detailsOpen = false}>
   <div style="font-size:13px;display:flex;justify-content:space-between;">
     <span>Status</span>
     <Badge variant="success">Live</Badge>
   </div>
   <div slot="footer">
-    <Button variant="primary">Open Project</Button>
+    <Button variant="primary">Open project</Button>
   </div>
 </Sheet>`,
     },
@@ -309,7 +309,7 @@ import { Sheet, Button, Chip, Badge } from '@arclux/arc-ui-angular';
   imports: [Sheet, Button, Chip, Badge],
   template: \`
     <arc-button variant="secondary" (click)="filtersOpen = true">Filters</arc-button>
-    <arc-sheet heading="Filter Results" side="bottom" [open]="filtersOpen" (arc-close)="filtersOpen = false">
+    <arc-sheet heading="Filter results" side="bottom" [open]="filtersOpen" (arc-close)="filtersOpen = false">
       <div style="display:flex;flex-direction:column;gap:16px;">
         <strong style="font-size:13px;">Status</strong>
         <div style="display:flex;gap:6px;">
@@ -340,7 +340,7 @@ function FilterSheet() {
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>Filters</Button>
-      <Sheet heading="Filter Results" side="bottom" open={open()} onArcClose={() => setOpen(false)}>
+      <Sheet heading="Filter results" side="bottom" open={open()} onArcClose={() => setOpen(false)}>
         <div style="display:flex;flex-direction:column;gap:16px;">
           <strong style="font-size:13px;">Status</strong>
           <div style="display:flex;gap:6px;">
@@ -369,7 +369,7 @@ function FilterSheet() {
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>Filters</Button>
-      <Sheet heading="Filter Results" side="bottom" open={open} onArcClose={() => setOpen(false)}>
+      <Sheet heading="Filter results" side="bottom" open={open} onArcClose={() => setOpen(false)}>
         <div style="display:flex;flex-direction:column;gap:16px;">
           <strong style="font-size:13px;">Status</strong>
           <div style="display:flex;gap:6px;">

@@ -1,9 +1,9 @@
 /**
- * site-stats.ts — single source of truth for the numbers the site brags about.
+ * site-stats.ts: single source of truth for the numbers the site reports.
  *
  * Imported by both the landing page (index.astro) and the OG image endpoint
  * (og-image.png.ts) so the social card can never drift from the site again.
- * Everything here is derived from real sources at build time — never
+ * Everything here is derived from real sources at build time; never
  * hard-code a stat in a page that also appears on the OG image.
  */
 import fs from 'node:fs';
@@ -18,8 +18,8 @@ const baseCss = fs.readFileSync(new URL('shared/base.css', REPO), 'utf-8');
 export const componentCount = components.length;
 
 /**
- * Every custom element the library defines — child items included, so this is
- * larger than componentCount. Each element ships exactly one .register.js, so
+ * Every custom element the library defines (child items included, so this is
+ * larger than componentCount). Each element ships exactly one .register.js, so
  * counting those files is counting tags; it's also the number the ssr check
  * renders, which is why the SSR claims quote it.
  */
@@ -90,7 +90,7 @@ const utilitiesCss = fs.readFileSync(new URL('shared/utilities.css', REPO), 'utf
 export const utilityClassCount = new Set(utilitiesCss.match(/^\.[a-z0-9\\:-]+(?=[ ,{])/gm)).size;
 
 export const version = pkg.version as string;
-/** e.g. "v2.3" — used for release badges/pills. */
+/** e.g. "v2.3", used for release badges/pills. */
 export const versionShort = `v${version.split('.').slice(0, 2).join('.')}`;
 
 /* ── Surface area ──────────────────────────────────────────────────────────
@@ -106,8 +106,8 @@ const collect = (dir: URL) => {
   }
 };
 collect(wcSrc);
-// `/icons/` is no longer among these — 4.7 moved both packs to
-// @arclux/arc-ui-icons — but the filter stays: it costs nothing and the day it
+// `/icons/` is no longer among these (4.7 moved both packs to
+// @arclux/arc-ui-icons), but the filter stays: it costs nothing and the day it
 // is wrong is the day something has reached back across the split.
 const wcSource = wcFiles
   .filter((f) => !f.pathname.includes('/icons/') && !f.pathname.includes('/generated/'))
@@ -121,11 +121,11 @@ export const eventCount = countTag('fires');
 export const partCount = countTag('csspart');
 export const slotCount = countTag('slot');
 
-/** Lines of component source — icons and generated files excluded, since
- *  neither is written by hand. */
+/** Lines of component source (icons and generated files excluded, since
+ *  neither is written by hand). */
 export const sourceLineCount = wcSource.reduce((n, src) => n + src.split('\n').length, 0);
 
-/** Icons available to arc-icon, across both sets — read from @arclux/arc-ui-icons. */
+/** Icons available to arc-icon across both sets, read from @arclux/arc-ui-icons. */
 const iconSets = ['phosphor', 'lucide'] as const;
 export const iconCount = iconSets.reduce((n, set) => {
   const src = fs.readFileSync(new URL(`${set}.js`, iconSrc), 'utf-8');

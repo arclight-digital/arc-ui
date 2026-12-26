@@ -4,14 +4,13 @@ import { OverlayController } from '../shared/overlay-controller.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
 
 /**
- * Slide-out panel with backdrop overlay, keyboard dismissal, and left/right positioning for
- * off-canvas navigation, filters, and detail views.
+ * Slide-out panel from the left or right edge with optional modal backdrop and keyboard dismissal.
  *
  * @tag arc-drawer
  * @status stable
  * @requires arc-icon-button
  * @prop {boolean} open - Controls the visible state of the drawer. Set to `true` to slide the panel into view and activate the backdrop; set to `false` to run the exit animation, remove the backdrop, and restore body scroll.
- * @prop {string} heading - Text displayed in the drawer header bar. Also used as the `aria-label` for the dialog panel, ensuring screen readers announce the panel purpose when it opens.
+ * @prop {string} heading - Text displayed in the drawer header bar. Also sets `aria-label` on the dialog panel so screen readers announce it on open.
  * @prop {'left' | 'right'} position - Which edge of the viewport the drawer slides in from. Use `left` for primary navigation menus and `right` for contextual detail panels, filter sidebars, or settings trays.
  * @prop {boolean} modal - Whether the drawer blocks the page. On (the default), the page behind is inert, scroll-locked and dimmed until the drawer closes. Off (`no-modal`), the drawer floats above a page that stays usable: no backdrop, no scroll lock, and opening it leaves focus where it was. Escape still closes it while focus is inside it.
  * @fires {CustomEvent<void>} arc-close - Fired when the drawer closes via backdrop click or escape key

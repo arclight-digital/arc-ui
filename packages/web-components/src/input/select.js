@@ -24,7 +24,7 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
  * @prop {string} name - Form field name submitted with the selected value. Required for native form integration via ElementInternals.
  * @prop {boolean} disabled - When true, the select trigger becomes non-interactive: it cannot be opened, focused via keyboard, or clicked. The component renders with reduced opacity to visually convey the unavailable state.
  * @prop {string} error - Error message displayed below the select. When set, the trigger border turns red.
- * @prop {boolean} open - Controls whether the dropdown is visible. Set programmatically to open or close the dropdown. Automatically set to `false` when an option is selected or the user clicks outside. Held at `false` while `disabled`.
+ * @prop {boolean} open - Controls whether the dropdown is visible. Set programmatically to open or close the dropdown. Resets to `false` when an option is selected or the user clicks outside. Held at `false` while `disabled`.
  * @fires {CustomEvent<{ value: string, label: string }>} arc-change - Fired when the selected option changes
  * @slot - `arc-option` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.
  * @csspart base - The root element.

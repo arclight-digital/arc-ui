@@ -7,7 +7,7 @@ const defaultNodes = new WeakMap();
  * Inject the low-priority `@layer arc-defaults` `:root` fallback stylesheet
  * once per document (main window, iframes, or popups), placed strictly before
  * the first `<link rel="stylesheet">` or `<style>` in `<head>` so
- * `@layer arc-defaults` is always the earliest cascade layer — strictly beneath
+ * `@layer arc-defaults` is always the earliest cascade layer, strictly beneath
  * Tailwind v4 / consumer `@layer`s, unlayered `base.css`, and theme presets.
  *
  * @param {Document | null} [doc]
@@ -59,7 +59,7 @@ export const resetStyles = css`
  * Shared CSS adopted into every ARC UI component's shadow root.
  *
  * Only shadow-local compositions (`--font-*`, `--_text-*`, `--lobe-*`,
- * `--glow-status`) live on `:host` — all public tokens inherit natively from
+ * `--glow-status`) live on `:host`; all public tokens inherit natively from
  * `:root` / themes / `[data-density]` across arbitrary Shadow DOM depth.
  */
 export const tokenStyles = css`
@@ -96,8 +96,8 @@ export const tokenStyles = css`
   }
 
   /* The hidden attribute hides, on every component. A component's own
-     :host display (block, flex, inline-flex…) — or higher-specificity rules
-     like :host([orientation="vertical"]) — outranked the UA's [hidden] and
+     :host display (block, flex, inline-flex…), or higher-specificity rules
+     like :host([orientation="vertical"]), outranked the UA's [hidden] and
      even plain :host([hidden]). !important guarantees [hidden] always wins. */
   :host([hidden]) {
     display: none !important;

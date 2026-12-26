@@ -35,7 +35,7 @@ The parser escapes \`<\`, \`>\` and \`&\` before it emits any tags, so HTML in t
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<arc-markdown content="# Hello World
+      code: `<arc-markdown content="# Hello world
 
 This is **bold** and *italic* text with \`inline code\`.
 
@@ -50,7 +50,7 @@ This is **bold** and *italic* text with \`inline code\`.
 
 <!-- Or use slotted text -->
 <arc-markdown>
-  # Slotted Content
+  # Slotted content
 
   Markdown passed as text content.
 </arc-markdown>`,

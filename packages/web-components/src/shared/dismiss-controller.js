@@ -37,16 +37,16 @@
  * When `relatedTarget` is a real element, focus genuinely moved and it says
  * exactly where. Decide immediately.
  *
- * When it is **null**, nothing has been decided yet, and the naive reading of
+ * When it is `null`, nothing has been decided yet, and the naive reading of
  * that as "the user left" is wrong in both directions at once:
  *
- *   - **A re-render destroyed the focused node.** These panels rebuild their own
+ *   - A re-render destroyed the focused node: these panels rebuild their own
  *     contents constantly (arc-date-picker switching from days to months throws
  *     away the button you just clicked), so focus falls to `<body>` for an
  *     instant before the component puts it back. Dismissing there closes the
  *     panel on its own navigation; a synchronous null check broke 16 tests
  *     across date-picker, date-range-picker and menubar.
- *   - **The window lost focus.** Alt-tab or devtools fires focusout with a null
+ *   - The window lost focus: Alt-tab or devtools fires focusout with a null
  *     `relatedTarget` while `document.activeElement` stays put, so every open
  *     panel would collapse on blur and still be collapsed on return.
  *
@@ -142,7 +142,7 @@ export class DismissController {
    *   that points at a *separate* target element and must stay open for
    *   interaction with that target, not with itself.
    *
-   *   **No component consumes this today.** arc-spotlight was the only one, and
+   *   No component consumes this today. arc-spotlight was the only one, and
    *   V4-SCOPE §4 deleted it in 4.1; `arc-tour` (4.8) is the rebuild that needs
    *   the same thing, and taking element references rather than selectors is
    *   the design change that makes it work through shadow roots. Kept rather

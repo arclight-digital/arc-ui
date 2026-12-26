@@ -13,13 +13,13 @@ export const menubar: ComponentDef = {
 
 An entry with its own \`items\` array becomes a submenu, marked with a caret. Submenus go one level deep. They open to the right of their parent and flip to the left when they would overflow the viewport. \`{ divider: true }\` renders a separator line, keyboard navigation skips \`disabled\` entries, and \`shortcut\` strings show in muted monospace. Shortcuts are display only: the component doesn't bind any keys.
 
-Interaction follows the WAI-ARIA menubar pattern. The bar is a single tab stop with roving focus: ArrowLeft and ArrowRight move across top-level items, ArrowDown or Enter opens a menu, and ArrowUp opens it on the last item. Inside a menu, the arrows move and wrap past dividers and disabled items, ArrowRight enters a submenu, ArrowLeft steps back out (or over to the previous top-level menu), typing a letter jumps to the next item that starts with it, and Escape closes one level at a time and returns focus to the trigger. With a pointer, clicking a trigger toggles its menu, hovering another trigger switches menus once one is open, and hovering a submenu parent opens it after a short delay. Activating a leaf fires \`arc-select\` with the label path from root to leaf.`,
+Interaction follows the WAI-ARIA menubar pattern. The bar is a single tab stop with roving focus: ArrowLeft and ArrowRight move across top-level items, ArrowDown or Enter opens a menu, and ArrowUp opens it on the last item. Inside a menu, the arrows move and wrap past dividers and disabled items, ArrowRight enters a submenu, ArrowLeft steps back out (or over to the previous top-level menu), typing a letter jumps to the next item that starts with it, and Escape closes one level at a time and returns focus to the trigger. With a pointer, clicking a trigger toggles its menu, hovering another trigger switches menus once one is open, and hovering a submenu parent opens it after 150ms. Activating a leaf fires \`arc-select\` with the label path from root to leaf.`,
 
   features: [
     'Roles are `menubar`, `menu` and `menuitem`, with a roving tabindex',
     'Home and End jump to the first and last item, and Space activates an item like Enter',
     'Typing a letter also works on the bar itself when no menu is open',
-    'Submenus open after about 150ms of hover',
+    'Submenus open after 150ms of hover',
     '`arc-select` puts the path in `detail.path`, such as `["File", "Export", "PNG"]`',
   ],
 

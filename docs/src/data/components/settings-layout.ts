@@ -60,7 +60,7 @@ For pages that aren't settings, use PageLayout.`,
       code: `<arc-settings-layout nav-position="left">
   <div slot="nav">Profile | Security</div>
   <div>
-    <h2>Profile Settings</h2>
+    <h2>Profile settings</h2>
     <p>Manage your account.</p>
   </div>
 </arc-settings-layout>`,
@@ -75,7 +75,7 @@ export default function Example() {
     <SettingsLayout navPosition="left">
       <div slot="nav">Profile | Security</div>
       <div>
-        <h2>Profile Settings</h2>
+        <h2>Profile settings</h2>
         <p>Manage your account.</p>
       </div>
     </SettingsLayout>
@@ -93,7 +93,7 @@ import { SettingsLayout } from '@arclux/arc-ui-vue';
   <SettingsLayout nav-position="left">
     <div slot="nav">Profile | Security</div>
     <div>
-      <h2>Profile Settings</h2>
+      <h2>Profile settings</h2>
       <p>Manage your account.</p>
     </div>
   </SettingsLayout>
@@ -109,7 +109,7 @@ import { SettingsLayout } from '@arclux/arc-ui-vue';
 <SettingsLayout navPosition="left">
   <div slot="nav">Profile | Security</div>
   <div>
-    <h2>Profile Settings</h2>
+    <h2>Profile settings</h2>
     <p>Manage your account.</p>
   </div>
 </SettingsLayout>`,
@@ -126,7 +126,7 @@ import { SettingsLayout } from '@arclux/arc-ui-angular';
     <arc-settings-layout nav-position="left">
       <div slot="nav">Profile | Security</div>
       <div>
-        <h2>Profile Settings</h2>
+        <h2>Profile settings</h2>
         <p>Manage your account.</p>
       </div>
     </arc-settings-layout>
@@ -144,7 +144,7 @@ export default function Example() {
     <SettingsLayout navPosition="left">
       <div slot="nav">Profile | Security</div>
       <div>
-        <h2>Profile Settings</h2>
+        <h2>Profile settings</h2>
         <p>Manage your account.</p>
       </div>
     </SettingsLayout>
@@ -161,7 +161,7 @@ export default function Example() {
     <SettingsLayout navPosition="left">
       <div slot="nav">Profile | Security</div>
       <div>
-        <h2>Profile Settings</h2>
+        <h2>Profile settings</h2>
         <p>Manage your account.</p>
       </div>
     </SettingsLayout>

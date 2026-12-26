@@ -51,13 +51,13 @@ export const center: ComponentDef = {
       lang: 'html',
       code: `<!-- Block centering with max-width -->
 <arc-center max-width="720px">
-  <h2>Centered Heading</h2>
+  <h2>Centered heading</h2>
   <p>This content is constrained to 720px and centered on the page.</p>
 </arc-center>
 
 <!-- Intrinsic centering for a button -->
 <arc-center intrinsic>
-  <arc-button>Centered Button</arc-button>
+  <arc-button>Centered button</arc-button>
 </arc-center>
 
 <!-- Text centering -->
@@ -75,13 +75,13 @@ function HeroSection() {
     <>
       {/* Block centering */}
       <Center maxWidth="720px">
-        <h2>Centered Heading</h2>
+        <h2>Centered heading</h2>
         <p>Content constrained to 720px.</p>
       </Center>
 
       {/* Intrinsic centering */}
       <Center intrinsic>
-        <Button>Centered Button</Button>
+        <Button>Centered button</Button>
       </Center>
 
       {/* Text centering */}
@@ -102,13 +102,13 @@ import { Center, Button } from '@arclux/arc-ui-vue';
 <template>
   <!-- Block centering -->
   <Center max-width="720px">
-    <h2>Centered Heading</h2>
+    <h2>Centered heading</h2>
     <p>Content constrained to 720px.</p>
   </Center>
 
   <!-- Intrinsic centering -->
   <Center intrinsic>
-    <Button>Centered Button</Button>
+    <Button>Centered button</Button>
   </Center>
 
   <!-- Text centering -->
@@ -126,13 +126,13 @@ import { Center, Button } from '@arclux/arc-ui-vue';
 
 <!-- Block centering -->
 <Center maxWidth="720px">
-  <h2>Centered Heading</h2>
+  <h2>Centered heading</h2>
   <p>Content constrained to 720px.</p>
 </Center>
 
 <!-- Intrinsic centering -->
 <Center intrinsic>
-  <Button>Centered Button</Button>
+  <Button>Centered button</Button>
 </Center>
 
 <!-- Text centering -->
@@ -151,13 +151,13 @@ import { Center, Button } from '@arclux/arc-ui-angular';
   template: \`
     <!-- Block centering -->
     <arc-center max-width="720px">
-      <h2>Centered Heading</h2>
+      <h2>Centered heading</h2>
       <p>Content constrained to 720px.</p>
     </arc-center>
 
     <!-- Intrinsic centering -->
     <arc-center intrinsic>
-      <arc-button>Centered Button</arc-button>
+      <arc-button>Centered button</arc-button>
     </arc-center>
 
     <!-- Text centering -->
@@ -177,12 +177,12 @@ function HeroSection() {
   return (
     <>
       <Center maxWidth="720px">
-        <h2>Centered Heading</h2>
+        <h2>Centered heading</h2>
         <p>Content constrained to 720px.</p>
       </Center>
 
       <Center intrinsic>
-        <Button>Centered Button</Button>
+        <Button>Centered button</Button>
       </Center>
 
       <Center text>
@@ -201,12 +201,12 @@ function HeroSection() {
   return (
     <>
       <Center maxWidth="720px">
-        <h2>Centered Heading</h2>
+        <h2>Centered heading</h2>
         <p>Content constrained to 720px.</p>
       </Center>
 
       <Center intrinsic>
-        <Button>Centered Button</Button>
+        <Button>Centered button</Button>
       </Center>
 
       <Center text>

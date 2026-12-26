@@ -7,9 +7,8 @@ import { DismissController } from '../shared/dismiss-controller.js';
 import { hydrateSlots } from '../shared/hydrate-slots.js';
 
 /**
- * Horizontal navigation bar with hover-triggered dropdown sub-menus and full keyboard
- * accessibility. Designed for marketing sites, documentation hubs, and product landing pages where
- * top-level sections expand into categorised link lists.
+ * Horizontal navigation bar with hover and keyboard dropdown submenus for categorized top-level
+ * links.
  *
  * @tag arc-navigation-menu
  * @status stable

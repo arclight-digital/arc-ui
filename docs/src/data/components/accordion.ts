@@ -14,9 +14,9 @@ export const accordion: ComponentDef = {
 Answers are plain text. The item's \`textContent\` is rendered into a paragraph, so links, lists and other markup inside an item are lost. That suits FAQs and short notes. For a single block of rich content, use Collapsible.`,
 
   features: [
-    'Symmetric open and close height animation via CSS grid paired with a subtle fade and hairline divider',
+    'Symmetric open and close height animation via CSS grid with an opacity fade and 1px hairline divider',
     'Full WAI-ARIA keyboard navigation (`ArrowDown`, `ArrowUp`, `Home`, `End`) across headers and `arc-toggle` events',
-    'Supports per-item `open` and `disabled` flags on `<arc-accordion-item>` plus granular CSS parts (`item`, `trigger`, `chevron`, `body`)',
+    'Supports per-item `open` and `disabled` flags on `<arc-accordion-item>` and CSS parts (`item`, `trigger`, `chevron`, `body`)',
     'Items sit in one bordered, rounded container with a 1px glow hairline between them',
   ],
 
@@ -67,15 +67,14 @@ Answers are plain text. The item's \`textContent\` is rendered into a paragraph,
       code: `<arc-accordion>
   <arc-accordion-item question="What is ARC UI?">
     A framework-agnostic component library built with Lit web components,
-    with first-class wrappers for React, Vue, Svelte, Angular, Solid, and Preact.
+    with generated packages for React, Vue, Svelte, Angular, Solid, and Preact.
   </arc-accordion-item>
   <arc-accordion-item question="How do I theme components?">
-    Override the CSS custom-property tokens at any scope and every
-    component updates automatically.
+    Override the CSS custom-property tokens on :root for the whole page,
+    or on a wrapper element for one section.
   </arc-accordion-item>
   <arc-accordion-item question="Can I tree-shake unused components?">
-    Yes — import only the modules you need and your bundler will
-    eliminate everything else.
+    Yes. Each component has its own entry point, so bundlers drop unused components.
   </arc-accordion-item>
 </arc-accordion>`,
     },
@@ -89,15 +88,14 @@ export default function FAQ() {
     <Accordion>
       <AccordionItem question="What is ARC UI?">
         A framework-agnostic component library built with Lit web components,
-        with first-class wrappers for React, Vue, Svelte, Angular, Solid, and Preact.
+        with generated packages for React, Vue, Svelte, Angular, Solid, and Preact.
       </AccordionItem>
       <AccordionItem question="How do I theme components?">
-        Override the CSS custom-property tokens at any scope and every
-        component updates automatically.
+        Override the CSS custom-property tokens on :root for the whole page,
+        or on a wrapper element for one section.
       </AccordionItem>
       <AccordionItem question="Can I tree-shake unused components?">
-        Yes — import only the modules you need and your bundler will
-        eliminate everything else.
+        Yes. Each component has its own entry point, so bundlers drop unused components.
       </AccordionItem>
     </Accordion>
   );
@@ -114,14 +112,14 @@ import { Accordion, AccordionItem } from '@arclux/arc-ui-vue';
   <Accordion>
     <AccordionItem question="What is ARC UI?">
       A framework-agnostic component library built with Lit web components,
-      with first-class wrappers for React, Vue, Svelte, Angular, Solid, and Preact.
+      with generated packages for React, Vue, Svelte, Angular, Solid, and Preact.
     </AccordionItem>
     <AccordionItem question="How do I theme components?">
       Override the CSS custom-property tokens at any scope and every
-      component updates automatically.
+      component updates.
     </AccordionItem>
     <AccordionItem question="Can I tree-shake unused components?">
-      Yes — import only the modules you need and your bundler will
+      Yes: import only the modules you need and your bundler will
       eliminate everything else.
     </AccordionItem>
   </Accordion>
@@ -137,15 +135,14 @@ import { Accordion, AccordionItem } from '@arclux/arc-ui-vue';
 <Accordion>
   <AccordionItem question="What is ARC UI?">
     A framework-agnostic component library built with Lit web components,
-    with first-class wrappers for React, Vue, Svelte, Angular, Solid, and Preact.
+    with generated packages for React, Vue, Svelte, Angular, Solid, and Preact.
   </AccordionItem>
   <AccordionItem question="How do I theme components?">
-    Override the CSS custom-property tokens at any scope and every
-    component updates automatically.
+    Override the CSS custom-property tokens on :root for the whole page,
+    or on a wrapper element for one section.
   </AccordionItem>
   <AccordionItem question="Can I tree-shake unused components?">
-    Yes — import only the modules you need and your bundler will
-    eliminate everything else.
+    Yes. Each component has its own entry point, so bundlers drop unused components.
   </AccordionItem>
 </Accordion>`,
     },
@@ -161,15 +158,14 @@ import { Accordion, AccordionItem } from '@arclux/arc-ui-angular';
     <arc-accordion>
       <arc-accordion-item question="What is ARC UI?">
         A framework-agnostic component library built with Lit web components,
-        with first-class wrappers for React, Vue, Svelte, Angular, Solid, and Preact.
+        with generated packages for React, Vue, Svelte, Angular, Solid, and Preact.
       </arc-accordion-item>
       <arc-accordion-item question="How do I theme components?">
-        Override the CSS custom-property tokens at any scope and every
-        component updates automatically.
+        Override the CSS custom-property tokens on :root for the whole page,
+        or on a wrapper element for one section.
       </arc-accordion-item>
       <arc-accordion-item question="Can I tree-shake unused components?">
-        Yes — import only the modules you need and your bundler will
-        eliminate everything else.
+        Yes. Each component has its own entry point, so bundlers drop unused components.
       </arc-accordion-item>
     </arc-accordion>
   \`,
@@ -186,15 +182,14 @@ export default function FAQ() {
     <Accordion>
       <AccordionItem question="What is ARC UI?">
         A framework-agnostic component library built with Lit web components,
-        with first-class wrappers for React, Vue, Svelte, Angular, Solid, and Preact.
+        with generated packages for React, Vue, Svelte, Angular, Solid, and Preact.
       </AccordionItem>
       <AccordionItem question="How do I theme components?">
-        Override the CSS custom-property tokens at any scope and every
-        component updates automatically.
+        Override the CSS custom-property tokens on :root for the whole page,
+        or on a wrapper element for one section.
       </AccordionItem>
       <AccordionItem question="Can I tree-shake unused components?">
-        Yes — import only the modules you need and your bundler will
-        eliminate everything else.
+        Yes. Each component has its own entry point, so bundlers drop unused components.
       </AccordionItem>
     </Accordion>
   );
@@ -210,15 +205,14 @@ export default function FAQ() {
     <Accordion>
       <AccordionItem question="What is ARC UI?">
         A framework-agnostic component library built with Lit web components,
-        with first-class wrappers for React, Vue, Svelte, Angular, Solid, and Preact.
+        with generated packages for React, Vue, Svelte, Angular, Solid, and Preact.
       </AccordionItem>
       <AccordionItem question="How do I theme components?">
-        Override the CSS custom-property tokens at any scope and every
-        component updates automatically.
+        Override the CSS custom-property tokens on :root for the whole page,
+        or on a wrapper element for one section.
       </AccordionItem>
       <AccordionItem question="Can I tree-shake unused components?">
-        Yes — import only the modules you need and your bundler will
-        eliminate everything else.
+        Yes. Each component has its own entry point, so bundlers drop unused components.
       </AccordionItem>
     </Accordion>
   );
@@ -230,15 +224,14 @@ export default function FAQ() {
       code: `<arc-accordion>
   <arc-accordion-item question="What is ARC UI?">
     A framework-agnostic component library built with Lit web components,
-    with first-class wrappers for React, Vue, Svelte, Angular, Solid, and Preact.
+    with generated packages for React, Vue, Svelte, Angular, Solid, and Preact.
   </arc-accordion-item>
   <arc-accordion-item question="How do I theme components?">
-    Override the CSS custom-property tokens at any scope and every
-    component updates automatically.
+    Override the CSS custom-property tokens on :root for the whole page,
+    or on a wrapper element for one section.
   </arc-accordion-item>
   <arc-accordion-item question="Can I tree-shake unused components?">
-    Yes — import only the modules you need and your bundler will
-    eliminate everything else.
+    Yes. Each component has its own entry point, so bundlers drop unused components.
   </arc-accordion-item>
 </arc-accordion>`,
     },

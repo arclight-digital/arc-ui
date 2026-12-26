@@ -45,24 +45,24 @@ It's inline and inherits the parent's font size, weight and line height, so it w
     {
       label: 'Web Component',
       lang: 'html',
-      code: `<arc-gradient-text variant="accent">Accent Gradient</arc-gradient-text>
+      code: `<arc-gradient-text variant="accent">Accent gradient</arc-gradient-text>
 
 <!-- Display heading gradient -->
-<arc-gradient-text variant="display">Display Gradient</arc-gradient-text>
+<arc-gradient-text variant="display">Display gradient</arc-gradient-text>
 
 <!-- Sunset variant -->
-<arc-gradient-text variant="sunset">Sunset Gradient</arc-gradient-text>
+<arc-gradient-text variant="sunset">Sunset gradient</arc-gradient-text>
 
 <!-- Ocean variant -->
-<arc-gradient-text variant="ocean">Ocean Gradient</arc-gradient-text>
+<arc-gradient-text variant="ocean">Ocean gradient</arc-gradient-text>
 
 <!-- Custom gradient -->
 <arc-gradient-text variant="custom" gradient="linear-gradient(90deg, #e66465, #9198e5)">
-  Custom Gradient
+  Custom gradient
 </arc-gradient-text>
 
 <!-- Animated -->
-<arc-gradient-text variant="accent" animated>Animated Gradient</arc-gradient-text>`,
+<arc-gradient-text variant="accent" animated>Animated gradient</arc-gradient-text>`,
     },
     {
       label: 'React',
@@ -73,7 +73,7 @@ function HeroHeading() {
   return (
     <h1 style={{ fontSize: '48px', fontWeight: 700 }}>
       <GradientText variant="accent" animated>
-        Build Something Beautiful
+        ARC UI design tokens
       </GradientText>
     </h1>
   );
@@ -81,7 +81,7 @@ function HeroHeading() {
 
 // Custom gradient
 <GradientText variant="custom" gradient="linear-gradient(90deg, #e66465, #9198e5)">
-  Custom Colors
+  Custom colors
 </GradientText>`,
     },
     {
@@ -94,7 +94,7 @@ import GradientText from '@arclux/arc-ui-vue/GradientText';
 <template>
   <h1 style="font-size: 48px; font-weight: 700">
     <GradientText variant="accent" animated>
-      Build Something Beautiful
+      ARC UI design tokens
     </GradientText>
   </h1>
 </template>`,
@@ -108,7 +108,7 @@ import GradientText from '@arclux/arc-ui-vue/GradientText';
 
 <h1 style="font-size: 48px; font-weight: 700">
   <GradientText variant="accent" animated>
-    Build Something Beautiful
+    ARC UI design tokens
   </GradientText>
 </h1>`,
     },
@@ -123,7 +123,7 @@ import { GradientText } from '@arclux/arc-ui-angular/GradientText';
   template: \`
     <h1 style="font-size: 48px; font-weight: 700">
       <arc-gradient-text variant="accent" animated>
-        Build Something Beautiful
+        ARC UI design tokens
       </arc-gradient-text>
     </h1>
   \`,
@@ -139,7 +139,7 @@ export default function Example() {
   return (
     <h1 style={{ 'font-size': '48px', 'font-weight': 700 }}>
       <GradientText variant="accent" animated>
-        Build Something Beautiful
+        ARC UI design tokens
       </GradientText>
     </h1>
   );
@@ -154,7 +154,7 @@ export default function Example() {
   return (
     <h1 style={{ fontSize: '48px', fontWeight: 700 }}>
       <GradientText variant="accent" animated>
-        Build Something Beautiful
+        ARC UI design tokens
       </GradientText>
     </h1>
   );

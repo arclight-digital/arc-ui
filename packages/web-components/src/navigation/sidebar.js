@@ -6,9 +6,8 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
 import { sanitizeCssValue, sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
- * Collapsible navigation sidebar with grouped sections, heading labels, and active link
- * highlighting. Ideal for documentation sites, admin panels, and any layout that needs persistent
- * vertical navigation.
+ * Collapsible vertical navigation sidebar with grouped sections, heading labels, and active-link
+ * highlighting.
  *
  * @tag arc-sidebar
  * @status stable
@@ -20,7 +19,7 @@ import { sanitizeCssValue, sanitizeUrl } from '../shared/sanitize-markup.js';
  * @prop {string} active - The href of the currently active sidebar link. Used to highlight the matching link with accent styling.
  * @prop {boolean} collapsed - When true, collapses the sidebar away entirely: width 0 with its contents clipped, which is the right behaviour for a rail that slides out of the way but is not an icon-only mode. For a persistent icon rail (the VS Code activity-bar shape), use `arc-rail`, which is a different component with its own labels and tooltips.
  * @prop {string} width - Width of the sidebar. Accepts any CSS length value. Unset by default, which lets the rail fill whatever container it is placed in, including `arc-app-shell`, whose own rail is 280px wide and reads `--sidebar-width`. Set this only for a standalone sidebar; inside the shell the wrapper wins, and the token is the way to move both together.
- * @prop {boolean} glow - Enables an accent glow effect on the active sidebar link for enhanced visual emphasis.
+ * @prop {boolean} glow - Adds an accent glow to the active sidebar link.
  * @prop {string} label - Accessible name for the sidebar navigation landmark.
  * @fires {CustomEvent<{ href: string }>} arc-navigate - Fired when a sidebar link is clicked
  * @slot - `arc-sidebar-section` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.

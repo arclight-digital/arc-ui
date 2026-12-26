@@ -10,7 +10,7 @@ import { DeclaredPropsMixin } from '../shared/props.js';
  * Warn about an unknown icon name. Rendering an empty box in silence is how
  * arc-transfer-list shipped four blank buttons (names that exist in Lucide but
  * not in Phosphor, then the default). A missing glyph is never intentional, so
- * it is worth one line in the console.
+ * log a single warning in the console.
  *
  * Once per name, not per element: a table with fifty rows of the same broken
  * icon should not produce fifty lines.

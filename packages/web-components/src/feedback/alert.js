@@ -6,8 +6,8 @@ import { getStatusIcon } from '../status-utils.js';
 import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
 
 /**
- * Contextual alert banner with five semantic variants and optional dismiss button for delivering
- * timely, prominent feedback to users.
+ * Contextual alert banner with five semantic variants, configurable ARIA live behavior, and an
+ * optional dismiss button.
  *
  * @tag arc-alert
  * @status stable
@@ -39,8 +39,8 @@ export class ArcAlert extends DeclaredPropsMixin(LitElement) {
    * would have upgraded every informational callout on every page into an
    * announcement, landing the regression on the single most common variant.
    *
-   * **So `info` is `note` now, and that is a behaviour change for existing
-   * `arc-alert` users too**, not only for callout's. The reasoning: `info` is
+   * As a result, `info` now maps to `role="note"` for existing `arc-alert`
+   * users as well as former `arc-callout` users. The reasoning: `info` is
    * the variant most likely to be static page furniture, and an alert that
    * genuinely needs announcing has two ways to say so: pick a severity that
    * carries one, or set `live`.

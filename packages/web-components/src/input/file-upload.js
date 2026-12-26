@@ -13,7 +13,7 @@ import { DeclaredPropsMixin, flag, list, num } from '../shared/props.js';
  * @prop {string} accept - Comma-separated list of accepted file types (MIME types, `type/*` wildcards, or `.ext` extensions), enforced on both browse and drag-and-drop. Examples: "image/*", ".pdf,.docx", "audio/mp3".
  * @prop {boolean} multiple - When true, allows selecting multiple files. Each drop or browse interaction appends to the existing file list rather than replacing it.
  * @prop {number} maxSize - Maximum file size in bytes. Files exceeding this limit are rejected with an inline error message. Set to 0 for no limit.
- * @prop {boolean} disabled - Disables the dropzone, preventing drag-and-drop and click interactions. Reduces opacity to 0.4.
+ * @prop {boolean} disabled - Disables drag-and-drop and click selection and reduces opacity to 0.5.
  * @fires {CustomEvent<{ value: File[] }>} arc-change - Fired when files are added or dropped
  * @fires {CustomEvent<{ value: File, index: number }>} arc-remove - Fired when a file is removed from the list
  * @slot none

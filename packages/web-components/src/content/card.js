@@ -7,12 +7,12 @@ import { DeclaredPropsMixin, flag, oneOf } from '../shared/props.js';
 import { sanitizeUrl } from '../shared/sanitize-markup.js';
 
 /**
- * Content container with subtle border styling and hover effects. Links the entire card surface
- * when an href is provided, making the whole card one clickable area with an animated gradient border.
+ * Content container with bordered surface styling and hover effects. Setting `href` turns the
+ * entire card into a clickable link with an animated gradient border.
  *
  * @tag arc-card
  * @status stable
- * @prop {string} href - When set, renders the card as an anchor element, making the entire card surface a clickable link. On hover, the border transitions to a blue-to-violet gradient and the inner surface gains a lift shadow.
+ * @prop {string} href - Renders the card as an anchor element so the entire surface is clickable. On hover, the border transitions to a blue-to-violet gradient and the inner surface gains a lift shadow.
  * @prop {'none' | 'sm' | 'md' | 'lg'} padding - Controls internal spacing. Options: 'none', 'sm', 'md', 'lg'.
  * @prop {boolean} interactive - Enables hover effects for clickable cards that trigger JS instead of navigating via href.
  * @slot - Default content. Wrapping the content in a single `<a>` adopts it as the card's link. This is the recommended form for cards that must work before hydration or without JavaScript. The anchor fills the padded surface; the `footer` slot stays outside it so footer actions remain separately clickable.

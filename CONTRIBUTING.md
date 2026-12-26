@@ -73,15 +73,15 @@ regenerated output together with your source change.
 ```bash
 pnpm check         # 44 static and contract checks (scripts/checks/)
 pnpm test          # web-test-runner + Chromium (packages/web-components/test/)
-pnpm test:ssr-fuzz # 214 SSR fuzz and entry tests (test/ssr-*.test.js)
-pnpm test:node     # 25 Node runtime and security tests (test/*.test.js)
+pnpm test:ssr-fuzz # 215 SSR fuzz and entry tests (test/ssr-*.test.js)
+pnpm test:node     # 28 Node runtime and security tests (test/*.test.js)
 pnpm typecheck     # TypeScript declaration checks across web-components and icons
 pnpm lint          # ESLint over hand-written source
 pnpm format:check  # Prettier formatting check
 pnpm audit:a11y    # axe-core audit of the built docs site (needs pnpm build:docs first)
 ```
 
-All three run in CI. Tests favor cross-cutting invariants (font roles, enum
+These checks run in CI. Tests favor cross-cutting invariants (font roles, enum
 fallbacks, event conventions) over per-component snapshots. If you fix a
 shipped bug, add a test that pins the invariant that broke.
 
@@ -99,7 +99,7 @@ shipped bug, add a test that pins the invariant that broke.
 - **Tokens**: edit `shared/tokens.js` only; use `var(--token)`, never hardcode
   colors, spacing, or font families (font faces are role slots, see the
   typography docs)
-- **JSDoc**: component JSDoc generates the docs API tables, the type
+- **JSDoc**: class and member docblocks generate the docs API tables, the type
   declarations, and the editor data.
 - **Announce every change to a shared prop.** If a component assigns to one of
   its own public props outside the constructor, every path that does it fires

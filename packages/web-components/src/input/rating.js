@@ -18,9 +18,9 @@ const STAR_PATH =
  *
  * @tag arc-rating
  * @status stable
- * @prop {number} value - Current rating value, 0 to `max`. **0 means unrated**; it is a legal state of the control, not a rating of zero: it submits nothing, announces as "No rating", and is what Home and a left-arrow at the first star return to. Clicking the star that is already selected also clears back to it. Reflected as an attribute and updated on user interaction.
+ * @prop {number} value - Current rating value, 0 to `max`. A value of `0` means unrated (not a zero-star rating): it submits nothing, announces as "No rating", and is what Home and a left-arrow at the first star return to. Clicking the star that is already selected also clears back to it. Reflected as an attribute and updated on user interaction.
  * @prop {number} max - Maximum number of stars to render. Determines the upper bound of the rating scale.
- * @prop {boolean} disabled - Disables interaction, reducing opacity to 40% and blocking pointer events.
+ * @prop {boolean} disabled - Disables interaction, blocks pointer events, and reduces opacity to 50%.
  * @prop {boolean} readonly - Prevents interaction while maintaining full visual appearance. Useful for displaying existing ratings.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the star glyphs.
  * @prop {string} label - Accessible name for the control. Several ratings on one page are indistinguishable without it. Defaults to "Rating".

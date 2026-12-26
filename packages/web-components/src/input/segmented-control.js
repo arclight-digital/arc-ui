@@ -14,7 +14,7 @@ import { DeclaredPropsMixin } from '../shared/props.js';
  * @child arc-option
  * @prop {string} value - The value of the currently selected option. Reflected as an attribute and auto-set to the first selectable option if empty.
  * @prop {string} name - The form field name submitted with the selected value. Required for native form integration: without it, the selection will not appear in FormData.
- * @prop {boolean} disabled - Disables the entire control, reducing opacity to 40% and blocking pointer events.
+ * @prop {boolean} disabled - Disables the control, blocks pointer events, and reduces opacity to 50%.
  * @fires {CustomEvent<{ value: string }>} arc-change - Fired when the selected segment changes
  * @slot - `arc-option` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.
  * @csspart base - The root element.

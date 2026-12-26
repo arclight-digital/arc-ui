@@ -4,25 +4,23 @@
  *
  * ARC components own everything inside their shadow boundary and nothing
  * outside it, so every consumer ends up hand-writing the same flex, gap and
- * padding CSS around them — against 381 custom properties that base.css already
- * publishes with no ergonomic way to use them. This is that surface.
+ * padding CSS around them, against 381 custom properties that base.css already
+ * publishes without utility classes. This is that surface.
  *
- * **What makes it not a worse Tailwind.** These classes are generated from
- * `tokens.js`, so `.arc-p-md` and an `arc-card`'s internal padding resolve to
- * the same value, and a consumer who overrides `--space-md` moves both at once.
- * A general-purpose utility framework cannot do that; it does not know the
- * components exist. Every declaration therefore reads a `var()` rather than the
- * literal — inlining the value would sever exactly the link that justifies this
- * file.
+ * Generated from `tokens.js`, so `.arc-p-md` and an `arc-card`'s internal
+ * padding resolve to the same value, and a consumer who overrides `--space-md`
+ * moves both at once. A general-purpose utility framework cannot do that; it
+ * does not know the components exist. Every declaration therefore reads a
+ * `var()` rather than the literal; inlining the value would sever the link
+ * that justifies this file.
  *
- * **Light DOM only.** A class cannot cross a shadow boundary, so these style
+ * Light DOM only: a class cannot cross a shadow boundary, so these style
  * the layout *around* components, never anything inside one. That is a real
  * limit and better said plainly than discovered.
  *
- * **Prefixed, and it has to be.** Consumers run Tailwind or Bootstrap;
- * unprefixed `.flex` and `.gap-2` would collide catastrophically. It costs the
- * terseness that makes utilities pleasant, and there is no way around it for a
- * library.
+ * Prefixed (`.arc-*`) because consumers run Tailwind or Bootstrap, where
+ * unprefixed `.flex` and `.gap-2` would collide. It costs the terseness that
+ * makes utilities pleasant, and there is no way around it for a library.
  *
  * Opt-in: `@arclux/arc-ui/utilities.css` is a separate import, so nobody who
  * only wants the tokens pays for it.
@@ -62,7 +60,7 @@ const ACCENT_COLORS = ['accent-primary', 'accent-secondary', 'success', 'error',
 /**
  * The token behind an accent/status class. The class name is the bare key
  * (.arc-text-success), but base.css publishes the status colors under the
- * --color-* prefix — var(--success) does not exist and resolves to nothing.
+ * --color-* prefix: var(--success) does not exist and resolves to nothing.
  * The accents really are bare (--accent-primary), so only the statuses map.
  */
 const STATUS_KEYS = new Set(['success', 'error', 'warning', 'info']);
@@ -101,7 +99,7 @@ const SCALE_STEP = /^(?:xs|sm|md|lg|xl|\d+x[sl])$/;
  * Keep the two vocabularies sharing `--text-*` from ever converging.
  *
  * `--text-md` is a size and `--text-primary` is a color, so `.arc-text-*` is
- * deliberately both — the class name is the token name, which is the point.
+ * deliberately both: the class name is the token name, which is the point.
  * That only works because the key sets are disjoint *by shape*: sizes are scale
  * steps, colors are semantic words.
  *

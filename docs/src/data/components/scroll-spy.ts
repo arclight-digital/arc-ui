@@ -28,7 +28,7 @@ The current link gets \`aria-current="location"\` and the accent background, and
     ],
     dont: [
       "Don't use it for site navigation. It only tracks sections on the current page",
-      "Don't forget to import `arc-spy-link`. ScrollSpy reads its links from it",
+      "Don't omit the `arc-spy-link` import. ScrollSpy reads its links from those children",
       "Don't give it more than 10 to 12 links. A longer list is hard to scan",
     ],
   },

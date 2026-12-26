@@ -1,7 +1,7 @@
 /**
  * Components that were removed, and what to use instead.
  *
- * Every cut keeps its URL. `/docs/components/dock` still resolves — it renders
+ * Every cut keeps its URL. `/docs/components/dock` still resolves: it renders
  * a tombstone rather than 404ing, because the link is already in someone's
  * bookmarks, someone's ticket, and the search index of every crawler that has
  * been here. A 404 tells a reader their memory is wrong; a tombstone tells them
@@ -10,24 +10,24 @@
  * This is V4-PLAN ground rule 1, which is deliberately stricter for cuts than
  * for internal replacements: an internal replacement waits until its successor
  * is green in CI, but a *component* cut ships its tombstone at cut time, naming
- * the alternative — and naming it as forthcoming when the alternative is a
- * planned arc component that does not exist yet. `arc-tour` (V4-PLAN 4.8) is
+ * the alternative (and naming it as forthcoming when the alternative is a
+ * planned arc component that does not exist yet). `arc-tour` (V4-PLAN 4.8) is
  * that case for two of the five below, and these entries get updated when it
  * lands rather than left pointing at a promise.
  *
  * Kept separate from `data/components/` on purpose: a removed component has no
  * API surface, no preview and no examples, so a `ComponentDef` for one would be
  * nine tenths empty fields, and every consumer of `components` would need to
- * learn to skip it. The manifest would not have it either — `getApi()` throws on
+ * learn to skip it. The manifest would not have it either: `getApi()` throws on
  * an unknown tag, which is the guard that keeps the docs honest and is not worth
  * weakening for five pages.
  *
  * Since the pre-release housecleaning, the merge sources are here too: v4.0.0
  * removes them outright rather than deprecating them for a major, because v4
  * has never shipped and a deprecation period would be a promise to consumers
- * who cannot exist yet. Their entries differ from the cuts in tone — the cut
- * entries record defects, the merge entries record a survivor that can do the
- * job — and both name the exact translation, because that is the only thing
+ * who cannot exist yet. Their entries differ from the cuts in tone (the cut
+ * entries record defects, while the merge entries record a survivor that can do
+ * the job), and both name the exact translation, because that is the only thing
  * the reader wanted.
  */
 

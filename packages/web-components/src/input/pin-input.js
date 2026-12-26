@@ -15,7 +15,7 @@ import { DeclaredPropsMixin, flag, oneOf, int } from '../shared/props.js';
  * @prop {boolean} mask - When true, obscures entered characters with dots for sensitive codes.
  * @prop {number} separator - Inserts a visual dash separator every N boxes. Set to 0 to disable separators.
  * @prop {string} label - Label text displayed above the input boxes in uppercase accent font.
- * @prop {boolean} disabled - Disables all boxes, reducing opacity to 40% and blocking input.
+ * @prop {boolean} disabled - Disables all boxes, blocks input, and reduces opacity to 50%.
  * @prop {boolean} readonly - Prevents entering, deleting, or pasting characters while the boxes stay focusable and the value still submits.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the digit boxes.
  * @fires {CustomEvent<{ value: string }>} arc-input - Fired on every character entry or deletion. `event.detail.value` contains the current partial value.

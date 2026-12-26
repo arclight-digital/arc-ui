@@ -16,7 +16,7 @@ import { sanitizeCssLength, sanitizeCssValue, sanitizeUrl } from '../shared/sani
  * @prop {string} homeHref - Destination of the brand link. Defaults to `/`; set it when the app is mounted under a sub-path, or to an empty string to render the brand as plain text with no link at all.
  * @prop {boolean} scrolled - Reflects whether the page has scrolled past the bar's threshold. Set by the component, not by you. Read it to style a scrolled state from outside, via `arc-top-bar[scrolled]`.
  * @prop {boolean} immersive - Renders the bar with no background, blur or border until the page is scrolled, so a hero shows through it. Requires `fixed`. Suits marketing pages whose first screen is one composed image; leave it off in an application layout, where the bar should be a fixed edge among the other panels rather than something that appears and disappears.
- * @prop {boolean} fixed - When true, the bar uses position: fixed so it stays at the top of the viewport while content scrolls underneath. Automatically applied when TopBar is placed inside an AppShell. Be sure to add matching top padding to the content below to prevent overlap.
+ * @prop {boolean} fixed - When true, the bar uses position: fixed so it stays at the top of the viewport while content scrolls underneath. Applied by `arc-app-shell` when slotted into `topbar`. Be sure to add matching top padding to the content below to prevent overlap.
  * @prop {boolean} menuOpen - Reflects whether the mobile hamburger menu is open. Toggling this value updates the aria-expanded attribute on the menu button. Typically managed by AppShell in response to the arc-sidebar-toggle event rather than set directly.
  * @prop {'left' | 'center' | 'right'} navAlign - Controls the alignment of content in the center slot. Pulls nav toward the brand or actions without reordering DOM.
  * @prop {string | boolean | null} contained - Sets a max-width containment on the top bar content area. Accepts any CSS length, named size, or bare boolean shorthand (`md`).
@@ -88,7 +88,7 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
         height: var(--nav-height);
         /* Inheritable --_topbar-bg / --_topbar-blur are set by .theme-fixed-*
            in base.css so BOTH wrapper placement (<div class="theme-fixed-dark">
-           <arc-top-bar>) AND direct host placement drop translucency cleanly. */
+           <arc-top-bar>) AND direct host placement drop translucency. */
         background: var(--_topbar-bg, color-mix(in srgb, var(--surface-base) 85%, transparent));
         backdrop-filter: var(--_topbar-blur, blur(12px) saturate(130%));
         -webkit-backdrop-filter: var(--_topbar-blur, blur(12px) saturate(130%));
@@ -234,7 +234,7 @@ export class ArcTopBar extends DeclaredPropsMixin(LitElement) {
          both equalised sides split the remaining space, so a center wider than
          a third of the bar stays centered at W/2 without capping at 33% and
          overflowing into .topbar__actions. min-width: 0 (above) lets it shrink
-         cleanly when the row gets tighter than brand + center + actions.
+         without overflowing when the row gets tighter than brand + center + actions.
          --nav-justify carries the alignment down into arc-navigation-menu. */
       :host(:not([nav-align="left"]):not([nav-align="right"])) .topbar__center,
       :host([nav-align="center"]) .topbar__center {

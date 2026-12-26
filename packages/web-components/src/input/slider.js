@@ -16,7 +16,7 @@ let sliderIdCounter = 0;
  * @prop {number} max - Maximum allowed value at the right edge of the track.
  * @prop {number} step - Increment granularity. The value snaps to multiples of this number.
  * @prop {string} label - Label text displayed above the slider with the current value shown on the right.
- * @prop {boolean} disabled - Disables interaction, reducing opacity to 40% and blocking pointer events.
+ * @prop {boolean} disabled - Disables interaction, blocks pointer events, and reduces opacity to 50%.
  * @prop {boolean} readonly - Prevents dragging and arrow-key changes while the thumb stays focusable and the value still submits.
  * @prop {'sm' | 'md' | 'lg'} size - Control size. `md` is the default; `sm` and `lg` scale the track and thumb.
  * @fires {CustomEvent<{ value: number }>} arc-input - Fired continuously as the user drags the thumb. Use for real-time preview updates like adjusting opacity, volume, or a CSS property live.

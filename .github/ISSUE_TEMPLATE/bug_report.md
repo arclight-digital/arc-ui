@@ -7,13 +7,13 @@ labels: bug
 
 ## Component
 
-<!-- Which component is affected? e.g., arc-button, arc-modal -->
+<!-- Which component is affected? e.g., arc-button, arc-dialog -->
 
 ## Description
 
 <!-- What happened? What did you expect to happen? -->
 
-## Steps to Reproduce
+## Steps to reproduce
 
 1.
 2.

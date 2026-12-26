@@ -44,8 +44,8 @@ The \`icon\` slot takes an SVG or other markup, and the \`icon\` property takes 
       label: 'Web Component',
       lang: 'html',
       code: `<arc-value-card
-  heading="Quality First"
-  description="Every component built with accessibility in mind."
+  heading="Ship small"
+  description="Release in pieces a reviewer can read in one sitting."
 ></arc-value-card>`,
     },
     {
@@ -56,8 +56,8 @@ The \`icon\` slot takes an SVG or other markup, and the \`icon\` property takes 
 export default function Example() {
   return (
     <ValueCard
-      heading="Quality First"
-      description="Every component built with accessibility in mind."
+      heading="Ship small"
+      description="Release in pieces a reviewer can read in one sitting."
     />
   );
 }`,
@@ -72,8 +72,8 @@ import { ValueCard } from '@arclux/arc-ui-vue';
 
 <template>
   <ValueCard
-    heading="Quality First"
-    description="Every component built with accessibility in mind." />
+    heading="Ship small"
+    description="Release in pieces a reviewer can read in one sitting." />
 </template>`,
     },
     {
@@ -84,8 +84,8 @@ import { ValueCard } from '@arclux/arc-ui-vue';
 </script>
 
 <ValueCard
-  heading="Quality First"
-  description="Every component built with accessibility in mind." />`,
+  heading="Ship small"
+  description="Release in pieces a reviewer can read in one sitting." />`,
     },
     {
       label: 'Angular',
@@ -97,8 +97,8 @@ import { ValueCard } from '@arclux/arc-ui-angular';
   imports: [ValueCard],
   template: \`
     <arc-value-card
-      heading="Quality First"
-      description="Every component built with accessibility in mind."
+      heading="Ship small"
+      description="Release in pieces a reviewer can read in one sitting."
     ></arc-value-card>
   \`,
 })
@@ -112,8 +112,8 @@ export class MyComponent {}`,
 export default function Example() {
   return (
     <ValueCard
-      heading="Quality First"
-      description="Every component built with accessibility in mind." />
+      heading="Ship small"
+      description="Release in pieces a reviewer can read in one sitting." />
   );
 }`,
     },
@@ -125,8 +125,8 @@ export default function Example() {
 export default function Example() {
   return (
     <ValueCard
-      heading="Quality First"
-      description="Every component built with accessibility in mind." />
+      heading="Ship small"
+      description="Release in pieces a reviewer can read in one sitting." />
   );
 }`,
     },

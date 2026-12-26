@@ -87,7 +87,7 @@ Pins server-render at their coordinates because positioning is plain CSS from at
     Jump between reports, alerts, and settings from one rail.
   </arc-hotspot>
   <arc-hotspot x="60" y="45" label="Live charts">
-    Metrics stream in real time — no refresh required.
+    Each chart covers the last 30 days. Hover a line to see daily values.
   </arc-hotspot>
   <arc-hotspot x="85" y="78" label="Exports">
     Any panel exports to CSV, PNG, or a shared link.
@@ -108,7 +108,7 @@ export default function FeatureTour() {
         Jump between reports, alerts, and settings from one rail.
       </Hotspot>
       <Hotspot x={60} y={45} label="Live charts">
-        Metrics stream in real time — no refresh required.
+        Each chart covers the last 30 days. Hover a line to see daily values.
       </Hotspot>
       <Hotspot x={85} y={78} label="Exports">
         Any panel exports to CSV, PNG, or a shared link.
@@ -132,7 +132,7 @@ import Hotspot from '@arclux/arc-ui-vue/Hotspot';
       Jump between reports, alerts, and settings from one rail.
     </Hotspot>
     <Hotspot :x="60" :y="45" label="Live charts">
-      Metrics stream in real time — no refresh required.
+      Each chart covers the last 30 days. Hover a line to see daily values.
     </Hotspot>
     <Hotspot :x="85" :y="78" label="Exports">
       Any panel exports to CSV, PNG, or a shared link.
@@ -154,7 +154,7 @@ import Hotspot from '@arclux/arc-ui-vue/Hotspot';
     Jump between reports, alerts, and settings from one rail.
   </Hotspot>
   <Hotspot x={60} y={45} label="Live charts">
-    Metrics stream in real time — no refresh required.
+    Each chart covers the last 30 days. Hover a line to see daily values.
   </Hotspot>
   <Hotspot x={85} y={78} label="Exports">
     Any panel exports to CSV, PNG, or a shared link.
@@ -177,7 +177,7 @@ import { Hotspot } from '@arclux/arc-ui-angular/Hotspot';
         Jump between reports, alerts, and settings from one rail.
       </arc-hotspot>
       <arc-hotspot x="60" y="45" label="Live charts">
-        Metrics stream in real time — no refresh required.
+        Each chart covers the last 30 days. Hover a line to see daily values.
       </arc-hotspot>
       <arc-hotspot x="85" y="78" label="Exports">
         Any panel exports to CSV, PNG, or a shared link.
@@ -201,7 +201,7 @@ export default function FeatureTour() {
         Jump between reports, alerts, and settings from one rail.
       </Hotspot>
       <Hotspot x={60} y={45} label="Live charts">
-        Metrics stream in real time — no refresh required.
+        Each chart covers the last 30 days. Hover a line to see daily values.
       </Hotspot>
       <Hotspot x={85} y={78} label="Exports">
         Any panel exports to CSV, PNG, or a shared link.
@@ -224,7 +224,7 @@ export default function FeatureTour() {
         Jump between reports, alerts, and settings from one rail.
       </Hotspot>
       <Hotspot x={60} y={45} label="Live charts">
-        Metrics stream in real time — no refresh required.
+        Each chart covers the last 30 days. Hover a line to see daily values.
       </Hotspot>
       <Hotspot x={85} y={78} label="Exports">
         Any panel exports to CSV, PNG, or a shared link.

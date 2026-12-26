@@ -70,7 +70,7 @@
         },
         {
           "name": "arc-accordion",
-          "description": "Expandable content sections with symmetric height and fade animations. Ideal for FAQs, settings\npanels, and any UI that benefits from progressive disclosure.\n\n---\n\n\n### **Events:**\n - **arc-toggle** - Fired when the user expands or collapses an item.\n\n### **Slots:**\n - _default_ - `arc-accordion-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **accordion**\n- **item**\n- **trigger**\n- **chevron**\n- **body**",
+          "description": "Expandable content sections with symmetric height and fade animations for FAQs and collapsible\nsettings.\n\n---\n\n\n### **Events:**\n - **arc-toggle** - Fired when the user expands or collapses an item.\n\n### **Slots:**\n - _default_ - `arc-accordion-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **accordion**\n- **item**\n- **trigger**\n- **chevron**\n- **body**",
           "doc-url": "",
           "attributes": [
             {
@@ -114,12 +114,12 @@
         },
         {
           "name": "arc-aspect-ratio",
-          "description": "Container that enforces a consistent width-to-height ratio on its content, ideal for images,\nvideos, and embedded media.\n\n---\n\n\n### **Methods:**\n - **parseRatio(value: _string_): _string | null_** - `W/H` if the string is a usable ratio, else null.\n\nA zero on either side is rejected: `0/5` would reach the CSS as\n`aspect-ratio: 0 / 5` and collapse the box.\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **container**\n- **inner**",
+          "description": "Container that enforces a fixed width-to-height ratio on slotted media or layout content.\n\n---\n\n\n### **Methods:**\n - **parseRatio(value: _string_): _string | null_** - `W/H` if the string is a usable ratio, else null.\n\nA zero on either side is rejected: `0/5` would reach the CSS as\n`aspect-ratio: 0 / 5` and collapse the box.\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **container**\n- **inner**",
           "doc-url": "",
           "attributes": [
             {
               "name": "ratio",
-              "description": "Aspect ratio as a `W/H` string. Supports integers and decimals. An unparseable value, or one with a zero on either side, is normalised **on the property** to `16/9`, so reading `ratio` back always gives the ratio the component is actually using.",
+              "description": "Aspect ratio as a `W/H` string. Supports integers and decimals. An unparseable value, or one with a zero on either side, is normalized on the property itself to `16/9`, so reading `ratio` back matches the rendered ratio.",
               "value": {
                 "type": "string",
                 "default": "'16/9'"
@@ -137,7 +137,7 @@
             "properties": [
               {
                 "name": "ratio",
-                "description": "Aspect ratio as a `W/H` string. Supports integers and decimals. An unparseable value, or one with a zero on either side, is normalised **on the property** to `16/9`, so reading `ratio` back always gives the ratio the component is actually using.",
+                "description": "Aspect ratio as a `W/H` string. Supports integers and decimals. An unparseable value, or one with a zero on either side, is normalized on the property itself to `16/9`, so reading `ratio` back matches the rendered ratio.",
                 "type": "string"
               }
             ],
@@ -283,12 +283,12 @@
         },
         {
           "name": "arc-card",
-          "description": "Content container with subtle border styling and hover effects. Links the entire card surface\nwhen an href is provided, making the whole card one clickable area with an animated gradient border.\n\n---\n\n\n### **Slots:**\n - _default_ - Default content. Wrapping the content in a single `<a>` adopts it as the card's link. This is the recommended form for cards that must work before hydration or without JavaScript. The anchor fills the padded surface; the `footer` slot stays outside it so footer actions remain separately clickable.\n- **footer**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **body**\n- **footer**\n- **card**\n- **inner**",
+          "description": "Content container with bordered surface styling and hover effects. Setting `href` turns the\nentire card into a clickable link with an animated gradient border.\n\n---\n\n\n### **Slots:**\n - _default_ - Default content. Wrapping the content in a single `<a>` adopts it as the card's link. This is the recommended form for cards that must work before hydration or without JavaScript. The anchor fills the padded surface; the `footer` slot stays outside it so footer actions remain separately clickable.\n- **footer**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **body**\n- **footer**\n- **card**\n- **inner**",
           "doc-url": "",
           "attributes": [
             {
               "name": "href",
-              "description": "When set, renders the card as an anchor element, making the entire card surface a clickable link. On hover, the border transitions to a blue-to-violet gradient and the inner surface gains a lift shadow.",
+              "description": "Renders the card as an anchor element so the entire surface is clickable. On hover, the border transitions to a blue-to-violet gradient and the inner surface gains a lift shadow.",
               "value": {
                 "type": "string",
                 "default": "''"
@@ -325,7 +325,7 @@
             "properties": [
               {
                 "name": "href",
-                "description": "When set, renders the card as an anchor element, making the entire card surface a clickable link. On hover, the border transitions to a blue-to-violet gradient and the inner surface gains a lift shadow.",
+                "description": "Renders the card as an anchor element so the entire surface is clickable. On hover, the border transitions to a blue-to-violet gradient and the inner surface gains a lift shadow.",
                 "type": "string"
               },
               {
@@ -614,7 +614,7 @@
         },
         {
           "name": "arc-cta-banner",
-          "description": "Full-width call-to-action banner with gradient background, eyebrow text, headline, body copy,\nand action buttons. Ideal for landing page CTAs, marketing sections, and page closers.\n\n---\n\n\n### **Slots:**\n - **eyebrow**\n- **headline**\n- _default_ - Default content.\n- **actions**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **container**\n- **background**\n- **inner**\n- **eyebrow**\n- **headline**\n- **body**\n- **actions**",
+          "description": "Full-width call-to-action banner with radial gradient background, eyebrow, headline, body copy,\nand action slots.\n\n---\n\n\n### **Slots:**\n - **eyebrow**\n- **headline**\n- _default_ - Default content.\n- **actions**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **container**\n- **background**\n- **inner**\n- **eyebrow**\n- **headline**\n- **body**\n- **actions**",
           "doc-url": "",
           "attributes": [
             {
@@ -681,7 +681,7 @@
         },
         {
           "name": "arc-divider",
-          "description": "Horizontal rule with multiple visual styles from subtle to glowing.\n\n---\n\n\n### **CSS Parts:**\n - **base** - The root element.\n- **divider**\n- **line**\n- **label**",
+          "description": "Horizontal or vertical rule with illuminated gradient and plain line variants.\n\n---\n\n\n### **CSS Parts:**\n - **base** - The root element.\n- **divider**\n- **line**\n- **label**",
           "doc-url": "",
           "attributes": [
             {
@@ -1337,7 +1337,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables the component, disconnects the observer, and reduces opacity to 40%.",
+              "description": "Disables the component, disconnects the observer, and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -1376,7 +1376,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables the component, disconnects the observer, and reduces opacity to 40%.",
+                "description": "Disables the component, disconnects the observer, and reduces opacity to 50%.",
                 "type": "boolean"
               }
             ],
@@ -1507,7 +1507,7 @@
         },
         {
           "name": "arc-marquee",
-          "description": "Continuously scrolling content strip with configurable speed, direction, gap, and pause-on-hover\nbehavior for logos, testimonials, and announcements.\n\n---\n\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **track**\n- **group**\n- **group-duplicate**",
+          "description": "Continuously scrolling content strip with configurable speed, direction, gap, and pause-on-hover.\n\n---\n\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **track**\n- **group**\n- **group-duplicate**",
           "doc-url": "",
           "attributes": [
             {
@@ -1585,7 +1585,7 @@
         },
         {
           "name": "arc-qr-code",
-          "description": "Client-side QR code renderer that encodes any string into a crisp inline SVG. Themes\nautomatically via currentColor, with an optional contrast card for guaranteed scanability on\ndark backgrounds.\n\n---\n\n\n### **CSS Parts:**\n - **base** - The root element. Which element that is depends on `contrast`: the card wrapper when it is set, the svg otherwise, which is the case `base` exists for.\n- **svg**\n- **card**",
+          "description": "Client-side QR code renderer that encodes a string into an inline SVG. Inherits `currentColor`,\nwith an optional light contrast card for reliable scanning on dark surfaces.\n\n---\n\n\n### **CSS Parts:**\n - **base** - The root element. Which element that is depends on `contrast`: the card wrapper when it is set, the svg otherwise, which is the case `base` exists for.\n- **svg**\n- **card**",
           "doc-url": "",
           "attributes": [
             {
@@ -1630,7 +1630,7 @@
             },
             {
               "name": "contrast",
-              "description": "Renders the code on a white rounded card with forced dark modules, guaranteeing dark-on-light scanability in both themes. Overrides --qr-fg/--qr-bg. Recommended for scan-critical codes.",
+              "description": "Renders the code on a white rounded card with dark modules for dark-on-light contrast in both themes. Overrides --qr-fg/--qr-bg. Recommended for scan-critical codes.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -1668,7 +1668,7 @@
               },
               {
                 "name": "contrast",
-                "description": "Renders the code on a white rounded card with forced dark modules, guaranteeing dark-on-light scanability in both themes. Overrides --qr-fg/--qr-bg. Recommended for scan-critical codes.",
+                "description": "Renders the code on a white rounded card with dark modules for dark-on-light contrast in both themes. Overrides --qr-fg/--qr-bg. Recommended for scan-critical codes.",
                 "type": "boolean"
               }
             ],
@@ -2004,7 +2004,7 @@
         },
         {
           "name": "arc-video",
-          "description": "House-styled video player. Before the first play it shows the poster with a large glowing\nplay button; once playback starts, a minimal custom control bar rides the native video:\nplay/pause, a mono time readout, a scrub bar that seeks directly, a mute toggle, and a\nfullscreen button. During playback the bar dims after two seconds of idle rather than\nleaving. It stays visible and clickable, and returns to full strength when the pointer is\nanywhere over the player or a control takes focus. Standard player\nkeys work on the focused player: Space or K toggles playback, the arrow keys seek five\nseconds, M toggles mute, F toggles fullscreen.\n\nTakes a single `src`. There is no source-element fallback chain for multiple formats.\nServe one broadly supported encoding (H.264/MP4 plays everywhere), or reach for the native\nvideo element directly when you need format negotiation or adaptive streaming.\n\n---\n\n\n### **Events:**\n - **arc-play** - Fired when playback starts or resumes. `detail.value` is the current time in seconds.\n- **arc-pause** - Fired when playback pauses. `detail.value` is the current time in seconds.\n- **arc-ended** - Fired when playback reaches the end. `detail.value` is the final time in seconds.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **wrapper** - The player frame.\n- **video** - The native video element.\n- **overlay** - The pre-play overlay covering the poster.\n- **play-button** - The large centered play button inside the overlay.\n- **controls** - The control bar.\n- **play-toggle** - The play/pause button in the control bar.\n- **time** - The current/total time readout.\n- **scrubber** - The seek range input.\n- **mute-button** - The mute toggle button.\n- **fullscreen-button** - The fullscreen button.",
+          "description": "House-styled video player. Before the first play it shows the poster with a large glowing\nplay button; once playback starts, a minimal custom control bar rides the native video:\nplay/pause, a mono time readout, a scrub bar that seeks directly, a mute toggle, and a\nfullscreen button. During playback the bar dims after two seconds of idle rather than\nleaving. It stays visible and clickable, and returns to full strength when the pointer is\nanywhere over the player or a control takes focus. Standard player\nkeys work on the focused player: Space or K toggles playback, the arrow keys seek five\nseconds, M toggles mute, F toggles fullscreen.\n\nTakes a single `src`. There is no source-element fallback chain for multiple formats.\nServe one broadly supported encoding (H.264/AAC in MP4 plays across Chrome, Safari, Firefox, and\nEdge), or reach for the native video element directly when you need format negotiation or\nadaptive streaming.\n\n---\n\n\n### **Events:**\n - **arc-play** - Fired when playback starts or resumes. `detail.value` is the current time in seconds.\n- **arc-pause** - Fired when playback pauses. `detail.value` is the current time in seconds.\n- **arc-ended** - Fired when playback reaches the end. `detail.value` is the final time in seconds.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **wrapper** - The player frame.\n- **video** - The native video element.\n- **overlay** - The pre-play overlay covering the poster.\n- **play-button** - The large centered play button inside the overlay.\n- **controls** - The control bar.\n- **play-toggle** - The play/pause button in the control bar.\n- **time** - The current/total time readout.\n- **scrubber** - The seek range input.\n- **mute-button** - The mute toggle button.\n- **fullscreen-button** - The fullscreen button.",
           "doc-url": "",
           "attributes": [
             {
@@ -2461,7 +2461,7 @@
         },
         {
           "name": "arc-badge",
-          "description": "Compact pill-shaped label for status indicators, category tags, and notification counts. Seven\ncolor variants let you encode meaning at a glance across dashboards, tables, and card layouts.\n\n---\n\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **badge**",
+          "description": "Compact pill-shaped label for status, categories, and counts, with seven semantic and accent\ncolor variants.\n\n---\n\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **badge**",
           "doc-url": "",
           "attributes": [
             {
@@ -2674,7 +2674,7 @@
             },
             {
               "name": "labels",
-              "description": "Category labels for the x axis (or donut segment names when a single series is given). Labels that would collide are automatically thinned; every Nth label renders based on available width.",
+              "description": "Category labels for the x axis (or donut segment names when a single series is given). Labels that would collide are thinned; every Nth label renders based on available width.",
               "value": {
                 "type": "string[]",
                 "default": "[]"
@@ -2756,7 +2756,7 @@
               },
               {
                 "name": "labels",
-                "description": "Category labels for the x axis (or donut segment names when a single series is given). Labels that would collide are automatically thinned; every Nth label renders based on available width.",
+                "description": "Category labels for the x axis (or donut segment names when a single series is given). Labels that would collide are thinned; every Nth label renders based on available width.",
                 "type": "string[]"
               },
               {
@@ -3109,7 +3109,7 @@
             },
             {
               "name": "virtual",
-              "description": "Enables virtual scrolling for large datasets. Only visible rows plus an overscan buffer are rendered, keeping performance constant regardless of row count.",
+              "description": "Enables virtual scrolling for large datasets. Renders only visible rows plus an overscan buffer so DOM size stays bounded as row count grows.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -3215,7 +3215,7 @@
               },
               {
                 "name": "virtual",
-                "description": "Enables virtual scrolling for large datasets. Only visible rows plus an overscan buffer are rendered, keeping performance constant regardless of row count.",
+                "description": "Enables virtual scrolling for large datasets. Renders only visible rows plus an overscan buffer so DOM size stays bounded as row count grows.",
                 "type": "boolean"
               },
               {
@@ -3876,7 +3876,7 @@
             },
             {
               "name": "selected",
-              "description": "Whether this item is currently selected. Managed automatically by a selectable parent list. On an `href` item in a plain list it marks the current page instead (`aria-current=\"page\"`), which is the accessible way to show the current row in a list whose rows carry actions.",
+              "description": "Whether this item is currently selected. Managed by a selectable parent list. On an `href` item in a plain list it marks the current page instead (`aria-current=\"page\"`), which is the accessible way to show the current row in a list whose rows carry actions.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -3939,7 +3939,7 @@
               },
               {
                 "name": "selected",
-                "description": "Whether this item is currently selected. Managed automatically by a selectable parent list. On an `href` item in a plain list it marks the current page instead (`aria-current=\"page\"`), which is the accessible way to show the current row in a list whose rows carry actions.",
+                "description": "Whether this item is currently selected. Managed by a selectable parent list. On an `href` item in a plain list it marks the current page instead (`aria-current=\"page\"`), which is the accessible way to show the current row in a list whose rows carry actions.",
                 "type": "boolean"
               },
               {
@@ -4512,7 +4512,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables the tag, reducing opacity to 40% and blocking pointer events including the remove button.",
+              "description": "Disables the tag (including the remove button), blocks pointer events, and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -4564,7 +4564,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables the tag, reducing opacity to 40% and blocking pointer events including the remove button.",
+                "description": "Disables the tag (including the remove button), blocks pointer events, and reduces opacity to 50%.",
                 "type": "boolean"
               }
             ],
@@ -4955,7 +4955,7 @@
         },
         {
           "name": "arc-alert",
-          "description": "Contextual alert banner with five semantic variants and optional dismiss button for delivering\ntimely, prominent feedback to users.\n\n---\n\n\n### **Events:**\n - **arc-close** - Fired when a dismissible alert is closed\n\n### **Slots:**\n - **icon** - Replaces the built-in status glyph. Absorbed from arc-callout, whose icon was slottable.\n- _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **alert**\n- **icon**\n- **heading**\n- **content**\n- **dismiss**",
+          "description": "Contextual alert banner with five semantic variants, configurable ARIA live behavior, and an\noptional dismiss button.\n\n---\n\n\n### **Events:**\n - **arc-close** - Fired when a dismissible alert is closed\n\n### **Slots:**\n - **icon** - Replaces the built-in status glyph. Absorbed from arc-callout, whose icon was slottable.\n- _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **alert**\n- **icon**\n- **heading**\n- **content**\n- **dismiss**",
           "doc-url": "",
           "attributes": [
             {
@@ -5390,12 +5390,12 @@
         },
         {
           "name": "arc-confirm",
-          "description": "Confirmation prompt, in both of the shapes a confirmation needs.\n\n**Imperative:** `ArcConfirm.open({ heading, message, variant })` returns a `Promise<boolean>`,\nthe shape you want at a call site that has to decide something before continuing.\n**Declarative:** the element itself, with `open` bound and `arc-confirm`/`arc-cancel` listened\nfor: the shape you want when the prompt is part of a template.\n\nV4-SCOPE §3.3: those two are different shapes rather than duplicates of each other, which is why\nboth survive. The duplicate was the old `<arc-dialog>`, a third spelling of this same prompt,\nwith a strict subset of these props and no slot, and it merged in here. The `arc-dialog` tag\nnow names the modal primitive this is built on (renamed from `arc-modal`), and that component\nthrows in dev if it is handed `message` or `confirmLabel`, so the reuse of the name cannot fail\nquietly.\n\n---\n\n\n### **Events:**\n - **arc-confirm** - Fired when the user clicks the confirm button\n- **arc-cancel** - Fired when the user clicks cancel, presses Escape, or clicks the backdrop\n\n### **Methods:**\n - **open(options: _{ heading?: string; message?: string; confirmLabel?: string; cancelLabel?: string; variant?: 'default' | 'error' }_): _Promise<boolean>_** - Programmatic API: ArcConfirm.open({ heading, message, ... }) returns Promise<boolean>.\n\n### **Slots:**\n - _default_ - Body content, for when the confirmation needs markup the `message` string cannot carry, such as a filename in `<code>`, an emphasized consequence, a short list of what is about to change. Falls back to `message` when nothing is slotted.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **message**\n- **cancel**\n- **confirm**",
+          "description": "Confirmation prompt supporting both imperative and declarative usage.\n\nCall `ArcConfirm.open({ heading, message, variant })` for a `Promise<boolean>` at imperative\ncall sites, or render `<arc-confirm>` declaratively with `open` and `arc-confirm`/`arc-cancel`\nlisteners. Replaces the pre-v4 `<arc-dialog>` confirm prompt (`arc-dialog` is now the modal\nprimitive, and logs a `console.error` if passed `message`, `confirmLabel`, or `cancelLabel`).\n\n---\n\n\n### **Events:**\n - **arc-confirm** - Fired when the user clicks the confirm button\n- **arc-cancel** - Fired when the user clicks cancel, presses Escape, or clicks the backdrop\n\n### **Methods:**\n - **open(options: _{ heading?: string; message?: string; confirmLabel?: string; cancelLabel?: string; variant?: 'default' | 'error' }_): _Promise<boolean>_** - Programmatic API: ArcConfirm.open({ heading, message, ... }) returns Promise<boolean>.\n\n### **Slots:**\n - _default_ - Body content, for when the confirmation needs markup the `message` string cannot carry, such as a filename in `<code>`, an emphasized consequence, a short list of what is about to change. Falls back to `message` when nothing is slotted.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **message**\n- **cancel**\n- **confirm**",
           "doc-url": "",
           "attributes": [
             {
               "name": "open",
-              "description": "Controls whether the confirmation dialog is visible. For declarative usage; the imperative API manages this automatically.",
+              "description": "Controls whether the confirmation dialog is visible. For declarative usage; `ArcConfirm.open()` manages this state.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -5464,7 +5464,7 @@
             "properties": [
               {
                 "name": "open",
-                "description": "Controls whether the confirmation dialog is visible. For declarative usage; the imperative API manages this automatically.",
+                "description": "Controls whether the confirmation dialog is visible. For declarative usage; `ArcConfirm.open()` manages this state.",
                 "type": "boolean"
               },
               {
@@ -5689,7 +5689,7 @@
         },
         {
           "name": "arc-dialog",
-          "description": "General-purpose modal overlay on the platform's `<dialog>`: the browser's focus containment,\ninert background, Escape handling and top layer, with the library's sizing, header/body/footer\nstructure and cancelable close contract on top.\n\nNamed `arc-modal` before v4. The rename is V4-SCOPE §2.4; the element is a dialog, the platform\ncalls it a dialog, and `modal` names one of its behaviours rather than what it is. `arc-modal`\nstays as a deprecated alias for the whole of v4.\n\n**This is not the confirm prompt that used to be called `arc-dialog`.** That one is\n`<arc-confirm>` now, and it absorbed both of its old spellings. The tag name is reused here for\na different component, so this one throws in dev when it is handed `message` or `confirmLabel`,\nthe two props that would otherwise be silently ignored, leaving an empty panel.\n\n---\n\n\n### **Events:**\n - **arc-close** - Fired when the dialog closes. Cancelable: `preventDefault()` vetoes the close.\n- **arc-open** - Fired when the dialog opens\n\n### **Slots:**\n - **header**\n- _default_ - Default content.\n- **footer**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **dialog** - The dialog panel. Same element as `base`. The scrim is `::backdrop`, which is not an element and so cannot be a part; style it with the `--dialog-backdrop` and `--dialog-backdrop-filter` custom properties.\n- **header**\n- **close**\n- **body**\n- **footer**",
+          "description": "General-purpose modal overlay on the platform's `<dialog>`: the browser's focus containment,\ninert background, Escape handling and top layer, with the library's sizing, header/body/footer\nstructure and cancelable close contract on top.\n\nRenamed from `arc-modal` in v4.\n\nFor confirmation prompts (formerly `arc-dialog`), use `<arc-confirm>`. Passing `message`,\n`confirmLabel`, or `cancelLabel` here logs a `console.error` so legacy confirm markup does not\nfail silently with an empty panel.\n\n---\n\n\n### **Events:**\n - **arc-close** - Fired when the dialog closes. Cancelable: `preventDefault()` vetoes the close.\n- **arc-open** - Fired when the dialog opens\n\n### **Slots:**\n - **header**\n- _default_ - Default content.\n- **footer**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **dialog** - The dialog panel. Same element as `base`. The scrim is `::backdrop`, which is not an element and so cannot be a part; style it with the `--dialog-backdrop` and `--dialog-backdrop-filter` custom properties.\n- **header**\n- **close**\n- **body**\n- **footer**",
           "doc-url": "",
           "attributes": [
             {
@@ -5726,7 +5726,7 @@
             },
             {
               "name": "dismissible",
-              "description": "When `true`, renders the built-in X close button and allows dismissal via Escape key and backdrop click. Set to `false` for critical decisions the user must resolve through the footer buttons. Note the default: a dialog is dismissible unless you say otherwise, where an alert is not dismissible unless you say so; the name is the convention, the default belongs to the component.",
+              "description": "When `true`, renders the built-in X close button and allows dismissal via Escape key and backdrop click. Set to `false` for critical decisions the user must resolve through the footer buttons. Defaults to `true` (unlike `arc-alert`, which defaults to `false`).",
               "value": {
                 "type": "boolean",
                 "default": "true"
@@ -5783,7 +5783,7 @@
               },
               {
                 "name": "dismissible",
-                "description": "When `true`, renders the built-in X close button and allows dismissal via Escape key and backdrop click. Set to `false` for critical decisions the user must resolve through the footer buttons. Note the default: a dialog is dismissible unless you say otherwise, where an alert is not dismissible unless you say so; the name is the convention, the default belongs to the component.",
+                "description": "When `true`, renders the built-in X close button and allows dismissal via Escape key and backdrop click. Set to `false` for critical decisions the user must resolve through the footer buttons. Defaults to `true` (unlike `arc-alert`, which defaults to `false`).",
                 "type": "boolean"
               },
               {
@@ -6301,12 +6301,12 @@
         },
         {
           "name": "arc-progress",
-          "description": "Progress indicator as a bar or spinner, with determinate and indeterminate modes. Shows\ncompletion state for uploads, installations, and long-running operations.\n\n---\n\n\n### **CSS Parts:**\n - **base** - The root element.\n- **progress**\n- **label**\n- **spinner**\n- **value**\n- **track**\n- **fill**",
+          "description": "Determinate and indeterminate progress indicator rendered as a horizontal bar or circular spinner.\n\n---\n\n\n### **CSS Parts:**\n - **base** - The root element.\n- **progress**\n- **label**\n- **spinner**\n- **value**\n- **track**\n- **fill**",
           "doc-url": "",
           "attributes": [
             {
               "name": "value",
-              "description": "Current completion percentage from 0 to 100. Only meaningful in determinate mode. The bar fills proportionally and aria-valuenow updates to match, giving screen readers a live reading.",
+              "description": "Current completion percentage from 0 to 100. Only meaningful in determinate mode. The bar fills proportionally and updates `aria-valuenow` for screen readers.",
               "value": {
                 "type": "number",
                 "default": "0"
@@ -6346,7 +6346,7 @@
             },
             {
               "name": "label",
-              "description": "Accessible label text applied as aria-label on the underlying progressbar role element. This is the only way screen readers can convey the purpose of the indicator. Always provide a meaningful label such as \"Uploading report.pdf\" rather than a generic \"Loading\".",
+              "description": "Accessible label text applied as aria-label on the underlying progressbar role element. This is the only way screen readers can convey the purpose of the indicator. Provide a specific label such as \"Uploading report.pdf\" instead of a generic \"Loading\".",
               "value": {
                 "type": "string",
                 "default": "''"
@@ -6359,12 +6359,12 @@
             "properties": [
               {
                 "name": "label",
-                "description": "Accessible label text applied as aria-label on the underlying progressbar role element. This is the only way screen readers can convey the purpose of the indicator. Always provide a meaningful label such as \"Uploading report.pdf\" rather than a generic \"Loading\".",
+                "description": "Accessible label text applied as aria-label on the underlying progressbar role element. This is the only way screen readers can convey the purpose of the indicator. Provide a specific label such as \"Uploading report.pdf\" instead of a generic \"Loading\".",
                 "type": "string"
               },
               {
                 "name": "value",
-                "description": "Current completion percentage from 0 to 100. Only meaningful in determinate mode. The bar fills proportionally and aria-valuenow updates to match, giving screen readers a live reading.",
+                "description": "Current completion percentage from 0 to 100. Only meaningful in determinate mode. The bar fills proportionally and updates `aria-valuenow` for screen readers.",
                 "type": "number"
               },
               {
@@ -6698,7 +6698,7 @@
         },
         {
           "name": "arc-tooltip",
-          "description": "Contextual hint that appears on hover or focus, providing supplementary information without\ncluttering the UI. Supports four placement positions and a configurable show delay.\n\n---\n\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **trigger**\n- **popup**",
+          "description": "Contextual hover and focus hint with four placement positions and a configurable show delay.\n\n---\n\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **trigger**\n- **popup**",
           "doc-url": "",
           "attributes": [
             {
@@ -6814,12 +6814,12 @@
         },
         {
           "name": "arc-button",
-          "description": "Primary call-to-action element with three visual variants that map to action hierarchy. Supports\nprefix and suffix slots for icons. Renders as an anchor when given an href, making it ideal for\nnavigation-driven actions across landing pages, toolbars, and forms.\n\n---\n\n\n### **Methods:**\n - **focus(options: _FocusOptions_): _void_** - Forward focus to the internal button, link, or adopted slotted anchor.\n\n### **Slots:**\n - **prefix**\n- _default_ - Default content. Slotting a single `<a>` as the only child adopts it as the button's control: the recommended form for links that must work before hydration or without JavaScript, since the anchor is real HTML in the initial markup. Put any icons inside that anchor; the `prefix`/`suffix` slots and `::part(button)` do not apply in this form.\n- **suffix**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **button**",
+          "description": "Action button with three visual hierarchy variants and prefix/suffix icon slots. Renders as an\n`<a>` element when given an `href`.\n\n---\n\n\n### **Methods:**\n - **focus(options: _FocusOptions_): _void_** - Forward focus to the internal button, link, or adopted slotted anchor.\n\n### **Slots:**\n - **prefix**\n- _default_ - Default content. Slotting a single `<a>` as the only child adopts it as the button's control: the recommended form for links that must work before hydration or without JavaScript, since the anchor is real HTML in the initial markup. Put any icons inside that anchor; the `prefix`/`suffix` slots and `::part(button)` do not apply in this form.\n- **suffix**\n\n### **CSS Parts:**\n - **base** - The root element.\n- **button**",
           "doc-url": "",
           "attributes": [
             {
               "name": "variant",
-              "description": "Controls the visual weight and emphasis. Primary is a filled button with a neon glow hover suited for the top-level CTA. Secondary uses a bordered outline for supporting actions. Ghost renders with no border or background, ideal for low-priority or tertiary actions.",
+              "description": "Visual weight and emphasis: `primary` is filled with an accent glow hover for main actions, `secondary` uses a bordered outline for supporting actions, and `ghost` renders with no border or background for low-priority actions.",
               "value": {
                 "type": "'primary' | 'secondary' | 'ghost'",
                 "default": "'primary'"
@@ -6827,7 +6827,7 @@
             },
             {
               "name": "size",
-              "description": "Sets the button size. Large (lg) is intended for hero sections and high-impact areas. Medium (md) is the default for general UI. Small (sm) fits compact toolbars, table rows, and inline contexts.",
+              "description": "Button size: `lg` for hero calls to action, `md` (default) for general UI, and `sm` for dense toolbars and table rows.",
               "value": {
                 "type": "'sm' | 'md' | 'lg'",
                 "default": "'md'"
@@ -6835,7 +6835,7 @@
             },
             {
               "name": "href",
-              "description": "When provided, the button renders as an <a> element instead of a <button>, making it a navigational link. This is the recommended approach for any action that takes the user to a new page or section.",
+              "description": "Renders the control as an `<a>` element instead of a `<button>` for link navigation. Use this for actions that navigate to a new page or section.",
               "value": {
                 "type": "string",
                 "default": "''"
@@ -6883,17 +6883,17 @@
             "properties": [
               {
                 "name": "href",
-                "description": "When provided, the button renders as an <a> element instead of a <button>, making it a navigational link. This is the recommended approach for any action that takes the user to a new page or section.",
+                "description": "Renders the control as an `<a>` element instead of a `<button>` for link navigation. Use this for actions that navigate to a new page or section.",
                 "type": "string"
               },
               {
                 "name": "variant",
-                "description": "Controls the visual weight and emphasis. Primary is a filled button with a neon glow hover suited for the top-level CTA. Secondary uses a bordered outline for supporting actions. Ghost renders with no border or background, ideal for low-priority or tertiary actions.",
+                "description": "Visual weight and emphasis: `primary` is filled with an accent glow hover for main actions, `secondary` uses a bordered outline for supporting actions, and `ghost` renders with no border or background for low-priority actions.",
                 "type": "'primary' | 'secondary' | 'ghost'"
               },
               {
                 "name": "size",
-                "description": "Sets the button size. Large (lg) is intended for hero sections and high-impact areas. Medium (md) is the default for general UI. Small (sm) fits compact toolbars, table rows, and inline contexts.",
+                "description": "Button size: `lg` for hero calls to action, `md` (default) for general UI, and `sm` for dense toolbars and table rows.",
                 "type": "'sm' | 'md' | 'lg'"
               },
               {
@@ -7042,7 +7042,7 @@
         },
         {
           "name": "arc-checkbox",
-          "description": "Multi-select form control supporting checked, indeterminate, and disabled states. Ideal for\npreferences, bulk-selection patterns, and consent forms where users need to toggle one or more\nindependent options.\n\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the checked state changes\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **checkbox**\n- **box**\n- **label**",
+          "description": "Form-associated checkbox supporting checked, indeterminate, and disabled states.\n\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the checked state changes\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **checkbox**\n- **box**\n- **label**",
           "doc-url": "",
           "attributes": [
             {
@@ -7079,7 +7079,7 @@
             },
             {
               "name": "label",
-              "description": "Visible text rendered beside the checkbox. Clicking the label toggles the checkbox, matching native HTML behavior. Keep labels short, affirmative, and action-oriented for the best readability.",
+              "description": "Visible text rendered beside the checkbox. Clicking the label toggles the checkbox, matching native HTML behavior. Use concise, positive phrasing (e.g. \"Email notifications\").",
               "value": {
                 "type": "string",
                 "default": "''"
@@ -7133,7 +7133,7 @@
               },
               {
                 "name": "label",
-                "description": "Visible text rendered beside the checkbox. Clicking the label toggles the checkbox, matching native HTML behavior. Keep labels short, affirmative, and action-oriented for the best readability.",
+                "description": "Visible text rendered beside the checkbox. Clicking the label toggles the checkbox, matching native HTML behavior. Use concise, positive phrasing (e.g. \"Email notifications\").",
                 "type": "string"
               },
               {
@@ -7203,7 +7203,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -7253,7 +7253,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+                "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
                 "type": "boolean"
               },
               {
@@ -7309,7 +7309,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables all interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -7364,7 +7364,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables all interaction, reducing opacity to 40% and blocking pointer events.",
+                "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
                 "type": "boolean"
               },
               {
@@ -7430,7 +7430,7 @@
             },
             {
               "name": "value",
-              "description": "The currently selected option value. Reflected as an attribute so it can be read from the DOM. Updated automatically when the user selects an option.",
+              "description": "The currently selected option value. Reflected as an attribute so it can be read from the DOM. Updated when the user selects an option.",
               "value": {
                 "type": "string",
                 "default": "''"
@@ -7504,7 +7504,7 @@
             "properties": [
               {
                 "name": "value",
-                "description": "The currently selected option value. Reflected as an attribute so it can be read from the DOM. Updated automatically when the user selects an option.",
+                "description": "The currently selected option value. Reflected as an attribute so it can be read from the DOM. Updated when the user selects an option.",
                 "type": "string"
               },
               {
@@ -7579,7 +7579,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables the button, preventing clicks and reducing visual opacity.",
+              "description": "Disables clicks and dims the button.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -7624,7 +7624,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables the button, preventing clicks and reducing visual opacity.",
+                "description": "Disables clicks and dims the button.",
                 "type": "boolean"
               },
               {
@@ -7696,7 +7696,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables the date picker, reducing opacity and preventing the calendar from opening.",
+              "description": "Disables the date picker, dims it to 50% opacity, and keeps the calendar closed.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -7785,7 +7785,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables the date picker, reducing opacity and preventing the calendar from opening.",
+                "description": "Disables the date picker, dims it to 50% opacity, and keeps the calendar closed.",
                 "type": "boolean"
               },
               {
@@ -7942,7 +7942,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables the picker, reducing opacity and preventing the popup from opening.",
+              "description": "Disables the picker, dims it to 50% opacity, and keeps the popup closed.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -8032,7 +8032,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables the picker, reducing opacity and preventing the popup from opening.",
+                "description": "Disables the picker, dims it to 50% opacity, and keeps the popup closed.",
                 "type": "boolean"
               },
               {
@@ -8095,7 +8095,7 @@
         },
         {
           "name": "arc-field-list",
-          "description": "A repeating set of form rows the user can add to, remove from and reorder, such\nas the options of a poll or the levels of a scale.\n\n**Your application owns the rows.** Each row is an `arc-field-row` you render\nfrom your own array, with whatever inputs it needs. The list never adds, removes\nor moves an element itself: it tells you what the user asked for, with\n`arc-add`, `arc-remove` and `arc-move`, and you update your array. That keeps\none copy of the data, yours, and leaves nothing to drift out of step. The list\nhandles everything around it: the Add button, remove and move controls on each\nrow, keyboard and pointer reordering, focus after each change, the `min` and\n`max` limits, and a spoken confirmation of every change.\n\nName your inputs as your form expects (`option-0`, `option-1`, or a repeated\n`option`); the rows are plain light DOM, so they submit like any other field.\n\n---\n\n\n### **Events:**\n - **arc-add** - The user asked for a new row. Append one to your array; focus moves into it when it renders.\n- **arc-remove** - The user asked to remove the row at `index`. Remove it from your array.\n- **arc-move** - The user moved the row at `from` to `to` (also `value`). Move it in your array; focus follows it.\n\n### **Slots:**\n - _default_ - `arc-field-row` elements, one per row, in order.\n\n### **CSS Parts:**\n - **base** - The root element: the group of rows.\n- **rows** - The container of the rows.\n- **add** - The Add button.",
+          "description": "A repeating set of form rows the user can add to, remove from and reorder, such\nas the options of a poll or the levels of a scale.\n\nYour application owns the rows: render each `arc-field-row` from your own\narray, with whatever inputs it needs. The list never adds, removes\nor moves an element itself: it tells you what the user asked for, with\n`arc-add`, `arc-remove` and `arc-move`, and you update your array. That keeps\none copy of the data, yours, and leaves nothing to drift out of step. The list\nhandles everything around it: the Add button, remove and move controls on each\nrow, keyboard and pointer reordering, focus after each change, the `min` and\n`max` limits, and a spoken confirmation of every change.\n\nName your inputs as your form expects (`option-0`, `option-1`, or a repeated\n`option`); the rows are plain light DOM, so they submit like any other field.\n\n---\n\n\n### **Events:**\n - **arc-add** - The user asked for a new row. Append one to your array; focus moves into it when it renders.\n- **arc-remove** - The user asked to remove the row at `index`. Remove it from your array.\n- **arc-move** - The user moved the row at `from` to `to` (also `value`). Move it in your array; focus follows it.\n\n### **Slots:**\n - _default_ - `arc-field-row` elements, one per row, in order.\n\n### **CSS Parts:**\n - **base** - The root element: the group of rows.\n- **rows** - The container of the rows.\n- **add** - The Add button.",
           "doc-url": "",
           "attributes": [
             {
@@ -8370,7 +8370,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables the dropzone, preventing drag-and-drop and click interactions. Reduces opacity to 0.4.",
+              "description": "Disables drag-and-drop and click selection and reduces opacity to 0.5.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -8426,7 +8426,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables the dropzone, preventing drag-and-drop and click interactions. Reduces opacity to 0.4.",
+                "description": "Disables drag-and-drop and click selection and reduces opacity to 0.5.",
                 "type": "boolean"
               },
               {
@@ -8732,7 +8732,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables the button, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables the button, blocks pointer events, and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -8788,7 +8788,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables the button, reducing opacity to 40% and blocking pointer events.",
+                "description": "Disables the button, blocks pointer events, and reduces opacity to 50%.",
                 "type": "boolean"
               },
               {
@@ -9109,7 +9109,7 @@
             },
             {
               "name": "label",
-              "description": "Visible label rendered above the input. Automatically associated with the field via a generated id, ensuring screen readers announce it correctly.",
+              "description": "Visible label rendered above the input. Associated with the field via a generated `id` for screen readers.",
               "value": {
                 "type": "string",
                 "default": "''"
@@ -9165,7 +9165,7 @@
             },
             {
               "name": "multiline",
-              "description": "When true, renders a `<textarea>` instead of an `<input>`, allowing multi-row text entry. The textarea is vertically resizable by default.",
+              "description": "Renders a `<textarea>` instead of an `<input>` for multi-line entry. The textarea is vertically resizable by default.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -9216,7 +9216,7 @@
               },
               {
                 "name": "label",
-                "description": "Visible label rendered above the input. Automatically associated with the field via a generated id, ensuring screen readers announce it correctly.",
+                "description": "Visible label rendered above the input. Associated with the field via a generated `id` for screen readers.",
                 "type": "string"
               },
               {
@@ -9251,7 +9251,7 @@
               },
               {
                 "name": "multiline",
-                "description": "When true, renders a `<textarea>` instead of an `<input>`, allowing multi-row text entry. The textarea is vertically resizable by default.",
+                "description": "Renders a `<textarea>` instead of an `<input>` for multi-line entry. The textarea is vertically resizable by default.",
                 "type": "boolean"
               },
               {
@@ -9347,7 +9347,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables interaction, reducing opacity and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -9410,7 +9410,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables interaction, reducing opacity and blocking pointer events.",
+                "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
                 "type": "boolean"
               },
               {
@@ -9589,7 +9589,7 @@
             },
             {
               "name": "label",
-              "description": "Visible label rendered above the field. Automatically associated with the field via a generated id, ensuring screen readers announce it correctly.",
+              "description": "Visible label rendered above the field. Associated with the field via a generated `id` for screen readers.",
               "value": {
                 "type": "string",
                 "default": "''"
@@ -9694,7 +9694,7 @@
               },
               {
                 "name": "label",
-                "description": "Visible label rendered above the field. Automatically associated with the field via a generated id, ensuring screen readers announce it correctly.",
+                "description": "Visible label rendered above the field. Associated with the field via a generated `id` for screen readers.",
                 "type": "string"
               },
               {
@@ -9802,7 +9802,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables the control, preventing interaction and reducing opacity to 50%.",
+              "description": "Disables interaction and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -9859,7 +9859,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables the control, preventing interaction and reducing opacity to 50%.",
+                "description": "Disables interaction and reduces opacity to 50%.",
                 "type": "boolean"
               },
               {
@@ -9967,7 +9967,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -10024,7 +10024,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+                "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
                 "type": "boolean"
               },
               {
@@ -10090,7 +10090,7 @@
             },
             {
               "name": "label",
-              "description": "Visible label rendered above the field. Automatically associated with the input via a generated id.",
+              "description": "Visible label rendered above the field. Associated with the input via a generated `id`.",
               "value": {
                 "type": "string",
                 "default": "''"
@@ -10195,7 +10195,7 @@
               },
               {
                 "name": "label",
-                "description": "Visible label rendered above the field. Automatically associated with the input via a generated id.",
+                "description": "Visible label rendered above the field. Associated with the input via a generated `id`.",
                 "type": "string"
               },
               {
@@ -10309,7 +10309,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables all boxes, reducing opacity to 40% and blocking input.",
+              "description": "Disables all boxes, blocks input, and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -10393,7 +10393,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables all boxes, reducing opacity to 40% and blocking input.",
+                "description": "Disables all boxes, blocks input, and reduces opacity to 50%.",
                 "type": "boolean"
               },
               {
@@ -10466,7 +10466,7 @@
         },
         {
           "name": "arc-radio-group",
-          "description": "Single-select option group with arrow-key navigation and ARIA radiogroup semantics. Ideal for\npricing tiers, settings panels, and any context where exactly one choice must be made from a\nvisible set of options.\n\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the selected radio value changes\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - _default_ - `arc-radio` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **group**\n- **circle**\n- **label**",
+          "description": "Single-select option group with arrow-key navigation and ARIA radiogroup semantics.\n\n---\n\n\n### **Events:**\n - **arc-change** - Fired when the selected radio value changes\n\n### **Methods:**\n - **createProperty(name, options)** - Intercept `disabled` property declarations so reflection is controlled\nby the mixin rather than Lit's generic `reflect: true`. That lets an\nancestor `<fieldset disabled>` make `this.disabled === true` via\n`formDisabledCallback(true)` WITHOUT writing a `disabled=\"\"` content\nattribute onto the host (which per HTML §4.10.18.5 would make the\nelement self-disabled and prevent `formDisabledCallback(false)` when\nthe fieldset is re-enabled).\n- **focus(options: _FocusOptions_): _void_** - Forward programmatic `focus()` calls to the primary interactive element\ninside the shadow root.\n- **checkValidity(): _boolean_** - Whether the control currently satisfies its constraints, per the native\nconstraint-validation API. Fires `invalid` on the element when it does\nnot, and reports nothing to the user.\n- **reportValidity(): _boolean_** - As checkValidity(), but also shows the browser's validation message\nagainst the control when it fails.\n\n### **Slots:**\n - _default_ - `arc-radio` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **group**\n- **circle**\n- **label**",
           "doc-url": "",
           "attributes": [
             {
@@ -10701,7 +10701,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables interaction, reducing opacity and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -10771,7 +10771,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables interaction, reducing opacity and blocking pointer events.",
+                "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
                 "type": "boolean"
               },
               {
@@ -10856,7 +10856,7 @@
             },
             {
               "name": "value",
-              "description": "Current rating value, 0 to `max`. **0 means unrated**; it is a legal state of the control, not a rating of zero: it submits nothing, announces as \"No rating\", and is what Home and a left-arrow at the first star return to. Clicking the star that is already selected also clears back to it. Reflected as an attribute and updated on user interaction.",
+              "description": "Current rating value, 0 to `max`. A value of `0` means unrated (not a zero-star rating): it submits nothing, announces as \"No rating\", and is what Home and a left-arrow at the first star return to. Clicking the star that is already selected also clears back to it. Reflected as an attribute and updated on user interaction.",
               "value": {
                 "type": "number",
                 "default": "0"
@@ -10887,7 +10887,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -10930,12 +10930,12 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+                "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
                 "type": "boolean"
               },
               {
                 "name": "value",
-                "description": "Current rating value, 0 to `max`. **0 means unrated**; it is a legal state of the control, not a rating of zero: it submits nothing, announces as \"No rating\", and is what Home and a left-arrow at the first star return to. Clicking the star that is already selected also clears back to it. Reflected as an attribute and updated on user interaction.",
+                "description": "Current rating value, 0 to `max`. A value of `0` means unrated (not a zero-star rating): it submits nothing, announces as \"No rating\", and is what Home and a left-arrow at the first star return to. Clicking the star that is already selected also clears back to it. Reflected as an attribute and updated on user interaction.",
                 "type": "number"
               },
               {
@@ -11007,7 +11007,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables the input, reducing opacity and blocking interaction.",
+              "description": "Disables the input, blocks interaction, and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -11077,7 +11077,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables the input, reducing opacity and blocking interaction.",
+                "description": "Disables the input, blocks interaction, and reduces opacity to 50%.",
                 "type": "boolean"
               },
               {
@@ -11138,7 +11138,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables the entire control, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables the control, blocks pointer events, and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -11186,7 +11186,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables the entire control, reducing opacity to 40% and blocking pointer events.",
+                "description": "Disables the control, blocks pointer events, and reduces opacity to 50%.",
                 "type": "boolean"
               },
               {
@@ -11279,7 +11279,7 @@
             },
             {
               "name": "open",
-              "description": "Controls whether the dropdown is visible. Set programmatically to open or close the dropdown. Automatically set to `false` when an option is selected or the user clicks outside. Held at `false` while `disabled`.",
+              "description": "Controls whether the dropdown is visible. Set programmatically to open or close the dropdown. Resets to `false` when an option is selected or the user clicks outside. Held at `false` while `disabled`.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -11352,7 +11352,7 @@
               },
               {
                 "name": "open",
-                "description": "Controls whether the dropdown is visible. Set programmatically to open or close the dropdown. Automatically set to `false` when an option is selected or the user clicks outside. Held at `false` while `disabled`.",
+                "description": "Controls whether the dropdown is visible. Set programmatically to open or close the dropdown. Resets to `false` when an option is selected or the user clicks outside. Held at `false` while `disabled`.",
                 "type": "boolean"
               },
               {
@@ -11413,7 +11413,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables interaction, reducing opacity and blocking pointer events. The pad leaves the tab order.",
+              "description": "Disables interaction, blocks pointer events, reduces opacity to 50%, and removes the pad from the tab order.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -11487,7 +11487,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables interaction, reducing opacity and blocking pointer events. The pad leaves the tab order.",
+                "description": "Disables interaction, blocks pointer events, reduces opacity to 50%, and removes the pad from the tab order.",
                 "type": "boolean"
               },
               {
@@ -11593,7 +11593,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -11663,7 +11663,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables interaction, reducing opacity to 40% and blocking pointer events.",
+                "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
                 "type": "boolean"
               },
               {
@@ -11716,7 +11716,7 @@
           "attributes": [
             {
               "name": "disabled",
-              "description": "Disables all interaction, reducing opacity to 40% and blocking pointer events.",
+              "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -11740,7 +11740,7 @@
             "properties": [
               {
                 "name": "disabled",
-                "description": "Disables all interaction, reducing opacity to 40% and blocking pointer events.",
+                "description": "Disables interaction, blocks pointer events, and reduces opacity to 50%.",
                 "type": "boolean"
               }
             ],
@@ -11938,7 +11938,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables the control, preventing interaction and reducing opacity to 50%.",
+              "description": "Disables interaction and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -12011,7 +12011,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables the control, preventing interaction and reducing opacity to 50%.",
+                "description": "Disables interaction and reduces opacity to 50%.",
                 "type": "boolean"
               },
               {
@@ -12108,7 +12108,7 @@
             },
             {
               "name": "label",
-              "description": "Visible label rendered above the textarea in uppercase. Automatically linked to the field via `aria-labelledby`, ensuring screen readers announce it correctly.",
+              "description": "Visible label rendered above the textarea in uppercase. Linked to the field via `aria-labelledby` for screen readers.",
               "value": {
                 "type": "string",
                 "default": "''"
@@ -12132,7 +12132,7 @@
             },
             {
               "name": "disabled",
-              "description": "Prevents user interaction and applies a muted visual treatment at 40% opacity. The field value is excluded from form submission when disabled.",
+              "description": "Prevents user interaction and applies a muted visual treatment at 50% opacity. The field value is excluded from form submission when disabled.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -12164,7 +12164,7 @@
             },
             {
               "name": "auto-resize",
-              "description": "Automatically grows the textarea height to fit its content. Disables manual resize when enabled.",
+              "description": "Grows the textarea height to fit its content. Disables manual resize when enabled.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -12218,7 +12218,7 @@
               },
               {
                 "name": "label",
-                "description": "Visible label rendered above the textarea in uppercase. Automatically linked to the field via `aria-labelledby`, ensuring screen readers announce it correctly.",
+                "description": "Visible label rendered above the textarea in uppercase. Linked to the field via `aria-labelledby` for screen readers.",
                 "type": "string"
               },
               {
@@ -12228,7 +12228,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Prevents user interaction and applies a muted visual treatment at 40% opacity. The field value is excluded from form submission when disabled.",
+                "description": "Prevents user interaction and applies a muted visual treatment at 50% opacity. The field value is excluded from form submission when disabled.",
                 "type": "boolean"
               },
               {
@@ -12258,7 +12258,7 @@
               },
               {
                 "name": "autoResize",
-                "description": "Automatically grows the textarea height to fit its content. Disables manual resize when enabled.",
+                "description": "Grows the textarea height to fit its content. Disables manual resize when enabled.",
                 "type": "boolean"
               },
               {
@@ -12304,7 +12304,7 @@
             },
             {
               "name": "disabled",
-              "description": "Prevents cycling and reduces opacity to 40%.",
+              "description": "Prevents cycling and reduces opacity to 50%.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -12344,7 +12344,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Prevents cycling and reduces opacity to 40%.",
+                "description": "Prevents cycling and reduces opacity to 50%.",
                 "type": "boolean"
               },
               {
@@ -12437,7 +12437,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables the time picker, reducing opacity and preventing the dropdown from opening.",
+              "description": "Disables the time picker, dims it to 50% opacity, and keeps the dropdown closed.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -12510,7 +12510,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables the time picker, reducing opacity and preventing the dropdown from opening.",
+                "description": "Disables the time picker, dims it to 50% opacity, and keeps the dropdown closed.",
                 "type": "boolean"
               },
               {
@@ -12726,7 +12726,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables the whole control, preventing interaction and reducing opacity.",
+              "description": "Disables interaction and dims the control.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -12788,7 +12788,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables the whole control, preventing interaction and reducing opacity.",
+                "description": "Disables interaction and dims the control.",
                 "type": "boolean"
               },
               {
@@ -12928,7 +12928,7 @@
             },
             {
               "name": "open",
-              "description": "Controls whether the tree panel is visible. Automatically set to false when a leaf is selected, Escape is pressed, or the user clicks outside. Held at `false` while `disabled`.",
+              "description": "Controls whether the tree panel is visible. Resets to `false` when a leaf is selected, Escape is pressed, or the user clicks outside. Held at `false` while `disabled`.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -13006,7 +13006,7 @@
               },
               {
                 "name": "open",
-                "description": "Controls whether the tree panel is visible. Automatically set to false when a leaf is selected, Escape is pressed, or the user clicks outside. Held at `false` while `disabled`.",
+                "description": "Controls whether the tree panel is visible. Resets to `false` when a leaf is selected, Escape is pressed, or the user clicks outside. Held at `false` while `disabled`.",
                 "type": "boolean"
               },
               {
@@ -13043,7 +13043,7 @@
           "attributes": [
             {
               "name": "sidebar-open",
-              "description": "Controls whether the sidebar is visible on mobile viewports (below 768 px). On desktop the sidebar is always shown regardless of this attribute. Toggle it from a hamburger button in your TopBar to give mobile users access to navigation.",
+              "description": "Controls whether the sidebar is visible below `breakpoint` (default 900px, matching `breakpoints.navCollapse`). On wider viewports the sidebar is always shown regardless of this attribute. Toggle it from a hamburger button in your TopBar to give narrow-viewport users access to navigation.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -13096,7 +13096,7 @@
               },
               {
                 "name": "sidebarOpen",
-                "description": "Controls whether the sidebar is visible on mobile viewports (below 768 px). On desktop the sidebar is always shown regardless of this attribute. Toggle it from a hamburger button in your TopBar to give mobile users access to navigation.",
+                "description": "Controls whether the sidebar is visible below `breakpoint` (default 900px, matching `breakpoints.navCollapse`). On wider viewports the sidebar is always shown regardless of this attribute. Toggle it from a hamburger button in your TopBar to give narrow-viewport users access to navigation.",
                 "type": "boolean"
               },
               {
@@ -13179,7 +13179,7 @@
           "attributes": [
             {
               "name": "variant",
-              "description": "Controls the page layout. Centered places a single card in the middle of the viewport, best for focused credential flows. Split divides the viewport into a form side and an aside panel for marketing content or illustrations. On mobile, split collapses to a single-column centered layout automatically.",
+              "description": "Controls the page layout. Centered places a single card in the middle of the viewport, best for focused credential flows. Split divides the viewport into a form side and an aside panel for marketing content or illustrations. On mobile, split collapses to a single-column centered layout.",
               "value": {
                 "type": "'centered' | 'split'",
                 "default": "'centered'"
@@ -13206,7 +13206,7 @@
             "properties": [
               {
                 "name": "variant",
-                "description": "Controls the page layout. Centered places a single card in the middle of the viewport, best for focused credential flows. Split divides the viewport into a form side and an aside panel for marketing content or illustrations. On mobile, split collapses to a single-column centered layout automatically.",
+                "description": "Controls the page layout. Centered places a single card in the middle of the viewport, best for focused credential flows. Split divides the viewport into a form side and an aside panel for marketing content or illustrations. On mobile, split collapses to a single-column centered layout.",
                 "type": "'centered' | 'split'"
               }
             ],
@@ -13469,7 +13469,7 @@
             },
             {
               "name": "bleed",
-              "description": "When true, applies negative margins equal to the space value, allowing children to break out of a parent container's padding for full-bleed layouts.",
+              "description": "When true, applies negative margins equal to `space` so children extend full-bleed past a parent container's padding.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -13492,7 +13492,7 @@
               },
               {
                 "name": "bleed",
-                "description": "When true, applies negative margins equal to the space value, allowing children to break out of a parent container's padding for full-bleed layouts.",
+                "description": "When true, applies negative margins equal to `space` so children extend full-bleed past a parent container's padding.",
                 "type": "boolean"
               }
             ],
@@ -13998,7 +13998,7 @@
             },
             {
               "name": "min-ratio",
-              "description": "Minimum allowed ratio. The divider cannot be dragged below this value, preventing the primary pane from collapsing.",
+              "description": "Lower bound for the divider so the primary pane cannot collapse.",
               "value": {
                 "type": "number",
                 "default": "0.15"
@@ -14006,7 +14006,7 @@
             },
             {
               "name": "max-ratio",
-              "description": "Maximum allowed ratio. The divider cannot be dragged above this value, preventing the secondary pane from collapsing.",
+              "description": "Upper bound for the divider so the secondary pane cannot collapse.",
               "value": {
                 "type": "number",
                 "default": "0.85"
@@ -14055,12 +14055,12 @@
               },
               {
                 "name": "minRatio",
-                "description": "Minimum allowed ratio. The divider cannot be dragged below this value, preventing the primary pane from collapsing.",
+                "description": "Lower bound for the divider so the primary pane cannot collapse.",
                 "type": "number"
               },
               {
                 "name": "maxRatio",
-                "description": "Maximum allowed ratio. The divider cannot be dragged above this value, preventing the secondary pane from collapsing.",
+                "description": "Upper bound for the divider so the secondary pane cannot collapse.",
                 "type": "number"
               }
             ],
@@ -14190,7 +14190,7 @@
           "attributes": [
             {
               "name": "sticky",
-              "description": "When set, the toolbar uses position: sticky with top: 0 and z-index: 50, keeping it visible as the user scrolls through content below.",
+              "description": "Applies `position: sticky; top: 0; z-index: 50` so the toolbar stays pinned while scrolling.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -14214,7 +14214,7 @@
             },
             {
               "name": "overflow",
-              "description": "Enables responsive overflow collapse. A ResizeObserver measures available width; slotted items that do not fit are collapsed (hidden via the reversible hidden attribute) from the end of the item list, and a \"More\" trigger opens a menu of proxy items that re-dispatch clicks to the hidden originals. Note: because slotted nodes cannot be moved into the overflow panel, complex custom content is represented in the menu only by its text label (or the label attribute on arc-button / arc-icon-button).",
+              "description": "Enables responsive overflow collapse. A ResizeObserver measures available width; slotted items that do not fit are collapsed (hidden via the reversible hidden attribute) from the end of the item list, and a \"More\" trigger opens a menu of proxy items that re-dispatch clicks to the hidden originals. Because slotted nodes cannot be moved into the overflow panel, complex custom content is represented in the menu only by its text label (or the label attribute on arc-button / arc-icon-button).",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -14266,7 +14266,7 @@
               },
               {
                 "name": "sticky",
-                "description": "When set, the toolbar uses position: sticky with top: 0 and z-index: 50, keeping it visible as the user scrolls through content below.",
+                "description": "Applies `position: sticky; top: 0; z-index: 50` so the toolbar stays pinned while scrolling.",
                 "type": "boolean"
               },
               {
@@ -14281,7 +14281,7 @@
               },
               {
                 "name": "overflow",
-                "description": "Enables responsive overflow collapse. A ResizeObserver measures available width; slotted items that do not fit are collapsed (hidden via the reversible hidden attribute) from the end of the item list, and a \"More\" trigger opens a menu of proxy items that re-dispatch clicks to the hidden originals. Note: because slotted nodes cannot be moved into the overflow panel, complex custom content is represented in the menu only by its text label (or the label attribute on arc-button / arc-icon-button).",
+                "description": "Enables responsive overflow collapse. A ResizeObserver measures available width; slotted items that do not fit are collapsed (hidden via the reversible hidden attribute) from the end of the item list, and a \"More\" trigger opens a menu of proxy items that re-dispatch clicks to the hidden originals. Because slotted nodes cannot be moved into the overflow panel, complex custom content is represented in the menu only by its text label (or the label attribute on arc-button / arc-icon-button).",
                 "type": "boolean"
               }
             ],
@@ -14436,7 +14436,7 @@
           "attributes": [
             {
               "name": "href",
-              "description": "Navigation URL for this crumb. When provided, the crumb renders as a clickable link styled in muted text that brightens on hover. Omit this property on the final item to mark it as the current page; it will receive `aria-current=\"page\"` and the primary text color automatically.",
+              "description": "Navigation URL for this crumb. When provided, the crumb renders as a clickable link styled in muted text that brightens on hover. Omit this property on the final item to mark it as the current page; it receives `aria-current=\"page\"` and the primary text color.",
               "value": {
                 "type": "string",
                 "default": "''"
@@ -14462,7 +14462,7 @@
               },
               {
                 "name": "href",
-                "description": "Navigation URL for this crumb. When provided, the crumb renders as a clickable link styled in muted text that brightens on hover. Omit this property on the final item to mark it as the current page; it will receive `aria-current=\"page\"` and the primary text color automatically.",
+                "description": "Navigation URL for this crumb. When provided, the crumb renders as a clickable link styled in muted text that brightens on hover. Omit this property on the final item to mark it as the current page; it receives `aria-current=\"page\"` and the primary text color.",
                 "type": "string"
               }
             ],
@@ -14685,7 +14685,7 @@
         },
         {
           "name": "arc-drawer",
-          "description": "Slide-out panel with backdrop overlay, keyboard dismissal, and left/right positioning for\noff-canvas navigation, filters, and detail views.\n\n---\n\n\n### **Events:**\n - **arc-close** - Fired when the drawer closes via backdrop click or escape key\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **panel** - The sliding panel. Same element as `base`. The scrim is `::backdrop`, which is not an element and so cannot be a part; style it with the `--drawer-backdrop` custom property.\n- **header**\n- **title**\n- **close**\n- **body**",
+          "description": "Slide-out panel from the left or right edge with optional modal backdrop and keyboard dismissal.\n\n---\n\n\n### **Events:**\n - **arc-close** - Fired when the drawer closes via backdrop click or escape key\n\n### **Slots:**\n - _default_ - Default content.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **panel** - The sliding panel. Same element as `base`. The scrim is `::backdrop`, which is not an element and so cannot be a part; style it with the `--drawer-backdrop` custom property.\n- **header**\n- **title**\n- **close**\n- **body**",
           "doc-url": "",
           "attributes": [
             {
@@ -14706,7 +14706,7 @@
             },
             {
               "name": "heading",
-              "description": "Text displayed in the drawer header bar. Also used as the `aria-label` for the dialog panel, ensuring screen readers announce the panel purpose when it opens.",
+              "description": "Text displayed in the drawer header bar. Also sets `aria-label` on the dialog panel so screen readers announce it on open.",
               "value": {
                 "type": "string",
                 "default": "''"
@@ -14745,7 +14745,7 @@
             "properties": [
               {
                 "name": "heading",
-                "description": "Text displayed in the drawer header bar. Also used as the `aria-label` for the dialog panel, ensuring screen readers announce the panel purpose when it opens.",
+                "description": "Text displayed in the drawer header bar. Also sets `aria-label` on the dialog panel so screen readers announce it on open.",
                 "type": "string"
               },
               {
@@ -15083,7 +15083,7 @@
         },
         {
           "name": "arc-navigation-menu",
-          "description": "Horizontal navigation bar with hover-triggered dropdown sub-menus and full keyboard\naccessibility. Designed for marketing sites, documentation hubs, and product landing pages where\ntop-level sections expand into categorised link lists.\n\n---\n\n\n### **Events:**\n - **arc-navigate** - Fired when a navigation item is selected\n- **arc-mobile-menu-toggle** - Fired when the mobile hamburger button is clicked. Bubbles composed from the host, so listening on the element or on document both work.\n\n### **Slots:**\n - _default_ - `arc-nav-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **nav**\n- **item**\n- **trigger**\n- **dropdown**\n- **dropdown-item**",
+          "description": "Horizontal navigation bar with hover and keyboard dropdown submenus for categorized top-level\nlinks.\n\n---\n\n\n### **Events:**\n - **arc-navigate** - Fired when a navigation item is selected\n- **arc-mobile-menu-toggle** - Fired when the mobile hamburger button is clicked. Bubbles composed from the host, so listening on the element or on document both work.\n\n### **Slots:**\n - _default_ - `arc-nav-item` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **nav**\n- **item**\n- **trigger**\n- **dropdown**\n- **dropdown-item**",
           "doc-url": "",
           "attributes": [
             {
@@ -15392,7 +15392,7 @@
           "attributes": [
             {
               "name": "active",
-              "description": "The id of the currently active section. Reflects to an attribute and updates automatically as the user scrolls.",
+              "description": "The id of the currently active section. Reflects to an attribute and updates as the user scrolls.",
               "value": {
                 "type": "string",
                 "default": "''"
@@ -15448,7 +15448,7 @@
             "properties": [
               {
                 "name": "active",
-                "description": "The id of the currently active section. Reflects to an attribute and updates automatically as the user scrolls.",
+                "description": "The id of the currently active section. Reflects to an attribute and updates as the user scrolls.",
                 "type": "string"
               },
               {
@@ -15661,7 +15661,7 @@
         },
         {
           "name": "arc-sidebar-section",
-          "description": "A collapsible group within a Sidebar. Each section renders an optional heading label above its\nchild links, creating a visual and semantic grouping that mirrors your information architecture.\nFires an `arc-toggle` event with `{ open }` detail when the section is expanded or collapsed.\n\n---\n\n\n### **Events:**\n - **arc-toggle** - Fired when a collapsible section expands or collapses.\n\n### **Methods:**\n - **toggle(): _void_** - Collapse an open section or expand a collapsed one, firing `arc-toggle`.\n\nA no-op unless `collapsible` is set: a section that cannot collapse has\nnothing to toggle, and silently doing nothing is better than a state the\nheader offers no way back from.\n\n### **Slots:**\n - _default_ - `arc-sidebar-link` elements.",
+          "description": "Collapsible group of links inside an `arc-sidebar`, with an optional heading label. Fires an\n`arc-toggle` event with `{ open }` detail when the section is expanded or collapsed.\n\n---\n\n\n### **Events:**\n - **arc-toggle** - Fired when a collapsible section expands or collapses.\n\n### **Methods:**\n - **toggle(): _void_** - Collapse an open section or expand a collapsed one, firing `arc-toggle`.\n\nA no-op unless `collapsible` is set: a section that cannot collapse has\nnothing to toggle, and silently doing nothing is better than a state the\nheader offers no way back from.\n\n### **Slots:**\n - _default_ - `arc-sidebar-link` elements.",
           "doc-url": "",
           "attributes": [
             {
@@ -15755,7 +15755,7 @@
         },
         {
           "name": "arc-sidebar",
-          "description": "Collapsible navigation sidebar with grouped sections, heading labels, and active link\nhighlighting. Ideal for documentation sites, admin panels, and any layout that needs persistent\nvertical navigation.\n\n---\n\n\n### **Events:**\n - **arc-navigate** - Fired when a sidebar link is clicked\n\n### **Slots:**\n - _default_ - `arc-sidebar-section` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **sidebar**\n- **section**\n- **toggle**\n- **heading**\n- **links**\n- **link**\n- **link-icon**\n- **heading-icon**",
+          "description": "Collapsible vertical navigation sidebar with grouped sections, heading labels, and active-link\nhighlighting.\n\n---\n\n\n### **Events:**\n - **arc-navigate** - Fired when a sidebar link is clicked\n\n### **Slots:**\n - _default_ - `arc-sidebar-section` elements. Read as data: the component renders its own copy of each, and the elements you author stay hidden. Target the rendered copy, by role and text, in tests.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **sidebar**\n- **section**\n- **toggle**\n- **heading**\n- **links**\n- **link**\n- **link-icon**\n- **heading-icon**",
           "doc-url": "",
           "attributes": [
             {
@@ -15792,7 +15792,7 @@
             },
             {
               "name": "glow",
-              "description": "Enables an accent glow effect on the active sidebar link for enhanced visual emphasis.",
+              "description": "Adds an accent glow to the active sidebar link.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -15849,7 +15849,7 @@
               },
               {
                 "name": "glow",
-                "description": "Enables an accent glow effect on the active sidebar link for enhanced visual emphasis.",
+                "description": "Adds an accent glow to the active sidebar link.",
                 "type": "boolean"
               }
             ],
@@ -16098,7 +16098,7 @@
             },
             {
               "name": "orientation",
-              "description": "Layout direction of the tab list. Use 'vertical' to place tabs in a sidebar column with the panel to the right. Arrow-key navigation automatically switches to up/down in vertical mode.",
+              "description": "Layout direction of the tab list. Use 'vertical' to place tabs in a sidebar column with the panel to the right. Arrow-key navigation switches to Up/Down in vertical mode.",
               "value": {
                 "type": "'horizontal' | 'vertical'",
                 "default": "'horizontal'"
@@ -16150,7 +16150,7 @@
               },
               {
                 "name": "orientation",
-                "description": "Layout direction of the tab list. Use 'vertical' to place tabs in a sidebar column with the panel to the right. Arrow-key navigation automatically switches to up/down in vertical mode.",
+                "description": "Layout direction of the tab list. Use 'vertical' to place tabs in a sidebar column with the panel to the right. Arrow-key navigation switches to Up/Down in vertical mode.",
                 "type": "'horizontal' | 'vertical'"
               }
             ],
@@ -16202,7 +16202,7 @@
             },
             {
               "name": "fixed",
-              "description": "When true, the bar uses position: fixed so it stays at the top of the viewport while content scrolls underneath. Automatically applied when TopBar is placed inside an AppShell. Be sure to add matching top padding to the content below to prevent overlap.",
+              "description": "When true, the bar uses position: fixed so it stays at the top of the viewport while content scrolls underneath. Applied by `arc-app-shell` when slotted into `topbar`. Be sure to add matching top padding to the content below to prevent overlap.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -16322,7 +16322,7 @@
               },
               {
                 "name": "fixed",
-                "description": "When true, the bar uses position: fixed so it stays at the top of the viewport while content scrolls underneath. Automatically applied when TopBar is placed inside an AppShell. Be sure to add matching top padding to the content below to prevent overlap.",
+                "description": "When true, the bar uses position: fixed so it stays at the top of the viewport while content scrolls underneath. Applied by `arc-app-shell` when slotted into `topbar`. Be sure to add matching top padding to the content below to prevent overlap.",
                 "type": "boolean"
               },
               {
@@ -16522,7 +16522,7 @@
             },
             {
               "name": "disabled",
-              "description": "Disables the item, preventing interaction.",
+              "description": "Disables interaction on this item.",
               "value": {
                 "type": "boolean",
                 "default": "false"
@@ -16584,7 +16584,7 @@
               },
               {
                 "name": "disabled",
-                "description": "Disables the item, preventing interaction.",
+                "description": "Disables interaction on this item.",
                 "type": "boolean"
               }
             ],
@@ -17098,7 +17098,7 @@
         },
         {
           "name": "arc-keyboard-map",
-          "description": "A rendered keyboard with highlighted keys and chords, the visual big\nsibling of arc-kbd and arc-hotkey, for shortcut documentation and editor\ncheat sheets. Every key named in `highlight` lights up with the house\nstate marking: accent tint, glow, accent legend text.\n\nThe board is a stylised diagram, not a keyboard configurator: `compact`\n(the default) is a 60%-style block without nav cluster or numpad (enough\nfor almost all shortcut documentation), and `ansi` adds the F-row and nav\ncluster. There is no ISO/JIS machinery; a diagram that\nchased physical-layout fidelity would trade its one job (making a chord\nlegible at a glance) for configuration surface.\n\nIt is pure display typography: no slots, no click events, nothing\nfocusable. A shortcut diagram that responded to clicks would imply the\nkeys do something; wiring real shortcuts is arc-hotkey's job.\n\n---\n\n\n### **CSS Parts:**\n - **base** - The root element.\n- **board**\n- **key**\n- **key-highlighted**\n- **caption**",
+          "description": "A rendered keyboard with highlighted keys and chords, the visual big\nsibling of arc-kbd and arc-hotkey, for shortcut documentation and editor\ncheat sheets. Every key named in `highlight` lights up with the house\nstate marking: accent tint, glow, accent legend text.\n\nThe board is a stylised diagram, not a keyboard configurator: `compact`\n(the default) is a 60%-style block without nav cluster or numpad (enough\nfor almost all shortcut documentation), and `ansi` adds the F-row and nav\ncluster. There is no ISO/JIS machinery; chasing physical-layout fidelity\nwould add configuration surface without making chords easier to read.\n\nIt is pure display typography: no slots, no click events, nothing\nfocusable. A shortcut diagram that responded to clicks would imply the\nkeys do something; wiring real shortcuts is arc-hotkey's job.\n\n---\n\n\n### **CSS Parts:**\n - **base** - The root element.\n- **board**\n- **key**\n- **key-highlighted**\n- **caption**",
           "doc-url": "",
           "attributes": [
             {
@@ -17340,7 +17340,7 @@
         },
         {
           "name": "arc-terminal",
-          "description": "Animated terminal window: a chrome'd frame that types commands\ncharacter-by-character and prints their output line by line.\n\nThe typing machinery mirrors arc-typewriter's setTimeout chain rather than\nimporting it: typewriter animates one string, this sequences many lines\nwith three behaviors, and a shared chain would serve neither cleanly.\n\nServer-side the full completed transcript renders (no animation in Node);\non the client, autoplay blanks it before first paint and replays it when\nthe element scrolls into view. Under prefers-reduced-motion the transcript\nrenders complete immediately and nothing animates, as arc-typewriter\ndoes.\n\n---\n\n\n### **Events:**\n - **arc-complete** - Fired when the whole sequence has finished printing (each cycle, when looping)\n\n### **Methods:**\n - **play(): _void_** - Play the sequence from the beginning.\n- **reset(): _void_** - Return to the blank, pre-animation state without starting playback.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **terminal**\n- **titlebar**\n- **orbs**\n- **title**\n- **body**\n- **line**\n- **prompt**\n- **text**\n- **cursor**",
+          "description": "Animated terminal window: a chrome'd frame that types commands\ncharacter-by-character and prints their output line by line.\n\nThe typing machinery mirrors arc-typewriter's setTimeout chain rather than\nimporting it: typewriter animates one string, this sequences many lines\nwith three behaviors, and a shared chain would fit neither well.\n\nServer-side the full completed transcript renders (no animation in Node);\non the client, autoplay blanks it before first paint and replays it when\nthe element scrolls into view. Under prefers-reduced-motion the transcript\nrenders complete immediately and nothing animates, as arc-typewriter\ndoes.\n\n---\n\n\n### **Events:**\n - **arc-complete** - Fired when the whole sequence has finished printing (each cycle, when looping)\n\n### **Methods:**\n - **play(): _void_** - Play the sequence from the beginning.\n- **reset(): _void_** - Return to the blank, pre-animation state without starting playback.\n\n### **CSS Parts:**\n - **base** - The root element.\n- **terminal**\n- **titlebar**\n- **orbs**\n- **title**\n- **body**\n- **line**\n- **prompt**\n- **text**\n- **cursor**",
           "doc-url": "",
           "attributes": [
             {
@@ -17361,7 +17361,7 @@
             },
             {
               "name": "title",
-              "description": "Text centered in the window chrome bar. Empty hides it, leaving only the orbs.",
+              "description": "Text centered in the window chrome bar. When empty, only the window orbs render.",
               "value": {
                 "type": "string",
                 "default": "''"
@@ -17416,7 +17416,7 @@
               },
               {
                 "name": "title",
-                "description": "Text centered in the window chrome bar. Empty hides it, leaving only the orbs.",
+                "description": "Text centered in the window chrome bar. When empty, only the window orbs render.",
                 "type": "string"
               },
               {

@@ -1,4 +1,4 @@
-# ARC UI Design Language
+# ARC UI design language
 
 The rules that make ARC UI look like one thing. Read this before
 writing any component surface, docs page, or demo. If a rule here forces an ugly
@@ -122,7 +122,7 @@ This is the theming API. There is no other one.
 - New pages start from an existing guide page's anatomy (`page-title`,
   `page-desc`, `section id=` matching the `headings` array), not from scratch.
 - Show, don't tell: the docs site loads the library, so a rendered `arc-*`
-  element demonstrating a claim beats a paragraph asserting it. Cut redundancy,
+  element showing a claim beats a paragraph asserting it. Cut redundancy,
   not readability: complete sentences, no telegraphic fragments.
 - Visual change comes from what a page or component fails at, never from a
   stock widget bolted alongside it.

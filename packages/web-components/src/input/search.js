@@ -18,7 +18,7 @@ import { DeclaredPropsMixin, flag } from '../shared/props.js';
  * @prop {string} value - Current text content of the search input.
  * @prop {string} placeholder - Hint text displayed when the input is empty.
  * @prop {string} label - Accessible label for the search field. Rendered visually above the input when provided.
- * @prop {boolean} disabled - Disables the input, reducing opacity and blocking interaction.
+ * @prop {boolean} disabled - Disables the input, blocks interaction, and reduces opacity to 50%.
  * @prop {boolean} loading - Shows a spinning indicator in place of the clear button to signal in-progress loading.
  * @prop {boolean} open - Whether the suggestion dropdown is visible. Reflected so it can be opened programmatically or styled from CSS.
  * @fires {CustomEvent<{ value: string }>} arc-input - Fired on each keystroke in the search field

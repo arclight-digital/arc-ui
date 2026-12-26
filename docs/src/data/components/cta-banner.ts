@@ -17,7 +17,7 @@ export const ctaBanner: ComponentDef = {
 
   overview: `CtaBanner is a centered block that closes a landing page or a marketing section. From top to bottom it stacks an \`eyebrow\` label, a gradient-text \`headline\`, the default slot for body copy and an \`actions\` slot for buttons, over a radial gradient made from the accent tokens. Set \`nogradient\` to turn the background off.
 
-The \`eyebrow\` and \`headline\` slots take markup in place of the prop's text even when the matching prop isn't set, keeping the styled eyebrow wrapper and \`<h2>\` heading intact. Below 768px the padding shrinks and the buttons stack.`,
+The \`eyebrow\` and \`headline\` slots take markup in place of the prop's text even when the matching prop isn't set; the styled eyebrow wrapper and \`<h2>\` heading stay intact. Below 768px the padding shrinks and the buttons stack.`,
 
   features: [
     'The headline uses `--text-2xl`, which scales from 28px to 36px',
@@ -56,9 +56,9 @@ import { CtaBanner } from '@arclux/arc-ui-react/CtaBanner';
 export function PageCTA() {
   return (
     <CtaBanner eyebrow="Ready when you are" headline="Build something that glows.">
-      <p>One package for plain HTML, a native one for each of six frameworks. MIT licensed.</p>
-      <Button slot="actions" href="/docs/getting-started" variant="primary" size="md">Get Started</Button>
-      <Button slot="actions" href="/docs/components" variant="secondary" size="md">Explore Components</Button>
+      <p>A package for each of React, Vue, Svelte, Angular, Solid and Preact, and Web Components for plain HTML. MIT licensed.</p>
+      <Button slot="actions" href="/docs/getting-started" variant="primary" size="md">Read the install guide</Button>
+      <Button slot="actions" href="/docs/components" variant="secondary" size="md">Browse components</Button>
     </CtaBanner>
   );
 }`,
@@ -73,9 +73,9 @@ import CtaBanner from '@arclux/arc-ui-vue/CtaBanner';
 
 <template>
   <CtaBanner eyebrow="Ready when you are" headline="Build something that glows.">
-    <p>One package for plain HTML, a native one for each of seven frameworks. MIT licensed.</p>
-    <Button slot="actions" href="/docs/getting-started" variant="primary" size="md">Get Started</Button>
-    <Button slot="actions" href="/docs/components" variant="secondary" size="md">Explore Components</Button>
+    <p>A package for each of React, Vue, Svelte, Angular, Solid and Preact, and Web Components for plain HTML. MIT licensed.</p>
+    <Button slot="actions" href="/docs/getting-started" variant="primary" size="md">Read the install guide</Button>
+    <Button slot="actions" href="/docs/components" variant="secondary" size="md">Browse components</Button>
   </CtaBanner>
 </template>`,
     },
@@ -88,9 +88,9 @@ import CtaBanner from '@arclux/arc-ui-vue/CtaBanner';
 </script>
 
 <CtaBanner eyebrow="Ready when you are" headline="Build something that glows.">
-  <p>One package for plain HTML, a native one for each of seven frameworks. MIT licensed.</p>
-  <Button slot="actions" href="/docs/getting-started" variant="primary" size="md">Get Started</Button>
-  <Button slot="actions" href="/docs/components" variant="secondary" size="md">Explore Components</Button>
+  <p>A package for each of React, Vue, Svelte, Angular, Solid and Preact, and Web Components for plain HTML. MIT licensed.</p>
+  <Button slot="actions" href="/docs/getting-started" variant="primary" size="md">Read the install guide</Button>
+  <Button slot="actions" href="/docs/components" variant="secondary" size="md">Browse components</Button>
 </CtaBanner>`,
     },
     {
@@ -104,9 +104,9 @@ import { CtaBanner } from '@arclux/arc-ui-angular/CtaBanner';
   imports: [Button, CtaBanner],
   template: \`
     <arc-cta-banner eyebrow="Ready when you are" headline="Build something that glows.">
-      <p>One package for plain HTML, a native one for each of six frameworks. MIT licensed.</p>
-      <arc-button slot="actions" href="/docs/getting-started" variant="primary" size="md">Get Started</arc-button>
-      <arc-button slot="actions" href="/docs/components" variant="secondary" size="md">Explore Components</arc-button>
+      <p>A package for each of React, Vue, Svelte, Angular, Solid and Preact, and Web Components for plain HTML. MIT licensed.</p>
+      <arc-button slot="actions" href="/docs/getting-started" variant="primary" size="md">Read the install guide</arc-button>
+      <arc-button slot="actions" href="/docs/components" variant="secondary" size="md">Browse components</arc-button>
     </arc-cta-banner>
   \`,
 })
@@ -121,9 +121,9 @@ import { CtaBanner } from '@arclux/arc-ui-solid/CtaBanner';
 export function PageCTA() {
   return (
     <CtaBanner eyebrow="Ready when you are" headline="Build something that glows.">
-      <p>One package for plain HTML, a native one for each of six frameworks. MIT licensed.</p>
-      <Button slot="actions" href="/docs/getting-started" variant="primary" size="md">Get Started</Button>
-      <Button slot="actions" href="/docs/components" variant="secondary" size="md">Explore Components</Button>
+      <p>A package for each of React, Vue, Svelte, Angular, Solid and Preact, and Web Components for plain HTML. MIT licensed.</p>
+      <Button slot="actions" href="/docs/getting-started" variant="primary" size="md">Read the install guide</Button>
+      <Button slot="actions" href="/docs/components" variant="secondary" size="md">Browse components</Button>
     </CtaBanner>
   );
 }`,
@@ -137,9 +137,9 @@ import { CtaBanner } from '@arclux/arc-ui-preact/CtaBanner';
 export function PageCTA() {
   return (
     <CtaBanner eyebrow="Ready when you are" headline="Build something that glows.">
-      <p>One package for plain HTML, a native one for each of six frameworks. MIT licensed.</p>
-      <Button slot="actions" href="/docs/getting-started" variant="primary" size="md">Get Started</Button>
-      <Button slot="actions" href="/docs/components" variant="secondary" size="md">Explore Components</Button>
+      <p>A package for each of React, Vue, Svelte, Angular, Solid and Preact, and Web Components for plain HTML. MIT licensed.</p>
+      <Button slot="actions" href="/docs/getting-started" variant="primary" size="md">Read the install guide</Button>
+      <Button slot="actions" href="/docs/components" variant="secondary" size="md">Browse components</Button>
     </CtaBanner>
   );
 }`,

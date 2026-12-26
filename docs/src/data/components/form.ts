@@ -19,7 +19,7 @@ export const form: ComponentDef = {
 
 **\`action\` submits natively.** With \`action\` (and \`method\`) set, a valid submit fires a cancelable \`arc-submit\` first; unless a listener calls \`preventDefault()\`, the browser submits the form and navigates. The request carries the same entries as \`arc-submit\`'s \`formData\`, including fields nested in a Fieldset or a layout component.
 
-**\`reset()\` restores starting values.** Each control goes back to the state it had when it first connected, as reset does in HTML. \`arc-reset\` fires after.
+**\`reset()\` restores initial values.** Calling it returns every control to the value it had on first connect, matching native HTML reset, and fires \`arc-reset\` after.
 
 All 27 ARC input controls (including Input, Textarea, Select, Checkbox, Toggle, RadioGroup, and FileUpload) are form-associated through \`ElementInternals\`, so they also submit with a plain \`<form action="/api/contact" method="POST">\` once the components are loaded.`,
 

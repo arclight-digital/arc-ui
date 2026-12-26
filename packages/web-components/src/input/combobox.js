@@ -16,7 +16,7 @@ import { DeclaredPropsMixin, oneOf } from '../shared/props.js';
  * @status stable
  * @child arc-option
  * @requires arc-option
- * @prop {string} value - The currently selected option value. Reflected as an attribute so it can be read from the DOM. Updated automatically when the user selects an option.
+ * @prop {string} value - The currently selected option value. Reflected as an attribute so it can be read from the DOM. Updated when the user selects an option.
  * @prop {string} placeholder - Placeholder text shown in the input when no value is entered.
  * @prop {string} label - Visible label rendered above the input. Also used as the accessible label for the combobox.
  * @prop {boolean} disabled - Disables the input and prevents interaction. The host element receives reduced opacity and pointer-events: none.

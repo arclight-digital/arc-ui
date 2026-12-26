@@ -7,8 +7,8 @@ import { hydrateSlots } from '../shared/hydrate-slots.js';
  * A repeating set of form rows the user can add to, remove from and reorder, such
  * as the options of a poll or the levels of a scale.
  *
- * **Your application owns the rows.** Each row is an `arc-field-row` you render
- * from your own array, with whatever inputs it needs. The list never adds, removes
+ * Your application owns the rows: render each `arc-field-row` from your own
+ * array, with whatever inputs it needs. The list never adds, removes
  * or moves an element itself: it tells you what the user asked for, with
  * `arc-add`, `arc-remove` and `arc-move`, and you update your array. That keeps
  * one copy of the data, yours, and leaves nothing to drift out of step. The list

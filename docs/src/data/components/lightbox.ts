@@ -22,7 +22,7 @@ Opened from a thumbnail, the picture grows out of it, and on close it shrinks ba
 
 Add \`thumbnails\` for a filmstrip under the picture. It stays faint until you point at it or tab into it, marks the current image with a short glowing bar, and jumps on click. An entry's \`thumb\` gives it a small source; otherwise the strip uses \`src\`, loaded lazily.
 
-The top bar and the arrows fade after a few seconds without movement, and come back on any pointer movement, key press or tap. They stay while a keyboard user has focus in them. The \`actions\` slot adds your own buttons to the bar, for download or share.
+The top bar and the arrows fade after 2.5 seconds without movement, and come back on any pointer movement, key press or tap. They stay while a keyboard user has focus in them. The \`actions\` slot adds your own buttons to the bar, for download or share.
 
 \`next()\`, \`prev()\` and \`close()\` drive the viewer from outside, with the same events as the built-in controls. \`arc-close\` is cancelable on every path, including a swipe down and a programmatic \`close()\`, so a veto always holds.`,
 

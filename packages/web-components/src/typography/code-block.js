@@ -436,7 +436,7 @@ export class ArcCodeBlock extends DeclaredPropsMixin(LitElement) {
 
       /* Shiki CSS-variables theme: map --shiki-* to design tokens.
          Consumers override --accent-primary, --color-success, etc. and
-         syntax colors follow automatically. */
+         syntax colors follow. */
       .code-block {
         --shiki-foreground: var(--text-secondary);
         --shiki-background: var(--surface-primary);

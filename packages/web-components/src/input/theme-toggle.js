@@ -11,7 +11,7 @@ import { observeAttributes } from '../shared/subscriptions.js';
  * @tag arc-theme-toggle
  * @status stable
  * @prop {'dark' | 'light' | 'auto'} theme - The current theme mode. Synced in both directions: changing it (by click, by key, or by assigning the property) writes the document root's `data-theme` and localStorage, and a change to that attribute from anywhere else is adopted back, so every toggle on the page agrees.
- * @prop {boolean} disabled - Prevents cycling and reduces opacity to 40%.
+ * @prop {boolean} disabled - Prevents cycling and reduces opacity to 50%.
  * @prop {boolean} iconOnly - Renders the button as a compact square without the theme name label, matching an icon-only arc-icon-button of the same size. Attribute name is `icon-only`.
  * @prop {'xs' | 'sm' | 'md' | 'lg'} size - Box size when `icon-only`, on the same scale as arc-icon-button: xs=28px, sm=32px, md=36px, lg=44px. Set both controls to the same value when they sit side by side. Ignored by the labeled form, which is sized by its text.
  * @fires {CustomEvent<{ value: 'dark' | 'light' | 'auto' }>} arc-change - Fired when the theme is toggled, with { theme } detail

@@ -19,7 +19,7 @@ import { sanitizeUrl } from '../shared/sanitize-markup.js';
  * @prop {'xs' | 'sm' | 'md' | 'lg'} size - Button size controlling dimensions and icon scale. Icon-only sizes are circular: xs=28px, sm=32px, md=36px, lg=44px. The labeled form stays a rounded rectangle.
  * @prop {string} label - Accessible label for the button. Falls back to `text` if not provided. Required for icon-only usage.
  * @prop {string} href - When set, renders the button as an anchor tag for navigation links.
- * @prop {boolean} disabled - Disables the button, reducing opacity to 40% and blocking pointer events.
+ * @prop {boolean} disabled - Disables the button, blocks pointer events, and reduces opacity to 50%.
  * @prop {'button' | 'submit' | 'reset'} type - HTML button type attribute. Only applies when `href` is not set.
  * @slot - Default content. Slotting a single `<a>` as the only child adopts it as the button's control: the recommended form for links that must work before hydration or without JavaScript. Put the icon inside that anchor; `::part(button)` does not apply in this form.
  * @csspart base - The root element.
