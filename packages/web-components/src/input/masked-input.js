@@ -254,7 +254,6 @@ export class ArcMaskedInput extends DeclaredPropsMixin(FormControlMixin(LitEleme
       /* Sizes */
       :host([size="sm"]) .masked__field,
       :host([size="sm"]) .masked__hint { padding: var(--space-xs) var(--space-sm); font-size: var(--_text-sm); }
-      :host([size="sm"]) .masked__label { font-size: calc(var(--label-inline-size) - 1px); }
       :host([size="lg"]) .masked__field,
       :host([size="lg"]) .masked__hint { padding: var(--space-md) var(--space-lg); font-size: var(--_text-md); }
 

@@ -285,7 +285,6 @@ export class ArcTreeSelect extends DeclaredPropsMixin(FormControlMixin(LitElemen
 
       /* Sizes */
       :host([size="sm"]) .tree-select__trigger { padding: var(--space-xs) var(--space-sm); font-size: var(--_text-sm); }
-      :host([size="sm"]) .tree-select__label { font-size: calc(var(--label-inline-size) - 1px); }
       :host([size="lg"]) .tree-select__trigger { padding: var(--space-md) var(--space-lg); font-size: var(--_text-md); }
 
       /* Error state */

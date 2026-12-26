@@ -180,7 +180,7 @@
      Kept as an alias so existing overrides and usages keep working. */
   --font-accent: var(--font-label);
 
-  --text-xs: 12px;
+  --text-xs: 13px;
   --text-sm: 16px;
   --text-md: 17px;
   --text-lg: clamp(18px, 1.5vw, 20px);
@@ -235,7 +235,7 @@
   --ui-accent-spacing: 0.5px;
   --code-size: 14px;
   --code-lh: 1.8;
-  --label-inline-size: 10px;
+  --label-inline-size: 12px;
   --label-inline-spacing: 0.5px;
   --field-weight: 400;
 
@@ -1386,7 +1386,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -1636,7 +1636,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -1759,7 +1759,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -2100,7 +2100,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -2219,7 +2219,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -2331,7 +2331,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -2534,7 +2534,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -2760,7 +2760,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -2887,7 +2887,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -3116,7 +3116,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -3300,7 +3300,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -3465,7 +3465,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -3636,7 +3636,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -3910,7 +3910,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -4089,7 +4089,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -4304,7 +4304,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -4412,7 +4412,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -4524,7 +4524,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -4723,7 +4723,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -5278,7 +5278,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -5436,7 +5436,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -5638,7 +5638,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -5752,7 +5752,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -5959,7 +5959,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -6148,7 +6148,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -6253,7 +6253,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -6387,7 +6387,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -6548,7 +6548,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -6739,7 +6739,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -7110,7 +7110,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -7275,7 +7275,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -7525,7 +7525,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -7695,7 +7695,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -7871,7 +7871,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -8069,7 +8069,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -8235,7 +8235,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -8336,7 +8336,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -8461,7 +8461,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -8773,7 +8773,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -8878,7 +8878,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -9026,7 +9026,6 @@ html:where([data-corners]),
 
       /* Sizes */
       .arc-input[data-size="sm"] .input-group__field { padding: var(--space-xs) var(--space-sm); font-size: var(--_text-sm); }
-      .arc-input[data-size="sm"] .input-group__label { font-size: calc(var(--label-inline-size) - 1px); }
       .arc-input[data-size="lg"] .input-group__field { padding: var(--space-md) var(--space-lg); font-size: var(--_text-md); }
 
       .arc-input .input-group__field {
@@ -9092,7 +9091,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -9284,7 +9283,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -9395,7 +9394,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -9516,7 +9515,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -9621,7 +9620,7 @@ html:where([data-corners]),
         min-width: 0;
         overflow: hidden;
         font-family: var(--font-mono);
-        font-size: clamp(8px, calc(var(--_key) * 0.32), 13px);
+        font-size: clamp(10px, calc(var(--_key) * 0.32), 13px);
         line-height: var(--glyph-lh);
         color: var(--text-secondary);
         background: var(--surface-overlay);
@@ -9687,7 +9686,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -9875,7 +9874,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -10061,7 +10060,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -10272,7 +10271,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -10396,7 +10395,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -10562,7 +10561,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -10658,7 +10657,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -10829,7 +10828,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -10982,7 +10981,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -11151,7 +11150,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -11363,7 +11362,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -11544,7 +11543,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -11671,7 +11670,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -11791,7 +11790,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -11945,7 +11944,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -12087,7 +12086,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -12202,7 +12201,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -12381,7 +12380,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -12509,7 +12508,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -12994,7 +12993,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -13122,7 +13121,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -13242,7 +13241,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -13471,7 +13470,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -13621,7 +13620,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -13753,7 +13752,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -13879,7 +13878,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -14073,7 +14072,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -14217,7 +14216,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -14467,7 +14466,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -14594,7 +14593,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -14860,7 +14859,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -15044,7 +15043,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -15172,8 +15171,7 @@ html:where([data-corners]),
       }
 
       /* Sizes */
-      .arc-textarea[data-size="sm"] textarea { font-size: var(--_text-xs); padding: var(--space-xs) var(--space-sm); }
-      .arc-textarea[data-size="sm"] label { font-size: calc(var(--label-inline-size) - 1px); }
+      .arc-textarea[data-size="sm"] textarea { font-size: var(--_text-sm); padding: var(--space-xs) var(--space-sm); }
       .arc-textarea[data-size="lg"] textarea { font-size: var(--_text-md); padding: var(--space-md) var(--space-lg); }
 
       .arc-textarea[data-resize="none"] textarea { resize: none; }
@@ -15259,7 +15257,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -15360,7 +15358,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -15555,7 +15553,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -15862,7 +15860,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -16150,7 +16148,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -16554,7 +16552,7 @@ html:where([data-corners]),
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));

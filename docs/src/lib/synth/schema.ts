@@ -144,7 +144,7 @@ export const TYPE_RANGES: RangeGroup = {
   label: 'Scale',
   hint: 'The fixed steps. Sizes from lg up are fluid clamp() expressions and stay that way.',
   controls: [
-    { token: '--text-xs', label: 'Extra small', min: 9, max: 16, step: 1, unit: 'px' },
+    { token: '--text-xs', label: 'Extra small', min: 10, max: 16, step: 1, unit: 'px' },
     { token: '--text-sm', label: 'Small', min: 12, max: 20, step: 1, unit: 'px' },
     { token: '--text-md', label: 'Medium (body)', min: 13, max: 22, step: 1, unit: 'px' },
     { token: '--code-size', label: 'Code', min: 11, max: 18, step: 1, unit: 'px' },

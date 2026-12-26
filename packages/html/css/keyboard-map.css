@@ -24,7 +24,7 @@
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -129,7 +129,7 @@
         min-width: 0;
         overflow: hidden;
         font-family: var(--font-mono);
-        font-size: clamp(8px, calc(var(--_key) * 0.32), 13px);
+        font-size: clamp(10px, calc(var(--_key) * 0.32), 13px);
         line-height: var(--glyph-lh);
         color: var(--text-secondary);
         background: var(--surface-overlay);

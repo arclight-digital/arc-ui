@@ -183,7 +183,7 @@ export const tokens = {
    * reaching past the component for something it already decides.
    */
   fontSize: {
-    xs: '12px',
+    xs: '13px',
     sm: '16px',
     md: '17px',
     lg: 'clamp(18px, 1.5vw, 20px)',
@@ -196,7 +196,7 @@ export const tokens = {
     wordmark: 'clamp(20px, 2.5vw, 28px)',
     /* The uppercase tracked label: a form label, a table header, an eyebrow
        over a section. One treatment, and until this entry existed it was
-       written out by hand in some fifty components: 12px, the label role's
+       written out by hand in some fifty components: 13px, the label role's
        weight, uppercase, tracked. `sectionTitle` below is the name that
        shipped for it first and now points here rather than restating it. */
     label: 'var(--text-xs)',
@@ -208,20 +208,16 @@ export const tokens = {
     sectionTitle: 'var(--label-size)',
     uiAccent: '16px',
     /* Dense interface text: a chip, a toolbar button, a meta line, a mono
-       label beside body copy. The scale steps from 12px straight to 16px, and
+       label beside body copy. The scale steps from 13px straight to 16px, and
        the only name in between was --code-size, which is named for code.
        Paired with --ui-lh. A role, not a scale step: nothing fits between
        `xs` and `sm` without renaming the steps around it. */
     ui: '14px',
     code: '14px',
-    // 10px, not var(--text-xs) (12px). The two sources disagreed: shared-styles
-    // declared 10px on :host, which shadows :root, so web-component consumers
-    // saw 10px while the standalone CSS build (which has no shadow root and
-    // read this token) saw 12px. Same component, two label sizes depending on
-    // which package you installed. Settled on 10px because that is what the
-    // canonical Lit components have been rendering; if 12px was the intent, this
-    // is the one line to change.
-    labelInline: '10px',
+    // Inline and form-field labels sit at the 12px floor (one step below
+    // --text-xs at 13px) so small uppercase monospace labels stay legible
+    // across inputs, stats, gauges, and progress bars.
+    labelInline: '12px',
   },
 
   /* Context weights, derived from the role weights above rather than restated.
@@ -259,7 +255,7 @@ export const tokens = {
     sectionTitle: 'var(--label-spacing)',
     uiAccent: '0.5px',
     wordmark: 'clamp(8px, 1.2vw, 14px)',
-    // Tighter inline tracking for 10px monospace labels beside icons or marks.
+    // Tighter inline tracking for 12px monospace labels beside icons or marks.
     labelInline: '0.5px',
   },
 

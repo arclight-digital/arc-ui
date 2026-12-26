@@ -122,8 +122,7 @@ export class ArcTextarea extends DeclaredPropsMixin(FormControlMixin(LitElement)
       }
 
       /* Sizes */
-      :host([size="sm"]) textarea { font-size: var(--_text-xs); padding: var(--space-xs) var(--space-sm); }
-      :host([size="sm"]) label { font-size: calc(var(--label-inline-size) - 1px); }
+      :host([size="sm"]) textarea { font-size: var(--_text-sm); padding: var(--space-xs) var(--space-sm); }
       :host([size="lg"]) textarea { font-size: var(--_text-md); padding: var(--space-md) var(--space-lg); }
 
       :host([resize="none"]) textarea { resize: none; }

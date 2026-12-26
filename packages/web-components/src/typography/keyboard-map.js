@@ -464,7 +464,7 @@ export class ArcKeyboardMap extends DeclaredPropsMixin(LitElement) {
         min-width: 0;
         overflow: hidden;
         font-family: var(--font-mono);
-        font-size: clamp(8px, calc(var(--_key) * 0.32), 13px);
+        font-size: clamp(10px, calc(var(--_key) * 0.32), 13px);
         line-height: var(--glyph-lh);
         color: var(--text-secondary);
         background: var(--surface-overlay);

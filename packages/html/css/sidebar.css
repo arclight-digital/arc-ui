@@ -24,7 +24,7 @@
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));

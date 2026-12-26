@@ -152,7 +152,6 @@ export class ArcInput extends DeclaredPropsMixin(FormControlMixin(LitElement)) {
 
       /* Sizes */
       :host([size="sm"]) .input-group__field { padding: var(--space-xs) var(--space-sm); font-size: var(--_text-sm); }
-      :host([size="sm"]) .input-group__label { font-size: calc(var(--label-inline-size) - 1px); }
       :host([size="lg"]) .input-group__field { padding: var(--space-md) var(--space-lg); font-size: var(--_text-md); }
 
       .input-group__field {

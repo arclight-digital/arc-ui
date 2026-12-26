@@ -210,7 +210,7 @@
      Kept as an alias so existing overrides and usages keep working. */
   --font-accent: var(--font-label);
 
-  --text-xs: 12px;
+  --text-xs: 13px;
   --text-sm: 16px;
   --text-md: 17px;
   --text-lg: clamp(18px, 1.5vw, 20px);
@@ -265,7 +265,7 @@
   --ui-accent-spacing: 0.5px;
   --code-size: 14px;
   --code-lh: 1.8;
-  --label-inline-size: 10px;
+  --label-inline-size: 12px;
   --label-inline-spacing: 0.5px;
   --field-weight: 400;
 

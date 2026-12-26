@@ -192,7 +192,7 @@ const spacingTokens = [
       </div>
       <p class="docs-text docs-text--footnote">
         <code>--ui-size</code> is for dense interface text such as a chip, a toolbar button or a
-        meta line, where 17px body text is too big and the 12px label step too small. It's a
+        meta line, where 17px body text is too big and the 13px label step too small. It's a
         role and not a step on the type scale, so there is no <code>.arc-text-ui</code> utility.
       </p>
     </section>
@@ -387,14 +387,14 @@ const spacingTokens = [
             <tr><td><code>--wordmark-size</code></td><td>clamp(20px, 2.5vw, 28px)</td></tr>
             <tr><td><code>--wordmark-weight</code></td><td>var(--font-display-weight) (500)</td></tr>
             <tr><td><code>--wordmark-spacing</code></td><td>clamp(8px, 1.2vw, 14px)</td></tr>
-            <tr><td><code>--section-title-size</code></td><td>var(--label-size) (12px)</td></tr>
+            <tr><td><code>--section-title-size</code></td><td>var(--label-size) ({tokens.fontSize.xs})</td></tr>
             <tr><td><code>--section-title-weight</code></td><td>var(--label-weight) (600)</td></tr>
-            <tr><td><code>--section-title-spacing</code></td><td>var(--label-spacing) (2px)</td></tr>
-            <tr><td><code>--ui-accent-size</code></td><td>16px</td></tr>
+            <tr><td><code>--section-title-spacing</code></td><td>var(--label-spacing) ({tokens.letterSpacing.label})</td></tr>
+            <tr><td><code>--ui-accent-size</code></td><td>{tokens.fontSize.uiAccent}</td></tr>
             <tr><td><code>--ui-accent-weight</code></td><td>var(--font-label-weight) (600)</td></tr>
-            <tr><td><code>--ui-accent-spacing</code></td><td>0.5px</td></tr>
-            <tr><td><code>--label-inline-size</code></td><td>10px</td></tr>
-            <tr><td><code>--label-inline-spacing</code></td><td>0.75px</td></tr>
+            <tr><td><code>--ui-accent-spacing</code></td><td>{tokens.letterSpacing.uiAccent}</td></tr>
+            <tr><td><code>--label-inline-size</code></td><td>{tokens.fontSize.labelInline}</td></tr>
+            <tr><td><code>--label-inline-spacing</code></td><td>{tokens.letterSpacing.labelInline}</td></tr>
           </tbody>
         </table>
       </div>

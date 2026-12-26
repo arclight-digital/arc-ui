@@ -249,7 +249,6 @@ export class ArcSelect extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
 
       /* Sizes */
       :host([size="sm"]) .select__trigger { padding: var(--space-xs) var(--space-sm); font-size: var(--_text-sm); }
-      :host([size="sm"]) .select__label { font-size: calc(var(--label-inline-size) - 1px); }
       :host([size="lg"]) .select__trigger { padding: var(--space-md) var(--space-lg); font-size: var(--_text-md); }
 
       /* Error state */

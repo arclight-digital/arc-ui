@@ -24,7 +24,7 @@
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -172,7 +172,6 @@
 
       /* Sizes */
       .arc-input[data-size="sm"] .input-group__field { padding: var(--space-xs) var(--space-sm); font-size: var(--_text-sm); }
-      .arc-input[data-size="sm"] .input-group__label { font-size: calc(var(--label-inline-size) - 1px); }
       .arc-input[data-size="lg"] .input-group__field { padding: var(--space-md) var(--space-lg); font-size: var(--_text-md); }
 
       .arc-input .input-group__field {

@@ -24,7 +24,7 @@
     --font-display: var(--font-display-family, var(--font-body-family, 'Isophase Sans')), var(--font-display-fallback, var(--font-body-fallback, system-ui, sans-serif));
 
     /* Private mirrors: components read these, consumers override --text-*. */
-    --_text-xs: var(--text-xs, 12px);
+    --_text-xs: var(--text-xs, 13px);
     --_text-sm: var(--text-sm, 16px);
     --_text-md: var(--text-md, 17px);
     --_text-lg: var(--text-lg, clamp(18px, 1.5vw, 20px));
@@ -152,8 +152,7 @@
       }
 
       /* Sizes */
-      .arc-textarea[data-size="sm"] textarea { font-size: var(--_text-xs); padding: var(--space-xs) var(--space-sm); }
-      .arc-textarea[data-size="sm"] label { font-size: calc(var(--label-inline-size) - 1px); }
+      .arc-textarea[data-size="sm"] textarea { font-size: var(--_text-sm); padding: var(--space-xs) var(--space-sm); }
       .arc-textarea[data-size="lg"] textarea { font-size: var(--_text-md); padding: var(--space-md) var(--space-lg); }
 
       .arc-textarea[data-resize="none"] textarea { resize: none; }

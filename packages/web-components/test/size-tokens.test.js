@@ -80,10 +80,10 @@ describe('size scale: the shipped values', () => {
   });
 
   it('agrees with the generated stylesheet on --label-inline-size', async () => {
-    // The two sources disagreed (10px on :host, 12px via the token tree) so the
-    // web components and the standalone CSS rendered labels at different sizes.
+    // The two sources used to disagree so web components and standalone CSS
+    // rendered labels at different sizes; both now resolve from shared/tokens.js.
     const el = await probe();
-    expect(el.size('label')).to.equal(10);
+    expect(el.size('label')).to.equal(12);
   });
 });
 
