@@ -207,6 +207,7 @@ export class ArcImageCropper extends DeclaredPropsMixin(LitElement) {
         flex: 1;
         height: 6px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: linear-gradient(
           to right,
           var(--interactive) 0%,

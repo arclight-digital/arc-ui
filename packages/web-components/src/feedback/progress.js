@@ -52,6 +52,7 @@ export class ArcProgress extends DeclaredPropsMixin(LitElement) {
       .progress__track {
         width: 100%;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--border-subtle);
         overflow: hidden;
       }
@@ -64,6 +65,7 @@ export class ArcProgress extends DeclaredPropsMixin(LitElement) {
       .progress__fill {
         height: 100%;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--gradient-accent-text);
         transition: width var(--transition-base);
         box-shadow: var(--glow-sm);

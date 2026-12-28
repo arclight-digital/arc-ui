@@ -212,5 +212,6 @@
       }
 
       @media (max-width: 768px) { /* --breakpoint-md */
-        .arc-card .card__inner { padding: var(--space-lg) var(--space-md); }
+        .arc-card .card__inner,
+        .arc-card[data-padding="lg"] .card__inner { padding: var(--space-lg) var(--space-md); }
       }

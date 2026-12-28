@@ -74,6 +74,7 @@ export class ArcAvatar extends DeclaredPropsMixin(LitElement) {
         height: 100%;
         object-fit: cover;
         border-radius: var(--radius-full);
+        corner-shape: round;
       }
 
       .avatar__shimmer {

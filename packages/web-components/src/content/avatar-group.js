@@ -47,6 +47,7 @@ export class ArcAvatarGroup extends DeclaredPropsMixin(LitElement) {
         box-sizing: border-box;
         box-shadow: 0 0 0 3px var(--surface-base);
         border-radius: var(--radius-full);
+        corner-shape: round;
         transition: transform var(--transition-fast), box-shadow var(--transition-fast);
       }
 

@@ -28,7 +28,8 @@
   .arc-card .card__footer::before { content: '' !important; position: absolute !important; top: calc(-1 * 16px / 2) !important; inset-inline-start: 16px !important; inset-inline-end: 16px !important; height: 1px !important; background: linear-gradient(90deg, rgba(77, 126, 247,0), rgb(77, 126, 247), rgb(148, 104, 255), rgba(148, 104, 255,0)) !important; opacity: 0.5 !important; }
   .arc-card .card__footer--empty::before { display: none !important; }
   @media (max-width: 768px) {
-    .arc-card .card__inner { padding: 24px 16px !important; }
+    .arc-card .card__inner,
+        .arc-card[data-padding="lg"] .card__inner { padding: 24px 16px !important; }
   }
 </style>
 <div class="arc-card" style="-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: 'Isophase Sans', system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.7; color: rgb(150, 152, 162); corner-shape: round; display: block">

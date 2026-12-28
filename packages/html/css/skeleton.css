@@ -116,6 +116,7 @@
 
       .arc-skeleton[data-variant="circle"] .skeleton {
         border-radius: var(--radius-full);
+        corner-shape: round;
       }
 
       .arc-skeleton[data-variant="rect"] .skeleton {

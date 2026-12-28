@@ -183,15 +183,17 @@ const jsonLd = {
 
   <!-- Hero -->
   <section class="hero" aria-label="Introduction">
-    <!-- The whole light system is one WebGL canvas: plasma filaments and
-         caustic shimmer, chromatic fringes, per-pixel film grain, all in
-         arc-lightplay.js. It reads the two accent tokens live and re-reads
-         them whenever <html>'s data-theme/class/style mutate, so the swatch
-         demo and the theme toggle recolor it with zero wiring here. -->
-    <canvas class="hero__lightplay" data-lightplay aria-hidden="true"></canvas>
-    <!-- A soft wash of the page's own ground behind the copy: the light
-         stays loud at the edges and quiet where people read. -->
-    <div class="hero__wash" aria-hidden="true"></div>
+    <div class="hero__bg" aria-hidden="true">
+      <!-- The whole light system is one WebGL canvas: plasma filaments and
+           caustic shimmer, chromatic fringes, per-pixel film grain, all in
+           arc-lightplay.js. It reads the two accent tokens live and re-reads
+           them whenever <html>'s data-theme/class/style mutate, so the dock
+           and the theme toggle recolor it with zero wiring here. -->
+      <canvas class="hero__lightplay" data-lightplay></canvas>
+      <!-- A soft wash of the page's own ground behind the copy: the light
+           stays loud at the edges and quiet where people read. -->
+      <div class="hero__wash"></div>
+    </div>
     <!-- The claim, centered, and a single-row Studio Dock whose controls
          drive the page's real theme tokens live -->
     <div class="hero__content">
@@ -830,6 +832,9 @@ const jsonLd = {
       </div>
     </section>
 
+    <!-- Landing bay where the sticky Studio Dock parks cleanly before the footer -->
+    <div class="dock-bay" id="hero-dock-bay" aria-hidden="true"></div>
+
     <SiteFooter />
   </main>
   <arc-scroll-to-top></arc-scroll-to-top>
@@ -892,7 +897,10 @@ const jsonLd = {
      viewport (collapsible to a compact dual-accent pill) so you can tune theme
      settings while looking directly at the Workbench below. ── */
   function initDock() {
+    const hero = document.querySelector<HTMLElement>('.hero');
+    const main = document.querySelector<HTMLElement>('main');
     const slot = document.getElementById('hero-dock-slot');
+    const bay = document.getElementById('hero-dock-bay');
     const dock = document.getElementById('hero-dock');
     const hueInput = document.getElementById('hero-hue') as HTMLInputElement | null;
     const density = document.getElementById('hero-density') as any;
@@ -900,7 +908,7 @@ const jsonLd = {
     const resetBtn = document.getElementById('dock-reset') as HTMLButtonElement | null;
     const expandBtn = document.getElementById('dock-expand') as HTMLButtonElement | null;
     const collapseBtn = document.getElementById('dock-collapse') as HTMLButtonElement | null;
-    if (!slot || !dock || !hueInput || (dock as any).dataset.init) return;
+    if (!hero || !slot || !bay || !dock || !hueInput || (dock as any).dataset.init) return;
     (dock as any).dataset.init = '1';
 
     const root = document.documentElement;
@@ -1051,67 +1059,132 @@ const jsonLd = {
     });
     themeObs.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
-    // Scroll-pinned floating dock: once the hero slot clears the top bar,
-    // pin to the bottom of the viewport (full dock on desktop, compact pill on
-    // narrow viewports, collapsible/expandable anytime).
+    // Sticky scroll lifecycle:
+    //   1. 'hero'   — seated in #hero-dock-slot under the hero CTAs.
+    //   2. 'pinned' — fixed at bottom-center once the hero slot clears the top bar.
+    //   3. 'footer' — parked cleanly inside #hero-dock-bay right above <SiteFooter />
+    //                 at the exact crossover pixel so it rides up with the page at
+    //                 native compositor speed and never overlaps the footer.
     const mobileMq = window.matchMedia('(max-width: 960px)');
-    let isPassed = false;
+    const FLOAT_BOTTOM = 18;
+    let phase: 'hero' | 'pinned' | 'footer' = 'hero';
     let userCollapsed: boolean | null = null;
+    let lastBayY = '';
+    let lastBayH = '';
+    let enterTimer = 0;
 
-    const applyFloatState = () => {
-      if (!isPassed) {
-        dock.removeAttribute('data-floating');
-        slot.style.removeProperty('min-height');
-        expandBtn?.setAttribute('aria-expanded', 'false');
-        return;
-      }
-      const collapsed = userCollapsed ?? mobileMq.matches;
-      dock.setAttribute('data-floating', collapsed ? 'pill' : 'open');
-      expandBtn?.setAttribute('aria-expanded', String(!collapsed));
+    const clearEnterAnim = () => {
+      if (enterTimer) { window.clearTimeout(enterTimer); enterTimer = 0; }
+      dock.classList.remove('is-entering');
     };
 
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        const nextPassed = !entry.isIntersecting && entry.boundingClientRect.top < 72 && window.scrollY > 40;
-        if (nextPassed === isPassed) return;
-        if (nextPassed) {
-          const h = Math.round(slot.getBoundingClientRect().height);
-          if (h > 0) slot.style.minHeight = `${h}px`;
+    const syncDock = () => {
+      const slotRect = slot.getBoundingClientRect();
+      const passedHero = slotRect.bottom <= 68 && window.scrollY > 40;
+
+      if (!passedHero) {
+        if (phase !== 'hero') {
+          clearEnterAnim();
+          phase = 'hero';
+          dock.removeAttribute('data-floating');
+          dock.removeAttribute('data-docked');
+          dock.style.removeProperty('--dock-bay-y');
+          slot.style.removeProperty('min-height');
+          expandBtn?.setAttribute('aria-expanded', 'false');
+          lastBayY = '';
         }
-        isPassed = nextPassed;
-        applyFloatState();
-      },
-      { rootMargin: '-68px 0px 0px 0px', threshold: 0 },
-    );
-    io.observe(slot);
+        return;
+      }
+
+      if (phase === 'hero') {
+        const slotH = Math.round(slotRect.height);
+        if (slotH > 0) slot.style.minHeight = `${slotH}px`;
+      }
+
+      const collapsed = userCollapsed ?? mobileMq.matches;
+      const mode = collapsed ? 'pill' : 'open';
+      if (dock.getAttribute('data-floating') !== mode) {
+        dock.setAttribute('data-floating', mode);
+        expandBtn?.setAttribute('aria-expanded', String(!collapsed));
+      }
+
+      const dockH = Math.ceil(dock.getBoundingClientRect().height) || (collapsed ? 38 : 54);
+      const bayH = `${dockH}px`;
+      if (bayH !== lastBayH) {
+        bay.style.minHeight = bayH;
+        lastBayH = bayH;
+      }
+
+      const heroRect = hero.getBoundingClientRect();
+      const bayRect = bay.getBoundingClientRect();
+      const targetTop = bayRect.top + (bayRect.height - dockH) / 2;
+      const atFooter = targetTop <= window.innerHeight - FLOAT_BOTTOM - dockH;
+      const nextPhase: 'pinned' | 'footer' = atFooter ? 'footer' : 'pinned';
+
+      if (nextPhase === 'footer') {
+        clearEnterAnim();
+        const bayY = `${Math.round((targetTop - heroRect.top) * 2) / 2}px`;
+        if (bayY !== lastBayY) {
+          dock.style.setProperty('--dock-bay-y', bayY);
+          lastBayY = bayY;
+        }
+        if (phase !== 'footer') {
+          dock.setAttribute('data-docked', 'footer');
+        }
+      } else {
+        if (phase === 'footer') {
+          dock.removeAttribute('data-docked');
+        } else if (phase === 'hero') {
+          // Only animate the initial detach from the hero, never when
+          // un-docking from the footer (where fixed & absolute share exact Y).
+          dock.classList.add('is-entering');
+          enterTimer = window.setTimeout(clearEnterAnim, 280);
+        }
+      }
+
+      phase = nextPhase;
+    };
+
+    const onScroll = () => syncDock();
+    const onResize = () => syncDock();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+
+    const ro = new ResizeObserver(() => syncDock());
+    ro.observe(hero);
+    if (main) ro.observe(main);
 
     collapseBtn?.addEventListener('click', () => {
       userCollapsed = true;
-      applyFloatState();
+      syncDock();
       expandBtn?.focus();
     });
     expandBtn?.addEventListener('click', () => {
       userCollapsed = false;
-      applyFloatState();
+      syncDock();
     });
     dock.addEventListener('keydown', (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isPassed && dock.getAttribute('data-floating') === 'open') {
+      if (e.key === 'Escape' && phase === 'pinned' && dock.getAttribute('data-floating') === 'open') {
         e.preventDefault();
         userCollapsed = true;
-        applyFloatState();
+        syncDock();
         expandBtn?.focus();
       }
     });
     const onMqChange = () => {
       userCollapsed = null;
-      if (isPassed) applyFloatState();
+      syncDock();
     };
     mobileMq.addEventListener('change', onMqChange);
 
     syncDirty();
+    syncDock();
 
     document.addEventListener('astro:before-swap', () => {
-      io.disconnect();
+      clearEnterAnim();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      ro.disconnect();
       themeObs.disconnect();
       mobileMq.removeEventListener('change', onMqChange);
       PROPS.forEach((prop) => root.style.removeProperty(prop));
@@ -1730,10 +1803,12 @@ const jsonLd = {
 </script>
 
 <style>
-  /* ── Hero ── */
+  /* ── Hero ──
+     No overflow: clip on .hero itself (moved onto .hero__bg) so the Studio Dock
+     can park cleanly in #hero-dock-bay above the footer via position: absolute
+     without getting clipped. */
   .hero {
     position: relative;
-    overflow: clip;
     padding: calc(var(--space-3xl) + 80px) var(--space-lg) var(--space-2xl);
     min-height: 85vh;
     display: flex;
@@ -1742,6 +1817,14 @@ const jsonLd = {
        handles its own light/dark internally. */
     --glow-a: 1;
     --lit-blend: screen;
+  }
+
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+    z-index: 0;
   }
 
   :global([data-theme='light']) .hero {
@@ -1802,10 +1885,10 @@ const jsonLd = {
       radial-gradient(ellipse 46% 44% at 50% 42%, var(--wash), var(--wash-0) 100%);
   }
 
-  /* No z-index here so .dock[data-floating] escapes into the root stacking
-     context above <main> instead of getting trapped at z-index: 2. */
+  /* Static (not relative) and no z-index so .dock[data-floating] escapes into
+     the root stacking context above <main>, and .dock[data-docked="footer"]
+     positions cleanly relative to .hero (at y=0) down into #hero-dock-bay. */
   .hero__content {
-    position: relative;
     max-width: var(--max-width);
     margin-inline: auto;
     width: 100%;
@@ -2311,13 +2394,29 @@ const jsonLd = {
     left: 50%;
     bottom: max(18px, env(safe-area-inset-bottom));
     translate: -50% 0;
-    z-index: calc(var(--z-chrome) + 10);
+    z-index: calc(var(--z-sticky) - 10);
     max-width: calc(100vw - 24px);
     --dock-float-shadow: rgb(0 0 0 / 0.62);
     filter:
       drop-shadow(0 14px 32px var(--dock-float-shadow))
       drop-shadow(0 0 28px rgba(var(--accent-primary-rgb), calc(0.22 * var(--glow-a))));
+  }
+
+  .dock[data-floating].is-entering {
     animation: dock-float-in 260ms var(--ease-out) both;
+  }
+
+  .dock[data-docked='footer'] {
+    position: absolute;
+    left: 50%;
+    top: var(--dock-bay-y, 0px);
+    bottom: auto;
+    translate: -50% 0;
+    z-index: calc(var(--z-sticky) - 10);
+    max-width: calc(100vw - 24px);
+    filter:
+      drop-shadow(0 16px 32px var(--dock-shadow))
+      drop-shadow(0 0 28px rgba(var(--accent-primary-rgb), calc(0.16 * var(--glow-a))));
   }
 
   :global([data-theme='light']) .dock[data-floating] {
@@ -2342,7 +2441,7 @@ const jsonLd = {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .dock[data-floating] {
+    .dock[data-floating].is-entering {
       animation: none;
     }
   }
@@ -2730,8 +2829,20 @@ const jsonLd = {
     display: none;
   }
 
-  .dock[data-floating='open'] .dock__collapse {
+  .dock[data-floating='open']:not([data-docked='footer']) .dock__collapse {
     display: inline-flex;
+  }
+
+  .dock[data-docked='footer'] .dock__bar {
+    border-color: color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
+    background:
+      radial-gradient(ellipse 46% 180% at 10% 0%, rgba(var(--accent-primary-rgb), 0.1), transparent 70%),
+      radial-gradient(ellipse 46% 180% at 90% 100%, rgba(var(--accent-secondary-rgb), 0.08), transparent 70%),
+      color-mix(in oklab, var(--bg-card) 88%, rgb(0 0 0 / 0));
+  }
+
+  .dock[data-docked='footer'] .dock__bar::after {
+    background: var(--border-default);
   }
 
   .dock__synth {
@@ -3729,7 +3840,17 @@ const jsonLd = {
   /* ── Closing read-more CTA ── */
   .next {
     position: relative;
-    padding: 0 0 var(--space-3xl);
+    padding: 0 0 var(--space-xl);
+  }
+
+  /* Landing bay between the closing CTA and the footer where the sticky
+     Studio Dock seats itself cleanly above the footer horizon line. */
+  .dock-bay {
+    min-height: 54px;
+    margin: 0 auto var(--space-xl);
+    max-width: var(--max-width);
+    padding: 0 var(--space-lg);
+    pointer-events: none;
   }
 
   .next__inner {
@@ -3917,7 +4038,8 @@ const jsonLd = {
     }
     .hero__actions { flex-direction: column; align-items: center; gap: var(--space-md); }
     .app, .prism, .quality, .changed { padding: var(--space-2xl) 0; }
-    .next { padding: 0 0 var(--space-2xl); }
+    .next { padding: 0 0 var(--space-lg); }
+    .dock-bay { margin-bottom: var(--space-lg); }
     .next__card { padding: var(--space-lg); }
     .a11y__grid { grid-template-columns: 1fr; }
     .metric-cell { padding: var(--space-md); }

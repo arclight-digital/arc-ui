@@ -164,6 +164,7 @@ export class ArcColorPicker extends DeclaredPropsMixin(FormControlMixin(LitEleme
         width: 18px;
         height: 18px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         border: 2px solid var(--picker-thumb-color, #fff);
         box-shadow: 0 0 3px rgba(var(--black-rgb), 0.4);
         transform: translate(-50%, -50%);

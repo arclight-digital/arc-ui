@@ -72,6 +72,7 @@ export class ArcPageIndicator extends DeclaredPropsMixin(LitElement) {
         padding: 0;
         border: none;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: transparent;
         cursor: pointer;
       }

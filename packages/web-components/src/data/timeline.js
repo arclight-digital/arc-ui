@@ -68,6 +68,7 @@ export class ArcTimeline extends DeclaredPropsMixin(LitElement) {
         width: 12px;
         height: 12px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--accent-primary);
         border: 2px solid var(--surface-base);
         box-shadow:

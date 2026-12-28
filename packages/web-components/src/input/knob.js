@@ -91,6 +91,7 @@ export class ArcKnob extends DeclaredPropsMixin(FormControlMixin(LitElement)) {
         width: 64px;
         height: 64px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         cursor: ns-resize;
         outline: none;
         /* The gesture is a vertical drag; without this a touch scrolls the page

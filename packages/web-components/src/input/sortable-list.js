@@ -146,6 +146,7 @@ export class ArcSortableList extends DeclaredPropsMixin(LitElement) {
         width: 3px;
         height: 3px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: currentColor;
       }
 

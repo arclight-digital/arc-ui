@@ -157,6 +157,7 @@ export class ArcCommandBar extends DeclaredPropsMixin(LitElement) {
         padding: 0;
         border: none;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: transparent;
         color: var(--text-muted);
         cursor: pointer;

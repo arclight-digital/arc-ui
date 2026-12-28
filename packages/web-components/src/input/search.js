@@ -141,6 +141,7 @@ export class ArcSearch extends DeclaredPropsMixin(LitElement) {
         color: var(--text-muted);
         cursor: pointer;
         border-radius: var(--radius-full);
+        corner-shape: round;
         font-size: var(--_text-md);
         padding: 0;
         transition: color var(--transition-fast), background var(--transition-fast);

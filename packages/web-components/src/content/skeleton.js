@@ -56,6 +56,7 @@ export class ArcSkeleton extends DeclaredPropsMixin(LitElement) {
 
       :host([variant="circle"]) .skeleton {
         border-radius: var(--radius-full);
+        corner-shape: round;
       }
 
       :host([variant="rect"]) .skeleton {

@@ -181,6 +181,7 @@ export class ArcTagInput extends DeclaredPropsMixin(FormControlMixin(LitElement)
         color: var(--text-muted);
         cursor: pointer;
         border-radius: var(--radius-full);
+        corner-shape: round;
         font-size: var(--_text-sm);
         line-height: var(--glyph-lh);
         padding: 0;

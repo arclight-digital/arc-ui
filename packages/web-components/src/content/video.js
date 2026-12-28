@@ -116,6 +116,7 @@ export class ArcVideo extends DeclaredPropsMixin(LitElement) {
         height: 64px;
         padding: 0;
         border-radius: var(--radius-full);
+        corner-shape: round;
         border: 1px solid var(--border-default);
         background: var(--surface-primary);
         color: var(--interactive);
@@ -238,6 +239,7 @@ export class ArcVideo extends DeclaredPropsMixin(LitElement) {
         margin: 0;
         padding: 0;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: linear-gradient(
           to right,
           var(--interactive) 0%,

@@ -81,12 +81,14 @@ export class ArcMeter extends DeclaredPropsMixin(LitElement) {
         height: 8px;
         background: var(--surface-overlay);
         border-radius: var(--radius-full);
+        corner-shape: round;
         overflow: hidden;
       }
 
       .meter__fill {
         height: 100%;
         border-radius: var(--radius-full);
+        corner-shape: round;
         transition: width var(--transition-base), background var(--transition-base);
         min-width: 0;
       }

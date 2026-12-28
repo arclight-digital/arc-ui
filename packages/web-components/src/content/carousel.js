@@ -87,6 +87,7 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
         width: 40px;
         height: 40px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         border: 1px solid var(--border-default);
         background: var(--surface-primary);
         color: var(--text-primary);
@@ -132,6 +133,7 @@ export class ArcCarousel extends DeclaredPropsMixin(LitElement) {
         width: 8px;
         height: 8px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         border: none;
         background: var(--border-default);
         cursor: pointer;

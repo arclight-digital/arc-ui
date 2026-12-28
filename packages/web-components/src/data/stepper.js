@@ -72,6 +72,7 @@ export class ArcStepper extends DeclaredPropsMixin(LitElement) {
         width: 36px;
         height: 36px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -138,13 +139,13 @@ export class ArcStepper extends DeclaredPropsMixin(LitElement) {
       }
 
       .step__line--left {
-        inset-inline-start: calc(-1 * var(--space-xs) - var(--space-sm));
+        inset-inline-start: calc(-1 * var(--space-sm) - var(--space-xs) / 2);
         inset-inline-end: calc(50% + 20px);
       }
 
       .step__line--right {
         inset-inline-start: calc(50% + 20px);
-        inset-inline-end: calc(-1 * var(--space-xs) - var(--space-sm));
+        inset-inline-end: calc(-1 * var(--space-sm) - var(--space-xs) / 2);
       }
 
       .step--completed .step__line--left,
@@ -159,7 +160,7 @@ export class ArcStepper extends DeclaredPropsMixin(LitElement) {
       .step__label {
         margin-top: var(--space-md);
         max-width: 100%;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
         font-family: var(--font-label);
         font-size: var(--_text-xs);
         font-weight: var(--font-label-weight, 600);

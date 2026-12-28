@@ -164,6 +164,7 @@ export class ArcImageCompare extends DeclaredPropsMixin(LitElement) {
         inline-size: 32px;
         block-size: 32px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--surface-primary);
         border: 1px solid var(--border-bright);
         color: var(--text-secondary);

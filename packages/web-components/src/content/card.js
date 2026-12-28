@@ -108,7 +108,8 @@ export class ArcCard extends DeclaredPropsMixin(LitElement) {
       }
 
       @media (max-width: 768px) { /* --breakpoint-md */
-        .card__inner { padding: var(--space-lg) var(--space-md); }
+        .card__inner,
+        :host([padding="lg"]) .card__inner { padding: var(--space-lg) var(--space-md); }
       }
     `,
   ];

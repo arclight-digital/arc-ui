@@ -100,6 +100,7 @@ export class ArcBarList extends DeclaredPropsMixin(LitElement) {
         grid-area: track;
         height: 6px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--surface-overlay);
         overflow: hidden;
       }
@@ -140,6 +141,7 @@ export class ArcBarList extends DeclaredPropsMixin(LitElement) {
       .bar {
         height: 100%;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--bar-list-fill, var(--accent-primary));
         transition: width var(--transition-base);
       }

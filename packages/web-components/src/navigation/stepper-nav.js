@@ -71,6 +71,7 @@ export class ArcStepperNav extends DeclaredPropsMixin(LitElement) {
         width: 32px;
         height: 32px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -159,6 +160,7 @@ export class ArcStepperNav extends DeclaredPropsMixin(LitElement) {
         height: 2px;
         margin-top: 15px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--border-default);
         transition: background var(--transition-base);
       }

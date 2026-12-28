@@ -160,6 +160,7 @@ export class ArcMessage extends DeclaredPropsMixin(LitElement) {
         inline-size: 6px;
         block-size: 6px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--text-muted);
         animation: message-dot 1.2s ease-in-out infinite;
       }

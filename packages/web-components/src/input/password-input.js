@@ -268,6 +268,7 @@ export class ArcPasswordInput extends DeclaredPropsMixin(FormControlMixin(LitEle
         flex: 1;
         height: 4px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--border-default);
         transition: background var(--transition-fast);
       }

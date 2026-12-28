@@ -309,6 +309,7 @@ export class ArcSheet extends DeclaredPropsMixin(LitElement) {
         width: 40px;
         height: 4px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--border-bright);
       }
 

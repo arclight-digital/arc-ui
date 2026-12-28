@@ -320,6 +320,7 @@ export class ArcDatePicker extends DeclaredPropsMixin(FormControlMixin(LitElemen
         background: none;
         border: none;
         border-radius: var(--radius-full);
+        corner-shape: round;
         cursor: pointer;
         transition: background var(--transition-fast), color var(--transition-fast);
         position: relative;

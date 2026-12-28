@@ -192,6 +192,7 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
       .toast__track {
         height: 4px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--border-subtle);
         overflow: hidden;
       }
@@ -199,6 +200,7 @@ export class ArcToast extends DeclaredPropsMixin(LitElement) {
       .toast__fill {
         height: 100%;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--gradient-accent-text);
         transition: width var(--transition-base);
         box-shadow: var(--glow-sm);

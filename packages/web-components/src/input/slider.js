@@ -100,6 +100,7 @@ export class ArcSlider extends DeclaredPropsMixin(FormControlMixin(LitElement)) 
         width: 100%;
         height: 6px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: linear-gradient(
           to right,
           var(--interactive) 0%,

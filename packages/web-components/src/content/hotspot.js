@@ -74,6 +74,7 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
         background: none;
         border: none;
         border-radius: var(--radius-full);
+        corner-shape: round;
         cursor: pointer;
         pointer-events: auto;
       }
@@ -84,6 +85,7 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
         position: absolute;
         inset: 8px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--accent-primary);
         box-shadow:
           0 0 0 1px rgba(var(--accent-primary-rgb), 0.35),
@@ -103,6 +105,7 @@ export class ArcHotspot extends DeclaredPropsMixin(LitElement) {
         position: absolute;
         inset: 5px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         box-shadow: 0 0 12px 3px rgba(var(--accent-primary-rgb), 0.35);
         opacity: 0.5;
         animation: hotspot-pulse 2s ease-in-out infinite;

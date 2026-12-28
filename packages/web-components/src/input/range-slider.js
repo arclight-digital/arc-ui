@@ -109,6 +109,7 @@ export class ArcRangeSlider extends DeclaredPropsMixin(FormControlMixin(LitEleme
         width: 100%;
         height: 6px;
         border-radius: var(--radius-full);
+        corner-shape: round;
         background: var(--border-default);
       }
 
@@ -117,6 +118,7 @@ export class ArcRangeSlider extends DeclaredPropsMixin(FormControlMixin(LitEleme
         height: 6px;
         background: var(--interactive);
         border-radius: var(--radius-full);
+        corner-shape: round;
       }
 
       .range-slider__thumb {

@@ -420,6 +420,7 @@ export class ArcLightbox extends DeclaredPropsMixin(LitElement) {
         z-index: 1;
         background: var(--_scrim);
         border-radius: var(--radius-full);
+        corner-shape: round;
       }
 
       .lightbox__nav--prev { inset-inline-start: var(--space-lg); }
