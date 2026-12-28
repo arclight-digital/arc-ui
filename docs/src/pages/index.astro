@@ -192,8 +192,8 @@ const jsonLd = {
     <!-- A soft wash of the page's own ground behind the copy: the light
          stays loud at the edges and quiet where people read. -->
     <div class="hero__wash" aria-hidden="true"></div>
-    <!-- The claim, centered, and a mixer whose four controls are the real
-         theming inputs, applied to the whole page -->
+    <!-- The claim, centered, and a single-row Studio Dock whose controls
+         drive the page's real theme tokens live -->
     <div class="hero__content">
       <div class="hero__copy hero__copy--center">
         <h1 class="hero__headline">
@@ -224,57 +224,108 @@ const jsonLd = {
           </arc-button>
         </div>
       </div>
-      <!-- The mixer: the theme's real inputs, applied to the whole page, the
-           light included. Reset (or Esc inside it) puts everything back. -->
-      <div class="mixer" id="hero-mixer" role="group" aria-labelledby="mixer-title">
-        <div class="mixer__head">
-          <span class="mixer__title" id="mixer-title">Theme this page</span>
-          <div class="mixer__head-actions">
-            <a class="mixer__synth" href="/synth">Theme Synthesizer <span aria-hidden="true">→</span></a>
-            <arc-button id="mixer-reset" class="mixer__reset" variant="ghost" size="sm" disabled>
-              <svg slot="prefix" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Reset <arc-kbd class="mixer__kbd">Esc</arc-kbd>
-            </arc-button>
-          </div>
-        </div>
-        <div class="mixer__row">
-          <div class="mixer__ctl mixer__ctl--hue">
-            <arc-knob id="hero-hue" size="sm" min="0" max="359" step="1" value="223" aria-label="Accent hue"></arc-knob>
-            <div class="mixer__readout">
-              <span class="mixer__label">Accents</span>
-              <span class="mixer__pair" aria-hidden="true"><i class="mixer__dot mixer__dot--a"></i><i class="mixer__dot mixer__dot--b"></i></span>
-              <code class="mixer__hex" id="mixer-hex" aria-live="polite"></code>
+
+      <!-- Studio Dock: single-row live theme controller. Sits cleanly under the
+           hero CTAs, then pins to the bottom of the viewport as you scroll into
+           the Workbench so you can test accents, corners, and density directly
+           against real UI (collapsible to a compact dual-accent pill). -->
+      <div class="dock-slot" id="hero-dock-slot">
+        <div class="dock" id="hero-dock" role="region" aria-label="Live theme controls">
+          <button
+            type="button"
+            class="dock__pill"
+            id="dock-expand"
+            aria-expanded="false"
+            aria-controls="dock-bar"
+            title="Expand theme dock"
+          >
+            <span class="dock__pair" aria-hidden="true">
+              <i class="dock__dot dock__dot--a"></i>
+              <i class="dock__dot dock__dot--b"></i>
+            </span>
+            <span class="dock__pill-label">Theme</span>
+            <svg class="dock__pill-chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 9.5l4-4 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <div class="dock__bar" id="dock-bar">
+            <div class="dock__cell dock__cell--accent">
+              <div class="dock__swatches" role="group" aria-label="Accent color presets">
+                <button type="button" class="dock__swatch is-active" data-preset="default" aria-label="Cobalt and Teal (Default)" aria-pressed="true" title="Cobalt / Teal (Default)" style="--sw-a: #4d7ef7; --sw-b: #14b8a6;"></button>
+                <button type="button" class="dock__swatch" data-preset="violet" aria-label="Violet and Cyan" aria-pressed="false" title="Violet / Cyan" style="--sw-a: #9468ff; --sw-b: #22d3ee;"></button>
+                <button type="button" class="dock__swatch" data-preset="emerald" aria-label="Emerald and Sky" aria-pressed="false" title="Emerald / Sky" style="--sw-a: #10b981; --sw-b: #38bdf8;"></button>
+                <button type="button" class="dock__swatch" data-preset="amber" aria-label="Amber and Rose" aria-pressed="false" title="Amber / Rose" style="--sw-a: #f59e0b; --sw-b: #f43f5e;"></button>
+                <button type="button" class="dock__swatch" data-preset="rose" aria-label="Rose and Violet" aria-pressed="false" title="Rose / Violet" style="--sw-a: #f43f8e; --sw-b: #8b5cf6;"></button>
+              </div>
+              <span class="dock__sep" aria-hidden="true"></span>
+              <input
+                id="hero-hue"
+                class="dock__spectrum"
+                type="range"
+                min="0"
+                max="359"
+                step="1"
+                value="223"
+                aria-label="Custom accent hue"
+                title="Drag for any accent hue"
+              />
             </div>
-          </div>
-          <div class="mixer__ctl">
-            <span class="mixer__label">Density</span>
-            <arc-segmented-control id="hero-density" value="default" aria-label="Density">
-              <arc-option value="compact">Compact</arc-option>
-              <arc-option value="default">Default</arc-option>
-              <arc-option value="comfortable">Roomy</arc-option>
-            </arc-segmented-control>
-          </div>
-          <div class="mixer__ctl">
-            <span class="mixer__label">Corners</span>
-            <arc-segmented-control id="hero-corners" value="squircle" aria-label="Corners">
-              <arc-option value="round">Round</arc-option>
-              <arc-option value="rounded">Rounded</arc-option>
-              <arc-option value="squircle">Squircle</arc-option>
-            </arc-segmented-control>
-          </div>
-          <div class="mixer__ctl">
-            <span class="mixer__label">Scheme</span>
-            <arc-theme-toggle id="hero-scheme"></arc-theme-toggle>
-          </div>
-        </div>
-        <div class="mixer__follow">
-          <span class="mixer__label">Live preview</span>
-          <div class="mixer__demo">
-            <arc-toggle checked size="sm" label="Alerts"></arc-toggle>
-            <arc-checkbox checked size="sm" label="Auto-deploy"></arc-checkbox>
-            <arc-slider class="mixer__slider" aria-label="Rollout" min="0" max="100" value="64"></arc-slider>
-            <arc-tag variant="primary" size="sm">Canary</arc-tag>
-            <arc-button variant="primary" size="sm">Deploy</arc-button>
+
+            <div class="dock__cell dock__cell--corners" title="Corner geometry">
+              <svg class="dock__icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 13V8.2C3 5.33 5.33 3 8.2 3H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                <circle cx="10.5" cy="10.5" r="1.5" fill="currentColor" opacity="0.55" />
+              </svg>
+              <arc-segmented-control id="hero-corners" class="dock__seg" value="squircle" aria-label="Corners">
+                <arc-option value="round">Round</arc-option>
+                <arc-option value="rounded">Rounded</arc-option>
+                <arc-option value="squircle">Squircle</arc-option>
+              </arc-segmented-control>
+            </div>
+
+            <div class="dock__cell dock__cell--density" title="Spacing density">
+              <svg class="dock__icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <arc-segmented-control id="hero-density" class="dock__seg" value="default" aria-label="Density">
+                <arc-option value="compact">Compact</arc-option>
+                <arc-option value="default">Default</arc-option>
+                <arc-option value="comfortable">Roomy</arc-option>
+              </arc-segmented-control>
+            </div>
+
+            <div class="dock__cell dock__cell--actions">
+              <button
+                type="button"
+                id="dock-reset"
+                class="dock__btn"
+                disabled
+                aria-label="Reset theme"
+                title="Reset theme"
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <a class="dock__synth" href="/synth" title="Open Theme Synthesizer">
+                Synth
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+              <button
+                type="button"
+                id="dock-collapse"
+                class="dock__btn dock__collapse"
+                aria-label="Minimize theme dock"
+                title="Minimize to pill"
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 6.5l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -789,17 +840,19 @@ const jsonLd = {
   import '@arclux/arc-ui/hydrate';
   import { init as glintInit, arm } from '@arclux/glint/full';
   import '@arclux/glint/glint.css';
-  // Above-the-fold hero components register eagerly so the hero install block
-  // and hue dial upgrade immediately without waiting on the on-demand scan.
+  // Above-the-fold hero components register eagerly so the install block and
+  // Studio Dock segmented controls upgrade immediately without waiting on the
+  // on-demand scan.
   import '@arclux/arc-ui/code-block';
-  import '@arclux/arc-ui/knob';
+  import '@arclux/arc-ui/segmented-control';
+  import '@arclux/arc-ui/option';
   import { initLightplay } from '../scripts/arc-lightplay.js';
 
   /* ── Lightplay hero ──
      One WebGL pass (scripts/arc-lightplay.js) draws the whole hero light
      system. It owns its own resize, visibility pause, reduced-motion still
      frame, and theme sync, including re-reading the accent tokens when the
-     mixer writes them onto <html>'s style attribute, so all this page does is
+     dock writes them onto <html>'s style attribute, so all this page does is
      start it, reveal the hero behind the first frame, and dispose on
      navigation. */
   function initHero() {
@@ -810,7 +863,7 @@ const jsonLd = {
     if ((canvas as any).__arcLightplay) return;
     (canvas as any).__arcLightplay = true;
     const hero = canvas.closest('.hero');
-    initMixer();
+    initDock();
     // Defer WebGL context creation and async shader compilation until after
     // first paint so SSR hero copy and Lit hydration land with zero main-thread
     // stall, then reveal the canvas once its first compiled frame is painted.
@@ -819,7 +872,7 @@ const jsonLd = {
     const startRaf = requestAnimationFrame(() => {
       if (cancelled) return;
       dispose = initLightplay(canvas, {
-        quiet: [hero?.querySelector('.hero__copy'), hero?.querySelector('.mixer'), document.querySelector('arc-top-bar')].filter(Boolean),
+        quiet: [hero?.querySelector('.hero__copy'), hero?.querySelector('.dock-slot'), document.querySelector('arc-top-bar')].filter(Boolean),
         onReady: () => {
           if (!cancelled) hero?.classList.add('hero--live');
         },
@@ -832,56 +885,67 @@ const jsonLd = {
     }, { once: true });
   }
 
-  /* ── The hero's mixer: the four real theming inputs, applied to the page.
-     Hue writes the two accent tokens at :root (secondary 70° round the
-     wheel), exactly as a consumer's theme.css would; density sets
-     [data-density] on <html>; corners switches [data-corners]; the scheme
-     control is arc-theme-toggle. ── */
-  function initMixer() {
-    const mixer = document.getElementById('hero-mixer');
-    const hue = document.getElementById('hero-hue') as any;
+  /* ── Studio Dock: live page-wide theme controls + scroll-pinned floating bar.
+     Accent swatches & spectrum rail write the two accent tokens at :root;
+     corners switches [data-corners]; density switches [data-density]. Once the
+     dock scrolls above the top bar, it gently pins to the bottom of the
+     viewport (collapsible to a compact dual-accent pill) so you can tune theme
+     settings while looking directly at the Workbench below. ── */
+  function initDock() {
+    const slot = document.getElementById('hero-dock-slot');
+    const dock = document.getElementById('hero-dock');
+    const hueInput = document.getElementById('hero-hue') as HTMLInputElement | null;
     const density = document.getElementById('hero-density') as any;
     const corners = document.getElementById('hero-corners') as any;
-    const scheme = document.getElementById('hero-scheme') as any;
-    const reset = document.getElementById('mixer-reset') as any;
-    const hexOut = document.getElementById('mixer-hex');
-    if (!mixer || !hue || (mixer as any).dataset.init) return;
-    (mixer as any).dataset.init = '1';
+    const resetBtn = document.getElementById('dock-reset') as HTMLButtonElement | null;
+    const expandBtn = document.getElementById('dock-expand') as HTMLButtonElement | null;
+    const collapseBtn = document.getElementById('dock-collapse') as HTMLButtonElement | null;
+    if (!slot || !dock || !hueInput || (dock as any).dataset.init) return;
+    (dock as any).dataset.init = '1';
+
     const root = document.documentElement;
+    const swatches = Array.from(dock.querySelectorAll<HTMLButtonElement>('.dock__swatch'));
     const PROPS = ['--accent-primary', '--accent-primary-rgb', '--accent-secondary', '--accent-secondary-rgb'];
-    const hsl = (h: number, s: number, l: number) => {
+
+    type Preset = { id: string; hue: number; p?: [number, number, number]; q?: [number, number, number]; pLight?: [number, number, number]; qLight?: [number, number, number] };
+    const PRESETS: Record<string, Preset> = {
+      default: { id: 'default', hue: 223 },
+      violet:  { id: 'violet',  hue: 262, p: [148, 104, 255], q: [34, 211, 238],  pLight: [109, 64, 224], qLight: [8, 145, 178] },
+      emerald: { id: 'emerald', hue: 158, p: [16, 185, 129],  q: [56, 189, 248],  pLight: [5, 138, 96],   qLight: [2, 132, 199] },
+      amber:   { id: 'amber',   hue: 36,  p: [245, 158, 11],  q: [244, 63, 94],   pLight: [194, 107, 4],  qLight: [212, 36, 72] },
+      rose:    { id: 'rose',    hue: 336, p: [244, 63, 142],  q: [139, 92, 246],  pLight: [204, 34, 110], qLight: [109, 64, 224] },
+    };
+
+    const isLight = () => {
+      const t = root.getAttribute('data-theme');
+      if (t === 'light') return true;
+      if (t === 'dark') return false;
+      return window.matchMedia('(prefers-color-scheme: light)').matches;
+    };
+
+    const hsl = (h: number, s: number, l: number): [number, number, number] => {
       const k = (n: number) => (n + h / 30) % 12;
       const a = s * Math.min(l, 1 - l);
       const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
-      return [f(0), f(8), f(4)].map((v) => Math.round(v * 255));
+      return [f(0), f(8), f(4)].map((v) => Math.round(v * 255)) as [number, number, number];
     };
-    const hex = (c: number[]) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
-    const hueOf = (rgb: string) => {
-      const [r, g, b] = rgb.split(',').map((n) => +n / 255);
-      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
-      if (!d) return 0;
-      const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-      return Math.round((h * 60 + 360) % 360);
+    const hex = (c: [number, number, number]) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
+
+    const writePair = (p: [number, number, number], q: [number, number, number]) => {
+      root.style.setProperty('--accent-primary', hex(p));
+      root.style.setProperty('--accent-primary-rgb', p.join(', '));
+      root.style.setProperty('--accent-secondary', hex(q));
+      root.style.setProperty('--accent-secondary-rgb', q.join(', '));
     };
-    // Read through the -rgb channels: the color tokens can compute to any
-    // CSS color syntax, and the readout should always say what a theme.css
-    // would contain
-    const readout = () => {
-      const cs = getComputedStyle(root);
-      const asHex = (name: string) => hex(cs.getPropertyValue(name).split(',').map((n) => Math.round(+n)));
-      if (hexOut) hexOut.textContent = `${asHex('--accent-primary-rgb')}  ${asHex('--accent-secondary-rgb')}`;
-    };
-    // What the visitor arrived with, so reset is a real undo: the shipped
-    // accents (the override removed), default density, the initial corner
-    // attributes (including BaseLayout's data-controls="round"), and their own
-    // scheme, which is a saved preference, not ours to overwrite
-    const homeHue = hueOf(getComputedStyle(root).getPropertyValue('--accent-primary-rgb'));
-    const homeScheme = scheme?.theme ?? 'auto';
+
     const homeCorners = root.getAttribute('data-corners');
     const homeControls = root.getAttribute('data-controls');
-    hue.value = homeHue;
     if (corners) corners.value = homeCorners ?? 'round';
-    readout();
+
+    let activePreset: string | null = 'default';
+    let customHue: number | null = null;
+    let currentDensity = 'default';
+    let cornersTouched = false;
 
     const restoreCorners = () => {
       if (homeCorners === null) root.removeAttribute('data-corners');
@@ -890,26 +954,70 @@ const jsonLd = {
       else root.setAttribute('data-controls', homeControls);
     };
 
-    let dirty = false;
-    const touch = () => { dirty = true; reset.disabled = false; };
+    const syncDirty = () => {
+      const dirty = activePreset !== 'default' || customHue !== null || currentDensity !== 'default' || cornersTouched;
+      if (resetBtn) resetBtn.disabled = !dirty;
+      dock.toggleAttribute('data-dirty', dirty);
+      dock.toggleAttribute('data-custom-hue', customHue !== null);
+    };
 
-    hue.addEventListener('arc-input', (e: any) => {
-      const h = +(e.detail?.value ?? hue.value);
-      const p = hsl(h, 0.85, 0.6), q = hsl((h + 70) % 360, 0.85, 0.62);
-      const pHex = hex(p), pRgb = p.join(', '), qHex = hex(q), qRgb = q.join(', ');
-      root.style.setProperty('--accent-primary', pHex);
-      root.style.setProperty('--accent-primary-rgb', pRgb);
-      root.style.setProperty('--accent-secondary', qHex);
-      root.style.setProperty('--accent-secondary-rgb', qRgb);
-      readout();
-      touch();
+    const markSwatch = (id: string | null) => {
+      swatches.forEach((btn) => {
+        const on = btn.dataset.preset === id;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+    };
+
+    const applyAccent = () => {
+      const light = isLight();
+      if (activePreset === 'default' && customHue === null) {
+        PROPS.forEach((prop) => root.style.removeProperty(prop));
+        return;
+      }
+      if (activePreset && PRESETS[activePreset]?.p && PRESETS[activePreset]?.q) {
+        const preset = PRESETS[activePreset];
+        writePair(light ? preset.pLight! : preset.p!, light ? preset.qLight! : preset.q!);
+        return;
+      }
+      if (customHue !== null) {
+        const p = hsl(customHue, 0.85, light ? 0.46 : 0.6);
+        const q = hsl((customHue + 62) % 360, 0.85, light ? 0.46 : 0.62);
+        writePair(p, q);
+      }
+    };
+
+    swatches.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.preset ?? 'default';
+        const preset = PRESETS[id];
+        if (!preset) return;
+        activePreset = id;
+        customHue = null;
+        hueInput.value = String(preset.hue);
+        markSwatch(id);
+        applyAccent();
+        syncDirty();
+      });
     });
+
+    hueInput.addEventListener('input', () => {
+      const h = Number(hueInput.value);
+      activePreset = null;
+      customHue = h;
+      markSwatch(null);
+      applyAccent();
+      syncDirty();
+    });
+
     density?.addEventListener('arc-change', (e: any) => {
-      const v = e.detail?.value;
+      const v = e.detail?.value ?? 'default';
+      currentDensity = v;
       if (v === 'default') root.removeAttribute('data-density');
       else root.setAttribute('data-density', v);
-      touch();
+      syncDirty();
     });
+
     corners?.addEventListener('arc-change', (e: any) => {
       const v = e.detail?.value;
       if (!v) return;
@@ -917,29 +1025,95 @@ const jsonLd = {
       // Drop BaseLayout's data-controls="round" so buttons, tags, and segmented
       // controls visibly adopt the selected corner geometry too.
       root.removeAttribute('data-controls');
-      touch();
+      cornersTouched = true;
+      syncDirty();
     });
-    scheme?.addEventListener('arc-change', () => { touch(); requestAnimationFrame(readout); });
 
     const undo = () => {
-      if (!dirty) return;
+      activePreset = 'default';
+      customHue = null;
+      currentDensity = 'default';
+      cornersTouched = false;
       PROPS.forEach((prop) => root.style.removeProperty(prop));
       root.removeAttribute('data-density');
       if (density) density.value = 'default';
       restoreCorners();
       if (corners) corners.value = homeCorners ?? 'round';
-      if (scheme && scheme.theme !== homeScheme) scheme.theme = homeScheme;
-      hue.value = homeHue;
-      requestAnimationFrame(readout);
-      dirty = false;
-      reset.disabled = true;
+      hueInput.value = String(PRESETS.default.hue);
+      markSwatch('default');
+      syncDirty();
     };
-    reset?.addEventListener('click', undo);
-    mixer.addEventListener('keydown', (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && dirty) { e.preventDefault(); undo(); }
+    resetBtn?.addEventListener('click', undo);
+
+    // Re-harmonize custom accent lightness if the visitor flips light/dark in the top bar
+    const themeObs = new MutationObserver(() => {
+      if (activePreset !== 'default' || customHue !== null) applyAccent();
     });
+    themeObs.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+    // Scroll-pinned floating dock: once the hero slot clears the top bar,
+    // pin to the bottom of the viewport (full dock on desktop, compact pill on
+    // narrow viewports, collapsible/expandable anytime).
+    const mobileMq = window.matchMedia('(max-width: 960px)');
+    let isPassed = false;
+    let userCollapsed: boolean | null = null;
+
+    const applyFloatState = () => {
+      if (!isPassed) {
+        dock.removeAttribute('data-floating');
+        slot.style.removeProperty('min-height');
+        expandBtn?.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      const collapsed = userCollapsed ?? mobileMq.matches;
+      dock.setAttribute('data-floating', collapsed ? 'pill' : 'open');
+      expandBtn?.setAttribute('aria-expanded', String(!collapsed));
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const nextPassed = !entry.isIntersecting && entry.boundingClientRect.top < 72 && window.scrollY > 40;
+        if (nextPassed === isPassed) return;
+        if (nextPassed) {
+          const h = Math.round(slot.getBoundingClientRect().height);
+          if (h > 0) slot.style.minHeight = `${h}px`;
+        }
+        isPassed = nextPassed;
+        applyFloatState();
+      },
+      { rootMargin: '-68px 0px 0px 0px', threshold: 0 },
+    );
+    io.observe(slot);
+
+    collapseBtn?.addEventListener('click', () => {
+      userCollapsed = true;
+      applyFloatState();
+      expandBtn?.focus();
+    });
+    expandBtn?.addEventListener('click', () => {
+      userCollapsed = false;
+      applyFloatState();
+    });
+    dock.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isPassed && dock.getAttribute('data-floating') === 'open') {
+        e.preventDefault();
+        userCollapsed = true;
+        applyFloatState();
+        expandBtn?.focus();
+      }
+    });
+    const onMqChange = () => {
+      userCollapsed = null;
+      if (isPassed) applyFloatState();
+    };
+    mobileMq.addEventListener('change', onMqChange);
+
+    syncDirty();
 
     document.addEventListener('astro:before-swap', () => {
+      io.disconnect();
+      themeObs.disconnect();
+      mobileMq.removeEventListener('change', onMqChange);
       PROPS.forEach((prop) => root.style.removeProperty(prop));
       root.removeAttribute('data-density');
       restoreCorners();
@@ -1628,20 +1802,23 @@ const jsonLd = {
       radial-gradient(ellipse 46% 44% at 50% 42%, var(--wash), var(--wash-0) 100%);
   }
 
+  /* No z-index here so .dock[data-floating] escapes into the root stacking
+     context above <main> instead of getting trapped at z-index: 2. */
   .hero__content {
     position: relative;
-    z-index: 2;
     max-width: var(--max-width);
     margin-inline: auto;
     width: 100%;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
-    gap: var(--space-2xl);
+    gap: clamp(36px, 5vh, 56px);
   }
 
   /* The claim, left-aligned; the proof sits beside it */
   .hero__copy {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -2082,7 +2259,7 @@ const jsonLd = {
   .window-orbs i:nth-child(2) { background: var(--orb-minimize); }
   .window-orbs i:nth-child(3) { background: var(--orb-maximize); }
 
-  /* The hero stacks: the claim, then the mixer under it */
+  /* The hero stacks: the claim, then the Studio Dock under it */
   .hero__copy--center {
     align-items: center;
     text-align: center;
@@ -2096,206 +2273,589 @@ const jsonLd = {
     justify-content: center;
   }
 
-  .mixer {
+  /* ── Studio Dock ──
+     One tight horizontal hardware strip divided into disciplined cells by 1px
+     hairlines. Outer .dock carries ambient drop-shadow (never clipped by
+     Firefox squircle clip-path) and handles fixed floating once scrolled past
+     the hero; inner .dock__bar owns the squircle silhouette and glass fill. */
+  .dock-slot {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .dock {
+    position: relative;
+    z-index: 2;
+    width: fit-content;
+    max-width: 100%;
+    --dock-shadow: rgb(0 0 0 / 0.48);
+    filter:
+      drop-shadow(0 18px 36px var(--dock-shadow))
+      drop-shadow(0 0 32px rgba(var(--accent-primary-rgb), calc(0.18 * var(--glow-a))));
+    transition: filter var(--transition-base);
+  }
+
+  :global([data-theme='light']) .dock {
+    --dock-shadow: rgb(15 23 42 / 0.14);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global([data-theme='auto']) .dock {
+      --dock-shadow: rgb(15 23 42 / 0.14);
+    }
+  }
+
+  .dock[data-floating] {
+    position: fixed;
+    left: 50%;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    translate: -50% 0;
+    z-index: calc(var(--z-chrome) + 10);
+    max-width: calc(100vw - 24px);
+    --dock-float-shadow: rgb(0 0 0 / 0.62);
+    filter:
+      drop-shadow(0 14px 32px var(--dock-float-shadow))
+      drop-shadow(0 0 28px rgba(var(--accent-primary-rgb), calc(0.22 * var(--glow-a))));
+    animation: dock-float-in 260ms var(--ease-out) both;
+  }
+
+  :global([data-theme='light']) .dock[data-floating] {
+    --dock-float-shadow: rgb(15 23 42 / 0.2);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global([data-theme='auto']) .dock[data-floating] {
+      --dock-float-shadow: rgb(15 23 42 / 0.2);
+    }
+  }
+
+  @keyframes dock-float-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dock[data-floating] {
+      animation: none;
+    }
+  }
+
+  /* Collapsed floating trigger pill */
+  .dock__pill {
+    position: relative;
+    display: none;
+    align-items: center;
+    gap: 9px;
+    height: 38px;
+    padding: 0 13px 0 11px;
+    border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+    corner-shape: var(--control-corner-shape, round);
+    clip-path: var(--_sq-ctrl-clip, none);
+    border: 1px solid color-mix(in srgb, var(--border-bright) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
+    background:
+      radial-gradient(ellipse 100% 180% at 15% 0%, rgba(var(--accent-primary-rgb), 0.14), transparent 72%),
+      color-mix(in oklab, var(--bg-card) 96%, rgb(0 0 0 / 0));
+    backdrop-filter: blur(22px) saturate(1.35);
+    -webkit-backdrop-filter: blur(22px) saturate(1.35);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+  }
+
+  .dock__pill::after {
+    content: '';
+    display: var(--_sq-ctrl-ring-display, none);
+    position: absolute;
+    inset: -1px;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--border-bright);
+    clip-path: var(--_sq-ctrl-ring, none);
+  }
+
+  .dock[data-dirty] .dock__pill {
+    border-color: color-mix(in srgb, rgba(var(--accent-primary-rgb), 0.55) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
+  }
+
+  .dock[data-dirty] .dock__pill::after {
+    background: rgba(var(--accent-primary-rgb), 0.55);
+  }
+
+  .dock__pill:hover {
+    border-color: color-mix(in srgb, var(--interactive) calc(var(--_sq-ctrl-br, 1) * 100%), transparent);
+  }
+
+  .dock__pill:hover::after {
+    background: var(--interactive);
+  }
+
+  .dock__pill:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  .dock__pair {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .dock__dot {
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-full);
+    corner-shape: round;
+    border: 1.5px solid var(--bg-card);
+    background: var(--accent-primary);
+    box-shadow: 0 0 8px rgba(var(--accent-primary-rgb), 0.65);
+  }
+
+  .dock__dot--b {
+    margin-inline-start: -4px;
+    background: var(--accent-secondary);
+    box-shadow: 0 0 8px rgba(var(--accent-secondary-rgb), 0.65);
+  }
+
+  .dock__pill-label {
+    font-family: var(--font-label);
+    font-size: 12px;
+    font-weight: var(--font-label-weight, 600);
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .dock__pill-chevron {
+    color: var(--text-muted);
+    transition: transform var(--transition-fast), color var(--transition-fast);
+  }
+
+  .dock__pill:hover .dock__pill-chevron {
+    color: var(--interactive);
+    transform: translateY(-1px);
+  }
+
+  .dock[data-floating='pill'] .dock__pill {
+    display: inline-flex;
+  }
+
+  .dock[data-floating='pill'] .dock__bar {
+    display: none;
+  }
+
+  /* Main Studio Dock bar */
+  .dock__bar {
     position: relative;
     display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-    width: min(100%, 1060px);
-    padding: var(--space-md) var(--space-xl) var(--space-lg);
-    border-radius: calc(var(--radius-xl) * var(--_sq-br, 1));
-    clip-path: var(--_sq-clip-xl, none);
-    border: 1px solid color-mix(in srgb, var(--border-subtle) calc(var(--_sq-br, 1) * 100%), transparent);
+    align-items: stretch;
+    width: fit-content;
+    max-width: 100%;
+    border-radius: calc(var(--radius-lg) * var(--_sq-br, 1));
+    corner-shape: var(--corner-shape, round);
+    clip-path: var(--_sq-clip-lg, none);
+    border: 1px solid color-mix(in srgb, var(--border-default) calc(var(--_sq-br, 1) * 100%), transparent);
     background:
-      radial-gradient(ellipse 60% 120% at 0% 0%, rgba(var(--accent-primary-rgb), 0.1), rgba(var(--accent-primary-rgb), 0) 70%),
-      radial-gradient(ellipse 60% 120% at 100% 100%, rgba(var(--accent-secondary-rgb), 0.08), rgba(var(--accent-secondary-rgb), 0) 70%),
-      color-mix(in oklab, var(--bg-card) 72%, rgb(0 0 0 / 0));
-    backdrop-filter: blur(18px) saturate(1.25);
-    -webkit-backdrop-filter: blur(18px) saturate(1.25);
-    box-shadow:
-      0 30px 70px -30px rgb(0 0 0 / 0.6),
-      0 0 70px -20px rgba(var(--accent-primary-rgb), calc(0.3 * var(--glow-a)));
-    transition: background var(--transition-base), box-shadow var(--transition-base);
+      radial-gradient(ellipse 46% 180% at 10% 0%, rgba(var(--accent-primary-rgb), 0.12), transparent 70%),
+      radial-gradient(ellipse 46% 180% at 90% 100%, rgba(var(--accent-secondary-rgb), 0.08), transparent 70%),
+      color-mix(in oklab, var(--bg-card) 82%, rgb(0 0 0 / 0));
+    backdrop-filter: blur(20px) saturate(1.3);
+    -webkit-backdrop-filter: blur(20px) saturate(1.3);
+    transition: background var(--transition-base), border-color var(--transition-base);
   }
 
-  /* The top edge catches the light, in the accents the panel is setting */
-  .mixer::before {
+  .dock[data-floating='open'] .dock__bar {
+    border-color: color-mix(in srgb, var(--border-bright) calc(var(--_sq-br, 1) * 100%), transparent);
+    background:
+      radial-gradient(ellipse 46% 180% at 10% 0%, rgba(var(--accent-primary-rgb), 0.12), transparent 70%),
+      radial-gradient(ellipse 46% 180% at 90% 100%, rgba(var(--accent-secondary-rgb), 0.08), transparent 70%),
+      color-mix(in oklab, var(--bg-card) 96%, rgb(0 0 0 / 0));
+  }
+
+  .dock[data-floating='open'] .dock__bar::after {
+    background: var(--border-bright);
+  }
+
+  /* Luminous top-edge hairline catching the live accents */
+  .dock__bar::before {
     content: '';
     position: absolute;
-    inset: -1px 12% auto;
+    inset: 0 14% auto;
     height: 1px;
-    background: linear-gradient(90deg,
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
       rgba(var(--accent-primary-rgb), 0),
-      rgba(var(--accent-primary-rgb), 0.9) 35%,
-      rgba(var(--accent-secondary-rgb), 0.9) 65%,
-      rgba(var(--accent-secondary-rgb), 0));
-    filter: drop-shadow(0 0 6px rgba(var(--accent-primary-rgb), 0.7));
+      rgba(var(--accent-primary-rgb), 0.85) 35%,
+      rgba(var(--accent-secondary-rgb), 0.85) 65%,
+      rgba(var(--accent-secondary-rgb), 0)
+    );
   }
 
-  .mixer::after {
+  /* Firefox squircle border ring */
+  .dock__bar::after {
     content: '';
     display: var(--_sq-ring-display, none);
     position: absolute;
     inset: -1px;
+    z-index: 3;
     pointer-events: none;
-    background: var(--border-subtle);
-    clip-path: var(--_sq-ring-xl, none);
+    background: var(--border-default);
+    clip-path: var(--_sq-ring-lg, none);
   }
 
-  .mixer__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-sm) var(--space-md);
-    padding-bottom: var(--space-sm);
-    border-bottom: 1px solid var(--divider);
-  }
-
-  .mixer__title {
-    font-size: var(--text-sm);
-    font-weight: 500;
-    color: var(--text-primary);
-  }
-
-  .mixer__head-actions {
+  .dock__cell {
     display: flex;
     align-items: center;
-    gap: var(--space-md);
+    gap: 8px;
+    padding: 8px 12px;
+    min-width: 0;
   }
 
-  .mixer__synth {
+  .dock__cell + .dock__cell {
+    border-inline-start: 1px solid var(--divider);
+  }
+
+  .dock__cell--accent {
+    padding-inline: 14px 12px;
+    gap: 10px;
+  }
+
+  .dock__cell--actions {
+    gap: 6px;
+    padding-inline: 10px 12px;
+  }
+
+  .dock__icon {
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  /* Dual-accent preset dots */
+  .dock__swatches {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: var(--ui-size);
-    font-weight: 500;
-    color: var(--text-secondary);
-    text-decoration: none;
-    white-space: nowrap;
-    transition: color var(--transition-fast);
   }
 
-  .mixer__synth span {
+  .dock__swatch {
+    position: relative;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: var(--radius-full);
+    corner-shape: round;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background: linear-gradient(135deg, var(--sw-a) 0% 50%, var(--sw-b) 50% 100%);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+  }
+
+  .dock__swatch:hover {
+    transform: scale(1.14);
+    border-color: rgb(255 255 255 / 0.5);
+  }
+
+  .dock__swatch.is-active {
+    border-color: rgb(255 255 255 / 0.85);
+    box-shadow:
+      0 0 0 2px var(--bg-card),
+      0 0 0 3.5px var(--sw-a),
+      0 0 10px color-mix(in srgb, var(--sw-a) 60%, transparent);
+  }
+
+  .dock__swatch:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  .dock__sep {
+    width: 1px;
+    height: 16px;
+    margin-inline: 2px;
+    background: var(--divider);
+    flex-shrink: 0;
+  }
+
+  /* Inline full-spectrum hue scrubber */
+  .dock__spectrum {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 88px;
+    height: 24px;
+    background: transparent;
+    cursor: ew-resize;
+    flex-shrink: 0;
+  }
+
+  .dock__spectrum:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-full);
+  }
+
+  .dock__spectrum::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      hsl(0 85% 60%),
+      hsl(60 85% 56%),
+      hsl(120 75% 50%),
+      hsl(180 85% 50%),
+      hsl(240 85% 64%),
+      hsl(300 85% 60%),
+      hsl(360 85% 60%)
+    );
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25);
+  }
+
+  .dock__spectrum::-moz-range-track {
+    height: 8px;
+    border-radius: 999px;
+    border: 0;
+    background: linear-gradient(
+      90deg,
+      hsl(0 85% 60%),
+      hsl(60 85% 56%),
+      hsl(120 75% 50%),
+      hsl(180 85% 50%),
+      hsl(240 85% 64%),
+      hsl(300 85% 60%),
+      hsl(360 85% 60%)
+    );
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25);
+  }
+
+  .dock__spectrum::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -3px;
+    border-radius: 999px;
+    border: 2px solid #fff;
+    background: var(--accent-primary);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.45), 0 0 10px rgba(var(--accent-primary-rgb), 0.75);
     transition: transform var(--transition-fast);
   }
 
-  .mixer__synth:hover {
-    color: var(--interactive);
+  .dock__spectrum::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    border: 2px solid #fff;
+    background: var(--accent-primary);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.45), 0 0 10px rgba(var(--accent-primary-rgb), 0.75);
+    transition: transform var(--transition-fast);
   }
 
-  .mixer__synth:hover span {
-    transform: translateX(3px);
+  .dock__spectrum:hover::-webkit-slider-thumb,
+  .dock__spectrum:active::-webkit-slider-thumb {
+    transform: scale(1.15);
   }
 
-  .mixer__synth:focus-visible {
+  .dock__spectrum:hover::-moz-range-thumb,
+  .dock__spectrum:active::-moz-range-thumb {
+    transform: scale(1.15);
+  }
+
+  .dock[data-custom-hue] .dock__spectrum::-webkit-slider-thumb {
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.45),
+      0 0 0 3px rgba(var(--accent-primary-rgb), 0.45),
+      0 0 12px rgba(var(--accent-primary-rgb), 0.85);
+  }
+
+  .dock[data-custom-hue] .dock__spectrum::-moz-range-thumb {
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.45),
+      0 0 0 3px rgba(var(--accent-primary-rgb), 0.45),
+      0 0 12px rgba(var(--accent-primary-rgb), 0.85);
+  }
+
+  /* Keep dock segmented buttons rock-steady across density toggles (Fitts's law)
+     while still letting border-radius / corner-shape morph live. */
+  .dock__seg::part(option) {
+    padding: 4px 10px;
+    min-height: 26px;
+    font-size: 12px;
+    letter-spacing: 0.6px;
+  }
+
+  /* Utility icon buttons (Reset & floating Minimize) */
+  .dock__btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+    corner-shape: var(--control-corner-shape, round);
+    clip-path: var(--_sq-ctrl-clip, none);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
+  }
+
+  .dock__btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+    color: var(--text-primary);
+  }
+
+  .dock__btn:disabled {
+    opacity: 0.28;
+    cursor: default;
+  }
+
+  .dock__btn:focus-visible {
     outline: 2px solid var(--accent-primary);
-    outline-offset: 3px;
-    border-radius: var(--radius-xs);
+    outline-offset: 2px;
   }
 
-  .mixer__kbd {
-    margin-inline-start: var(--space-xs);
+  .dock__collapse {
+    display: none;
   }
 
-  .mixer__row {
-    display: grid;
-    grid-template-columns: auto auto auto auto;
-    justify-content: space-between;
-    align-items: end;
-    gap: var(--space-md) var(--space-lg);
-  }
-
-  @media (max-width: 1040px) {
-    .mixer__row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-start;
-      align-items: flex-end;
-      gap: var(--space-md) var(--space-xl);
-    }
-  }
-
-  .mixer__ctl {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-xs);
-  }
-
-  .mixer__ctl--hue {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-md);
-  }
-
-  .mixer__readout {
-    display: grid;
-    grid-template-columns: auto auto;
-    align-items: center;
-    gap: var(--space-2xs, 4px) var(--space-sm);
-    text-align: start;
-  }
-
-  .mixer__readout .mixer__label {
-    grid-column: 1 / -1;
-  }
-
-  .mixer__pair {
+  .dock[data-floating='open'] .dock__collapse {
     display: inline-flex;
   }
 
-  .mixer__dot {
-    width: 16px;
-    height: 16px;
-    border-radius: var(--radius-full);
-    corner-shape: round;
-    border: 2px solid var(--bg-card);
-    background: var(--accent-primary);
-    box-shadow: 0 0 10px rgba(var(--accent-primary-rgb), 0.7);
-  }
-
-  .mixer__dot--b {
-    margin-inline-start: -6px;
-    background: var(--accent-secondary);
-    box-shadow: 0 0 10px rgba(var(--accent-secondary-rgb), 0.7);
-  }
-
-  .mixer__hex {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
+  .dock__synth {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 8px;
+    font-family: var(--font-label);
+    font-size: 12px;
+    font-weight: var(--font-label-weight, 600);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
     color: var(--text-secondary);
-    font-variant-numeric: tabular-nums;
-    min-width: 16ch;
-    white-space: pre;
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: calc(var(--radius-control) * var(--_sq-ctrl-br, 1));
+    corner-shape: var(--control-corner-shape, round);
+    clip-path: var(--_sq-ctrl-clip, none);
+    transition: color var(--transition-fast), background var(--transition-fast);
   }
 
-  /* The proof band: parts that take their color from the accents, so the
-     dial visibly moves them */
-  .mixer__follow {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-sm) var(--space-xl);
-    padding-top: var(--space-md);
-    border-top: 1px solid var(--divider);
+  .dock__synth svg {
+    transition: transform var(--transition-fast);
   }
 
-  .mixer__demo {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-md) var(--space-xl);
+  .dock__synth:hover {
+    color: var(--interactive);
+    background: var(--surface-hover);
   }
 
-  .mixer__slider {
-    width: 160px;
+  .dock__synth:hover svg {
+    transform: translate(1.5px, -1.5px);
   }
 
-  .mixer__label {
-    font-size: var(--text-xs);
-    color: var(--text-muted);
+  .dock__synth:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  /* Balanced 2-row hardware grid on medium viewports (zero orphan wrapping) */
+  @media (max-width: 1020px) {
+    .dock__bar {
+      display: grid;
+      grid-template-columns: auto auto;
+    }
+    .dock__cell--accent {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .dock__cell--actions {
+      grid-column: 2;
+      grid-row: 1;
+      justify-content: flex-end;
+      border-inline-start: 1px solid var(--divider);
+    }
+    .dock__cell--corners {
+      grid-column: 1;
+      grid-row: 2;
+      border-inline-start: 0;
+      border-top: 1px solid var(--divider);
+    }
+    .dock__cell--density {
+      grid-column: 2;
+      grid-row: 2;
+      border-inline-start: 1px solid var(--divider);
+      border-top: 1px solid var(--divider);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .dock {
+      width: 100%;
+    }
+    .dock[data-floating='pill'] {
+      width: fit-content;
+    }
+    .dock__bar {
+      width: 100%;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .dock__cell--accent {
+      grid-column: 1;
+      grid-row: 1;
+      gap: 10px;
+    }
+    .dock__sep {
+      display: none;
+    }
+    .dock__spectrum {
+      width: auto;
+      flex: 1 1 64px;
+      min-width: 56px;
+      max-width: 120px;
+    }
+    .dock__cell--actions {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .dock__cell--corners,
+    .dock__cell--density {
+      grid-column: 1 / -1;
+      border-inline-start: 0;
+      border-top: 1px solid var(--divider);
+      justify-content: space-between;
+    }
+    .dock__cell--corners {
+      grid-row: 2;
+    }
+    .dock__cell--density {
+      grid-row: 3;
+    }
+    .dock__seg {
+      flex: 1;
+      display: flex;
+    }
+    .dock__seg::part(control) {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .dock__seg::part(option) {
+      padding: 4px 6px;
+    }
   }
 
   /* ── Prism: source → fan → outputs ──
@@ -3256,7 +3816,7 @@ const jsonLd = {
 
   /* ── Responsive ── */
   /* Below desktop the hero is as tall as its content: 85vh would strand
-     the mixer under a fold the visitor reads as the end of the hero. */
+     the dock under a fold the visitor reads as the end of the hero. */
   @media (max-width: 1024px) {
     .hero {
       min-height: auto;
@@ -3273,7 +3833,6 @@ const jsonLd = {
   }
 
   @media (max-width: 900px) {
-    .mixer { padding: var(--space-md); }
     .hero__copy--center { max-width: 100%; }
     .hero__copy--center .hero__actions { align-self: center; }
     .section-head {
